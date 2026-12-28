@@ -1,21 +1,67 @@
 # Veri şifreleme
 
-ROM'un kaynağında `/data` şifrelenmeden bağlanıyor. Şifreli satırlar yazılmış ama `# FBE` ile kapatılmış (`rootdir/etc/fstab.qcom`, hem `a16/master` hem `lineage-22.2` dalında). Tek fark bir seçenek:
+LineageOS 23.2'nin 19 Ağustos 2026 yapısı `/data` bölümünü şifrelemeden bağlıyor. Şifreli satırlar yazılmış ama `# FBE` ile kapatılmış. Şifresiz telefonda, recovery'ye giren biri ekran kilidini bilmeden dosyalara ulaşır.
+
+Geliştirici, vince'in şifrelemeyi desteklediğini ve bunu kullanıcı şikâyetleri yüzünden kapattığını söylüyor.
+
+**Durum:** 28 Aralık 2026'da boştaki vince'te açıldı. İlk açılış ve bir yeniden başlatma sorunsuz geçti. Ekran kilidiyle yeniden başlatma henüz denenmedi.
+
+## Ne değişiyor
+
+`vendor` bölümündeki `etc/fstab.qcom` içinde iki `/data` satırı (f2fs ve ext4):
 
 ```
-latemount,wait,check,quota,formattable                              # bugün
-latemount,wait,check,fileencryption=aes-256-xts,quota,formattable   # kapatılmış satır
+latemount,wait,check,quota,formattable
+latemount,wait,check,fileencryption=aes-256-xts:aes-256-cts:v2,quota,formattable
 ```
 
-Sonucu: telefon çalınırsa recovery'den dosyalara ekran kilidi bilinmeden ulaşılabilir. Banka kullanılan telefonda kabul edilmemeli.
+Dosyanın boyutu değişmez, tek bir 4096 baytlık blok yazılır. 19 Ağustos yapısında bu blok 6281'dir; başka yapıda farklı olabilir.
 
-## Neden kernelle ya da ayarla çözülmüyor
+## Uygulama
 
-Bu tablo ROM'un `vendor` bölümünde. Bölüm salt okunur EROFS; değiştirmek için `vendor`'ı yeniden üretmek ve veriyi tamamen silmek gerekir. Kernelde dosya şifreleme desteği açık, eski LineageOS 20 ve 21 ağaçlarında şifreleme de açıktı.
+Bu işlem telefondaki her şeyi siler. ROM ve NikGapps kurulduktan sonra, telefon hâlâ recovery'deyken ve ilk açılıştan önce yapılır.
 
-## Yol
+1. `vendor` bölümünü bilgisayara al ve bloğu üret:
 
-1. Geliştiriciye neden kapattığını sor. Bilinen bir hata varsa boşuna uğraşılmaz; düzeltilmiş yapı en temiz çözüm.
-2. Olmazsa yalnız `vendor` yeniden üretilir ve boştaki vince'te denenir. Bu repoda henüz yapılmadı.
+   ```
+   adb shell umount /vendor
+   adb pull /dev/block/mapper/vendor vendor.img
+   python tools/sifre_blogu.py vendor.img blok
+   ```
 
-Başarı ölçütü `vince.py kontrol` çıktısında `veri şifreleme` satırının GEÇTİ olması ve telefonun birkaç yeniden başlatmada ekran kilidiyle sorunsuz açılması.
+   Araç beklemediği bir tablo görürse durur. O durumda devam etme.
+
+2. Bloğu gönder. Aşağıdaki `6281` yerine aracın yazdığı numarayı koy. İlk komutun çıktısı `blok-asil.bin` özetiyle aynı değilse yazma:
+
+   ```
+   adb push blok/blok-fbe.bin /tmp/
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=6281 count=1 | sha256sum"
+   adb shell "dd if=/tmp/blok-fbe.bin of=/dev/block/mapper/vendor bs=4096 seek=6281 count=1 conv=notrunc; sync"
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=6281 count=1 | sha256sum"
+   ```
+
+   Son özet `blok-fbe.bin` özetiyle aynı olmalı.
+
+3. Veriyi biçimlendir. OrangeFox `encrypt` özelliği olmadan biçimlendirdiği için özellik ayrıca eklenir:
+
+   ```
+   adb shell twrp format data
+   adb shell "umount /sdcard; umount /data; tune2fs -O encrypt /dev/block/by-name/userdata; e2fsck -fy /dev/block/by-name/userdata"
+   adb shell "tune2fs -l /dev/block/by-name/userdata | grep features"
+   ```
+
+   Çıktıda `encrypt` görünmeli.
+
+4. Yeniden başlat ve `python tools/vince.py kontrol` çalıştır.
+
+Telefon açılmazsa `blok-asil.bin` aynı blok numarasına yazılır ve veri yeniden biçimlendirilir.
+
+## ROM güncellemesi
+
+Yeni ROM zip'i `vendor` bölümünü değiştirir ve şifreleme satırları kapalı hâle döner. Şifreli veri o tabloyla açılmayabilir. Zip kurulduktan sonra, **yeniden başlatmadan önce** 1. ve 2. adım tekrarlanır; 3. adım veriyi sildiği için atlanır. Bu yol henüz denenmedi, güncellemeden önce dosyaların yedeği alınmalı.
+
+## Kontrol
+
+`ro.crypto.state` tek başına kanıt değildir: eski Lunaris kurulumunda bir modül bu değeri `encrypted` gösteriyordu, veri ise şifresizdi. `vince.py kontrol` bu yüzden bağlama tablosuna da bakar.
+
+Şifrelemenin koruması ekran kilidiyle başlar. PIN ya da parola yoksa telefonu eline alan herkes açar.

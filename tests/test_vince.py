@@ -8,12 +8,17 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import sifre_blogu  # noqa: E402
 import vince  # noqa: E402
+
+FSTAB = "/dev/block/by-name/userdata\t/data\t%s\tnoatime\tlatemount,wait,check,%squota,formattable\n"
+FBE = "fileencryption=aes-256-xts:aes-256-cts:v2,"
 
 TEMIZ = {
     "getenforce": "Enforcing", "id -u": "2000", "uname -r": "4.19.325-perf",
     "command -v su || echo YOK": "YOK",
     "getprop ro.crypto.state": "encrypted", "getprop ro.debuggable": "0",
+    "cat /vendor/etc/fstab.qcom": FSTAB % ("f2fs", FBE) + FSTAB % ("ext4", FBE),
     "getprop ro.build.version.security_patch": "2026-08-01",
     "getprop ro.build.fingerprint": "Xiaomi/vince/vince:16/x",
 }
@@ -117,6 +122,8 @@ class Kontrol(unittest.TestCase):
     def test_her_kosul_tek_basina_birakir(self):
         for yanit in ({"getenforce": "Permissive"}, {"getprop ro.crypto.state": "unencrypted"},
                       {"getprop ro.crypto.state": ""}, {"id -u": "0"},
+                      {"cat /vendor/etc/fstab.qcom": FSTAB % ("f2fs", FBE) + FSTAB % ("ext4", "")},
+                      {"cat /vendor/etc/fstab.qcom": "Permission denied"},
                       {"command -v su || echo YOK": "/system/bin/su"},
                       {"command -v su || echo YOK": ""}):
             with self.subTest(yanit):
@@ -126,6 +133,31 @@ class Kontrol(unittest.TestCase):
     def test_yama_yasi(self):
         self.assertEqual(vince.yama_yasi("2026-08-01", datetime.date(2026, 8, 31)), 30)
         self.assertIsNone(vince.yama_yasi("", datetime.date(2026, 8, 31)))
+
+
+class SifreBlogu(unittest.TestCase):
+    ASIL = ("".join(FSTAB % (t, "") for t in ("f2fs", "ext4"))
+            + "".join("# FBE " + FSTAB % (t, "fileencryption=aes-256-xts,") for t in ("f2fs", "ext4"))).encode()
+
+    def goruntu(self, konum, tablo):
+        return (b"x" * (konum - 1) + b"\n" + tablo).ljust(4 * 4096, b"\n")
+
+    def test_yalniz_data_satirlari_degisir(self):
+        no, ozgun, yeni = sifre_blogu.yamala(self.goruntu(4096 + 500, self.ASIL + b"/dev/son\n"))
+        self.assertEqual((no, len(yeni)), (1, 4096))
+        self.assertEqual(yeni[:500], ozgun[:500])
+        self.assertEqual(yeni[500 + len(self.ASIL):], ozgun[500 + len(self.ASIL):])
+        etkin = [s for s in yeni[500:].decode().splitlines() if "/data" in s and not s.startswith("#")]
+        self.assertEqual(len(etkin), 2)
+        self.assertTrue(all(FBE in s for s in etkin))
+
+    def test_beklenmeyen_goruntu_reddedilir(self):
+        for g in (self.goruntu(500, b""), self.goruntu(4096 - 50, self.ASIL),
+                  self.goruntu(500, self.ASIL.replace(b"check,quota", b"quota")),
+                  self.goruntu(500, self.ASIL + self.ASIL),
+                  self.goruntu(500, (FSTAB % ("ext4", FBE)).encode())):
+            with self.assertRaises(sifre_blogu.Hata):
+                sifre_blogu.yamala(g)
 
 
 if __name__ == "__main__":

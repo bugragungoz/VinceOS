@@ -2,15 +2,15 @@
 
 Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır LineageOS 23.2 yapısı, kapatılacak uygulama listesi, ölçülebilir hız ayarları ve isteğe bağlı kernel.
 
-**Durum:** Hiçbir şey telefonda denenmedi. Kernel hatasız derleniyor. İlk deneme boştaki vince'te yapılacak.
+**Durum:** 28 Aralık 2026'da boştaki vince'e kuruldu, veri şifrelemesi açıldı. İki kamera, video, hoparlör çıkışı ve yeniden başlatma denendi. Kendi kernelimiz derleniyor ama telefonda denenmedi. Ayrıntı: [kurulum sonucu](docs/kurulum.md#sonuç-28-aralık-2026).
 
-**Şu hâliyle babanın telefonuna kurulmamalı:** ROM'un kaynağında telefon verisinin şifrelemesi kapalı. Banka uygulamaları da önce boştaki vince'te denenmeli.
+**Babanın telefonuna henüz kurulmamalı:** Banka uygulamaları, SIM ve parmak izi önce boştaki vince'te denenmeli.
 
 ## Temel
 
 | Parça | Seçim |
 |---|---|
-| ROM | LineageOS 23.2, Android 16, 18 Ağustos 2026 yapısı (RenzAlt, topluluk sürümü) |
+| ROM | LineageOS 23.2, Android 16, 19 Ağustos 2026 yapısı (RenzAlt, topluluk sürümü) |
 | Google paketi | NikGapps Core, Android 16, arm64 |
 | Kernel | ROM'un kendi kerneli; istenirse `imren0x/msm-4.19` `dd9b202f7` üstüne [kernel/](kernel/README.md) |
 | Root | Yok. Root ya da Play Integrity atlatma aracı bu repoya girmez. |
@@ -27,7 +27,7 @@ Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma 
 
 ## Araç
 
-`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, vince dışındaki telefonu reddeder.
+`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, vince dışındaki telefonu reddeder. `tools/sifre_blogu.py` yalnız dosya üretir, telefona yazmaz ([şifreleme](docs/sifreleme.md)).
 
 ```
 python tools/vince.py kontrol
@@ -47,7 +47,7 @@ Testler: `python -m unittest discover -s tests`
 Beşi de boştaki vince'te sağlanmalı:
 
 - [ ] Kullandığı her banka açılıyor, giriş ve küçük bir işlem yapılabiliyor.
-- [ ] `ro.crypto.state` değeri `encrypted`. Bugünkü ROM'da sağlanmıyor, bkz. [şifreleme](docs/sifreleme.md).
+- [ ] `kontrol` çıktısında veri şifreleme GEÇTİ ve telefon ekran kilidiyle birkaç kez sorunsuz yeniden başlıyor, bkz. [şifreleme](docs/sifreleme.md).
 - [ ] SELinux enforcing, root yok.
 - [ ] Arama, SMS, mobil veri, parmak izi, kamera ve şarj iki hafta sorunsuz.
 - [ ] MIUI'den belirgin biçimde akıcı.

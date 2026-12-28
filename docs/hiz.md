@@ -12,6 +12,19 @@ Kazancın çoğu temiz kurulumdan ve az arka plan uygulamasından gelir. ROM zat
 
 Bankaları denemeden önce USB hata ayıklamayı yeniden kapat.
 
+## Ölçüm, 28 Aralık 2026
+
+Güvenli liste ve `ayar` uygulandı. Soğuk açılış, üç denemenin ortancası; telefon sakinken:
+
+| | Önce | Sonra |
+|---|---|---|
+| Ayarlar | 792 ms | 621 ms |
+| Kamera | 681 ms | 633 ms |
+| Play Store | 834 ms | 654 ms |
+| Ayarlar'da kaydırma, `Janky frames` | %2,28 | %1,98 |
+
+Kaydırma farkı ölçüm oynaması kadar küçük. Yeniden başlatmadan bir dakika sonra ölçülen değerler daha yavaştı (Ayarlar 994 ms); karşılaştırma için birkaç dakika bekle.
+
 ## ROM'un kaynağındaki ayarlar
 
 Kaynaklar: `mithorium-common` `lineage-23.2` (`5ae527184`) ve kernel `dd9b202f7`. Telefondaki gerçek değeri `olc` gösterir; root'suz okunamayanları "okunamadı" yazar.

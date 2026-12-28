@@ -188,7 +188,12 @@ def kontrol(adb, a, bugun=None):
     ekle("GEÇTİ" if se == "Enforcing" else "KALDI", "SELinux", se)
 
     sifre = adb.prop("ro.crypto.state")
-    ekle("GEÇTİ" if sifre == "encrypted" else "KALDI", "veri şifreleme", sifre or "boş")
+    # Özellik root modülüyle değiştirilebilir; bağlama tablosu da şifreleme istemeli.
+    tablo = [s for s in adb.shell("cat /vendor/etc/fstab.qcom")[1].splitlines()
+             if s.split()[1:2] == ["/data"] and not s.startswith("#")]
+    tabloda = bool(tablo) and all("fileencryption=" in s for s in tablo)
+    ekle("GEÇTİ" if sifre == "encrypted" and tabloda else "KALDI", "veri şifreleme",
+         (sifre or "boş") + ("" if tabloda else "; bağlama tablosunda şifreleme görünmüyor"))
 
     izler = sorted(ROOT_PAKETLERI & adb.paketler())
     # Bulunamazsa sabit bir sözcük yazdırılır; boş çıktı "temiz" sayılmaz.

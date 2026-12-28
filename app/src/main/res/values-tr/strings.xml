@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="ok">Tamam</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="start">Başlat</string>
+    <string name="open">Aç</string>
+    <string name="show">Göster</string>
+    <string name="choose">Seç</string>
+    <string name="save">Kaydet</string>
+    <string name="remove">Kaldır</string>
+    <string name="apply">Uygula</string>
+    <string name="allow">İzin ver</string>
+    <string name="details">Ayrıntılar</string>
+    <string name="on">Açık</string>
+    <string name="off">Kapalı</string>
+    <string name="running">Çalışıyor</string>
+    <string name="status">Durum</string>
+    <string name="apps">Uygulamalar</string>
+    <string name="battery">Pil</string>
+    <string name="reading">Okunuyor…</string>
+    <string name="change_failed">Değiştirilemedi</string>
+    <string name="change_failed_named">%1$s değiştirilemedi</string>
+    <string name="open_failed">%1$s açılamadı</string>
+    <string name="page_failed">Sayfa açılamadı</string>
+    <string name="settings_failed">Ayar açılamadı</string>
+    <string name="no_browser">Tarayıcı yok</string>
+    <string name="shizuku_not_running">Shizuku çalışmıyor</string>
+    <string name="shizuku_required">Shizuku gerekli</string>
+    <string name="shizuku_no_access">Shizuku çalışmıyor ya da Vince\'e izin verilmemiş</string>
+    <string name="start_shizuku_first">Önce Shizuku\'yu başlat</string>
+    <string name="no_access">Yetki yok</string>
+
+    <!-- Access -->
+    <string name="access">Yetki</string>
+    <string name="access_root">Root ile çalışıyor</string>
+    <string name="access_shizuku">Shizuku ile çalışıyor</string>
+    <string name="access_denied">Shizuku çalışıyor, bu uygulamaya izin verilmedi</string>
+    <string name="access_not_started">Shizuku kurulu ama başlatılmadı</string>
+    <string name="access_not_installed">Güç modları için Shizuku kurulmalı</string>
+    <string name="open_shizuku">Shizuku\'yu aç</string>
+    <string name="install_shizuku">Shizuku\'yu kur</string>
+
+    <!-- Power mode -->
+    <string name="power_mode">Güç modu</string>
+    <string name="power_saver">Tasarruf</string>
+    <string name="power_balanced">Dengeli</string>
+    <string name="power_performance">Performans</string>
+    <string name="power_custom">Özel sınır</string>
+    <string name="power_failed">%1$s moduna geçilemedi. ROM güncellendiyse güç modu dosyası yeniden kurulmalı.</string>
+    <string name="cpu_reading">İşlemci %1$d MHz (sınır %2$d - %3$d)</string>
+    <string name="battery_reading">Pil %%%1$d, %2$.1f °C</string>
+
+    <!-- Quick settings -->
+    <string name="quick_settings">Hızlı ayarlar</string>
+    <string name="qs_usb">USB hata ayıklama</string>
+    <string name="qs_usb_info">Bilgisayardan adb. Bankaya girerken kapalı olsun</string>
+    <string name="qs_wireless">Kablosuz hata ayıklama</string>
+    <string name="qs_wireless_info">Aynı Wi-Fi ağından adb. Android onay ister</string>
+    <string name="qs_developer">Geliştirici seçenekleri</string>
+    <string name="qs_developer_info">Ayarlar menüsünde görünür</string>
+    <string name="qs_awake">Şarjda ekran açık kalsın</string>
+    <string name="qs_awake_info">Kablo takılıyken ekran sönmez</string>
+    <string name="qs_animations">Hızlı animasyon</string>
+    <string name="qs_animations_info">Geçişler yarı sürede biter</string>
+    <string name="qs_dns">Reklam engelleyen DNS</string>
+    <string name="qs_dns_info">Adres sorguları AdGuard\'a gider</string>
+    <string name="qs_rotate">Otomatik döndürme</string>
+    <string name="qs_rotate_info">Ekran telefonla birlikte döner</string>
+    <string name="install_sources">APK yükleyebilen uygulamalar</string>
+    <string name="sources_title">APK yükleyebilenler</string>
+    <string name="sources_none">APK yüklemek isteyen uygulama yok</string>
+    <string name="sources_unreadable">İzinler okunamadı</string>
+
+    <!-- Bundled apps -->
+    <string name="version">Sürüm %1$s</string>
+    <string name="install">Kur</string>
+    <string name="installed">%1$s kuruldu</string>
+    <string name="install_failed">%1$s kurulamadı: %2$s</string>
+    <string name="app_shizuku_info">Root\'suz yetki verir; güç modları ve hızlı ayarlar bunu kullanır</string>
+    <string name="app_sdmaid_info">Gereksiz dosya temizliği</string>
+    <string name="app_files_info">Dosya yöneticisi</string>
+    <string name="app_camera">Kamera</string>
+    <string name="app_camera_info">GrapheneOS Kamera: hızlı açılır, sade arayüz</string>
+    <string name="app_hypatia_info">Açık kaynak antivirüs: dosya ve uygulama tarar</string>
+    <string name="app_ir_info">Kızılötesi kumanda: TV, klima ve başka cihazlar</string>
+
+    <!-- Screen and privacy -->
+    <string name="screen_privacy">Ekran ve gizlilik</string>
+    <string name="swipe">Üç parmakla ekran görüntüsü</string>
+    <string name="swipe_info">Üç parmağını aynı anda aşağı kaydır</string>
+    <string name="swipe_error">Üç parmak: %1$s</string>
+    <string name="swipe_no_panel">dokunmatik panel bulunamadı</string>
+    <string name="swipe_unreadable">panel okunamıyor</string>
+    <string name="watcher_no_shizuku">Çalışmıyor: Shizuku başlatılmamış ya da izin verilmemiş</string>
+    <string name="watcher_starting">Bekçi başlatılıyor</string>
+    <string name="watcher_no_reply">Bekçi yanıt vermiyor</string>
+
+    <!-- App lock -->
+    <string name="app_lock">Uygulama kilidi</string>
+    <string name="lock">Kilit</string>
+    <string name="lock_apps">Uygulamaları kilitle</string>
+    <string name="lock_apps_info">Nereden açılırsa açılsın parmak izi ya da ekran kilidi sorar</string>
+    <string name="lock_notes_title">Bilmen gerekenler</string>
+    <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuku kapanırsa kilit çalışmaz. Shizuku\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama arama yaparken ya da mikrofonu arka planda kullanırken kilit sorulmaz; bazı uygulamalar yanıtlamadan önce yine de sorabilir.</string>
+    <string name="lock_settings">Kilit ayarları</string>
+    <string name="lock_turn_on">Uygulama kilidini aç</string>
+    <string name="lock_needs_credential">Önce Ayarlar\'dan ekran kilidi (PIN, desen ya da şifre) kurmalısın</string>
+    <string name="lock_not_verified">Doğrulanamadı, kilit açılmadı</string>
+    <string name="lock_disabled">Telefonda ekran kilidi yok. Uygulama kilidi kapatıldı.</string>
+    <string name="lock_error_start">Uygulama kilidi başlayamadı: %1$s</string>
+    <string name="lock_error">Uygulama kilidi: %1$s</string>
+    <string name="lock_error_unprotected">Kilit ekranı açılamadı, uygulama korumasız kaldı: %1$s</string>
+    <string name="lock_error_launch">Kilit ekranı açılamadı (%1$s)</string>
+    <string name="relock">Yeniden kilitle: %1$s</string>
+    <string name="relock_title">Ne zaman yeniden kilitlensin?</string>
+    <string name="relock_screen_off">Ekran kapanınca</string>
+    <string name="relock_1_minute">Çıktıktan 1 dakika sonra</string>
+    <string name="relock_5_minutes">Çıktıktan 5 dakika sonra</string>
+    <string name="app_locked">%1$s kilitli</string>
+    <string name="unlock">Kilidi aç</string>
+    <string name="go_home">Ana ekrana dön</string>
+
+    <!-- Battery protection -->
+    <string name="battery_protection">Pil koruması</string>
+    <string name="battery_unreadable">Okunamadı. Shizuku çalışıyor ve izinli olmalı.</string>
+    <string name="battery_sorted">Üstte korunanlar, sonra son tam şarjdan beri arkada en çok pil harcayanlar (Android\'in tahmini).</string>
+    <string name="battery_hint">Bir uygulamaya dokunup seviyesini seç.</string>
+    <string name="level_normal_info">Uygulamanın ilk ayarına döner.</string>
+    <string name="level_save">Koru</string>
+    <string name="level_save_info">Arka plan işleri, eşitleme ve internet seyrekleşir. Anlık (yüksek öncelikli) bildirimler gelir, öbürleri gecikebilir.</string>
+    <string name="level_strict">Aşırı koru</string>
+    <string name="level_strict_info">Bildirimler, eşitleme ve alarmlar DURUR ya da çok gecikir. Arkada kalan uygulama kapatılır; sen açana dek çalışmaz.</string>
+    <string name="restricted_by_android">Android ayarında kısıtlı</string>
+    <string name="normal_pending">Normal\'e dönüş tamamlanmadı</string>
+    <string name="level_pending">%1$s (telefon boşta kalınca yenilenir)</string>
+    <string name="background_usage">%1$s, arkada %2$.1f mAh</string>
+    <string name="strict_careful">Dikkat: %1$s</string>
+    <string name="strict_info">Aşırı korumada bu uygulamanın bildirimleri, eşitlemesi ve alarmları durur ya da çok gecikir. Pil muafiyeti varsa kaldırılır. İstediğin an Normal\'e döndürebilirsin.</string>
+    <string name="apply_anyway">Yine de uygula</string>
+    <string name="applying">%1$s ayarlanıyor…</string>
+    <string name="apply_failed">Uygulanamadı. Shizuku çalışıyor mu?</string>
+    <string name="normal_restored">İlk ayarına döndü. Bildirimlerin tam gelmesi için uygulamayı bir kez aç.</string>
+    <string name="apply_partial">Kısmen uygulandı. Widget, arka plan konumu ya da tam alarm izni olduğu için Android uygulamayı daha çok kısamıyor.</string>
+    <string name="applied">%1$s uygulandı.</string>
+    <string name="warn_auth">Bu bir doğrulama uygulaması olabilir: giriş onayı bildirimleri gelmez.</string>
+    <string name="warn_bank">Bu bir banka ya da ödeme uygulaması olabilir: harcama ve onay bildirimleri gelmez.</string>
+    <string name="warn_chat">Bu bir mesajlaşma uygulaması olabilir: mesaj ve arama bildirimleri gelmez.</string>
+    <string name="warn_alarm">Bu uygulama alarm kurabiliyor: alarmı ve hatırlatıcısı çalmaz.</string>
+    <string name="warn_listener">Bu uygulama bildirimleri okuyor (saat ya da bileklik olabilir): aktarım durur.</string>
+
+    <!-- Charging info -->
+    <string name="charge_info">Şarj bilgisi</string>
+    <string name="charge_alerts">Şarj uyarıları</string>
+    <string name="charge_toggle">Şarjdayken bildirimde göster</string>
+    <string name="charge_toggle_info" formatted="false">Akım, güç, ısı ve kalan süre. Yalnız fiş takılıyken çalışır. Fişten sonra pil %1 artınca başlar; hemen görmek için Vince\'i aç. Pil çok azken biraz dolmasını bekler. Bunun için Android\'in \"şarj oluyor\" kararı 15 dakika beklemez; başka uygulamaların şarj işleri de daha erken başlar.</string>
+    <string name="charge_target">Uyarı seviyesi: %%%1$d</string>
+    <string name="charge_heat">Isı uyarısı: %1$d °C</string>
+    <string name="charge_limit">Şarj sınırı</string>
+    <string name="charge_limit_missing">Bu telefonda şarj sınırı ayarı yok</string>
+    <string name="charge_permission">Bildirim izni verip anahtarı yeniden aç</string>
+    <string name="charging">Şarj oluyor</string>
+    <string name="measuring">Ölçülüyor…</string>
+    <string name="battery_level">Pil %%%1$d</string>
+    <string name="charge_target_reached">Seçtiğin %%%1$d seviyesine ulaştı. Fişi çekebilirsin.</string>
+    <string name="battery_hot">Pil ısındı: %1$.1f °C</string>
+    <string name="battery_hot_info">Fişi çek ya da telefonu serin bir yere koy.</string>
+    <string name="no_current">Akım çekmiyor</string>
+    <string name="measuring_current">Akım ölçülüyor</string>
+    <string name="battery_full">Pil %%%1$d, doldu</string>
+    <string name="battery_paused">Pil %%%1$d, şarj durdu</string>
+    <string name="battery_weak_charger">Pil %%%1$d, adaptör yetmiyor</string>
+    <string name="battery_hours_left">Pil %%%1$d, dolmasına yaklaşık %2$d sa %3$d dk</string>
+    <string name="battery_minutes_left">Pil %%%1$d, dolmasına yaklaşık %2$d dk</string>
+
+    <!-- SMS codes -->
+    <string name="otp_title">SMS kodunu kopyala</string>
+    <string name="otp_channel">SMS kodu</string>
+    <string name="otp_copying">Kopyalama</string>
+    <string name="otp_toggle">Gelen kodu kopyala</string>
+    <string name="otp_toggle_info">Tek kullanımlık kod geldiğinde panoya alınır, 1 dakika sonra silinir</string>
+    <string name="otp_try">Örnek mesajla dene</string>
+    <string name="otp_try_payment">Örnek ödeme mesajıyla dene</string>
+    <string name="otp_sample_sender">ÖRNEK</string>
+    <string name="otp_sample">Doğrulama kodunuz: 123456</string>
+    <string name="otp_sample_payment">1.250,00 TL ödeme için onay kodunuz: 123456</string>
+    <string name="otp_how_title">Nasıl davranır</string>
+    <string name="otp_how">Giriş ve doğrulama kodları kendiliğinden kopyalanır.\n\nPara işlemi, şifre değişikliği, yeni cihaz ya da kart tanıtma kodlarında önce gönderen, işlem ve tutar gösterilir; kopyalamak için dokunman gerekir. Dolandırıcılar en çok bu kodları ister.\n\nGönderen adı taklit edilebilir, tek başına güvence değildir.\n\nKod bildirimde ve kilit ekranında yazmaz, kaydedilmez, hiçbir yere gönderilmez.</string>
+    <string name="otp_off">Kapalı. SMS\'ler okunmuyor.</string>
+    <string name="otp_on_silent">Açık, ama bildirim izni yok: para işlemi kodlarını göremezsin.</string>
+    <string name="otp_status_no_shizuku">Shizuku çalışmıyor: kod panodan kendiliğinden silinmez.</string>
+    <string name="otp_status_restricted">Android, bazı uygulamaların kodlarını bu uygulamadan saklayabilir. Kapatıp yeniden aç.</string>
+    <string name="otp_permission">SMS iznini uygulama bilgisinden açman gerekiyor</string>
+    <string name="otp_needs_shizuku">Önce Shizuku\'yu başlat: kodun panodan silinmesi için gerekli</string>
+    <string name="otp_money">Para işlemi</string>
+    <string name="otp_password">Şifre değişikliği</string>
+    <string name="otp_enroll">Cihaz ya da kart tanıtma</string>
+    <string name="otp_login">Giriş</string>
+    <string name="otp_other">Doğrulama</string>
+    <string name="otp_with_amount">%1$s · mesajdaki tutar %2$s</string>
+    <string name="otp_arrived">Kod geldi: %1$s</string>
+    <string name="otp_personal">Bu mesaj bir cep numarasından geldi, kurumdan değil.</string>
+    <string name="otp_not_you">Bu işlemi sen başlatmadıysan kodu kullanma.</string>
+    <string name="otp_scam">Kodu senden isteyen kişi dolandırıcıdır.</string>
+    <string name="otp_copy">Kodu kopyala</string>
+    <string name="otp_copied">Kod kopyalandı: %1$s</string>
+    <string name="otp_clears">1 dakika sonra panodan silinir</string>
+    <string name="otp_clear_manually">kullanınca panodan sil</string>
+    <string name="otp_no_auto_clear">Shizuku çalışmadığı için kod kendiliğinden silinmeyecek.</string>
+    <string name="otp_clear">Panodan sil</string>
+    <string name="otp_public">SMS kodu geldi</string>
+    <string name="otp_unknown_sender">bilinmeyen</string>
+    <string name="otp_expired">Kod artık bellekte değil. Mesajı açıp kopyala.</string>
+
+    <!-- Hidden features -->
+    <string name="hidden_features">Gizli özellikler</string>
+    <string name="hidden_features_info">Telefonda zaten var olan, menülerde zor bulunan özellikler.</string>
+    <string name="hidden_features_no_shizuku">Anahtarlar için Shizuku çalışmalı. Düğmeler yine de açılır.</string>
+    <string name="which_app">Hangi uygulama?</string>
+    <string name="status_bar_settings">Durum çubuğu ayarları</string>
+    <string name="open_history">Geçmişi aç</string>
+    <string name="hf_group_screen">Ekran ve tuşlar</string>
+    <string name="hf_group_notifications">Bildirim ve profil</string>
+    <string name="hf_group_privacy">Gizlilik ve yedek</string>
+    <string name="hf_group_sound">Ses ve kayıt</string>
+    <string name="hf_one_handed">Tek el modu</string>
+    <string name="hf_one_handed_info">Alt kenardan aşağı kaydırınca ekranın üstü başparmağına iner</string>
+    <string name="hf_extra_dim">Ekstra loş</string>
+    <string name="hf_extra_dim_info">Ekranı en düşük parlaklığın da altına indirir</string>
+    <string name="hf_network_speed">Ağ trafiği göstergesi</string>
+    <string name="hf_network_speed_info">Durum çubuğunda anlık indirme ve yükleme hızı</string>
+    <string name="hf_live_display_info">Ekran rengi gündüz ve gece kendiliğinden değişir; renk ayarı da burada</string>
+    <string name="hf_buttons">Tuşlar</string>
+    <string name="hf_buttons_info">Ses tuşuyla şarkı atlama, güç tuşuyla arama kapatma gibi ek görevler</string>
+    <string name="hf_flash">Işıklı bildirim</string>
+    <string name="hf_flash_info">Arama, bildirim ve alarmda kamera ışığı yanıp söner</string>
+    <string name="hf_history">Bildirim geçmişi</string>
+    <string name="hf_history_info">Yanlışlıkla sildiğin bildirimleri 24 saat boyunca görebilirsin</string>
+    <string name="hf_profiles">Sistem profilleri</string>
+    <string name="hf_profiles_info">Ev, iş, gece gibi durumlara göre ses ve bağlantı ayarları birlikte değişir</string>
+    <string name="hf_charging">Şarj kontrolü</string>
+    <string name="hf_charging_info" formatted="false">Pili örneğin %80\'de durdurup ömrünü uzatır</string>
+    <string name="hf_private_space">Özel alan</string>
+    <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun</string>
+    <string name="hf_hidden_apps">Gizli ve korunan uygulamalar</string>
+    <string name="hf_hidden_apps_info">Uygulamayı menüden gizler ya da açılırken kilit sorar. Açılan sayfada aynı adlı satıra dokun</string>
+    <string name="hf_block_internet">Uygulamanın internetini kes</string>
+    <string name="hf_block_internet_info">Uygulamayı seç, açılan sayfada \"Ağ erişimine izin ver\"i kapat</string>
+    <string name="hf_backup">Seedvault yedekleme</string>
+    <string name="hf_backup_info">Uygulamaları ve verilerini şifreli olarak USB belleğe ya da buluta yedekler</string>
+    <string name="hf_equalizer">AudioFX ekolayzer</string>
+    <string name="hf_equalizer_info">Hoparlör, kulaklık ve Bluetooth için ayrı ses ayarı</string>
+    <string name="hf_radio">FM radyo</string>
+    <string name="hf_radio_info">İnternetsiz çalışır; anten olarak kablolu kulaklık ister</string>
+    <string name="hf_record">Ekran kaydı</string>
+    <string name="hf_record_info">Hızlı ayarlarda \"Ekran kaydı\" kutusu. Telefonun sesi için başlatırken \"Cihaz sesi\"ni seç</string>
+    <string name="hf_long_screenshot">Kayan ekran görüntüsü</string>
+    <string name="hf_long_screenshot_info">Güç + ses kısma ile görüntü al, çıkan önizlemede \"Alanı genişlet\"e dokun. Uygulama desteklemiyorsa düğme çıkmaz</string>
+
+    <!-- Calls -->
+    <string name="calls">Aramalar</string>
+    <string name="calls_info">İstenmeyen aramaları kendi kurallarınla sustur veya reddet.</string>
+    <string name="call_filter">Arama süzgeci</string>
+    <string name="filter_unsupported">Bu telefonda arama süzme desteklenmiyor.</string>
+    <string name="filter_on">Süzgeç çalışıyor.</string>
+    <string name="filter_off">Süzgeç kapalı. Çalışması için arama tarama uygulaması olarak Vince seçilmeli.</string>
+    <string name="filter_scope">Aramalar yalnız aşağıdaki kurallarla süzülür; PhoneBlock listesi yalnız uyarı gösterir.</string>
+    <string name="filter_change">Kapat veya değiştir</string>
+    <string name="filter_turn_on">Süzgeci aç</string>
+    <string name="rules">Kurallar</string>
+    <string name="rules_info">Susturulan arama çalmaz, cevapsız arama olarak görünür. Reddedilen arama hemen kapanır ve bildirim çıkarmaz.\nRehberindekiler ve acil çağrılar engellenmez. 3 dakika içinde yeniden arayan, engel listende değilse geçer. 112\'yi aradıktan sonra 48 saat hiçbir arama engellenmez.</string>
+    <string name="rule_blocklist">Engel listem</string>
+    <string name="rule_blocklist_info">Aşağıdaki listeye eklediğin numaralar ve ön ekler.</string>
+    <string name="rule_hidden">Gizli numaralar</string>
+    <string name="rule_hidden_info">Numarası gizlenen veya şebekenin iletmediği aramalar.</string>
+    <string name="rule_business">0850 ve 444 hatları</string>
+    <string name="rule_business_info">Tanıtım aramalarında sık görülür; banka, kargo ve hastaneler de bu hatlardan arar.</string>
+    <string name="rule_foreign">Yurt dışı numaralar</string>
+    <string name="rule_foreign_info">Ülke kodu Türkiye\'nin veya SIM kartının ülkesinin kodu olmayanlar.</string>
+    <string name="rule_unknown">Rehberde olmayanlar</string>
+    <string name="rule_unknown_info">Rehberinde bulunmayan bütün numaralar. Kurye ve hastane aramaları da buna takılır.</string>
+    <string name="rule_spoofed">Doğrulanamayan numaralar</string>
+    <string name="rule_spoofed_info">Şebekenin sahte diye işaretledikleri (STIR). Operatör desteklemiyorsa etkisizdir.</string>
+    <string name="reason_emergency">Acil çağrı</string>
+    <string name="reason_allowed">İzin verdiğin numara</string>
+    <string name="reason_contact">Rehberde kayıtlı</string>
+    <string name="reason_repeat">3 dakika içinde yeniden aradı</string>
+    <string name="reason_no_match">Kurala takılmadı</string>
+    <string name="silence">Sustur</string>
+    <string name="reject">Reddet</string>
+    <string name="block">Engelle</string>
+    <string name="blocked">Engellendi</string>
+    <string name="blocklist">Engel listesi</string>
+    <string name="blocklist_info">Tam numara yaz veya ön ek için sonuna * koy: 0850*</string>
+    <string name="blocklist_hint">Numara veya ön ek</string>
+    <string name="pattern_invalid">Geçersiz veya fazla geniş. Örnek: 05321234567 ya da 0850*</string>
+    <string name="list_empty">Liste boş.</string>
+    <string name="allowed_numbers">İzin verilen numaralar</string>
+    <string name="recent_calls">Son aramalar</string>
+    <string name="recent_calls_info">Süzgeçten geçen son 100 arama. Yalnız bu telefonda durur.</string>
+    <string name="no_calls">Henüz arama yok.</string>
+    <string name="call_allowed">Geçti</string>
+    <string name="call_silenced">Susturuldu</string>
+    <string name="call_rejected">Reddedildi</string>
+    <string name="hidden_number">Gizli numara</string>
+    <string name="clear_log">Kayıtları sil</string>
+
+    <!-- PhoneBlock -->
+    <string name="phoneblock">PhoneBlock listesi</string>
+    <string name="phoneblock_info">İsteğe bağlı. phoneblock.net\'e bildirilen numaraları işaretler, kendi ücretsiz API anahtarını ister. Liste çoğunlukla Almanya verisidir; Türkiye numaralarını ne kadar kapsadığı bilinmiyor. Günde bir kez, kotasız ağda indirilir. Arayan numaralar gönderilmez.</string>
+    <string name="phoneblock_hint">API anahtarı</string>
+    <string name="phoneblock_invalid">Bu bir API anahtarına benzemiyor</string>
+    <string name="phoneblock_remove">Anahtarı ve listeyi sil</string>
+    <string name="phoneblock_off">Kapalı. Kayıtlı anahtar yok.</string>
+    <string name="phoneblock_waiting">Anahtar kayıtlı. Liste henüz indirilmedi.</string>
+    <string name="phoneblock_failed">Son güncelleme başarısız. Anahtarı denetle.</string>
+    <plurals name="phoneblock_size">
+        <item quantity="one">Anahtar kayıtlı. Listede %1$d numara var.</item>
+        <item quantity="other">Anahtar kayıtlı. Listede %1$d numara var.</item>
+    </plurals>
+
+    <!-- Number check, shown on the incoming call screen (40 characters at most) -->
+    <string name="check_rule">Kuralın: %1$s</string>
+    <plurals name="check_complaints">
+        <item quantity="one">Dolandırıcı olabilir · %1$d şikayet</item>
+        <item quantity="other">Dolandırıcı olabilir · %1$d şikayet</item>
+    </plurals>
+    <plurals name="check_reports">
+        <item quantity="one">%1$s · %2$d bildirim</item>
+        <item quantity="other">%1$s · %2$d bildirim</item>
+    </plurals>
+    <string name="category_ping">Çaldırıp kapatma olabilir</string>
+    <string name="category_survey">Anket olabilir</string>
+    <string name="category_advertising">Reklam olabilir</string>
+    <string name="category_gambling">Kumar reklamı olabilir</string>
+    <string name="category_scam">Dolandırıcı olabilir</string>
+    <string name="category_unwanted">İstenmeyen arama olabilir</string>
+
+    <!-- Number lookup -->
+    <string name="lookup_title">Numara sorgusu</string>
+    <string name="lookup_invalid">Bu geçerli bir telefon numarası değil.</string>
+    <string name="lookup_number">Numara</string>
+    <string name="lookup_nothing_known">Bu numara hakkında telefonda bilgi yok. Bu, güvenli olduğu anlamına gelmez.</string>
+    <string name="lookup_complaints_title">Kullanıcı şikayetleri</string>
+    <string name="lookup_run">Şikayetvar\'da ara</string>
+    <string name="lookup_privacy">Numara sikayetvar.com\'a gönderilir.</string>
+    <string name="lookup_unsupported">Orada yalnız Türkiye\'deki sabit, cep, 0850 ve 444 numaraları aranabilir.</string>
+    <string name="lookup_running">Aranıyor…</string>
+    <string name="lookup_suspect">Dolandırıcı olabilir ya da istenmeyen arama.</string>
+    <plurals name="lookup_count">
+        <item quantity="one">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
+        <item quantity="other">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
+    </plurals>
+    <plurals name="lookup_mentions">
+        <item quantity="one">%2$s hakkındaki %1$d şikayette geçiyor.</item>
+        <item quantity="other">%2$s hakkındaki %1$d şikayette geçiyor.</item>
+    </plurals>
+    <string name="lookup_brand">Şikayetvar bu numarayı %1$s altında listeliyor. Arayan numara taklit edilebilir.</string>
+    <string name="lookup_none">Şikayet bulunamadı. Bu, numaranın güvenli olduğu anlamına gelmez.</string>
+    <string name="lookup_failed">Sayfa okunamadı. Tarayıcıda açabilirsin.</string>
+    <string name="lookup_newest">En yenisi: %1$s</string>
+    <string name="lookup_source">Kaynak sayfayı aç</string>
+    <string name="lookup_actions">İşlemler</string>
+    <string name="lookup_browser">Tarayıcıda aç</string>
+    <string name="lookup_browser_info">Numarayı DuckDuckGo ile internette arar.</string>
+    <string name="lookup_blocked">Engel listene eklendi</string>
+    <string name="lookup_blocked_filter_off">Engel listene eklendi, ama arama süzgeci ya da liste kuralı kapalı</string>
+    <string name="lookup_cannot_block">Bu numara engellenemez</string>
+
+    <!-- Maintenance -->
+    <string name="maintenance">Bakım</string>
+    <string name="compile">Uygulamaları hızlandır</string>
+    <string name="compile_info">Uygulamaları kullanımına göre yeniden derler, açılışlar hızlanır. Birkaç dakika sürer.</string>
+    <string name="compile_running">Derleniyor. Uygulamadan çıkabilirsin.</string>
+    <string name="compile_done">Tamamlandı.</string>
+    <string name="compile_failed">Tamamlanamadı. Shizuku çalışıyorsa yeniden dene.</string>
+    <string name="compile_confirm">Uygulamalar hızlandırılsın mı?</string>
+    <string name="compile_confirm_info">Telefon birkaç dakika ısınabilir ve yavaşlayabilir. Şarjdayken yapman daha iyi olur.</string>
+</resources>

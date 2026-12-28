@@ -1,0 +1,11 @@
+--- a/com/android/dialer/app/settings/DialerSettingsActivity$PrefsFragment.smali
++++ b/com/android/dialer/app/settings/DialerSettingsActivity$PrefsFragment.smali
+@@ -325,6 +325,8 @@
+ 
+     invoke-virtual {p0, p1}, Landroidx/preference/PreferenceFragmentCompat;->setPreferenceScreen(Landroidx/preference/PreferenceScreen;)V
+ 
++    invoke-static {p0}, Lvince/dialer/SettingsRows;->add(Landroidx/preference/PreferenceFragmentCompat;)V
++
+     .line 126
+     invoke-virtual {p0}, Lcom/android/dialer/app/settings/DialerSettingsActivity$PrefsFragment;->showDisplayOptions()Z
+ 

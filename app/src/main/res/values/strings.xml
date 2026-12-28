@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="app_name" translatable="false">Vince</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="start">Start</string>
+    <string name="open">Open</string>
+    <string name="show">Show</string>
+    <string name="choose">Choose</string>
+    <string name="save">Save</string>
+    <string name="remove">Remove</string>
+    <string name="apply">Apply</string>
+    <string name="allow">Allow</string>
+    <string name="details">Details</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="running">Running</string>
+    <string name="status">Status</string>
+    <string name="apps">Apps</string>
+    <string name="battery">Battery</string>
+    <string name="reading">Reading…</string>
+    <string name="change_failed">Could not change it</string>
+    <string name="change_failed_named">Could not change %1$s</string>
+    <string name="open_failed">Could not open %1$s</string>
+    <string name="page_failed">Could not open the page</string>
+    <string name="settings_failed">Could not open settings</string>
+    <string name="no_browser">No browser installed</string>
+    <string name="shizuku_not_running">Shizuku is not running</string>
+    <string name="shizuku_required">Shizuku is required</string>
+    <string name="shizuku_no_access">Shizuku is not running or Vince has no permission</string>
+    <string name="start_shizuku_first">Start Shizuku first</string>
+    <string name="no_access">No access</string>
+
+    <!-- Access -->
+    <string name="access">Access</string>
+    <string name="access_root">Working through root</string>
+    <string name="access_shizuku">Working through Shizuku</string>
+    <string name="access_denied">Shizuku is running, but this app has no permission</string>
+    <string name="access_not_started">Shizuku is installed but not started</string>
+    <string name="access_not_installed">Install Shizuku to use power modes</string>
+    <string name="open_shizuku">Open Shizuku</string>
+    <string name="install_shizuku">Install Shizuku</string>
+
+    <!-- Power mode -->
+    <string name="power_mode">Power mode</string>
+    <string name="power_saver">Saver</string>
+    <string name="power_balanced">Balanced</string>
+    <string name="power_performance">Performance</string>
+    <string name="power_custom">Custom limit</string>
+    <string name="power_failed">Could not switch to %1$s. If the ROM was updated, install the power mode file again.</string>
+    <string name="cpu_reading">CPU %1$d MHz (limits %2$d - %3$d)</string>
+    <string name="battery_reading">Battery %1$d%%, %2$.1f °C</string>
+
+    <!-- Quick settings -->
+    <string name="quick_settings">Quick settings</string>
+    <string name="qs_usb">USB debugging</string>
+    <string name="qs_usb_info">adb from a computer. Turn off before using a banking app</string>
+    <string name="qs_wireless">Wireless debugging</string>
+    <string name="qs_wireless_info">adb over the same Wi-Fi. Android asks for approval</string>
+    <string name="qs_developer">Developer options</string>
+    <string name="qs_developer_info">Shown in the Settings menu</string>
+    <string name="qs_awake">Stay awake while charging</string>
+    <string name="qs_awake_info">The screen stays on while plugged in</string>
+    <string name="qs_animations">Fast animations</string>
+    <string name="qs_animations_info">Transitions take half the time</string>
+    <string name="qs_dns">Ad-blocking DNS</string>
+    <string name="qs_dns_info">Address lookups go to AdGuard</string>
+    <string name="qs_rotate">Auto-rotate</string>
+    <string name="qs_rotate_info">The screen turns with the phone</string>
+    <string name="install_sources">Apps that can install APKs</string>
+    <string name="sources_title">Can install APKs</string>
+    <string name="sources_none">No app asks to install APKs</string>
+    <string name="sources_unreadable">Could not read the permissions</string>
+
+    <!-- Bundled apps -->
+    <string name="version">Version %1$s</string>
+    <string name="install">Install</string>
+    <string name="installed">%1$s installed</string>
+    <string name="install_failed">Could not install %1$s: %2$s</string>
+    <string name="app_shizuku" translatable="false">Shizuku</string>
+    <string name="app_shizuku_info">Gives access without root; power modes and quick settings use it</string>
+    <string name="app_sdmaid" translatable="false">SD Maid SE</string>
+    <string name="app_sdmaid_info">Cleans up unneeded files</string>
+    <string name="app_files" translatable="false">Material Files</string>
+    <string name="app_files_info">File manager</string>
+    <string name="app_camera">Camera</string>
+    <string name="app_camera_info">GrapheneOS Camera: opens fast, simple interface</string>
+    <string name="app_hypatia" translatable="false">Hypatia</string>
+    <string name="app_hypatia_info">Open source antivirus: scans files and apps</string>
+    <string name="app_ir" translatable="false">IR Blaster</string>
+    <string name="app_ir_info">Infrared remote for TVs, air conditioners and other devices</string>
+
+    <!-- Screen and privacy -->
+    <string name="screen_privacy">Screen and privacy</string>
+    <string name="swipe">Three-finger screenshot</string>
+    <string name="swipe_info">Swipe down with three fingers at once</string>
+    <string name="swipe_error">Three-finger swipe: %1$s</string>
+    <string name="swipe_no_panel">touch panel not found</string>
+    <string name="swipe_unreadable">cannot read the touch panel</string>
+    <string name="watcher_no_shizuku">Not working: Shizuku is not started or has not given permission</string>
+    <string name="watcher_starting">Starting the background process</string>
+    <string name="watcher_no_reply">The background process does not respond</string>
+
+    <!-- App lock -->
+    <string name="app_lock">App lock</string>
+    <string name="lock">Lock</string>
+    <string name="lock_apps">Lock apps</string>
+    <string name="lock_apps_info">Asks for a fingerprint or the screen lock however the app is opened</string>
+    <string name="lock_notes_title">Good to know</string>
+    <string name="lock_notes">This is a privacy screen, not encryption. The app\'s data stays as it is.\n\nNotification content remains visible. The app may show for a moment before the lock appears. The thumbnail in recent apps is not hidden either.\n\nThe lock does not work while Shizuku is stopped. Anyone who can stop Shizuku or Vince can get past it.\n\nThe phone app cannot be locked. A locked app is not covered during a call or while it uses the microphone in the background; some apps may still ask before you can answer.</string>
+    <string name="lock_settings">Lock settings</string>
+    <string name="lock_turn_on">Turn on app lock</string>
+    <string name="lock_needs_credential">Set a screen lock (PIN, pattern or password) in Settings first</string>
+    <string name="lock_not_verified">Not verified, the lock stays off</string>
+    <string name="lock_disabled">This phone has no screen lock. App lock was turned off.</string>
+    <string name="lock_error_start">App lock could not start: %1$s</string>
+    <string name="lock_error">App lock: %1$s</string>
+    <string name="lock_error_unprotected">The lock screen did not open, so this app was left unprotected: %1$s</string>
+    <string name="lock_error_launch">The lock screen could not open (%1$s)</string>
+    <string name="relock">Lock again: %1$s</string>
+    <string name="relock_title">When should apps lock again?</string>
+    <string name="relock_screen_off">When the screen turns off</string>
+    <string name="relock_1_minute">1 minute after leaving</string>
+    <string name="relock_5_minutes">5 minutes after leaving</string>
+    <string name="app_locked">%1$s is locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="go_home">Go to home screen</string>
+
+    <!-- Battery protection -->
+    <string name="battery_protection">Battery protection</string>
+    <string name="battery_unreadable">Could not read the phone. Shizuku must be running and allowed.</string>
+    <string name="battery_sorted">Protected apps first, then the highest background use since the last full charge (Android\'s estimate).</string>
+    <string name="battery_hint">Tap an app to choose its level.</string>
+    <string name="level_normal" translatable="false">Normal</string>
+    <string name="level_normal_info">Returns the app to its original setting.</string>
+    <string name="level_save">Save</string>
+    <string name="level_save_info">Background work, sync and internet run less often. High-priority notifications arrive; others may be late.</string>
+    <string name="level_strict">Strict</string>
+    <string name="level_strict_info">Notifications, sync and alarms STOP or are very late. The app is closed in the background and stays closed until you open it.</string>
+    <string name="restricted_by_android">Restricted in Android settings</string>
+    <string name="normal_pending">Return to normal is not finished</string>
+    <string name="level_pending">%1$s (refreshed when the phone is idle)</string>
+    <string name="background_usage">%1$s, %2$.1f mAh in background</string>
+    <string name="strict_careful">Careful: %1$s</string>
+    <string name="strict_info">Strict stops or delays this app\'s notifications, sync and alarms. Its battery exemption is removed if it has one. You can return to Normal at any time.</string>
+    <string name="apply_anyway">Apply anyway</string>
+    <string name="applying">Setting %1$s…</string>
+    <string name="apply_failed">Not applied. Is Shizuku running?</string>
+    <string name="normal_restored">Back to its original setting. Open the app once so all notifications arrive.</string>
+    <string name="apply_partial">Partly applied. Android does not restrict it further because of a widget, background location or exact alarms.</string>
+    <string name="applied">%1$s applied.</string>
+    <string name="warn_auth">This may be an authenticator: sign-in approval notifications will not arrive.</string>
+    <string name="warn_bank">This may be a banking or payment app: spending and approval notifications will not arrive.</string>
+    <string name="warn_chat">This may be a messaging app: message and call notifications will not arrive.</string>
+    <string name="warn_alarm">This app can set alarms: its alarms and reminders will not go off.</string>
+    <string name="warn_listener">This app reads notifications (it may serve a watch or band): forwarding stops.</string>
+
+    <!-- Charging info -->
+    <string name="charge_info">Charging info</string>
+    <string name="charge_alerts">Charging alerts</string>
+    <string name="charge_toggle">Show in a notification while charging</string>
+    <string name="charge_toggle_info" formatted="false">Current, power, temperature and time left. Runs only while plugged in. Starts when the battery gains 1% after you plug in; open Vince to see it at once. A very low battery has to fill a little first. For this, Android no longer waits 15 minutes before it reports \"charging\", so charging jobs of other apps start earlier too.</string>
+    <string name="charge_target">Alert level: %1$d%%</string>
+    <string name="charge_heat">Heat alert: %1$d °C</string>
+    <string name="charge_limit">Charge limit</string>
+    <string name="charge_limit_missing">This phone has no charge limit setting</string>
+    <string name="charge_permission">Allow notifications, then turn the switch on again</string>
+    <string name="charging">Charging</string>
+    <string name="measuring">Measuring…</string>
+    <string name="battery_level">Battery %1$d%%</string>
+    <string name="charge_target_reached">Reached your %1$d%% level. You can unplug the charger.</string>
+    <string name="battery_hot">Battery is hot: %1$.1f °C</string>
+    <string name="battery_hot_info">Unplug the charger or move the phone somewhere cool.</string>
+    <string name="no_current">Not drawing current</string>
+    <string name="measuring_current">Measuring current</string>
+    <string name="current_only" translatable="false">%1$d mA</string>
+    <string name="current_power" translatable="false">%1$d mA, %2$.1f W</string>
+    <string name="degrees" translatable="false">%1$.1f °C</string>
+    <string name="battery_full">Battery %1$d%%, full</string>
+    <string name="battery_paused">Battery %1$d%%, charging stopped</string>
+    <string name="battery_weak_charger">Battery %1$d%%, charger too weak</string>
+    <string name="battery_hours_left">Battery %1$d%%, full in about %2$d h %3$d min</string>
+    <string name="battery_minutes_left">Battery %1$d%%, full in about %2$d min</string>
+
+    <!-- SMS codes -->
+    <string name="otp_title">Copy SMS code</string>
+    <string name="otp_channel">SMS code</string>
+    <string name="otp_copying">Copying</string>
+    <string name="otp_toggle">Copy incoming codes</string>
+    <string name="otp_toggle_info">Puts a one-time code on the clipboard and clears it after 1 minute</string>
+    <string name="otp_try">Try with a sample message</string>
+    <string name="otp_try_payment">Try with a sample payment message</string>
+    <string name="otp_sample_sender">SAMPLE</string>
+    <string name="otp_sample">Your verification code: 123456</string>
+    <string name="otp_sample_payment">Your confirmation code for the 1,250.00 TL payment: 123456</string>
+    <string name="otp_how_title">How it works</string>
+    <string name="otp_how">Sign-in and verification codes are copied automatically.\n\nFor payments, password changes and new devices or cards, the sender, purpose and amount are shown first and you tap to copy. Fraudsters ask for these codes most.\n\nSender names can be faked and prove nothing on their own.\n\nThe code is not shown in the notification or on the lock screen, not saved and not sent anywhere.</string>
+    <string name="otp_off">Off. SMS messages are not read.</string>
+    <string name="otp_on_silent">On, but notifications are not allowed: you will not see payment codes.</string>
+    <string name="otp_status_no_shizuku">Shizuku is not running: the code is not cleared from the clipboard automatically.</string>
+    <string name="otp_status_restricted">Android may hide codes of some apps from this app. Turn it off and on again.</string>
+    <string name="otp_permission">Allow SMS in the app info screen</string>
+    <string name="otp_needs_shizuku">Start Shizuku first: it clears the code from the clipboard</string>
+    <string name="otp_money">Payment</string>
+    <string name="otp_password">Password change</string>
+    <string name="otp_enroll">New device or card</string>
+    <string name="otp_login">Sign-in</string>
+    <string name="otp_other">Verification</string>
+    <string name="otp_with_amount">%1$s · amount in message %2$s</string>
+    <string name="otp_arrived">Code received: %1$s</string>
+    <string name="otp_personal">This message came from a mobile number, not a company.</string>
+    <string name="otp_not_you">If you did not start this, do not use the code.</string>
+    <string name="otp_scam">Anyone who asks you for the code is a fraudster.</string>
+    <string name="otp_copy">Copy code</string>
+    <string name="otp_copied">Code copied: %1$s</string>
+    <string name="otp_clears">cleared from the clipboard after 1 minute</string>
+    <string name="otp_clear_manually">clear the clipboard after use</string>
+    <string name="otp_no_auto_clear">Shizuku is not running, so the code will not be cleared automatically.</string>
+    <string name="otp_clear">Clear clipboard</string>
+    <string name="otp_public">SMS code received</string>
+    <string name="otp_unknown_sender">unknown</string>
+    <string name="otp_expired">The code is no longer in memory. Open the message to copy it.</string>
+
+    <!-- Hidden features -->
+    <string name="hidden_features">Hidden features</string>
+    <string name="hidden_features_info">Features already on this phone that are hard to find in the menus.</string>
+    <string name="hidden_features_no_shizuku">The switches need Shizuku. The buttons still work.</string>
+    <string name="which_app">Which app?</string>
+    <string name="status_bar_settings">Status bar settings</string>
+    <string name="open_history">Open history</string>
+    <string name="hf_group_screen">Screen and buttons</string>
+    <string name="hf_group_notifications">Notifications and profiles</string>
+    <string name="hf_group_privacy">Privacy and backup</string>
+    <string name="hf_group_sound">Sound and recording</string>
+    <string name="hf_one_handed">One-handed mode</string>
+    <string name="hf_one_handed_info">Swipe down at the bottom edge to bring the top of the screen to your thumb</string>
+    <string name="hf_extra_dim">Extra dim</string>
+    <string name="hf_extra_dim_info">Makes the screen darker than the lowest brightness</string>
+    <string name="hf_network_speed">Network traffic monitor</string>
+    <string name="hf_network_speed_info">Current download and upload speed in the status bar</string>
+    <string name="hf_live_display" translatable="false">LiveDisplay</string>
+    <string name="hf_live_display_info">Screen color changes between day and night; color settings are here too</string>
+    <string name="hf_buttons">Buttons</string>
+    <string name="hf_buttons_info">Extra actions such as skipping tracks with the volume keys or ending calls with the power key</string>
+    <string name="hf_flash">Flash notifications</string>
+    <string name="hf_flash_info">The camera light blinks for calls, notifications and alarms</string>
+    <string name="hf_history">Notification history</string>
+    <string name="hf_history_info">See notifications you dismissed in the last 24 hours</string>
+    <string name="hf_profiles">System profiles</string>
+    <string name="hf_profiles_info">Change sound and connection settings together for home, work or night</string>
+    <string name="hf_charging">Charging control</string>
+    <string name="hf_charging_info" formatted="false">Stops charging at a level such as 80% to extend battery life</string>
+    <string name="hf_private_space">Private space</string>
+    <string name="hf_private_space_info">A second, separately locked app area that can be hidden. Tap Private space on the page that opens</string>
+    <string name="hf_hidden_apps">Hidden and protected apps</string>
+    <string name="hf_hidden_apps_info">Hides an app from the menu or asks for the lock when it opens. Tap the row with the same name on the page that opens</string>
+    <string name="hf_block_internet">Block an app\'s internet</string>
+    <string name="hf_block_internet_info">Choose the app, then turn off \"Allow network access\" on the page that opens</string>
+    <string name="hf_backup">Seedvault backup</string>
+    <string name="hf_backup_info">Encrypted backup of apps and data to a USB drive or the cloud</string>
+    <string name="hf_equalizer">AudioFX equalizer</string>
+    <string name="hf_equalizer_info">Separate sound settings for speaker, headphones and Bluetooth</string>
+    <string name="hf_radio">FM radio</string>
+    <string name="hf_radio_info">Works without internet; needs wired headphones as the antenna</string>
+    <string name="hf_record">Screen recording</string>
+    <string name="hf_record_info">The \"Screen record\" tile in quick settings. For the phone\'s sound, choose \"Device audio\" when starting</string>
+    <string name="hf_long_screenshot">Scrolling screenshot</string>
+    <string name="hf_long_screenshot_info">Take a screenshot with power + volume down, then tap \"Capture more\" in the preview. The button is missing if the app does not support it</string>
+
+    <!-- Calls -->
+    <string name="calls">Calls</string>
+    <string name="calls_info">Silence or reject unwanted calls with your own rules.</string>
+    <string name="call_filter">Call filter</string>
+    <string name="filter_unsupported">This phone does not support call filtering.</string>
+    <string name="filter_on">The filter is on.</string>
+    <string name="filter_off">The filter is off. To use it, choose Vince as the call screening app.</string>
+    <string name="filter_scope">Calls are silenced or rejected only by the rules below; the PhoneBlock list only adds a warning.</string>
+    <string name="filter_change">Turn off or change</string>
+    <string name="filter_turn_on">Turn on the filter</string>
+    <string name="rules">Rules</string>
+    <string name="rules_info">A silenced call does not ring and shows as missed. A rejected call ends at once without a notification.\nContacts and emergency calls are never blocked. A caller who tries again within 3 minutes gets through unless they are on your blocklist. After you call 112, no call is blocked for 48 hours.</string>
+    <string name="rule_blocklist">My blocklist</string>
+    <string name="rule_blocklist_info">Numbers and prefixes you add to the list below.</string>
+    <string name="rule_hidden">Hidden numbers</string>
+    <string name="rule_hidden_info">Calls with a withheld number or none from the network.</string>
+    <string name="rule_business">0850 and 444 lines</string>
+    <string name="rule_business_info">Common for sales calls; banks, couriers and hospitals use them too.</string>
+    <string name="rule_foreign">Foreign numbers</string>
+    <string name="rule_foreign_info">Country code is neither Turkey\'s nor that of your SIM.</string>
+    <string name="rule_unknown">Not in contacts</string>
+    <string name="rule_unknown_info">Every number that is not in your contacts, including couriers and hospitals.</string>
+    <string name="rule_spoofed">Unverified numbers</string>
+    <string name="rule_spoofed_info">Numbers the network marks as faked (STIR). No effect if your carrier does not support it.</string>
+    <string name="reason_emergency">Emergency call</string>
+    <string name="reason_allowed">Number you allowed</string>
+    <string name="reason_contact">In contacts</string>
+    <string name="reason_repeat">Called again within 3 minutes</string>
+    <string name="reason_no_match">No rule matched</string>
+    <string name="silence">Silence</string>
+    <string name="reject">Reject</string>
+    <string name="block">Block</string>
+    <string name="blocked">Blocked</string>
+    <string name="blocklist">Blocklist</string>
+    <string name="blocklist_info">Enter a full number, or end a prefix with *: 0850*</string>
+    <string name="blocklist_hint">Number or prefix</string>
+    <string name="pattern_invalid">Invalid or too broad. Example: 05321234567 or 0850*</string>
+    <string name="list_empty">The list is empty.</string>
+    <string name="allowed_numbers">Allowed numbers</string>
+    <string name="recent_calls">Recent calls</string>
+    <string name="recent_calls_info">The last 100 filtered calls. Kept only on this phone.</string>
+    <string name="no_calls">No calls yet.</string>
+    <string name="call_allowed">Allowed</string>
+    <string name="call_silenced">Silenced</string>
+    <string name="call_rejected">Rejected</string>
+    <string name="hidden_number">Hidden number</string>
+    <string name="clear_log">Clear log</string>
+
+    <!-- PhoneBlock -->
+    <string name="phoneblock">PhoneBlock list</string>
+    <string name="phoneblock_info">Optional. Marks numbers reported on phoneblock.net and needs your own free API key. The list is mostly German; its coverage of Turkish numbers is unknown. It is downloaded once a day on unmetered networks. Callers\' numbers are not sent.</string>
+    <string name="phoneblock_hint">API key</string>
+    <string name="phoneblock_invalid">This does not look like an API key</string>
+    <string name="phoneblock_remove">Remove key and list</string>
+    <string name="phoneblock_off">Off. No key saved.</string>
+    <string name="phoneblock_waiting">Key saved. The list has not been downloaded yet.</string>
+    <string name="phoneblock_failed">The last update failed. Check the key.</string>
+    <plurals name="phoneblock_size">
+        <item quantity="one">Key saved. %1$d number in the list.</item>
+        <item quantity="other">Key saved. %1$d numbers in the list.</item>
+    </plurals>
+
+    <!-- Number check, shown on the incoming call screen (40 characters at most) -->
+    <string name="check_rule">Your rule: %1$s</string>
+    <plurals name="check_complaints">
+        <item quantity="one">May be unwanted · %1$d complaint</item>
+        <item quantity="other">May be unwanted · %1$d complaints</item>
+    </plurals>
+    <plurals name="check_reports">
+        <item quantity="one">%1$s · %2$d report</item>
+        <item quantity="other">%1$s · %2$d reports</item>
+    </plurals>
+    <string name="category_ping">Possible ping call</string>
+    <string name="category_survey">Possible survey</string>
+    <string name="category_advertising">Possible advertising</string>
+    <string name="category_gambling">Possible gambling ad</string>
+    <string name="category_scam">Possible scam</string>
+    <string name="category_unwanted">Possibly unwanted</string>
+
+    <!-- Number lookup -->
+    <string name="lookup_title">Number lookup</string>
+    <string name="lookup_invalid">This is not a valid phone number.</string>
+    <string name="lookup_number">Number</string>
+    <string name="lookup_nothing_known">Nothing on this phone about this number. This does not mean it is safe.</string>
+    <string name="lookup_complaints_title">User complaints</string>
+    <string name="lookup_run">Look up on Şikayetvar</string>
+    <string name="lookup_privacy">The number is sent to sikayetvar.com.</string>
+    <string name="lookup_unsupported">Only Turkish landline, mobile, 0850 and 444 numbers can be looked up there.</string>
+    <string name="lookup_running">Looking up…</string>
+    <string name="lookup_suspect">Possible scam or unwanted call.</string>
+    <plurals name="lookup_count">
+        <item quantity="one">%1$d user complaint on Şikayetvar (unverified).</item>
+        <item quantity="other">%1$d user complaints on Şikayetvar (unverified).</item>
+    </plurals>
+    <plurals name="lookup_mentions">
+        <item quantity="one">Mentioned in %1$d complaint about %2$s.</item>
+        <item quantity="other">Mentioned in %1$d complaints about %2$s.</item>
+    </plurals>
+    <string name="lookup_brand">Şikayetvar lists this number under %1$s. Caller ID can be faked.</string>
+    <string name="lookup_none">No complaints found. This does not mean the number is safe.</string>
+    <string name="lookup_failed">Could not read the page. Open it in the browser instead.</string>
+    <string name="lookup_newest">Newest: %1$s</string>
+    <string name="quoted" translatable="false">“%1$s”</string>
+    <string name="lookup_source">Open the source page</string>
+    <string name="lookup_actions">Actions</string>
+    <string name="lookup_browser">Open in browser</string>
+    <string name="lookup_browser_info">Searches the web for the number with DuckDuckGo.</string>
+    <string name="lookup_blocked">Added to your blocklist</string>
+    <string name="lookup_blocked_filter_off">Added to your blocklist, but the call filter or its blocklist rule is off</string>
+    <string name="lookup_cannot_block">This number cannot be blocked</string>
+
+    <!-- Maintenance -->
+    <string name="maintenance">Maintenance</string>
+    <string name="compile">Speed up apps</string>
+    <string name="compile_info">Recompiles apps based on how you use them so they open faster. Takes a few minutes.</string>
+    <string name="compile_running">Compiling. You can leave the app.</string>
+    <string name="compile_done">Done.</string>
+    <string name="compile_failed">Not finished. If Shizuku is running, try again.</string>
+    <string name="compile_confirm">Speed up apps?</string>
+    <string name="compile_confirm_info">The phone may get warm and slow for a few minutes. It is better to do this while charging.</string>
+</resources>

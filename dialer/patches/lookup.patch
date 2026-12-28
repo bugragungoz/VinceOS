@@ -1,0 +1,22 @@
+--- a/com/android/dialer/app/calllog/CallLogListItemViewHolder.smali
++++ b/com/android/dialer/app/calllog/CallLogListItemViewHolder.smali
+@@ -2850,6 +2850,8 @@
+     .line 715
+     invoke-virtual {p0}, Lcom/android/dialer/app/calllog/CallLogListItemViewHolder;->bindActionButtons()V
+ 
++    invoke-static {p0}, Lvince/dialer/Lookup;->bindCallLogAction(Lcom/android/dialer/app/calllog/CallLogListItemViewHolder;)V
++
+     const/4 v0, 0x1
+ 
+     .line 716
+--- a/com/android/incallui/StatusBarNotifier.smali
++++ b/com/android/incallui/StatusBarNotifier.smali
+@@ -1336,6 +1336,8 @@
+     :goto_143
+     invoke-virtual {v0, v6, v10, v11}, Lcom/android/incallui/StatusBarNotifier;->addPersonReference(Landroid/app/Notification$Builder;Lcom/android/incallui/ContactInfoCache$ContactCacheEntry;Lcom/android/incallui/call/DialerCall;)V
+ 
++    invoke-static {v6, v10, v11}, Lvince/dialer/Lookup;->addNotificationAction(Landroid/app/Notification$Builder;Lcom/android/incallui/ContactInfoCache$ContactCacheEntry;Lcom/android/incallui/call/DialerCall;)V
++
+     .line 381
+     invoke-virtual {v6}, Landroid/app/Notification$Builder;->build()Landroid/app/Notification;
+ 

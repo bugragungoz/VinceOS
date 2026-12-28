@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Number lookup on tap, and the optional PhoneBlock list. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="eu.darken.sdmse" />
+        <package android:name="me.zhanghai.android.files" />
+        <package android:name="app.grapheneos.camera" />
+        <package android:name="org.nslabs.ir_blaster" />
+    </queries>
+    <application android:name=".VinceApp" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.Vince" android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".LockSettingsActivity" android:exported="false" android:label="@string/app_lock" />
+        <activity android:name=".LockActivity" android:exported="true" android:launchMode="singleInstance"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" android:taskAffinity=""
+            android:excludeFromRecents="true" android:resizeableActivity="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <service android:name=".PowerTile" android:exported="true" android:label="@string/power_mode"
+            android:icon="@drawable/ic_bolt" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <activity android:name=".CallFilterActivity" android:exported="true" android:label="@string/call_filter">
+            <intent-filter>
+                <action android:name="vince.hub.CALL_FILTER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <service android:name=".CallFilterService" android:exported="true" android:label="@string/call_filter"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>
+        </service>
+        <activity android:name=".LookupActivity" android:exported="true" android:label="@string/lookup_title"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="vince.hub.LOOKUP" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+        <!-- Checks the caller itself: only this app and the preinstalled dialer. -->
+        <provider android:name=".CallCheckProvider" android:authorities="vince.hub.calls" android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <service android:name=".PhoneBlockJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+        </receiver>
+        <activity android:name=".BatteryActivity" android:exported="false" />
+        <service android:name=".BatteryJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".ChargeJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".ChargeService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows live charging current and battery alerts only while the charger is connected" />
+        </service>
+        <receiver android:name=".InstallReceiver" android:exported="false" />
+        <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />
+        <activity android:name=".OtpActivity" android:exported="false" android:label="@string/otp_title" />
+        <receiver android:name=".OtpReceiver" android:enabled="false" android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
+        </receiver>
+        <receiver android:name=".OtpActionReceiver" android:exported="false" />
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="vince.hub.shizuku"
+            android:multiprocess="false" android:enabled="true" android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+</manifest>

@@ -1,0 +1,422 @@
+package vince.hub;
+
+import android.annotation.SuppressLint;
+import android.app.ActivityManager;
+import android.app.KeyguardManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.hardware.display.DisplayManager;
+import android.os.Binder;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.IInterface;
+import android.os.Looper;
+import android.os.Parcel;
+import android.os.Process;
+import android.os.SystemClock;
+import android.view.Display;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+
+import java.io.FileInputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe and locked apps.
+ * Runs only on events: no polling, no wake locks.
+ */
+public class Watcher extends IWatcher.Stub {
+    /** Foreground service of an app in a call: FOREGROUND_SERVICE_TYPE_PHONE_CALL | MICROPHONE. */
+    private static final int CALL_SERVICE = 4 | 128;
+    private static final Pattern CALL_SCREEN = Pattern.compile(
+            "voip|webrtc|incall|incomingcall|callactivity|callingactivity|\\.calling\\.", Pattern.CASE_INSENSITIVE);
+    private static final int PINNED = 2; // WINDOWING_MODE_PINNED: picture in picture
+
+    /** status() returns {swipe error, lock error}; WatcherClient turns them into text. */
+    static final String NO_PANEL = "no_panel", UNREADABLE = "unreadable";
+    static final String ERR_START = "start|", ERR_RUN = "run|", ERR_UNPROTECTED = "unprotected|", ERR_LAUNCH = "launch|";
+
+    private final Context c;
+    private final int owner;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Display display;
+    private final KeyguardManager keyguard;
+    private volatile boolean screenOn;
+    private volatile String swipeError, lockError;
+
+    // Three-finger swipe, guarded by swipeLock
+    private final Object swipeLock = new Object();
+    private boolean swipeWanted;
+    private Thread reader;
+
+    // App lock, main thread only
+    private final LockState state = new LockState();
+    private final Map<Integer, Integer> inCall = new HashMap<>();
+    private Set<String> exempt = new HashSet<>();
+    private boolean lockOn;
+    private Object taskListener, processListener;
+    private final KeyguardManager.KeyguardLockedStateListener keyguardListener = locked -> requestCheck();
+    private String lastPackage;
+    private long lastShown;
+    private int attempts;
+    private final Runnable check = this::check, verify = this::verify;
+
+    public Watcher(Context c) {
+        this.c = c;
+        owner = c.getApplicationInfo().uid;
+        keyguard = c.getSystemService(KeyguardManager.class);
+        DisplayManager d = c.getSystemService(DisplayManager.class);
+        display = d.getDisplay(Display.DEFAULT_DISPLAY);
+        screenOn = display.getState() == Display.STATE_ON;
+        DisplayManager.DisplayListener l = new DisplayManager.DisplayListener() {
+            @Override public void onDisplayAdded(int id) { }
+            @Override public void onDisplayRemoved(int id) { }
+            @Override public void onDisplayChanged(int id) { if (id == Display.DEFAULT_DISPLAY) displayChanged(); }
+        };
+        if (Build.VERSION.SDK_INT >= 36) d.registerDisplayListener(handler::post,
+                DisplayManager.EVENT_TYPE_DISPLAY_CHANGED | DisplayManager.EVENT_TYPE_DISPLAY_STATE, l);
+        else d.registerDisplayListener(l, handler);
+    }
+
+    // ---- Calls from the app ----
+
+    /** Stops another app that got hold of the binder from unlocking or changing settings. */
+    private void enforceCaller(boolean allowShell) {
+        int u = Binder.getCallingUid();
+        if (u != owner && !(allowShell && (u == Process.myUid() || u == 0))) throw new SecurityException("uid " + u);
+    }
+
+    @Override public void destroy() { enforceCaller(true); System.exit(0); }
+
+    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs) {
+        enforceCaller(false);
+        configureSwipe(swipe);
+        Set<String> s = new HashSet<>(Arrays.asList(packages));
+        handler.post(() -> configureLock(lock, s, relockMs));
+    }
+
+    @Override public void unlocked(String pkg) {
+        enforceCaller(false);
+        // Must be handled before the lock screen closes; the next check comes right after.
+        handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
+    }
+
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError}; }
+
+    private void displayChanged() {
+        boolean a = display.getState() == Display.STATE_ON;
+        if (a == screenOn) return;
+        screenOn = a;
+        if (!lockOn) return;
+        if (!a) state.screenOff(SystemClock.elapsedRealtime());
+        // When the screen goes off, show the lock under the keyguard once it settles, so the app is hidden when it comes back on.
+        handler.removeCallbacks(check);
+        handler.postDelayed(check, a ? 0 : 400);
+    }
+
+    // ---- Three-finger swipe ----
+
+    private void configureSwipe(boolean on) {
+        synchronized (swipeLock) {
+            swipeWanted = on;
+            if (!on) swipeError = null;
+            // When turned off, the reader thread ends itself at the next touch; until then it sleeps.
+            if (!on || reader != null) return;
+            reader = new Thread(this::readSwipes, "three-finger-swipe");
+            reader.start();
+        }
+    }
+
+    private boolean swipeStopped() {
+        synchronized (swipeLock) {
+            if (swipeWanted) return false;
+            reader = null;
+            return true;
+        }
+    }
+
+    private void readSwipes() {
+        for (int failures = 0; !swipeStopped(); ) {
+            try {
+                ThreeFingerSwipe.Panel p = ThreeFingerSwipe.Panel.parse(Shell.exec("getevent", "-p"));
+                if (p == null) throw new Exception(NO_PANEL);
+                Display.Mode m = display.getMode();
+                ThreeFingerSwipe u = new ThreeFingerSwipe(p, m.getPhysicalWidth(), m.getPhysicalHeight(), display::getRotation);
+                try (FileInputStream g = new FileInputStream(p.path)) {
+                    // struct input_event: two long time, u16 type, u16 code, s32 value
+                    int z = Process.is64Bit() ? 8 : 4, size = 2 * z + 8;
+                    byte[] t = new byte[size * 64];
+                    ByteBuffer b = ByteBuffer.wrap(t).order(ByteOrder.nativeOrder());
+                    swipeError = null;
+                    for (int n; (n = g.read(t)) > 0; ) {
+                        failures = 0;
+                        if (swipeStopped()) return;
+                        for (int i = 0; i + size <= n; i += size) {
+                            long sec = z == 8 ? b.getLong(i) : b.getInt(i), us = z == 8 ? b.getLong(i + 8) : b.getInt(i + 4);
+                            if (u.event(sec * 1000 + us / 1000, b.getShort(i + 2 * z) & 0xffff,
+                                    b.getShort(i + 2 * z + 2) & 0xffff, b.getInt(i + 2 * z + 4)) && screenOn) takeScreenshot(u);
+                        }
+                    }
+                }
+                throw new Exception(UNREADABLE);
+            } catch (Throwable e) {
+                swipeError = String.valueOf(e.getMessage());
+                // The panel may have reconnected: retry a few times, then stop until the setting is turned on again.
+                if (++failures > 5) { synchronized (swipeLock) { reader = null; } return; }
+                SystemClock.sleep(3000);
+            }
+        }
+    }
+
+    private void takeScreenshot(ThreeFingerSwipe u) {
+        try {
+            // A press from another device cancels the touch in the window below (InputState::shouldCancelPreviousStream).
+            // It is cancelled right away too, so no click happens.
+            long s = SystemClock.uptimeMillis();
+            for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL}) {
+                MotionEvent m = MotionEvent.obtain(s, s, action, u.screenX, u.screenY, 0);
+                m.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+                inject(m);
+                m.recycle();
+            }
+        } catch (Throwable ignored) { /* The app also sees the touch; the screenshot is still taken. */ }
+        try {
+            // Same path as `input keyevent 120` without a new process.
+            long s = SystemClock.uptimeMillis();
+            for (int action : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP})
+                if (!inject(new KeyEvent(s, s, action, KeyEvent.KEYCODE_SYSRQ, 0, 0, -1, 0, 0, InputDevice.SOURCE_KEYBOARD)))
+                    throw new Exception("key not injected");
+        } catch (Throwable e) {
+            Shell.exec("input", "keyevent", "120");
+        }
+    }
+
+    private static boolean inject(InputEvent e) throws Exception {
+        Class<?> k;
+        try { k = Class.forName("android.hardware.input.InputManagerGlobal"); }
+        catch (ClassNotFoundException old) { k = Class.forName("android.hardware.input.InputManager"); }
+        Object o = k.getMethod("getInstance").invoke(null);
+        return (Boolean) k.getMethod("injectInputEvent", InputEvent.class, int.class).invoke(o, e, 0);
+    }
+
+    // ---- App lock ----
+
+    private void configureLock(boolean on, Set<String> packages, long relockMs) {
+        try {
+            exempt = exemptPackages(c);
+            packages.removeAll(exempt);
+            state.configure(on ? packages : new HashSet<>(), relockMs);
+            if (on != lockOn) { if (on) listen(); else stopListening(); }
+            lockOn = on;
+            attempts = 0;
+            lockError = null;
+            if (on) check();
+        } catch (Throwable e) {
+            stopListening();
+            lockOn = false;
+            lockError = ERR_START + cause(e);
+        }
+    }
+
+    private static Object taskService() throws Exception {
+        return Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null);
+    }
+
+    private static Object activityService() throws Exception {
+        return ActivityManager.class.getMethod("getService").invoke(null);
+    }
+
+    @SuppressLint("MissingPermission") // held by the shell uid
+    private void listen() throws Exception {
+        // Task events are not inspected: any of them triggers a new look at the visible tasks.
+        keyguard.addKeyguardLockedStateListener(handler::post, keyguardListener);
+        taskListener = register(taskService(), "registerTaskStackListener", "android.app.ITaskStackListener", new Binder() {
+            @Override protected boolean onTransact(int code, Parcel v, Parcel y, int b) throws android.os.RemoteException {
+                if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, v, y, b);
+                requestCheck();
+                return true;
+            }
+        });
+        String name = "android.app.IProcessObserver";
+        int servicesCode = transactionCode(name, "onForegroundServicesChanged"), activitiesCode = transactionCode(name, "onForegroundActivitiesChanged"),
+                diedCode = transactionCode(name, "onProcessDied");
+        processListener = register(activityService(), "registerProcessObserver", name, new Binder() {
+            @Override protected boolean onTransact(int code, Parcel v, Parcel y, int b) throws android.os.RemoteException {
+                if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, v, y, b);
+                if (code != servicesCode && code != activitiesCode && code != diedCode) return true;
+                v.enforceInterface(name);
+                int pid = v.readInt(), uid = v.readInt();
+                boolean calling = code == servicesCode && (v.readInt() & CALL_SERVICE) != 0;
+                if (code != activitiesCode) handler.post(() -> { if (calling) inCall.put(pid, uid); else inCall.remove(pid); });
+                requestCheck();
+                return true;
+            }
+        });
+    }
+
+    @SuppressLint("MissingPermission")
+    private void stopListening() {
+        try { if (taskListener != null) call(taskService(), "unregisterTaskStackListener", taskListener); } catch (Throwable ignored) { }
+        try { if (processListener != null) call(activityService(), "unregisterProcessObserver", processListener); } catch (Throwable ignored) { }
+        try { keyguard.removeKeyguardLockedStateListener(keyguardListener); } catch (Throwable ignored) { }
+        taskListener = processListener = null;
+        inCall.clear();
+        handler.removeCallbacks(check);
+        handler.removeCallbacks(verify);
+    }
+
+    /** Fakes a hidden AIDL interface for asBinder() only; calls arrive raw at b. */
+    private static Object register(Object service, String method, String iface, Binder b) throws Exception {
+        Class<?> k = Class.forName(iface);
+        Object o = Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
+            switch (m.getName()) {
+                case "asBinder": return b;
+                case "hashCode": return System.identityHashCode(proxy);
+                case "equals": return proxy == a[0];
+                case "toString": return iface;
+                default: return null;
+            }
+        });
+        b.attachInterface((IInterface) o, iface);
+        call(service, method, o);
+        return o;
+    }
+
+    private static Object call(Object o, String name, Object... a) throws Exception {
+        for (Method m : o.getClass().getMethods())
+            if (m.getName().equals(name) && m.getParameterCount() == a.length) {
+                m.setAccessible(true); // binder proxy classes are not public
+                return m.invoke(o, a);
+            }
+        throw new NoSuchMethodException(name);
+    }
+
+    private static int transactionCode(String iface, String name) throws Exception {
+        Field f = Class.forName(iface + "$Stub").getDeclaredField("TRANSACTION_" + name);
+        f.setAccessible(true);
+        return f.getInt(null);
+    }
+
+    private void requestCheck() { handler.removeCallbacks(check); handler.post(check); }
+
+    private void check() {
+        if (!lockOn) return;
+        try {
+            String p = packageToLock();
+            if (p == null) { attempts = 0; return; }
+            long s = SystemClock.elapsedRealtime();
+            if (attempts > 2) return;
+            // Events caused by the lock opening must not start it again; look once more when the time is up.
+            if (p.equals(lastPackage) && s - lastShown < 600) {
+                handler.removeCallbacks(check);
+                handler.postDelayed(check, 600);
+                return;
+            }
+            lastPackage = p; lastShown = s;
+            showLock(p);
+            handler.removeCallbacks(verify);
+            if (screenOn) handler.postDelayed(verify, 2000);
+        } catch (Throwable e) { lockError = ERR_RUN + cause(e); }
+    }
+
+    /** Did the lock appear? If not, retries twice, then reports it on the settings screen. */
+    private void verify() {
+        if (!lockOn || !screenOn) return;
+        try {
+            String p = packageToLock();
+            if (p == null) { attempts = 0; lockError = null; return; }
+            lockError = ERR_UNPROTECTED + p;
+            if (++attempts <= 2) { lastPackage = null; check(); }
+        } catch (Throwable e) { lockError = ERR_RUN + cause(e); }
+    }
+
+    /** Visible app that needs unlocking; null if none or if the lock is already in front. */
+    private String packageToLock() throws Exception {
+        boolean keyguardLocked = keyguard.isKeyguardLocked(), first = true, lockShown = false;
+        Set<String> foreground = new HashSet<>(), candidates = new LinkedHashSet<>();
+        for (Object o : (List<?>) call(taskService(), "getTasks", 12, false, false, Display.INVALID_DISPLAY)) {
+            ActivityManager.RunningTaskInfo g = (ActivityManager.RunningTaskInfo) o;
+            if (g.topActivity == null || (Integer) call(g, "getWindowingMode") == PINNED) continue;
+            // The first task is in front; it may not count as visible while the screen is off or it is still opening.
+            boolean visible = (Boolean) g.getClass().getField("isVisible").get(g);
+            if (!visible && !first) continue;
+            first = false;
+            if (g.topActivity.getClassName().equals(LockActivity.class.getName())) { lockShown = true; continue; }
+            // An app shown over the keyguard is a call or alarm screen; leave it alone.
+            boolean skip = keyguardLocked && visible || isInCall(g.topActivity);
+            // The app that started the task is visible behind another app's small window.
+            for (ComponentName a : new ComponentName[]{g.topActivity, g.baseActivity}) {
+                if (a == null) continue;
+                foreground.add(a.getPackageName());
+                if (!skip) candidates.add(a.getPackageName());
+            }
+        }
+        long now = SystemClock.elapsedRealtime();
+        state.expire(now);
+        if (lockShown) foreground.clear();
+        if (screenOn && !keyguardLocked) state.foreground(foreground, now);
+        if (!lockShown) for (String p : candidates) if (!exempt.contains(p) && state.mustAsk(p)) return p;
+        return null;
+    }
+
+    private boolean isInCall(ComponentName a) {
+        if (CALL_SCREEN.matcher(a.getClassName()).find()) return true;
+        if (inCall.isEmpty()) return false;
+        try { return inCall.containsValue(c.getPackageManager().getPackageUid(a.getPackageName(), 0)); }
+        catch (Exception e) { return false; }
+    }
+
+    private void showLock(String pkg) throws Exception {
+        Bundle b = new Bundle();
+        b.putBinder(LockActivity.WATCHER, this);
+        Intent i = new Intent().setClassName(c.getPackageName(), LockActivity.class.getName())
+                .putExtras(b).putExtra(LockActivity.PACKAGE, pkg)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+        int s = (Integer) call(taskService(), "startActivityAsUser", null, "com.android.shell", null, i, null, null, null, 0, 0, null, null, 0);
+        if (s < 0) lockError = ERR_LAUNCH + s;
+    }
+
+    /** Never locked: Vince, home, phone, system UI and keyboards. */
+    static Set<String> exemptPackages(Context c) {
+        Set<String> s = new HashSet<>(Arrays.asList(c.getPackageName(), "com.android.systemui", "com.android.phone",
+                "com.android.server.telecom", "com.android.incallui", "com.android.dialer", "com.google.android.dialer",
+                "com.android.emergency", "com.android.permissioncontroller", "com.google.android.permissioncontroller"));
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(home, 0))
+                if (!r.activityInfo.packageName.equals("com.android.settings")) s.add(r.activityInfo.packageName);
+        } catch (RuntimeException ignored) { }
+        try {
+            android.telecom.TelecomManager t = c.getSystemService(android.telecom.TelecomManager.class);
+            s.add(t.getDefaultDialerPackage());
+            s.add(t.getSystemDialerPackage());
+        } catch (RuntimeException ignored) { }
+        try {
+            for (android.view.inputmethod.InputMethodInfo m : c.getSystemService(android.view.inputmethod.InputMethodManager.class)
+                    .getEnabledInputMethodList()) s.add(m.getPackageName());
+        } catch (RuntimeException ignored) { }
+        return s;
+    }
+
+    private static String cause(Throwable e) {
+        while (e.getCause() != null) e = e.getCause();
+        return e.getClass().getSimpleName() + ": " + e.getMessage();
+    }
+}

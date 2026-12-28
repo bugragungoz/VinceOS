@@ -1,0 +1,57 @@
+# Second list, written after the first one without looking at the rules.
+553017|MONEY|Akbank: Internetten 2.349,00TL'lik islem icin sifre: 553017. Islem size ait degilse 444 25 25'i arayin.
+204918|MONEY|ORNEKHAVAYOLU isyerinden yapacaginiz 4.899,99 TL tutarli islem icin sifreniz 204918 dir. Sifrenizi banka calisanlari dahil kimseye vermeyin.
+667340|LOGIN|667340 sifresi ile internet bankaciligina giris yapabilirsiniz. YKB
+731902|LOGIN|Degerli musterimiz, mobil bankacilik girisiniz icin SMS sifreniz: 731902 (28/12/2026 14:35:12)
+098231|OTHER|PTT AVM üyelik onay kodunuz: 098231
+44821|OTHER|MHRS doğrulama kodunuz 44821'dir. Lütfen kimseyle paylaşmayınız.
+835610|OTHER|Trendyol'a hoş geldin! Doğrulama kodun: 835610
+193847|OTHER|193847 Facebook onay kodun
+6612|OTHER|Getir doğrulama kodunuz: 6612 fK3hZ9aBcD1
+275031|OTHER|Your Uber code is 275031. Never share this code.
+481516|LOGIN|Apple Kimliği kodunuz: 481516. Giriş yapmak için kullanın.
+921044|OTHER|Your Apple Account code is: 921044. Don't share it with anyone. @apple.com #921044 %apple.com
+350762|MONEY|Papara: 750 TL para gönderme işlemin için onay kodun 350762
+118204|MONEY|İşlem Tutarı: 15.000,00 TL Alıcı: A*** Y*** Onay Şifresi: 118204 Banka bu şifreyi sizden istemez.
+702318|PASSWORD|Şifrenizi sıfırlamak için kodunuz: 702318
+40817|OTHER|Turkcell: Tek kullanimlik sifreniz 40817. Bu sifre 5 dakika gecerlidir. B001
+829104|ENROLL|e-İmza başvurunuz için onay kodu: 829104
+362718|OTHER|Hesabınızı doğrulamak için şu kodu girin: 362718
+515029|OTHER|Bu kodu kullanın: 515029
+908172|OTHER|Kimlik doğrulama kodu 908172, 180 saniye içinde giriniz.
+246810|OTHER|[Discord] Your Discord verification code is: 246810
+771029|OTHER|Verify your account with OTP 771029. Valid for 5 mins.
+390485|OTHER|Güvenlik kodunuz: 390 485
+552901|MONEY|Dear customer, OTP for EUR 120.00 purchase on card 4821 is 552901
+673920|OTHER|673920 kodunu uygulamaya girerek numaranı doğrula
+-||Vodafone: 1234567 numaralı faturanızın son ödeme günü 05/01/2027
+-||Ek hesap limitiniz 25000 TL olarak güncellenmiştir.
+-||HGS bakiyeniz 45 TL. Plaka 34ABC123 için yükleme yapın.
+-||34 ABC 123 plakalı aracınıza 951 TL ceza kesilmiştir. Şifrenizle e-Devlet'ten ödeyebilirsiniz.
+-||Güvenlik kodu asla sorulmaz. Şüpheli durumda 08502220000 arayın.
+-||Kombi hata kodu E119 için servis talebiniz alındı, talep no 5582013
+-||Aracınız 45821 km bakımına gelmiştir.
+-||Bilet: Koltuk 14A, Sefer 2215, 30.12.2026 23:30 Ankara
+-||Maç bitti 3-2, biletler 1500'den başlıyor
+-||Çekiliş kodunuz ABX48213. Bol şans!
+-||Parcel 48213377 is out for delivery between 10:00-12:00
+-||Wifi şifresi masanın üstünde, 2027 yılında görüşürüz
+-||Alarm şifresini değiştirdim, sonra söylerim. 1500 liraya aldık
+-||Your balance is 4821.50 USD. Reply STOP to 88202 to opt out.
+-||Şubemiz 1453 Fetih Caddesi No: 1071 adresine taşınmıştır
+-||Müşteri numaranız 48213377 ile şifre alabilirsiniz.
+-||Okul servisi 0730 da kapıda olacak
+-||Vergi no 1234567890 adına ödeme alındı. Makbuz 556677
+-||Doktor randevu kodunuz 48213, polikliniğe gösteriniz.
+612340|MONEY|Ziraat: 31.12.2026 vadeli 20.000 TL EFT talimatınız için tek kullanımlık şifreniz: 612340. Paylaşmayınız.
+771930|OTHER|Bim kart doğrulama kodunuz:771930
+203944|MONEY|203944 onay koduyla 1.499 TL tutarındaki alışverişinizi tamamlayabilirsiniz
+884120|LOGIN|Tek kullanımlık giriş şifreniz:884120 Son geçerlilik: 28.12.2026 14:38
+4410|OTHER|Kodun 4410
+150923|OTHER|Yemeksepeti: 150923 doğrulama kodunu kimseyle paylaşma!
+-||Kod: Kırmızı. Toplantı 1400'de, 2 kat 3042 numaralı oda
+-||Ödeme kodu ile 4 taksit fırsatı 31.12.2026'ya kadar
+-||Kasım 2026 ekstreniz hazır. Kart şifreniz ile ATM'den ödeme yapabilirsiniz. Borç 15230,45 TL
+-||Eczane nöbet listesi için 11818'i arayın. Kod gerekmez.
+-||Sigorta poliçeniz 88120934 yenilendi. Şifre gerekmez
+-||Deprem bölgesi için AFAD yazıp 1866'ya gönderin

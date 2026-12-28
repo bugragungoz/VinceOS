@@ -1,0 +1,20 @@
+# Patched ROM
+
+`build.sh` takes the original ROM zip and writes one flashable zip with everything in this repo.
+
+```
+sudo apt install e2fsprogs brotli unzip zip
+rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.apk out
+```
+
+`boot-vince.img` comes from [kernel](../kernel), `Dialer.apk` from [dialer](../dialer). Needs about 7 GB of free space, no root. It accepts only the 19 August 2026 build, SHA-256 `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72`.
+
+| Partition | Change |
+|---|---|
+| vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, [power modes](../vendor/init.vince.power.rc) |
+| product | Dialer, [Shizuku at boot](../system/init.vince.rc) |
+| boot | Kernel |
+
+System, system_ext, odm and recovery are not touched. `out/changed.txt` lists the hash of every changed file.
+
+The zip loses the original signature, so signature checking in recovery must be off. The ROM and its vendor files have no license that allows redistribution. Share the script, not the zip, unless the authors agree.

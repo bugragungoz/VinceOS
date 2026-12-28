@@ -1,0 +1,14 @@
+# Power mode, set by the Vince app through debug.vince.power.
+# The ROM default (balanced) is back after a reboot.
+
+on property:debug.vince.power=saver
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 652800
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1401600
+
+on property:debug.vince.power=balanced
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2016000
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 652800
+
+on property:debug.vince.power=performance
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2016000
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1401600

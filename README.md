@@ -1,92 +1,57 @@
-# vince-lineage
+<h1 align="center">vince-lineage</h1>
 
-**Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`) için LineageOS 23.2 (Android 16) tabanlı bir topluluk ROM'una yamalar, araçlar ve belgeler.** Hatalar düzeltilir; şifreleme, kernel ve günlük kullanım araçları eklenir. Bu repo ROM dosyası dağıtmaz. Her değişikliğin nedeni, ölçümü ve geri dönüşü yazılıdır.
+<p align="center"><b>LineageOS 23.2 (Android 16) for the Xiaomi Redmi 5 Plus / Redmi Note 5, with working encryption, a patched kernel and a few tools built in.</b></p>
 
-*English: patches, tools and documentation for a community LineageOS 23.2 build for the Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`): real data encryption, fixed hardware keystore, 4.19 kernel patches, automatic call recording and a small companion app. Documentation is in Turkish.*
+<p align="center">
+  <a href="docs/INSTALL.md">Install</a> ·
+  <a href="docs/FIXES.md">What was broken</a> ·
+  <a href="docs/BANKING.md">Banking apps</a> ·
+  <a href="kernel">Kernel</a>
+</p>
+
+The base is a community LineageOS build for `vince`. It runs well, but it shipped with data encryption turned off, a broken hardware keystore and a few kernel bugs. This repo fixes those and packs the result into one flashable zip.
 
 > [!WARNING]
-> Kurulum telefondaki bütün veriyi siler ve açık bootloader gerektirir. Topluluk projesidir; LineageOS ya da Xiaomi ile bağı yoktur. Sorumluluk kurana aittir.
+> Installing wipes the phone and needs an unlocked bootloader. Tested on a single 4 GB phone. Not affiliated with LineageOS or Xiaomi, and you use it at your own risk.
 
-## Durum
+## Features
 
-Geliştirme aşamasında. 28 Aralık 2026'da tek bir test telefonunda (4 GB RAM) denendi.
+- **Real encryption.** Files on `/data` are encrypted with AES-256. The original build left them readable from recovery.
+- **Hardware keystore.** Fixed, Garanti BBVA did not open without it.
+- **Kernel.** 27 patches on Linux 4.19: security, memory, display, USB, camera and deep sleep.
+- **Call recording.** Automatic, inside the phone app. The other side hears nothing. Check the law in your country before using it.
+- **Call warnings.** Numbers you listed or looked up before show a warning while ringing, and one tap searches for complaints about an unknown number.
+- **[Vince app](app).** Power modes, battery limits per app, app lock, three-finger screenshot, SMS code copy, hidden settings.
 
-| Çalışıyor | Denenmedi | Bilinen sınır |
-|---|---|---|
-| Şifreleme, donanım anahtar deposu, Wi-Fi 5 GHz, Bluetooth'un açılması, iki kamera, 4K video, algılayıcılar, [11 banka uygulamasından 8'inin giriş formu](docs/bankalar.md#banka-banka) | SIM: arama, SMS, mobil veri. Parmak izi, GPS, uzun süreli pil | Play Integrity geçmiyor, Google Cüzdan'la temassız ödeme beklenmez. Güvenlik yaması Ağustos 2026 |
+No root and nothing that fakes Play Integrity or the phone's model.
 
-## Neler farklı
+## Status
 
-| Özellik | Açıklama |
+| | |
 |---|---|
-| [Veri şifreleme](docs/sifreleme.md) | ROM'da kapalı gelen dosya şifrelemesi açılır |
-| [Donanım anahtar deposu](docs/anahtar-deposu.md) | Yanlış Keymaster kaydı düzeltilir; bazı bankalar bunsuz açılmıyor |
-| [Kernel](kernel/README.md) | Bellek, ekran, USB, GPU ve kamera düzeltmeleri |
-| [Vince uygulaması](uygulama/README.md) | Güç modları, pil koruması, arama süzgeci, üç parmakla ekran görüntüsü, uygulama kilidi, SMS kodu kopyalama, açık kaynak araçlar |
-| [Görüşme kaydı](telefon/README.md) | Telefon uygulamasının içinde, otomatik ve kapatılabilir. SIM'le gerçek görüşmede denenmedi |
-| [Wi-Fi ve açılış servisleri](sistem/README.md) | Yüklenmeyen Wi-Fi ayarları, açılışta Shizuku |
+| Works | Wi-Fi, Bluetooth on/off, both cameras, 4K video, sensors, encryption, keystore |
+| Not tested yet | SIM calls, SMS and mobile data, fingerprint, GPS fix, battery life |
+| Does not work | Play Integrity, so do not expect contactless payment with Google Wallet |
+| Security patch | August 2026 |
 
-Görüşme kaydının yasal koşulları ülkeye göre değişir; kullanan sorumludur.
+> [!IMPORTANT]
+> The base ROM is signed with keys that are public. Do not install apps from sources you do not trust, see [why](docs/FIXES.md#still-open).
 
-## Temel
-
-| Parça | Seçim |
-|---|---|
-| ROM | LineageOS 23.2, topluluk yapısı, 19 Ağustos 2026 |
-| Cihaz ağacı | [Project-Nightcord](https://github.com/Project-Nightcord/android_device_xiaomi_vince), [Mi-Thorium](https://github.com/Mi-Thorium) |
-| Kernel | [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) `dd9b202f7` ve [yamalar](kernel/patches) |
-| Google paketi | NikGapps Core, Android 16, arm64 (isteğe bağlı) |
-| Root | Gerekmez. İsteğe bağlı KernelSU ileride ayrı seçenek olarak düşünülüyor |
-
-Play Integrity'yi atlatan ya da telefonu başka model gibi tanıtan araçlar projeye alınmaz.
-
-## Başlangıç
-
-1. [Kurulum](docs/kurulum.md): yedek, kurulum, ilk açılış
-2. `python tools/vince.py kontrol`: SELinux, şifreleme, root izi, yama tarihi
-3. İsteğe bağlı parçalar: [güç modları](docs/hiz.md), [açılış servisleri ve görüşme kaydı](sistem/README.md), [Vince uygulaması](uygulama/README.md), [kernel](kernel/README.md)
-4. [Bankalar](docs/bankalar.md)
-5. Sorun çıkarsa [bilinen hatalar](docs/hatalar.md) ve [geri dönüş](docs/geri-donus.md)
-
-## Bakım aracı
-
-`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, varsayılan olarak vince dışındaki telefonu reddeder.
+## Build
 
 ```
-python tools/vince.py kontrol
-python tools/vince.py olc
-python tools/vince.py debloat                  # yalnız listeler
-python tools/vince.py debloat --uygula         # kapatır
-python tools/vince.py debloat --uygula --geri-al
-python tools/vince.py ayar --uygula
-python tools/vince.py guc tasarruf             # ya da dengeli, performans
+kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
+dialer/build.sh Dialer.apk SMALI_DIR vince-dialer.apk
+rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk out
 ```
 
-Uygulamalar silinmez, kapatılır. `lists/korunan.txt` içindeki paketler listeye yanlışlıkla eklenirse araç durur.
+Each folder has its own short README. To remove apps you do not need, [adbDebloat](https://github.com/bugragungoz/adbDebloat) does it safely and can undo it.
 
-## Klasörler
+## Credits
 
-| Klasör | İçerik |
-|---|---|
-| `docs/` | Kurulum, hatalar, ölçümler, [öbür vince ROM'ları](docs/diger-romlar.md) |
-| `kernel/` | Yamalar, ayar parçaları, derleme betiği |
-| `vendor/`, `sistem/` | Bölümlere eklenen dosyalar ve kurulumları |
-| `telefon/`, `uygulama/` | Görüşme kaydı yaması, Vince uygulaması |
-| `tools/`, `lists/`, `tests/` | Bilgisayar araçları, uygulama listeleri, testler |
+ROM and kernel by [imren0x](https://github.com/imren0x) and [Project-Nightcord](https://github.com/Project-Nightcord), device work by [Mi-Thorium](https://github.com/Mi-Thorium), on top of [LineageOS](https://lineageos.org). Please report problems here, not to them.
 
-Testler: `python -m unittest discover -s tests`
+Kernel files are GPL-2.0, the rest is Apache-2.0. Vendor files belong to Xiaomi, Qualcomm and their owners and are not included.
 
-ROM, kernel çıktısı, bölüm yedeği ve imza anahtarı repoya konmaz. Bölüm yedekleri IMEI taşır; hata bildirirken paylaşma.
-
-## Kararlı sürüm ölçütleri
-
-- [ ] İki SIM'de arama, SMS ve mobil veri
-- [ ] Parmak izi, GPS ve ekran kilidiyle yeniden başlatma
-- [ ] En az bir bankada hesapla giriş ve küçük bir işlem
-- [ ] İki hafta günlük kullanımda kendiliğinden yeniden başlama olmaması
-
-## Lisans
-
-Projenin kendi kodu [Apache 2.0](LICENSE). `kernel/` altındaki yamalar ve betikler Linux kerneli gibi [GPL-2.0](kernel/COPYING). Vince uygulamasının taşıdığı uygulamalar [kendi lisanslarıyla](uygulama/README.md) dağıtılır.
-
-LineageOS, Project-Nightcord, Mi-Thorium, imren0x ve adı belgelerde geçen bütün geliştiricilere teşekkürler.
+> [!NOTE]
+> Most of the code and text here was written with Claude and tested on my own phone.

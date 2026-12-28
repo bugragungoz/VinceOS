@@ -1,0 +1,78 @@
+--- a/com/android/dialer/app/calllog/CallLogAdapter.smali
++++ b/com/android/dialer/app/calllog/CallLogAdapter.smali
+@@ -2172,6 +2172,8 @@
+     iput-object p2, p1, Lcom/android/dialer/app/calllog/CallLogListItemViewHolder;->numberType:Ljava/lang/String;
+ 
+     .line 943
++    invoke-static {p1, p4}, Lvince/dialer/SpamCheck;->markCallLogEntry(Lcom/android/dialer/app/calllog/CallLogListItemViewHolder;Lcom/android/dialer/calllogutils/PhoneCallDetails;)V
++
+     iget-object p0, p0, Lcom/android/dialer/app/calllog/CallLogAdapter;->callLogListItemHelper:Lcom/android/dialer/app/calllog/CallLogListItemHelper;
+ 
+     invoke-virtual {p0, p4}, Lcom/android/dialer/app/calllog/CallLogListItemHelper;->updatePhoneCallDetails(Lcom/android/dialer/calllogutils/PhoneCallDetails;)V
+--- a/com/android/dialer/app/calllog/PhoneCallDetailsHelper.smali
++++ b/com/android/dialer/app/calllog/PhoneCallDetailsHelper.smali
+@@ -192,6 +192,15 @@
+     if-eqz v0, :cond_e
+ 
+     .line 237
++    invoke-static {p1}, Lvince/dialer/SpamCheck;->callLogLabel(Lcom/android/dialer/calllogutils/PhoneCallDetails;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_vince
++
++    return-object v0
++
++    :cond_vince
+     iget-object p0, p0, Lcom/android/dialer/app/calllog/PhoneCallDetailsHelper;->resources:Landroid/content/res/Resources;
+ 
+     const p1, 0x7f110375
+--- a/com/android/incallui/StatusBarNotifier.smali
++++ b/com/android/incallui/StatusBarNotifier.smali
+@@ -1985,7 +1987,7 @@
+ 
+     const p1, 0x7f1102d8
+ 
+-    invoke-virtual {p0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++    invoke-static {p0, p1}, Lvince/dialer/SpamCheck;->label(Landroid/content/Context;I)Ljava/lang/String;
+ 
+     move-result-object p0
+ 
+--- a/com/android/incallui/call/DialerCall.smali
++++ b/com/android/incallui/call/DialerCall.smali
+@@ -2072,8 +2072,9 @@
+ .method public isSpam()Z
+     .registers 1
+ 
+-    .line 0
+-    const/4 p0, 0x0
++    invoke-static {p0}, Lvince/dialer/SpamCheck;->isSpam(Lcom/android/incallui/call/DialerCall;)Z
++
++    move-result p0
+ 
+     return p0
+ .end method
+--- a/com/android/incallui/contactgrid/BottomRow.smali
++++ b/com/android/incallui/contactgrid/BottomRow.smali
+@@ -76,7 +76,7 @@
+     const p1, 0x7f110109
+ 
+     .line 88
+-    invoke-virtual {p0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++    invoke-static {p0, p1}, Lvince/dialer/SpamCheck;->label(Landroid/content/Context;I)Ljava/lang/String;
+ 
+     move-result-object p0
+ 
+--- a/com/android/incallui/spam/SpamCallListListener.smali
++++ b/com/android/incallui/spam/SpamCallListListener.smali
+@@ -60,6 +60,10 @@
+ .method public onIncomingCall(Lcom/android/incallui/call/DialerCall;)V
+     .registers 6
+ 
++    iget-object v0, p0, Lcom/android/incallui/spam/SpamCallListListener;->context:Landroid/content/Context;
++
++    invoke-static {v0, p1}, Lvince/dialer/SpamCheck;->onIncomingCall(Landroid/content/Context;Lcom/android/incallui/call/DialerCall;)V
++
+     .line 103
+     invoke-virtual {p1}, Lcom/android/incallui/call/DialerCall;->getNumber()Ljava/lang/String;
+ 

@@ -1,0 +1,73 @@
+--- a/com/android/dialer/callrecord/impl/CallRecorderService.smali
++++ b/com/android/dialer/callrecord/impl/CallRecorderService.smali
+@@ -389,6 +389,8 @@
+ 
+     :goto_49
+     invoke-virtual {v0, v4}, Landroid/media/MediaRecorder;->setAudioEncoder(I)V
++
++    invoke-static {v0, v3}, Lvince/dialer/AutoRecord;->setQuality(Landroid/media/MediaRecorder;I)V
+     :try_end_4c
+     .catch Ljava/lang/IllegalStateException; {:try_start_2b .. :try_end_4c} :catch_f0
+     .catchall {:try_start_2b .. :try_end_4c} :catchall_9
+@@ -677,7 +679,7 @@
+ 
+     invoke-virtual {v1}, Landroid/media/MediaRecorder;->release()V
+     :try_end_14
+-    .catch Ljava/lang/IllegalStateException; {:try_start_7 .. :try_end_14} :catch_17
++    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_14} :catch_17
+     .catchall {:try_start_7 .. :try_end_14} :catchall_15
+ 
+     goto :goto_1f
+--- a/com/android/incallui/CallButtonPresenter.smali
++++ b/com/android/incallui/CallButtonPresenter.smali
+@@ -212,6 +212,8 @@
+     if-eqz p0, :cond_50
+ 
+     .line 323
++    invoke-static {}, Lvince/dialer/AutoRecord;->onStoppedByUser()V
++
+     invoke-virtual {v0}, Lcom/android/incallui/call/CallRecorder;->finishRecording()V
+ 
+     :cond_50
+@@ -775,6 +777,10 @@
+     .line 122
+     iput-boolean v1, p0, Lcom/android/incallui/CallButtonPresenter;->isInCallButtonUiReady:Z
+ 
++    iget-object p1, p0, Lcom/android/incallui/CallButtonPresenter;->recordingProgressListener:Lcom/android/incallui/call/CallRecorder$RecordingProgressListener;
++
++    invoke-static {p1}, Lvince/dialer/AutoRecord;->syncButton(Lcom/android/incallui/call/CallRecorder$RecordingProgressListener;)V
++
+     return-void
+ .end method
+ 
+--- a/com/android/incallui/call/CallRecorder$1.smali
++++ b/com/android/incallui/call/CallRecorder$1.smali
+@@ -36,6 +36,8 @@
+ 
+     invoke-static {p0, p1}, Lcom/android/incallui/call/CallRecorder;->-$$Nest$fputservice(Lcom/android/incallui/call/CallRecorder;Lcom/android/dialer/callrecord/ICallRecorderService;)V
+ 
++    invoke-static {p0}, Lvince/dialer/AutoRecord;->tryStart(Lcom/android/incallui/call/CallRecorder;)V
++
+     return-void
+ .end method
+ 
+--- a/com/android/incallui/call/CallRecorder.smali
++++ b/com/android/incallui/call/CallRecorder.smali
+@@ -758,6 +758,8 @@
+     invoke-virtual {p0}, Lcom/android/incallui/call/CallRecorder;->finishRecording()V
+ 
+     :cond_21
++    invoke-static {p0}, Lvince/dialer/AutoRecord;->tryStart(Lcom/android/incallui/call/CallRecorder;)V
++
+     return-void
+ .end method
+ 
+@@ -800,6 +802,8 @@
+     if-nez p1, :cond_22
+ 
+     .line 251
++    invoke-static {p0}, Lvince/dialer/AutoRecord;->onLastCallEnded(Lcom/android/incallui/call/CallRecorder;)V
++
+     invoke-virtual {p0}, Lcom/android/incallui/call/CallRecorder;->uninitialize()V
+ 
+     :cond_22

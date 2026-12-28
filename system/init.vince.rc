@@ -1,0 +1,21 @@
+# Starts Shizuku at boot with adb's shell privileges. Does not grant root.
+service vince_shizuku /system/bin/sh /product/etc/vince/shizuku.sh
+    user shell
+    group shell input log adb sdcard_rw sdcard_r ext_data_rw ext_obb_rw net_bt_admin net_bt inet net_bw_stats readproc uhid readtracefs
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# Shizuku's own boot receiver turns on USB and wireless debugging, so it is disabled.
+# The shell user may not disable components; system may.
+service vince_shizuku_receiver /system/bin/sh /product/etc/vince/disable-receiver.sh
+    user system
+    group system
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# ce_available: with a screen lock, wait for the first unlock.
+on property:sys.boot_completed=1 && property:sys.user.0.ce_available=true
+    start vince_shizuku_receiver
+    start vince_shizuku

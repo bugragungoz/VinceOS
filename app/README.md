@@ -1,0 +1,54 @@
+# Vince
+
+Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. English and Turkish.
+
+| Feature | What it does | Needs |
+| --- | --- | --- |
+| Power mode | Three CPU limits, also as a quick settings tile | Shizuku, `init.vince.power.rc` in the ROM |
+| Quick settings | USB and wireless debugging, ad-blocking DNS, animations and others | Shizuku |
+| Battery protection | Restricts background work per app; Normal restores the original state | Shizuku |
+| Charging info | Current, power, temperature, time left; level and heat alerts | Shizuku to turn on |
+| Three-finger screenshot | Swipe down with three fingers | Shizuku |
+| App lock | Fingerprint or screen lock before chosen apps | Shizuku |
+| SMS codes | Copies one-time codes, asks first for payment codes | Shizuku, SMS permission |
+| Call filter | Silences or rejects calls by your own rules | Call screening role |
+| Number lookup | Complaints on Şikayetvar, one request per tap | Internet |
+| Hidden features | Shortcuts to settings that are hard to find | - |
+
+## Bundled apps
+
+Downloaded at build time from their official releases, checked by SHA-256 and shipped unmodified.
+
+| App | Version | Licence |
+| --- | --- | --- |
+| [Shizuku](https://github.com/RikkaApps/Shizuku) | 13.6.0 | Apache-2.0 |
+| [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) (FOSS) | 2.3.0-rc0 | GPL-3.0 |
+| [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
+| [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
+| [Hypatia](https://github.com/MaintainTeam/Hypatia) | 3.18 | AGPL-3.0 |
+| [IR Blaster](https://github.com/iodn/android-ir-blaster) | 3.5.0 | GPL-3.0 |
+
+## Build
+
+Needs JDK 17 or later and Android SDK 36 (`ANDROID_HOME`).
+
+    ./gradlew test lint
+    ./gradlew assembleRelease
+
+The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set as environment variables or in
+`~/.gradle/gradle.properties`: `VINCE_KEYSTORE`, `VINCE_KEYSTORE_PASSWORD`, `VINCE_KEY_ALIAS` and, if different,
+`VINCE_KEY_PASSWORD`. Keep the key: without it, installed copies cannot be updated.
+
+## Dialer interface
+
+- `content://vince.hub.calls/check?number=` returns `level` (0 none, 1 suspect, 2 spam), `label` and `source` from
+  local data. Only the preinstalled `com.android.dialer` may read it.
+- `vince.hub.LOOKUP` with a `tel:` URI opens the lookup screen, `vince.hub.CALL_FILTER` the call filter.
+
+## Limits
+
+- App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
+- Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
+- A lookup sends the number to sikayetvar.com. The site can change or refuse it; the browser button remains.
+- The PhoneBlock list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.
+- Ad-blocking DNS sends address lookups to AdGuard. Hypatia does not replace Play Protect.

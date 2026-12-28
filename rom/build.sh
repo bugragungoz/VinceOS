@@ -1,0 +1,226 @@
+#!/bin/bash
+# Patches the LineageOS 23.2 zip for vince into one flashable zip.
+# Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk OUT_DIR
+# Needs: e2fsprogs brotli unzip zip, about 7 GB free. No root.
+set -euo pipefail
+export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
+
+ROM_SHA=55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72
+NAME=lineage-23.2-20260819-UNOFFICIAL-vince-patched.zip
+EPOCH=1230768000    # 2009-01-01, the timestamp of every file in the ROM
+
+die() { echo "error: $*" >&2; exit 1; }
+sha() { sha256sum < "$1" | cut -d' ' -f1; }
+
+[ $# = 4 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
+for t in debugfs e2fsck brotli unzip zip; do
+    command -v $t >/dev/null || die "$t is not installed"
+done
+rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3")
+mkdir -p "$4"; out=$(realpath "$4")
+here=$(cd "$(dirname "$0")" && pwd)
+[ ! -e "$out/$NAME" ] || die "$out/$NAME already exists"
+
+echo "Checking inputs"
+[ "$(sha "$rom")" = $ROM_SHA ] || die "not the 2026-08-19 ROM zip"
+unzip -tqq "$dialer" || die "broken Dialer APK"
+
+work=$(mktemp -d "$out/work.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+mkdir zip in t
+unzip -qq "$rom" -d zip
+cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,disable-receiver.sh} in/
+cp "$dialer" in/Dialer.apk
+chmod 644 in/*
+! grep -q $'\r' in/*.rc in/*.sh || die "CRLF line endings in an init file"
+
+# Magic, command line and partition size must match the ROM's boot image.
+[ "$(head -c 8 "$boot")" = 'ANDROID!' ] || die "not a boot image"
+cmp -s <(tail -c +65 "$boot" | head -c 512) <(tail -c +65 zip/boot.img | head -c 512) ||
+    die "boot image has another command line"
+[ "$(stat -c %s "$boot")" -le 67108864 ] || die "boot image is too big"
+
+# partition: rebuild PART.img from the zip
+unpack() {
+    local op ranges r i n max=0
+    brotli -d --rm "zip/$1.new.dat.br" -o t/dat
+    while read -r op ranges; do
+        IFS=, read -ra r <<< "$ranges"
+        for ((i = 1; i < ${#r[@]}; i += 2)); do
+            ((r[i+1] <= max)) || max=${r[i+1]}
+            [ "$op" = new ] || continue
+            n=$((r[i+1] - r[i]))
+            dd of="$1.img" bs=4096 seek="${r[i]}" count=$n iflag=fullblock conv=notrunc status=none <&3
+        done
+        case $op in new|zero|erase) ;; *) die "unknown command $op in $1.transfer.list" ;; esac
+    done < <(tail -n +5 "zip/$1.transfer.list") 3< t/dat
+    rm t/dat
+    truncate -s $((max * 4096)) "$1.img"
+    grep -qx "resize $1 $((max * 4096))" zip/dynamic_partitions_op_list || die "$1 has an unexpected size"
+}
+
+# partition: write every block, so the partition equals PART.img
+pack() {
+    local size a=0 b
+    size=$(($(stat -c %s "$1.img") / 4096))
+    {
+        printf '4\n%d\n0\n0\n' $size
+        while ((a < size)); do
+            b=$((a + 1024 < size ? a + 1024 : size))
+            echo "new 2,$a,$b"
+            a=$b
+        done
+    } > "zip/$1.transfer.list"
+    brotli -q 6 -w 24 "$1.img" -o "zip/$1.new.dat.br"
+}
+
+# image commands...: debugfs always exits 0, so any message is an error
+edit() {
+    local img=$1 err
+    shift
+    printf '%s\n' "$@" > t/cmd
+    err=$(debugfs -w -f t/cmd "$img" 2>&1 | grep -vE '^debugfs|^Allocated inode|^ *$' || true)
+    [ -z "$err" ] || die "debugfs: $err"
+}
+
+# image path file: a rewrite that keeps size, inode, label and owner
+same_size() {
+    local b i=0
+    [ "$(stat -c %s t/old)" = "$(stat -c %s "$3")" ] || die "$2 changed size"
+    ! cmp -s t/old "$3" || die "$2 did not change"
+    for b in $(debugfs -R "blocks $2" "$1" 2>/dev/null); do
+        dd if="$3" of="$1" bs=4096 skip=$i seek="$b" count=1 conv=notrunc status=none
+        i=$((i + 1))
+    done
+    check "$1" "$2" "$3" "$4"
+}
+
+get() { rm -f "$3"; debugfs -R "dump $2 $3" "$1" >/dev/null 2>&1; [ -s "$3" ] || die "$2 is missing in $1"; }
+
+# label path mode: debugfs commands that set the metadata of a new file or folder
+meta() {
+    printf '%s\0' "u:object_r:$1:s0" > "t/$1"
+    echo "ea_set -f t/$1 $2 security.selinux"
+    printf "set_inode_field $2 %s\n" "mode $3" "uid 0" "gid 0" \
+        "atime @$EPOCH" "ctime @$EPOCH" "mtime @$EPOCH" "crtime @$EPOCH"
+}
+
+# image path file label: read back content, mode, owner and label
+check() {
+    get "$1" "$2" t/back
+    cmp -s t/back "$3" || die "$2 is wrong after writing"
+    debugfs -R "stat $2" "$1" > t/stat 2>/dev/null
+    grep -q 'Type: regular    Mode:  0644' t/stat || die "$2 has a wrong mode"
+    grep -qE 'User: +0 +Group: +0 ' t/stat || die "$2 has a wrong owner"
+    grep -qF "= \"u:object_r:$4:s0\\000\"" t/stat || die "$2 has a wrong label"
+    echo "$(sha "$3")  /${1%.img}$2" >> changed.txt
+}
+
+echo "Unpacking vendor and product"
+unpack vendor
+unpack product
+
+echo "Patching vendor"
+# Encryption: change the two /data lines, use the two disabled ones as padding.
+f=/etc/fstab.qcom
+get vendor.img $f t/old
+[ "$(grep -cE $'^/dev/block/by-name/userdata\t.*\tlatemount,wait,check,quota,formattable$' t/old)" = 2 ] &&
+    [ "$(grep -c '^# FBE /dev/block' t/old)" = 2 ] || die "unexpected fstab"
+awk '
+    /^\/dev\/block\/by-name\/userdata\t/ {
+        n = length($0)
+        sub(/check,quota/, "check,fileencryption=aes-256-xts:aes-256-cts:v2,quota")
+        pad -= length($0) - n
+    }
+    /^# FBE \/dev\/block/ {
+        pad += length($0) + 1
+        if (++fbe == 2) { while (--pad > 0) printf "#"; print "" }
+        next
+    }
+    { print }' t/old | head -c "$(stat -c %s t/old)" > t/new    # the file has no final newline
+same_size vendor.img $f t/new vendor_configs_file
+
+# Keystore: only the 3.0 Keymaster service reaches the TEE.
+f=/etc/vintf/manifest.xml
+get vendor.img $f t/old
+[ "$(grep -cF '@4.0::IKeymasterDevice/default' t/old)" = 1 ] || die "unexpected VINTF manifest"
+sed 's|@4.0::IKeymasterDevice/default|@3.0::IKeymasterDevice/default|' t/old > t/new
+same_size vendor.img $f t/new vendor_configs_file
+
+f=/etc/init/android.hardware.keymaster@4.0-service.rc
+get vendor.img $f t/old
+[ "$(grep -cx '    class early_hal' t/old)" = 1 ] || die "unexpected Keymaster service"
+sed 's|^    class early_hal$|    disabled       |' t/old > t/new
+same_size vendor.img $f t/new vendor_configs_file
+
+# Wi-Fi: Android rejects two overlay packages in one folder.
+apk=WifiOverlay_5GHz.apk
+get vendor.img /overlay/WifiOverlay/$apk t/overlay
+f=/etc/init/init.vince.power.rc
+edit vendor.img \
+    "ln /overlay/WifiOverlay/$apk /overlay/$apk" \
+    "unlink /overlay/WifiOverlay/$apk" \
+    "write in/init.vince.power.rc $f" \
+    "$(meta vendor_configs_file $f 0100644)"
+check vendor.img /overlay/$apk t/overlay vendor_overlay_file
+check vendor.img $f in/init.vince.power.rc vendor_configs_file
+
+# Headset microphone in internet calls.
+f=/etc/audio_policy_configuration.xml
+get vendor.img $f t/old
+sed '/sink="voip_tx"/{n;s/"Built-In Mic,Built-In Back Mic"/"Built-In Mic,Built-In Back Mic,Wired Headset Mic"/}' t/old > t/new
+[ "$(($(stat -c %s t/new) - $(stat -c %s t/old)))" = 18 ] || die "unexpected audio policy"
+edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
+check vendor.img $f t/new vendor_configs_file
+
+echo "Patching product"
+d=/priv-app/Dialer
+# Android rereads a system app's manifest only if its folder is newer than the cached copy.
+edit product.img \
+    "rm $d/oat/arm64/Dialer.odex" "rm $d/oat/arm64/Dialer.vdex" "rmdir $d/oat/arm64" "rmdir $d/oat" \
+    "rm $d/Dialer.apk" "write in/Dialer.apk $d/Dialer.apk" "$(meta system_file $d/Dialer.apk 0100644)" \
+    "set_inode_field $d mtime @$(stat -c %Y "$dialer")" \
+    "write in/init.vince.rc /etc/init/init.vince.rc" "$(meta system_file /etc/init/init.vince.rc 0100644)" \
+    "mkdir /etc/vince" "$(meta system_file /etc/vince 040755)" \
+    "write in/shizuku.sh /etc/vince/shizuku.sh" "$(meta system_file /etc/vince/shizuku.sh 0100644)" \
+    "write in/disable-receiver.sh /etc/vince/disable-receiver.sh" \
+    "$(meta system_file /etc/vince/disable-receiver.sh 0100644)"
+check product.img $d/Dialer.apk in/Dialer.apk system_file
+check product.img /etc/init/init.vince.rc in/init.vince.rc system_file
+check product.img /etc/vince/shizuku.sh in/shizuku.sh system_file
+check product.img /etc/vince/disable-receiver.sh in/disable-receiver.sh system_file
+
+for p in vendor product; do
+    e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }
+done
+
+echo "Packing"
+pack vendor
+pack product
+cp "$boot" zip/boot.img
+cp "$here/check_data.sh" zip/install/bin/
+s=zip/META-INF/com/google/android/updater-script
+[ "$(tail -n 1 $s)" = 'set_progress(1.000000);' ] || die "unexpected updater-script"
+cat >> $s <<'EOF'
+run_program("/tmp/install/bin/check_data.sh", "encrypt") == "0" ||
+  ui_print("Data is NOT encrypted. Format Data before the first boot.");
+run_program("/tmp/install/bin/check_data.sh", "verity") == "0" ||
+  ui_print("fs-verity is off on Data. See docs/INSTALL.md.");
+EOF
+{
+    echo "$(sha zip/boot.img)  /boot"
+    echo "moved    /vendor/overlay/WifiOverlay/$apk -> /vendor/overlay/$apk"
+    echo "removed  /product$d/oat"
+    echo "$(sha vendor.img)  whole vendor partition"
+    echo "$(sha product.img)  whole product partition"
+} >> changed.txt
+# The original signature no longer applies; .br files do not compress further.
+rm zip/META-INF/com/android/otacert
+find zip -exec touch -d @$EPOCH {} +
+(cd zip && find . -type f | sed 's|^\./||' | sort | zip -qX -n .br "../$NAME" -@)
+unzip -tqq "$NAME" || die "broken output zip"
+mv "$NAME" changed.txt "$out/"
+cd "$out"
+sha256sum "$NAME" | tee "$NAME.sha256"
+cat changed.txt

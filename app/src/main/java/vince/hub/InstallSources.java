@@ -1,0 +1,61 @@
+package vince.hub;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Chooses which apps may install APKs; Android grants "install unknown apps" per app. */
+final class InstallSources {
+    private static final String OP = "REQUEST_INSTALL_PACKAGES";
+
+    private InstallSources() {}
+
+    static void show(Activity a) {
+        PackageManager m = a.getPackageManager();
+        List<PackageInfo> l = new ArrayList<>();
+        for (PackageInfo p : m.getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
+            boolean system = (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            if (!system && !p.packageName.equals(a.getPackageName()) && p.requestedPermissions != null
+                    && Arrays.asList(p.requestedPermissions).contains(Manifest.permission.REQUEST_INSTALL_PACKAGES)) l.add(p);
+        }
+        l.sort((x, y) -> label(m, x).compareToIgnoreCase(label(m, y)));
+        StringBuilder command = new StringBuilder();
+        for (PackageInfo p : l) command.append(read(p.packageName));
+        Shell.run(command.append("true").toString(), output -> {
+            if (a.isDestroyed()) return;
+            String[] s = output == null ? new String[0] : output.trim().split("\n");
+            if (l.isEmpty() || s.length != l.size()) {
+                Toast.makeText(a, l.isEmpty() ? R.string.sources_none : R.string.sources_unreadable, Toast.LENGTH_LONG).show();
+                return;
+            }
+            boolean[] allowed = new boolean[s.length];
+            CharSequence[] labels = new CharSequence[s.length];
+            for (int i = 0; i < s.length; i++) { allowed[i] = s[i].equals("1"); labels[i] = label(m, l.get(i)); }
+            new AlertDialog.Builder(a).setTitle(R.string.sources_title)
+                    .setMultiChoiceItems(labels, allowed, (d, i, on) -> {
+                        String pkg = l.get(i).packageName;
+                        Shell.run("appops set " + pkg + " " + OP + (on ? " allow; " : " deny; ") + read(pkg), result -> {
+                            if (result != null && result.trim().equals(on ? "1" : "0")) return;
+                            allowed[i] = !on;
+                            ((AlertDialog) d).getListView().setItemChecked(i, !on);
+                            Toast.makeText(a, R.string.change_failed, Toast.LENGTH_LONG).show();
+                        });
+                    })
+                    .setPositiveButton(R.string.ok, null).show();
+        });
+    }
+
+    private static String read(String pkg) {
+        return "appops get " + pkg + " " + OP + " | grep -q ': allow' && echo 1 || echo 0; ";
+    }
+
+    private static String label(PackageManager m, PackageInfo p) { return p.applicationInfo.loadLabel(m).toString(); }
+}

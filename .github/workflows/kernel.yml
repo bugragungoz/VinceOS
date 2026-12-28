@@ -1,44 +1,43 @@
 name: kernel
 
-# Elle başlatılır. ROM'un boot.img dosyası "rom-boot" taslak sürümünden alınır.
+# The ROM's boot.img comes from the draft release "rom-boot".
 on:
   workflow_dispatch:
     inputs:
       hz250:
-        description: 250 Hz ile derle
+        description: 250 Hz timer
         type: boolean
         default: false
 
 permissions:
-  contents: write # taslak sürümleri yalnız yazma izni görebilir
+  contents: write # draft releases are only visible with write access
 
 jobs:
-  derle:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Araçlar
-        run: |
+      - run: |
           sudo apt-get update -q
-          sudo apt-get install -yq clang lld llvm flex bison bc make libssl-dev libelf-dev python3 patch
-      # Ubuntu'nun clang 18'iyle derlenen kernel telefonda açılmadı; ROM bu sürümle derleniyor.
+          sudo apt-get install -yq lld llvm flex bison bc make libssl-dev libelf-dev python3 patch
       - uses: actions/cache@v4
         id: clang
         with:
           path: ${{ runner.temp }}/clang
           key: clang-r563880c
-      - name: ROM'un derleyicisi
-        shell: bash
+      - name: Get Android clang
         if: steps.clang.outputs.cache-hit != 'true'
+        shell: bash
         run: |
           mkdir "$RUNNER_TEMP/clang"
           curl -fsSL --retry 3 https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android16-qpr2-release/clang-r563880c.tar.gz | tar -xz -C "$RUNNER_TEMP/clang"
-      - name: Derleyici sürümü
+      - name: Check clang
+        shell: bash
         run: |
           "$RUNNER_TEMP/clang/bin/clang" --version | tee /dev/stderr | grep -q r563880c
           echo "$RUNNER_TEMP/clang/bin" >> "$GITHUB_PATH"
-      - name: Kaynaklar
+      - name: Get sources
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -48,19 +47,18 @@ jobs:
           git init -q msm-4.19
           git -C msm-4.19 fetch -q --depth 1 https://github.com/imren0x/msm-4.19 dd9b202f76c4ab65193125bcb330267e4a70ef11
           git clone -q --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg mkbootimg
-      - name: Derle
-        shell: bash # pipefail: derleme hatası tail arkasında gizlenmesin
+      - name: Build
+        shell: bash
         env:
           HZ250: ${{ inputs.hz250 && '--hz250' || '' }}
         run: |
           cd "$RUNNER_TEMP/k"
-          bash "$GITHUB_WORKSPACE/kernel/build.sh" --kaynak msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg $HZ250 | tail -40
-          cat out/ayar-farki.txt
+          bash "$GITHUB_WORKSPACE/kernel/build.sh" --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg $HZ250 | tail -40
       - uses: actions/upload-artifact@v4
         with:
           name: boot-vince
           path: |
             ${{ runner.temp }}/k/out/boot-vince.img
-            ${{ runner.temp }}/k/out/ayar-farki.txt
+            ${{ runner.temp }}/k/out/config.diff
             ${{ runner.temp }}/k/out/rom.config
           retention-days: 30

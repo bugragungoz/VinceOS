@@ -1,13 +1,13 @@
-__pycache__/
-# ROM, kernel ve yedek dosyaları repoya girmez (modemst/fsg IMEI taşır)
+# ROM files, builds, keys and partition backups (modemst/fsg carry the IMEI)
 *.img
 *.zip
-*.tgz
 *.bin
 *.mbn
-*.dtb
-out/
-yedek/
 *.apk
+*.jks
 *.p12
-parola.txt
+keystore.properties
+local.properties
+.gradle/
+build/
+out/

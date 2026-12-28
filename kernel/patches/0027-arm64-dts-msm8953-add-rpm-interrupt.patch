@@ -1,0 +1,29 @@
+From 3ea574ca71057eb07aef6becb7b1b6ad52aeb8ce Mon Sep 17 00:00:00 2001
+From: ast-renz <enashinonome264@gmail.com>
+Date: Mon, 14 Dec 2026 14:28:48 +0000
+Subject: [PATCH] ARM64: dts: vendor: qcom: msm8953: Add RPM interrupt to
+ rpm_bus qcom,rpm-smd node
+
+[RenzAlt] required by msm-4.19 rpm-smd driver, otherwise smd_mask_receive_interrupt() then fails with
+-ENODEV
+
+refrence take from msm8937/msm-4.19 : https://github.com/Mi-Thorium/kernel_devicetree_msm-4.19/blob/dts/master/qcom/msm8937.dtsi#L1149
+---
+ arch/arm64/boot/dts/vendor/qcom/msm8953.dtsi | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/vendor/qcom/msm8953.dtsi b/arch/arm64/boot/dts/vendor/qcom/msm8953.dtsi
+index ba04a176ea27..5c4e9cc13766 100644
+--- a/arch/arm64/boot/dts/vendor/qcom/msm8953.dtsi
++++ b/arch/arm64/boot/dts/vendor/qcom/msm8953.dtsi
+@@ -1531,8 +1531,9 @@
+ 	rpm_bus: qcom,rpm-smd {
+ 		compatible = "qcom,rpm-smd";
+ 		rpm-channel-name = "rpm_requests";
++		interrupts = <GIC_SPI 168 IRQ_TYPE_EDGE_RISING>;
+ 		rpm-channel-type = <15>; /* SMD_APPS_RPM */
+-		};
++	};
+ 
+ 	wdog: qcom,wdt@b017000 {
+ 		compatible = "qcom,msm-watchdog";

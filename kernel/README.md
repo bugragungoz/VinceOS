@@ -2,7 +2,9 @@
 
 İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını düzeltir.
 
-**Durum:** İki yamayla hatasız derlendi (28 Aralık 2026, Ubuntu 24.04, clang 18, 4 çekirdekte yaklaşık 11 dakika). Derlemede ROM'un gömülü ayarı yerine geliştiricinin `msm8953-perf_defconfig` + `akari.config` tarifi kullanıldı, çünkü ROM dosyası o ortamda yoktu. Ardından gerçek ROM `boot.img` dosyasıyla GitHub Actions'ta yeniden derlendi (`kernel` işi, elle başlatılır). Ayar farkı yalnız kernel adı ve derleyici sürümü. Telefonda henüz çalıştırılmadı.
+**Durum:** 28 Aralık 2026'da GitHub Actions'ta ROM'un kendi derleyicisiyle derlendi ve boştaki vince'te çalışıyor. Wi-Fi, Bluetooth, arka kamera, algılayıcılar, şifreleme ve Garanti denendi; arama ve pil ömrü denenmedi. Açılış ve kaydırma süreleri ROM kerneliyle aynı düzeyde. ROM ayarından tek farkı kernel adı.
+
+Ubuntu'nun clang 18'iyle derlenen ilk kernel `init` sırasında ölüp recovery'ye düştü. ROM'un sürümü (`r563880c`) zorunlu say.
 
 | Dosya | Ne yapar |
 |---|---|
@@ -27,12 +29,22 @@ kernel/build.sh --kaynak msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
 
 `kaynakta ... kaydı yok` derse dal ilerlemiştir: `git -C msm-4.19 fetch --depth 1 origin dd9b202f76c4ab65193125bcb330267e4a70ef11`
 
-ROM'un cihaz ağacı Android'in clang `r563880c` sürümünü seçiyor. Ubuntu 24.04'ün clang 18'i de derliyor; telefonda sorun çıkarsa önce ROM'un sürümüyle yeniden derle.
+ROM'un cihaz ağacı Android'in clang `r563880c` sürümünü seçiyor. Actions işi onu kendisi indirir; elle derlerken `PATH` başına ekle.
 
 Derlemeden sonra `out/ayar-farki.txt` okunur: yalnız kernel adı (ve `--hz250` ile zamanlayıcı) değişmiş olmalı. Derleyici sürümüyle ilgili satırlar normaldir.
 
 ## Deneme
 
-Önce kalıcı yazmadan: `fastboot boot out/boot-vince.img`. Yeniden başlatınca ROM'un kerneli geri gelir. Arama, Wi-Fi, kamera, parmak izi ve ses sorunsuzsa ve `olc` sonucu iyileştiyse `fastboot flash boot out/boot-vince.img`.
+`adb reboot bootloader` bu telefonu bir kez kapattı; kernel OrangeFox'tan yazılır. OrangeFox ayrı bölümde olduğu için kernel açılmazsa oradan geri dönülür.
+
+```
+adb push boot-vince.img boot.img /tmp/
+adb shell "dd if=/tmp/boot-vince.img of=/dev/block/by-name/boot bs=1M conv=notrunc; sync"
+adb shell "dd if=/dev/block/by-name/misc bs=2048 count=1 | tr -d '\\0'"
+```
+
+Son komut boş dönmeden yeniden başlatma. `boot-recovery` yazıyorsa birkaç saniye bekleyip yinele; yoksa telefon Android'i hiç denemeden recovery'ye döner ve sağlam kernel bozuk sanılır.
+
+Geri dönüş: aynı `dd` komutu ROM'un `boot.img` dosyasıyla.
 
 250 Hz yalnız akıcılık ölçülebilir biçimde artar ve pil belirgin azalmazsa kalır.

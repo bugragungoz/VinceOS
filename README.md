@@ -2,7 +2,7 @@
 
 Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır LineageOS 23.2 yapısı, kapatılacak uygulama listesi, ölçülebilir hız ayarları ve isteğe bağlı kernel.
 
-**Durum:** 28 Aralık 2026'da boştaki vince'e kuruldu, veri şifrelemesi açıldı. İki kamera, video, hoparlör çıkışı ve yeniden başlatma denendi. Kendi kernelimiz derleniyor ama telefonda denenmedi. Ayrıntı: [kurulum sonucu](docs/kurulum.md#sonuç-28-aralık-2026).
+**Durum:** 28 Aralık 2026'da boştaki vince'e kuruldu, veri şifrelemesi açıldı. İki kamera, video, hoparlör çıkışı ve yeniden başlatma denendi. Kendi kernelimiz çalışıyor. Ayrıntı: [kurulum sonucu](docs/kurulum.md#sonuç-28-aralık-2026).
 
 **Babanın telefonuna henüz kurulmamalı:** Garanti'nin "Cihazınız artık desteklenmiyor" engeli [düzeltildi](docs/anahtar-deposu.md), giriş formu açılıyor. Ama hiçbir bankada hesapla giriş, SIM ve parmak izi denenmedi; önce boştaki vince'te denenmeli.
 
@@ -13,6 +13,7 @@ Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır Lineage
 | ROM | LineageOS 23.2, Android 16, 19 Ağustos 2026 yapısı (RenzAlt, topluluk sürümü) |
 | Google paketi | NikGapps Core, Android 16, arm64 |
 | Kernel | ROM'un kendi kerneli; istenirse `imren0x/msm-4.19` `dd9b202f7` üstüne [kernel/](kernel/README.md) |
+| Uygulama | [Vince Merkez](uygulama/README.md): güç modları, Shizuku, SD Maid SE, Material Files |
 | Root | Yok. Root ya da Play Integrity atlatma aracı bu repoya girmez. |
 
 Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma belgesinde](https://claude.ai/artifact/PNZwmBGD53Gim2QgCBd3Kc).
@@ -23,7 +24,8 @@ Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma 
 2. `python tools/vince.py kontrol`: SELinux, şifreleme, root izi, yama tarihi
 3. [Bankalar](docs/bankalar.md): hangi banka ne istiyor, nasıl denenecek
 4. [Hız](docs/hiz.md): önce ölç, sonra uygulamaları kapat ve ayarla
-5. Sorun çıkarsa [geri dönüş](docs/geri-donus.md)
+5. [ROM hataları ve düzeltmeleri](docs/hatalar.md)
+6. Sorun çıkarsa [geri dönüş](docs/geri-donus.md)
 
 ## Araç
 

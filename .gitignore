@@ -8,3 +8,6 @@ __pycache__/
 *.dtb
 out/
 yedek/
+*.apk
+*.p12
+parola.txt

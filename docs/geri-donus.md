@@ -6,7 +6,7 @@ Aşağıdakiler en hafif çözümden en ağıra doğru sıralı.
 |---|---|
 | Kapatılan bir uygulama gerekiyor | `python tools/vince.py debloat --uygula --geri-al` |
 | Ayarlar sorun çıkardı | `python tools/vince.py ayar --uygula --geri-al` |
-| Yalnız kendi kernelimiz sorunlu | ROM'un kendi dosyası: `fastboot flash boot boot.img` |
+| Yalnız kendi kernelimiz sorunlu | ROM'un kendi `boot.img` dosyası, OrangeFox'tan ([kernel](../kernel/README.md#deneme)) |
 | Telefon açılmıyor, recovery açılıyor | Format Data, aynı ROM. Olmazsa Lunaris 3.12 ve NikGapps. |
 | Recovery de açılmıyor | Fastboot'ta TWRP'yi yeniden yaz ya da MIUI paketini kur. |
 | Şebeke ya da IMEI kayboldu | Aynı telefonun kendi `modemst1`, `modemst2`, `fsg` yedekleri |

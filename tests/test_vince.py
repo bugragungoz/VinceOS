@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import anahtar_blogu  # noqa: E402
 import sifre_blogu  # noqa: E402
 import vince  # noqa: E402
 
@@ -19,6 +20,7 @@ TEMIZ = {
     "command -v su || echo YOK": "YOK",
     "getprop ro.crypto.state": "encrypted", "getprop ro.debuggable": "0",
     "cat /vendor/etc/fstab.qcom": FSTAB % ("f2fs", FBE) + FSTAB % ("ext4", FBE),
+    "cat /vendor/etc/vintf/manifest.xml": "<fqname>@3.0::IKeymasterDevice/default</fqname>",
     "getprop ro.build.version.security_patch": "2026-08-01",
     "getprop ro.build.fingerprint": "Xiaomi/vince/vince:16/x",
 }
@@ -124,6 +126,7 @@ class Kontrol(unittest.TestCase):
                       {"getprop ro.crypto.state": ""}, {"id -u": "0"},
                       {"cat /vendor/etc/fstab.qcom": FSTAB % ("f2fs", FBE) + FSTAB % ("ext4", "")},
                       {"cat /vendor/etc/fstab.qcom": "Permission denied"},
+                      {"cat /vendor/etc/vintf/manifest.xml": "<fqname>@4.0::IKeymasterDevice/default</fqname>"},
                       {"command -v su || echo YOK": "/system/bin/su"},
                       {"command -v su || echo YOK": ""}):
             with self.subTest(yanit):
@@ -158,6 +161,43 @@ class SifreBlogu(unittest.TestCase):
                   self.goruntu(500, (FSTAB % ("ext4", FBE)).encode())):
             with self.assertRaises(sifre_blogu.Hata):
                 sifre_blogu.yamala(g)
+
+
+class AnahtarBlogu(unittest.TestCase):
+    A, B = (eski for eski, _ in anahtar_blogu.DEGISIM)
+
+    def test_iki_blok_degisir(self):
+        g = (b"x" * 100 + self.A).ljust(4096, b"y") + (b"x" * 7 + self.B).ljust(4096, b"y")
+        sonuc = anahtar_blogu.yamala(g)
+        self.assertEqual([no for no, _, _ in sonuc], [0, 1])
+        for (_, ozgun, yeni), (eski, yerine) in zip(sonuc, anahtar_blogu.DEGISIM):
+            self.assertEqual(len(yeni), 4096)
+            self.assertEqual(yeni.replace(yerine, eski), ozgun)
+
+    def test_beklenmeyen_goruntu_reddedilir(self):
+        iki = self.B.rjust(4096, b"x")
+        for g in (b"x" * 8192, self.A.ljust(4096), self.A.ljust(4096) * 2 + iki,
+                  b"x" * 4090 + self.A.ljust(4096) + iki, self.A + self.B):
+            with self.assertRaises(anahtar_blogu.Hata):
+                anahtar_blogu.yamala(g)
+
+
+class Guc(unittest.TestCase):
+    YOL = "cat /sys/devices/system/cpu/cpufreq/policy0/scaling_%s_freq"
+
+    def calis(self, dusuk, yuksek, mod):
+        adb = SahteAdb({self.YOL % "min": dusuk, self.YOL % "max": yuksek})
+        with mock.patch.object(vince.time, "sleep"), contextlib.redirect_stdout(io.StringIO()) as c:
+            return vince.guc(adb, mock.Mock(mod=mod)), c.getvalue()
+
+    def test_mod_gecince_basarili(self):
+        self.assertEqual(self.calis("652800", "1401600", "tasarruf")[0], 0)
+
+    def test_mod_gecmezse_hata(self):
+        self.assertEqual(self.calis("652800", "2016000", "performans")[0], 1)
+
+    def test_yalniz_gosterir(self):
+        self.assertIn("dengeli", self.calis("652800", "2016000", None)[1])
 
 
 if __name__ == "__main__":

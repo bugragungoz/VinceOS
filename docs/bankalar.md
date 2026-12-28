@@ -19,7 +19,7 @@ Kanıtlar tek tek forum yorumları; ayrıntısı araştırma belgesinde. Son sü
 | Banka | Root'suz, kilidi açık telefonda | Uygulamanın istediği Android | Bizim sonuç |
 |---|---|---|---|
 | Yapı Kredi | Giriş engellendi (Aralık 2024) | 7.0 | Giriş formu geldi, uyarı yok |
-| Garanti BBVA | Olumsuz işaret, root durumu bilinmiyor (Nisan 2025) | 7.0 | **Engelli:** girişte "Cihazınız artık desteklenmiyor" |
+| Garanti BBVA | Olumsuz işaret, root durumu bilinmiyor (Nisan 2025) | 7.0 | Giriş formu geldi; önceki engel ROM'un [anahtar deposu hatasıydı](anahtar-deposu.md) |
 | Vakıfbank | Çelişkili (Aralık 2024) | 7.1 | Giriş formu geldi, uyarı yok |
 | Ziraat | Çelişkili, uyarıyla açılan var (Aralık 2024) | 7.0 | Giriş formu geldi, uyarı yok |
 | Enpara | Uyarıyla açıldı (Aralık 2024) | 8.0 | Giriş formu geldi, uyarı yok |
@@ -30,7 +30,7 @@ Kanıtlar tek tek forum yorumları; ayrıntısı araştırma belgesinde. Son sü
 | DenizBank | Kanıt yok | 7.0 | Giriş formu geldi, uyarı yok |
 | Halkbank | Kanıt yok | doğrulanamadı | Giriş formu geldi, uyarı yok |
 
-11 uygulamanın hepsi açıldı, çökme görülmedi. Garanti'nin engelini neyin tetiklediği bilinmiyor; USB hata ayıklama kapalıyken bir kez daha denenmeli.
+11 uygulamanın hepsi açıldı, çökme görülmedi. Garanti ilk denemede "Cihazınız artık desteklenmiyor" dedi; [anahtar deposu](anahtar-deposu.md) düzeltilince form açıldı. Öbür bankalar düzeltmeden önce denendi.
 
 WhatsApp, Telegram ve Firefox da resmi sitelerinden kurulup açıldı; hesapla kullanım ve bildirim denenmedi.
 

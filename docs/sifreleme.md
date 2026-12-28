@@ -58,6 +58,8 @@ Telefon açılmazsa `blok-asil.bin` aynı blok numarasına yazılır ve veri yen
 
 ## ROM güncellemesi
 
+[Anahtar deposu](anahtar-deposu.md#rom-güncellemesi) blokları için de aynısı geçerlidir; ikisi birlikte yazılır.
+
 Yeni ROM zip'i `vendor` bölümünü değiştirir ve şifreleme satırları kapalı hâle döner. Şifreli veri o tabloyla açılmayabilir. Zip kurulduktan sonra, **yeniden başlatmadan önce** 1. ve 2. adım tekrarlanır; 3. adım veriyi sildiği için atlanır. Bu yol henüz denenmedi, güncellemeden önce dosyaların yedeği alınmalı.
 
 ## Kontrol

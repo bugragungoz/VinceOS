@@ -5,6 +5,7 @@
   olc       hız ayarlarının o anki değerini gösterir (salt okur)
   debloat   listelerdeki uygulamaları kapatır ya da geri açar
   ayar      animasyon, bulanıklık ve profilli derleme
+  guc       işlemci sınırını seçer: tasarruf, dengeli, performans
 
 Yalnız adb kullanır; root, fastboot ve bölüm yazma komutu içermez.
 debloat ve ayar, --uygula verilmedikçe yalnız ne yapacağını yazar.
@@ -15,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LISTELER = os.path.join(KOK, "lists")
@@ -82,6 +84,14 @@ class Adb:
         if kod:
             raise Hata("Paket listesi alınamadı: " + cikti)
         return sonuc
+
+
+# init.vince.guc.rc ile aynı sınırlar (kHz): en düşük, en yüksek
+GUC_MODLARI = {
+    "tasarruf": ("652800", "1401600"),
+    "dengeli": ("652800", "2016000"),
+    "performans": ("1401600", "2016000"),
+}
 
 
 def liste_oku(ad):
@@ -195,6 +205,10 @@ def kontrol(adb, a, bugun=None):
     ekle("GEÇTİ" if sifre == "encrypted" and tabloda else "KALDI", "veri şifreleme",
          (sifre or "boş") + ("" if tabloda else "; bağlama tablosunda şifreleme görünmüyor"))
 
+    donanim = "@3.0::IKeymasterDevice/default" in adb.shell("cat /vendor/etc/vintf/manifest.xml")[1]
+    ekle("GEÇTİ" if donanim else "KALDI", "donanım anahtarı",
+         "keymaster 3.0 kayıtlı" if donanim else "kayıt yok; docs/anahtar-deposu.md")
+
     izler = sorted(ROOT_PAKETLERI & adb.paketler())
     # Bulunamazsa sabit bir sözcük yazdırılır; boş çıktı "temiz" sayılmaz.
     su = adb.shell("command -v su || echo YOK")[1]
@@ -244,6 +258,21 @@ def olc(adb, a):
     return 0
 
 
+def guc(adb, a):
+    sinir = "/sys/devices/system/cpu/cpufreq/policy0/scaling_%s_freq"
+    oku = lambda: tuple(adb.shell("cat " + sinir % u)[1].strip() for u in ("min", "max"))
+    if a.mod:
+        adb.shell("setprop debug.vince.guc " + a.mod)
+        time.sleep(1)
+        if oku() != GUC_MODLARI[a.mod]:
+            print("HATA      %s modu geçmedi; vendor'da init.vince.guc.rc yok olabilir (docs/hiz.md)" % a.mod)
+            return 1
+    dusuk, yuksek = oku()
+    ad = next((m for m, v in GUC_MODLARI.items() if v == (dusuk, yuksek)), "tanınmayan")
+    print("güç modu: %s (işlemci %s - %s kHz)" % (ad, dusuk, yuksek))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--seri", help="birden çok telefon bağlıysa adb seri numarası")
@@ -260,6 +289,9 @@ def main(argv=None):
         if ad == "debloat":
             s.add_argument("--istege-bagli", action="store_true", help="isteğe bağlı listeyi de kapat")
         s.set_defaults(is_=is_)
+    g = alt.add_parser("guc")
+    g.add_argument("mod", nargs="?", choices=sorted(GUC_MODLARI), help="yazılmazsa o anki mod gösterilir")
+    g.set_defaults(is_=guc)
     a = p.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

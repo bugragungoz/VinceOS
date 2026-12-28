@@ -12,6 +12,18 @@ Kazancın çoğu temiz kurulumdan ve az arka plan uygulamasından gelir. ROM zat
 
 Bankaları denemeden önce USB hata ayıklamayı yeniden kapat.
 
+## Güç modları
+
+`python tools/vince.py guc tasarruf` işlemci sınırını değiştirir. Telefon yeniden başlayınca `dengeli` geçerlidir. Bir kez [vendor/](../vendor/README.md) dosyasının kurulması gerekir.
+
+| Mod | En düşük | En yüksek |
+|---|---|---|
+| `tasarruf` | 652 MHz | 1401 MHz |
+| `dengeli` | 652 MHz | 2016 MHz |
+| `performans` | 1401 MHz | 2016 MHz |
+
+Sınırların değiştiği telefonda okundu; pil ve hız etkisi ölçülmedi. `performans` pili daha hızlı bitirir ve telefonu ısıtır. Android'in kendi Pil Tasarrufu bu sınırları değiştirmez, ikisi birlikte kullanılabilir.
+
 ## Ölçüm, 28 Aralık 2026
 
 Güvenli liste ve `ayar` uygulandı. Soğuk açılış, üç denemenin ortancası; telefon sakinken:

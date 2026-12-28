@@ -4,7 +4,7 @@ Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır Lineage
 
 **Durum:** 28 Aralık 2026'da boştaki vince'e kuruldu, veri şifrelemesi açıldı. İki kamera, video, hoparlör çıkışı ve yeniden başlatma denendi. Kendi kernelimiz derleniyor ama telefonda denenmedi. Ayrıntı: [kurulum sonucu](docs/kurulum.md#sonuç-28-aralık-2026).
 
-**Babanın telefonuna henüz kurulmamalı:** Garanti girişi engelliyor. Öbür bankalarda hesapla giriş, SIM ve parmak izi önce boştaki vince'te denenmeli.
+**Babanın telefonuna henüz kurulmamalı:** Garanti'nin "Cihazınız artık desteklenmiyor" engeli [düzeltildi](docs/anahtar-deposu.md), giriş formu açılıyor. Ama hiçbir bankada hesapla giriş, SIM ve parmak izi denenmedi; önce boştaki vince'te denenmeli.
 
 ## Temel
 
@@ -27,7 +27,7 @@ Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma 
 
 ## Araç
 
-`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, vince dışındaki telefonu reddeder. `tools/sifre_blogu.py` yalnız dosya üretir, telefona yazmaz ([şifreleme](docs/sifreleme.md)).
+`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, vince dışındaki telefonu reddeder. `tools/sifre_blogu.py` ve `tools/anahtar_blogu.py` yalnız dosya üretir, telefona yazmaz ([şifreleme](docs/sifreleme.md), [anahtar deposu](docs/anahtar-deposu.md)).
 
 ```
 python tools/vince.py kontrol
@@ -36,6 +36,7 @@ python tools/vince.py debloat                  # yalnız listeler
 python tools/vince.py debloat --uygula         # kapatır
 python tools/vince.py debloat --uygula --geri-al
 python tools/vince.py ayar --uygula
+python tools/vince.py guc tasarruf             # ya da dengeli, performans
 ```
 
 Uygulamalar silinmez, kapatılır. Listeler [lists/](lists) altında; `korunan.txt` içindeki paketler yanlışlıkla eklenirse araç durur.

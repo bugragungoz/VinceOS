@@ -45,6 +45,7 @@ python tools/vince.py kontrol
 |---|---|
 | SELinux | GEÇTİ, `Enforcing` |
 | veri şifreleme | GEÇTİ, `encrypted`. KALDI ise [şifreleme bloğu](sifreleme.md) yazılmamıştır. |
+| donanım anahtarı | GEÇTİ. KALDI ise [anahtar deposu blokları](anahtar-deposu.md) yazılmamıştır. |
 | root izi | GEÇTİ |
 | güvenlik yaması | UYARI, Ağustos 2026 |
 | yapı parmak izi | UYARI, Pixel 2'ye ait olabilir ([açıklaması](bankalar.md#romun-kendi-parmak-izi)) |

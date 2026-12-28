@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ad">Vince Merkez</string>
+    <string name="ad">Vince</string>
     <string name="guc_modu">Güç modu</string>
     <color name="zemin">#F4F5F7</color>
     <color name="kart">#FFFFFF</color>

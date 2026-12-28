@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vince Merkez APK'sını Gradle'sız derler.
+"""Vince APK'sını Gradle'sız derler.
 
 Kullanım: python uygulama/derle.py CALISMA_KLASORU ANAHTAR_KLASORU
 Çalışma klasörüne resmi APK'ları indirir ve özetlerini denetler. Anahtar klasörü yoksa
@@ -25,6 +25,8 @@ GOMULU = {
                    "547dc9a0d4c03c83a7d2e62eaa8e537338858c9e76cbf69715b3ad811ddaaf39"),
     "materialfiles.apk": (GH + "zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-fdroid.apk",
                           "2fe900bf43d725b655008d438f5ca46d0da0f301e3784403b5b96c3fc2df6e8a"),
+    "kamera.apk": (GH + "GrapheneOS/Camera/releases/download/95/Camera-95.apk",
+                   "7fe4c474a1ce162f0d508191d359e77ec7d18fa435fd6976f65363343e3611ef"),
 }
 KIT = {ad + ".aar": (MAVEN + "%s/13.1.5/%s-13.1.5.aar" % (ad, ad), ozet) for ad, ozet in (
     ("api", "4def9bde498ef8626614c2fc5db9af4749c86f16f6c33e3f5658d35e70bab59b"), ("provider", "b0f18cd9812464ec171c53cac93a819fe411718a3965c311f01eb4de265381b3"), ("aidl", "33fe7191cdd69fcb66d649264f3b0c47acb2f3d6343afc05b98dbbff6f221963"), ("shared", "4659642c9339be0a26e9c65bb8648f7ad6d8f4a465f557993ccbc78802381635"))}
@@ -99,7 +101,7 @@ def main():
               capture_output=True, text=True).stderr.splitlines() if "java.home" in x][0]
         calis(os.path.join(ev, "bin", "keytool" + exe), "-genkeypair", "-keystore", depo, "-storetype", "PKCS12", "-alias", "merkez", "-keyalg", "RSA",
               "-keysize", "4096", "-validity", "10950", "-dname", "CN=Vince Merkez", "-storepass:env", "MERKEZ_PAROLA", env=ortam)
-    sonuc = os.path.join(is_, "vince-merkez.apk")
+    sonuc = os.path.join(is_, "vince.apk")
     calis("java", "-jar", jar("apksigner"), "sign", "--ks", depo, "--ks-key-alias", "merkez", "--ks-pass", "file:" + parola,
           "--v4-signing-enabled", "false", "--out", sonuc, hizali, stderr=subprocess.DEVNULL)
     calis("java", "-jar", jar("apksigner"), "verify", "--min-sdk-version", "33", sonuc, stderr=subprocess.DEVNULL)

@@ -39,11 +39,4 @@ Bu denetim kötü niyetli bir şey bulmadı ama yokluğunu kanıtlamaz: hazır y
 
 ## Görüşme kaydı
 
-ROM'un Telefon uygulamasında vardır, eklenti gerekmez. Kod incelemesine göre:
-
-- Türkiye için açık (`call_record_states.xml`).
-- İki tarafın sesini kaydeder; ses yolları `mixer_paths_mtp.xml` içinde tanımlı.
-- Karşı tarafa ses ya da bildirim göndermez.
-- Görüşme ekranındaki düğmeyle başlatılır; MIUI'deki otomatik kayıt yoktur.
-
-SIM olmadığı için gerçek görüşmede denenmedi. Google'ın Telefon uygulaması varsayılan yapılırsa bu özellik kaybolur; o uygulama kaydı karşıya duyurur.
+[Telefon uygulaması](../telefon/README.md).

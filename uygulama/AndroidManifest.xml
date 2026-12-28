@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="vince.merkez" android:versionCode="1" android:versionName="1.0">
+    package="vince.merkez" android:versionCode="2" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -9,6 +9,7 @@
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="eu.darken.sdmse" />
         <package android:name="me.zhanghai.android.files" />
+        <package android:name="app.grapheneos.camera" />
     </queries>
     <application android:name=".Uygulama" android:label="@string/ad" android:icon="@mipmap/simge"
         android:theme="@style/Tema" android:allowBackup="false">

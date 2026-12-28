@@ -13,7 +13,8 @@ Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır Lineage
 | ROM | LineageOS 23.2, Android 16, 19 Ağustos 2026 yapısı (RenzAlt, topluluk sürümü) |
 | Google paketi | NikGapps Core, Android 16, arm64 |
 | Kernel | ROM'un kendi kerneli; istenirse `imren0x/msm-4.19` `dd9b202f7` üstüne [kernel/](kernel/README.md) |
-| Uygulama | [Vince Merkez](uygulama/README.md): güç modları, Shizuku, SD Maid SE, Material Files |
+| Uygulama | [Vince](uygulama/README.md): güç modları, Shizuku, SD Maid SE, Material Files, Kamera |
+| Görüşme kaydı | [Otomatik](telefon/README.md), Telefon uygulamasının içinde. SIM'le denenmedi. |
 | Root | Yok. Root ya da Play Integrity atlatma aracı bu repoya girmez. |
 
 Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma belgesinde](https://claude.ai/artifact/PNZwmBGD53Gim2QgCBd3Kc).
@@ -25,7 +26,8 @@ Seçimin gerekçesi, ROM karşılaştırması ve banka kanıtları [araştırma 
 3. [Bankalar](docs/bankalar.md): hangi banka ne istiyor, nasıl denenecek
 4. [Hız](docs/hiz.md): önce ölç, sonra uygulamaları kapat ve ayarla
 5. [ROM hataları ve düzeltmeleri](docs/hatalar.md)
-6. Sorun çıkarsa [geri dönüş](docs/geri-donus.md)
+6. [Açılış servisleri](sistem/README.md), [öbür vince ROM'ları](docs/diger-romlar.md)
+7. Sorun çıkarsa [geri dönüş](docs/geri-donus.md)
 
 ## Araç
 

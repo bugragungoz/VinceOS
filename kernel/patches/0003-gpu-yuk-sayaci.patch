@@ -1,0 +1,27 @@
+From f389bcfbcc8a3a03bc90566300bb1d22a78a9093 Mon Sep 17 00:00:00 2001
+From: ast-renz <enashinonome264@gmail.com>
+Date: Sun, 22 Nov 2026 06:32:53 -0800
+Subject: [PATCH] msm: kgsl: fix A5xx throttle counters
+
+idle throttle counter can advance farther than the over-50% counter.
+Unsigned subtraction turns that ordering into a large positive adjustment,
+and the clamp that should discard it cannot fire once the value is already
+non-negative, so the bogus cycles are tripled and added to the GPU busy
+time.
+---
+ drivers/gpu/msm/adreno_a5xx.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/msm/adreno_a5xx.c b/drivers/gpu/msm/adreno_a5xx.c
+index cabe17ea4af8..6a0c089f3d12 100644
+--- a/drivers/gpu/msm/adreno_a5xx.c
++++ b/drivers/gpu/msm/adreno_a5xx.c
+@@ -1333,7 +1333,7 @@ static int64_t a5xx_read_throttling_counters(struct adreno_device *adreno_dev)
+ 				adreno_dev->gpmu_throttle_counters[i],
+ 				&busy->throttle_cycles[i]);
+ 	}
+-	adj = th[CRC_MORE50PCT] - th[IDLE_10PCT];
++	adj = (int64_t)th[CRC_MORE50PCT] - (int64_t)th[IDLE_10PCT];
+ 	adj = th[CRC_50PCT] + th[CRC_LESS50PCT] / 3 + (adj < 0 ? 0 : adj) * 3;
+ 
+ 	trace_kgsl_clock_throttling(

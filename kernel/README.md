@@ -10,7 +10,7 @@ Ubuntu'nun clang 18'iyle derlenen ilk kernel `init` sırasında ölüp recovery'
 |---|---|
 | `patches/0001-mm-swap-page-cluster-0.patch` | Takas zram'da olduğu için komşu sayfaları boşuna okumayı kapatır |
 | `patches/0002-sysctl-bellek-yazma-sinirlari.patch` | ROM'un belleği ve diske yazmayı aşırı geciktiren değerlerini reddeder |
-| `vince.config` | Kernel adına `-vince1` ekler, `uname -r` ile ayırt edilir |
+| `vince.config` | Kernel adına `-vince2` ekler, `uname -r` ile ayırt edilir |
 | `hz250.config` | Deneysel: 100 Hz yerine 250 Hz (`--hz250`) |
 | `build.sh` | Derler, ROM'un `boot.img` dosyasında yalnız kerneli değiştirir |
 

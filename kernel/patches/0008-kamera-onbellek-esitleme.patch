@@ -1,0 +1,30 @@
+From b1e8b33c1eb8acda2ba452de4da95671502bbd03 Mon Sep 17 00:00:00 2001
+From: ast-renz <enashinonome264@gmail.com>
+Date: Sun, 22 Nov 2026 07:41:09 -0800
+Subject: [PATCH] techpack: camera-legacy: smmu: Set max segment size for
+ context banks
+
+The camera context bank devices keep the default 64K max segment size,
+so ION maps camera buffers as multiple segments and rejects partial
+cache maintenance on them ("Partial cmo only supported with 1 segment"),
+breaking cache syncs requested by the legacy camera userspace.
+---
+ techpack/camera-legacy/common/cam_smmu_api.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/techpack/camera-legacy/common/cam_smmu_api.c b/techpack/camera-legacy/common/cam_smmu_api.c
+index 54c259fc8d4b..f5030b946726 100644
+--- a/techpack/camera-legacy/common/cam_smmu_api.c
++++ b/techpack/camera-legacy/common/cam_smmu_api.c
+@@ -1559,6 +1559,11 @@ static int cam_populate_smmu_context_banks(struct device *dev,
+ 		ctx = dev;
+ 		CDBG("getting Arm SMMU ctx : %s\n", cb->name);
+ 
++	if (!ctx->dma_parms)
++		ctx->dma_parms = devm_kzalloc(ctx, sizeof(*ctx->dma_parms),
++					      GFP_KERNEL);
++	dma_set_max_seg_size(ctx, DMA_BIT_MASK(32));
++
+ 	rc = cam_smmu_setup_cb(cb, ctx);
+ 	if (rc < 0)
+ 		pr_err("Error: failed to setup cb : %s\n", cb->name);

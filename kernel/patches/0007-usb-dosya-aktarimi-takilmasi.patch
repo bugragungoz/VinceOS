@@ -1,0 +1,108 @@
+From 0a49db148d440113e2e2222d7c134723c38bbb64 Mon Sep 17 00:00:00 2001
+From: NRanjan-17 <NRanjan-17@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 00:31:03 +0000
+Subject: [PATCH] usb: gadget: f_mtp: stop mtp_open() failing on a slow close,
+ fix compat lock leak
+
+mtp_open() fails immediately with -EBUSY when the previous user of
+/dev/mtp_usb has not closed it yet. That happens when the USB function
+is switched and the old MtpServer is still tearing down; the new
+MtpServer then gives up and the host sits on "loading files" forever
+(kernel log: "mtp_open mtp_release not called returning EBUSY").
+
+Wait up to a second for mtp_release() before returning -EBUSY, and
+record the comm/pid of the opener so the EBUSY message says who is
+holding the device.
+
+Also fix compat_mtp_ioctl(): when copy_from_user() fails in the
+MTP_SEND_EVENT path it returned with ioctl_excl still held, so every
+later ioctl failed with -EBUSY until the gadget was re-created.
+---
+ drivers/usb/gadget/function/f_mtp.c | 36 +++++++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/usb/gadget/function/f_mtp.c b/drivers/usb/gadget/function/f_mtp.c
+index bf56b7a90119..615e4c4f8958 100644
+--- a/drivers/usb/gadget/function/f_mtp.c
++++ b/drivers/usb/gadget/function/f_mtp.c
+@@ -62,6 +62,9 @@
+ #define MAX_INST_NAME_LEN          40
+ #define MTP_MAX_FILE_SIZE          0xFFFFFFFFL
+ 
++/* how long mtp_open() waits for a previous user to close /dev/mtp_usb */
++#define MTP_OPEN_WAIT_MS           1000
++
+ /* String IDs */
+ #define INTERFACE_STRING_INDEX	0
+ 
+@@ -117,6 +120,10 @@ struct mtp_dev {
+ 
+ 	/* synchronize access to our device file */
+ 	atomic_t open_excl;
++	wait_queue_head_t open_wq;
++	/* who currently has the device file open, for diagnostics */
++	pid_t open_pid;
++	char open_comm[TASK_COMM_LEN];
+ 	/* to enforce only one ioctl at a time */
+ 	atomic_t ioctl_excl;
+ 
+@@ -1255,6 +1262,8 @@ static long compat_mtp_ioctl(struct file *fp, unsigned int code,
+ 		if (copy_from_user(&cevent, (void __user *)value,
+ 			sizeof(cevent))) {
+ 			ret = -EFAULT;
++			/* don't leak ioctl_excl: every later ioctl would be EBUSY */
++			mtp_unlock(&dev->ioctl_excl);
+ 			goto fail;
+ 		}
+ 		event.length = cevent.length;
+@@ -1271,10 +1280,30 @@ static int mtp_open(struct inode *ip, struct file *fp)
+ {
+ 	printk(KERN_INFO "mtp_open\n");
+ 	if (mtp_lock(&_mtp_dev->open_excl)) {
+-		pr_err("%s mtp_release not called returning EBUSY\n", __func__);
+-		return -EBUSY;
++		long left;
++
++		/*
++		 * The previous user (e.g. the MtpServer of the last USB function
++		 * switch) may still be closing its fd. Give it a moment instead
++		 * of failing at once, or MTP never comes up on the host.
++		 */
++		left = wait_event_interruptible_timeout(_mtp_dev->open_wq,
++				!atomic_read(&_mtp_dev->open_excl),
++				msecs_to_jiffies(MTP_OPEN_WAIT_MS));
++		if (left < 0)
++			return left;
++
++		if (mtp_lock(&_mtp_dev->open_excl)) {
++			pr_err("%s mtp_release not called returning EBUSY (held by %s[%d])\n",
++				__func__, _mtp_dev->open_comm,
++				_mtp_dev->open_pid);
++			return -EBUSY;
++		}
+ 	}
+ 
++	_mtp_dev->open_pid = task_pid_nr(current);
++	get_task_comm(_mtp_dev->open_comm, current);
++
+ 	/* clear any error condition */
+ 	if (_mtp_dev->state != STATE_OFFLINE)
+ 		_mtp_dev->state = STATE_READY;
+@@ -1287,7 +1316,9 @@ static int mtp_release(struct inode *ip, struct file *fp)
+ {
+ 	printk(KERN_INFO "mtp_release\n");
+ 
++	_mtp_dev->open_pid = 0;
+ 	mtp_unlock(&_mtp_dev->open_excl);
++	wake_up(&_mtp_dev->open_wq);
+ 	return 0;
+ }
+ 
+@@ -1709,6 +1740,7 @@ static int __mtp_setup(struct mtp_instance *fi_mtp)
+ 	init_waitqueue_head(&dev->read_wq);
+ 	init_waitqueue_head(&dev->write_wq);
+ 	init_waitqueue_head(&dev->intr_wq);
++	init_waitqueue_head(&dev->open_wq);
+ 	atomic_set(&dev->open_excl, 0);
+ 	atomic_set(&dev->ioctl_excl, 0);
+ 	INIT_LIST_HEAD(&dev->tx_idle);

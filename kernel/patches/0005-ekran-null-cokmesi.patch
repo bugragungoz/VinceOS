@@ -1,0 +1,31 @@
+From 9b33d3c98d937c0fbb945f7697d95cd8dfc5a4b0 Mon Sep 17 00:00:00 2001
+From: ast-renz <enashinonome264@gmail.com>
+Date: Sun, 22 Nov 2026 08:07:19 -0800
+Subject: [PATCH] fbdev: mdss: mdp: Fixing a NULL reference that would cause a
+ crash in scan mode
+
+crash :
+
+    CPU: 2 PID: 1 Comm: swapper/0 Tainted: G        W         4.19.325-cip128-st12-Mi-Titanium-v2-gf3abc802ce06 #21
+    Internal error: Oops: 96000005 [#1] PREEMPT SMP
+    Workqueue: pm pm_runtime_work
+    pc : mdss_fb_idle_pc+0x8/0x4c
+    lr : mdss_mdp_footswitch_ctrl+0x1b4/0x37c
+    Kernel panic - not syncing: Fatal exception
+---
+ drivers/video/fbdev/msm/mdss_mdp.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/video/fbdev/msm/mdss_mdp.c b/drivers/video/fbdev/msm/mdss_mdp.c
+index 8f04aebd0e3e..a881241593f7 100644
+--- a/drivers/video/fbdev/msm/mdss_mdp.c
++++ b/drivers/video/fbdev/msm/mdss_mdp.c
+@@ -5145,7 +5145,7 @@ static void mdss_mdp_notify_idle_pc(struct mdss_data_type *mdata)
+ 	int i;
+ 
+ 	for (i = 0; i < mdata->nctl; i++)
+-		if ((mdata->ctl_off[i].ref_cnt) &&
++		if ((mdata->ctl_off[i].ref_cnt) && mdata->ctl_off[i].mfd &&
+ 			!mdss_mdp_ctl_is_power_off(&mdata->ctl_off[i]))
+ 			mdss_fb_idle_pc(mdata->ctl_off[i].mfd);
+ }

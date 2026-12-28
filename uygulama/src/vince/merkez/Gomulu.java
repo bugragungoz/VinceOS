@@ -13,10 +13,11 @@ import java.io.OutputStream;
 
 /** APK içinde değiştirilmeden taşınan özgün uygulamalar. */
 enum Gomulu {
-    SHIZUKU("Shizuku", "moe.shizuku.privileged.api", "shizuku.apk", "Root'suz yetki verir; güç modları ve öbür iki uygulama bunu kullanır"),
+    SHIZUKU("Shizuku", "moe.shizuku.privileged.api", "shizuku.apk", "Root'suz yetki verir; güç modları ve hızlı ayarlar bunu kullanır"),
     SDMAID("SD Maid SE", "eu.darken.sdmse", "sdmaid.apk", "Gereksiz dosya temizliği"),
     DOSYALAR("Material Files", "me.zhanghai.android.files", "materialfiles.apk", "Dosya yöneticisi"),
-    KAMERA("Kamera", "app.grapheneos.camera", "kamera.apk", "GrapheneOS Kamera: hızlı açılır, sade arayüz");
+    KAMERA("Kamera", "app.grapheneos.camera", "kamera.apk", "GrapheneOS Kamera: hızlı açılır, sade arayüz"),
+    HYPATIA("Hypatia", "org.maintainteam.hypatia", "hypatia.apk", "Açık kaynak antivirüs: dosya ve uygulama tarar");
 
     final String ad, paket, dosya, aciklama;
 

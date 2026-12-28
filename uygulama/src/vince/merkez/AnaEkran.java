@@ -18,6 +18,7 @@ import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -41,7 +42,9 @@ public class AnaEkran extends Activity {
     private final Button[] gucler = new Button[Guc.values().length];
     private final TextView[] surumler = new TextView[Gomulu.values().length];
     private final Button[] uygulamalar = new Button[Gomulu.values().length];
-    private boolean mesgul;
+    private final Switch[] ayarlar = new Switch[HizliAyar.values().length];
+    private Button yukleyenler;
+    private boolean mesgul, ayarYaziliyor;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -74,6 +77,28 @@ public class AnaEkran extends Activity {
         }
         k.addView(sira, aralikli());
         olcum = ekle(k, yazi("", 15, R.color.soluk, false));
+
+        k = kart(ic, "Hızlı ayarlar");
+        for (HizliAyar h : HizliAyar.values()) {
+            LinearLayout satir = new LinearLayout(this);
+            satir.setGravity(Gravity.CENTER_VERTICAL);
+            satir.setMinimumHeight(dp(48));
+            LinearLayout sol = new LinearLayout(this);
+            sol.setOrientation(LinearLayout.VERTICAL);
+            sol.addView(yazi(h.ad, 17, R.color.yazi, true));
+            sol.addView(yazi(h.aciklama, 14, R.color.soluk, false));
+            satir.addView(sol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            Switch a = new Switch(this);
+            a.setContentDescription(h.ad);
+            a.setMinHeight(dp(48));
+            a.setPadding(dp(12), 0, 0, 0);
+            a.setOnClickListener(v -> ayarDegistir(h, a.isChecked()));
+            satir.addView(a);
+            satir.setOnClickListener(v -> { if (a.isEnabled()) a.performClick(); });
+            k.addView(satir, aralikli());
+            ayarlar[h.ordinal()] = a;
+        }
+        yukleyenler = ekle(k, dugme("APK yükleyebilen uygulamalar", () -> Yukleyenler.goster(this)));
 
         k = kart(ic, "Uygulamalar");
         for (Gomulu g : Gomulu.values()) {
@@ -144,8 +169,35 @@ public class AnaEkran extends Activity {
                 yetkiDugmesi.setVisibility(d == Yetki.YOK ? View.VISIBLE : View.GONE);
                 bakimDugmesi.setEnabled(d != Yetki.YOK && !mesgul);
                 for (Button x : gucler) x.setEnabled(d != Yetki.YOK);
+                yukleyenler.setEnabled(d != Yetki.YOK);
+                ayarlariYenile();
                 olcumuYenile();
             });
+        });
+    }
+
+    private void ayarlariYenile() {
+        Yetki.calistir(HizliAyar.oku(), c -> {
+            if (ayarYaziliyor) return;
+            boolean[] a = HizliAyar.coz(c);
+            for (HizliAyar h : HizliAyar.values()) {
+                ayarlar[h.ordinal()].setEnabled(a != null);
+                if (a != null) ayarlar[h.ordinal()].setChecked(a[h.ordinal()]);
+            }
+        });
+    }
+
+    /** Yazar, sonra bütün anahtarları telefondaki gerçek değere göre düzeltir. */
+    private void ayarDegistir(HizliAyar h, boolean ac) {
+        ayarYaziliyor = true;
+        for (Switch x : ayarlar) x.setEnabled(false);
+        Yetki.calistir(h.yaz(ac) + HizliAyar.oku(), c -> {
+            ayarYaziliyor = false;
+            boolean[] a = HizliAyar.coz(c);
+            // Android kablosuz hata ayıklamada ağ için kendi onayını ister; değer onaydan sonra değişir.
+            boolean onayda = h == HizliAyar.KABLOSUZ && ac && a != null;
+            if (!onayda && (a == null || a[h.ordinal()] != ac)) bildir(h.ad + " değiştirilemedi");
+            ayarlariYenile();
         });
     }
 

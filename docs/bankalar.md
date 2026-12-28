@@ -6,29 +6,33 @@ Bootloader'ı açık vince, Android 13 ve üstünde Device ve Strong düzeylerin
 
 | Düzey | Bu kurulumda |
 |---|---|
-| Basic | Belirsiz, telefonda görülecek |
-| Device | Alınamaz |
-| Strong | Alınamaz |
+| Basic | Alınamadı (28 Aralık 2026) |
+| Device | Alınamadı |
+| Strong | Alınamadı |
 
 Yani bir banka Device düzeyini şart koşuyorsa bu ROM'da açılmaz. Bu repo denetimi atlatmaya çalışmaz; o banka için çözüm mobil web sitesi ya da bootloader'ı hiç açılmamış, Android 11 ve üstü başka bir telefondur.
 
 ## Banka banka
 
-Kanıtlar tek tek forum yorumları; ayrıntısı araştırma belgesinde. Son sütun boştaki vince'te doldurulacak.
+Kanıtlar tek tek forum yorumları; ayrıntısı araştırma belgesinde. Son sütun 28 Aralık 2026'da boştaki vince'te, uygulamalar Play Store'dan kurularak dolduruldu. Hiçbir hesaba girilmedi; engel giriş bilgisi verildikten sonra da çıkabilir. Deneme sırasında USB hata ayıklama açıktı.
 
 | Banka | Root'suz, kilidi açık telefonda | Uygulamanın istediği Android | Bizim sonuç |
 |---|---|---|---|
-| Yapı Kredi | Giriş engellendi (Aralık 2024) | 7.0 | |
-| Garanti BBVA | Olumsuz işaret, root durumu bilinmiyor (Nisan 2025) | 7.0 | |
-| Vakıfbank | Çelişkili (Aralık 2024) | 7.1 | |
-| Ziraat | Çelişkili, uyarıyla açılan var (Aralık 2024) | 7.0 | |
-| Enpara | Uyarıyla açıldı (Aralık 2024) | 8.0 | |
-| Akbank | Yeni kanıt yok | 7.0 | |
-| İşCep | Yeni kanıt yok | 9.0 | |
-| QNB | Yeni kanıt yok | 11 (tek kaynak) | |
-| Papara | Yeni kanıt yok | 8.1 | |
-| DenizBank | Kanıt yok | 7.0 | |
-| Halkbank | Kanıt yok | doğrulanamadı | |
+| Yapı Kredi | Giriş engellendi (Aralık 2024) | 7.0 | Giriş formu geldi, uyarı yok |
+| Garanti BBVA | Olumsuz işaret, root durumu bilinmiyor (Nisan 2025) | 7.0 | **Engelli:** girişte "Cihazınız artık desteklenmiyor" |
+| Vakıfbank | Çelişkili (Aralık 2024) | 7.1 | Giriş formu geldi, uyarı yok |
+| Ziraat | Çelişkili, uyarıyla açılan var (Aralık 2024) | 7.0 | Giriş formu geldi, uyarı yok |
+| Enpara | Uyarıyla açıldı (Aralık 2024) | 8.0 | Giriş formu geldi, uyarı yok |
+| Akbank | Yeni kanıt yok | 7.0 | Karşılama ekranı açıldı; giriş formu denenmedi |
+| İşCep | Yeni kanıt yok | 9.0 | Karşılama ekranı açıldı; giriş formu denenmedi |
+| QNB | Yeni kanıt yok | 11 (tek kaynak) | Girişte Wi-Fi yerine mobil veri istedi; SIM ile denenecek |
+| Papara | Yeni kanıt yok | 8.1 | Giriş formu geldi, uyarı yok |
+| DenizBank | Kanıt yok | 7.0 | Giriş formu geldi, uyarı yok |
+| Halkbank | Kanıt yok | doğrulanamadı | Giriş formu geldi, uyarı yok |
+
+11 uygulamanın hepsi açıldı, çökme görülmedi. Garanti'nin engelini neyin tetiklediği bilinmiyor; USB hata ayıklama kapalıyken bir kez daha denenmeli.
+
+WhatsApp, Telegram ve Firefox da resmi sitelerinden kurulup açıldı; hesapla kullanım ve bildirim denenmedi.
 
 MIUI 11, vince'te Android 8.1 üzerinde çalışır. İşCep ve QNB'nin güncel sürümleri ona kurulamaz.
 

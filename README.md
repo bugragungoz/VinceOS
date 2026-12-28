@@ -4,7 +4,7 @@ Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır Lineage
 
 **Durum:** 28 Aralık 2026'da boştaki vince'e kuruldu, veri şifrelemesi açıldı. İki kamera, video, hoparlör çıkışı ve yeniden başlatma denendi. Kendi kernelimiz derleniyor ama telefonda denenmedi. Ayrıntı: [kurulum sonucu](docs/kurulum.md#sonuç-28-aralık-2026).
 
-**Babanın telefonuna henüz kurulmamalı:** Banka uygulamaları, SIM ve parmak izi önce boştaki vince'te denenmeli.
+**Babanın telefonuna henüz kurulmamalı:** Garanti girişi engelliyor. Öbür bankalarda hesapla giriş, SIM ve parmak izi önce boştaki vince'te denenmeli.
 
 ## Temel
 

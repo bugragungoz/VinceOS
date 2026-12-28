@@ -64,7 +64,8 @@ Boştaki vince, arka kamera algılayıcısı `ov12a10`.
 | Ön kamera, video | 2592×1944 fotoğraf; 1080p sesli video |
 | Hoparlör | Ses çıkışı hoparlöre gidiyor; kulakla dinlenmedi |
 | Wi-Fi, Bluetooth | Açılıyor; bağlantı denenmedi |
-| Parmak izi, SIM, GPS konumu, bankalar | Denenmedi |
+| Bankalar, gündelik uygulamalar | [Banka tablosu](bankalar.md#banka-banka) |
+| Parmak izi, SIM, GPS konumu | Denenmedi |
 
 Açılıştan hemen sonra bir `rm` komutu bir kez `Bad address` verdi. Ardından 10 dosyalık yazma, kopyalama ve silme denemesi hatasız geçti.
 

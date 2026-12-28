@@ -2,7 +2,7 @@
 
 İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını düzeltir.
 
-**Durum:** İki yamayla hatasız derlendi (28 Aralık 2026, Ubuntu 24.04, clang 18, 4 çekirdekte yaklaşık 11 dakika). Derlemede ROM'un gömülü ayarı yerine geliştiricinin `msm8953-perf_defconfig` + `akari.config` tarifi kullanıldı, çünkü ROM dosyası o ortamda yoktu. Telefonda denenmedi. Telefona gidecek dosya, gerçek ROM `boot.img` dosyasıyla yeniden derlenmeli.
+**Durum:** İki yamayla hatasız derlendi (28 Aralık 2026, Ubuntu 24.04, clang 18, 4 çekirdekte yaklaşık 11 dakika). Derlemede ROM'un gömülü ayarı yerine geliştiricinin `msm8953-perf_defconfig` + `akari.config` tarifi kullanıldı, çünkü ROM dosyası o ortamda yoktu. Ardından gerçek ROM `boot.img` dosyasıyla GitHub Actions'ta yeniden derlendi (`kernel` işi, elle başlatılır). Ayar farkı yalnız kernel adı ve derleyici sürümü. Telefonda henüz çalıştırılmadı.
 
 | Dosya | Ne yapar |
 |---|---|

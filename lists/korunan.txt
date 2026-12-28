@@ -1,0 +1,26 @@
+# Debloat listelerine asla giremeyecek paketler. Araç, listede bunlardan birini görürse durur.
+android
+com.android.systemui
+com.android.settings
+com.android.launcher3
+com.android.phone
+com.android.dialer
+com.android.contacts
+com.android.providers.contacts
+com.android.providers.telephony
+com.android.server.telecom
+com.android.permissioncontroller
+com.android.packageinstaller
+com.android.webview
+com.android.inputmethod.latin
+com.android.stk                  # SIM menüsü: mobil imza buradan çalışır
+com.android.managedprovisioning
+com.android.camera2
+org.lineageos.aperture
+org.lineageos.camelot            # PDF okuyucu: dekont açmak için
+org.lineageos.lineageparts
+org.lineageos.lineagesettings
+com.google.android.gms
+com.google.android.gsf
+com.android.vending
+com.google.android.webview

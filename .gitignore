@@ -1,0 +1,10 @@
+__pycache__/
+# ROM, kernel ve yedek dosyaları repoya girmez (modemst/fsg IMEI taşır)
+*.img
+*.zip
+*.tgz
+*.bin
+*.mbn
+*.dtb
+out/
+yedek/

@@ -30,6 +30,7 @@ final class Yukleyenler {
         StringBuilder k = new StringBuilder();
         for (PackageInfo p : l) k.append(oku(p.packageName));
         Yetki.calistir(k.append("true").toString(), cikti -> {
+            if (((android.app.Activity) c).isDestroyed()) return;
             String[] s = cikti == null ? new String[0] : cikti.trim().split("\n");
             if (l.isEmpty() || s.length != l.size()) {
                 Toast.makeText(c, l.isEmpty() ? "APK yüklemek isteyen uygulama yok" : "İzinler okunamadı", Toast.LENGTH_LONG).show();

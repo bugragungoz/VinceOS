@@ -45,6 +45,12 @@ def yamala(smali):
     ses = "    invoke-virtual {v0, v4}, Landroid/media/MediaRecorder;->setAudioEncoder(I)V\n"
     degistir(os.path.join(smali, "com/android/dialer/callrecord/impl/CallRecorderService.smali"), " startRecordingInternal(", ses,
              ses + "\n    invoke-static {v0, v3}, Lvince/OtoKayit;->kalite(Landroid/media/MediaRecorder;I)V\n")
+    # stop() kayıt boşken ya da disk doluyken düz RuntimeException atar; yakalanmazsa kaydedici "kaydediyor" durumunda kalır.
+    degistir(os.path.join(smali, "com/android/dialer/callrecord/impl/CallRecorderService.smali"), " stopRecordingInternal(",
+             ".catch Ljava/lang/IllegalStateException;", ".catch Ljava/lang/RuntimeException;")
+    dur = "    invoke-virtual {v0}, Lcom/android/incallui/call/CallRecorder;->finishRecording()V\n"
+    degistir(os.path.join(smali, "com/android/incallui/CallButtonPresenter.smali"), " callRecordClicked(", dur,
+             "    invoke-static {}, Lvince/OtoKayit;->elleDurdu()V\n\n" + dur)
     ayar = os.path.join(smali, "com/android/dialer/app/settings/DialerSettingsActivity$PrefsFragment.smali")
     s = open(ayar, encoding="utf-8").read()
     ekran = re.findall(r"    invoke-virtual \{p0, \w+\}, [^\n]*;->setPreferenceScreen\([^\n]*\n", s)

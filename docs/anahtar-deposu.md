@@ -27,7 +27,14 @@ Android 16'nın uyumluluk tablosu 3.0'ı hâlâ kabul ediyor.
 **Veriyi siler.** `/data` şifresinin anahtarı eski servisle üretilmişse yeni servisle açılamaz. En doğrusu [şifreleme](sifreleme.md) bloğuyla aynı anda, ilk açılıştan önce yazmaktır; o zaman tek biçimlendirme yeter.
 
 1. `python tools/anahtar_blogu.py vendor.img blok` çalıştır (`vendor.img` nasıl alınır: [şifreleme](sifreleme.md#uygulama)). Araç blok numaralarını ve özetleri yazar. 19 Ağustos yapısında bloklar 6303 ve 15303'tür.
-2. Her blok için önce telefondaki özeti `km-…-asil.bin` ile karşılaştır, aynıysa `km-…-yeni.bin` dosyasını yaz, sonra yeniden oku. Komutlar şifreleme belgesindeki `dd` satırlarıyla aynıdır.
+2. Her blok için önce telefondaki özeti `km-…-asil.bin` ile karşılaştır, aynıysa `km-…-yeni.bin` dosyasını yaz, sonra yeniden oku. `AD` ve `BLOK_NO` yerine aracın yazdıklarını koy; ilk özet tutmuyorsa **dur**:
+
+   ```
+   adb push blok/AD-yeni.bin /tmp/
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=BLOK_NO count=1 | sha256sum"
+   adb shell "dd if=/tmp/AD-yeni.bin of=/dev/block/mapper/vendor bs=4096 seek=BLOK_NO count=1 conv=notrunc; sync"
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=BLOK_NO count=1 | sha256sum"
+   ```
 3. Veriyi [şifreleme](sifreleme.md#uygulama) 3. adımdaki gibi biçimlendir.
 4. Bu değişiklikten önce açılmış bir sistem varsa eski anahtar kayıtlarını da temizle. `/metadata`, vince'te `oem` bölümüdür (mmcblk0p30); önce yedeğini al:
 

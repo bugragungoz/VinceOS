@@ -17,7 +17,10 @@ import com.android.incallui.call.CallList;
 import com.android.incallui.call.CallRecorder;
 import com.android.incallui.call.DialerCall;
 
+import java.util.Collections;
 import java.util.Locale;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Lineage Telefon uygulamasının kendi kaydedicisini görüşme bağlanınca kendiliğinden başlatır.
@@ -31,9 +34,11 @@ public final class OtoKayit {
     private static final int DENEME = 4;
 
     private static final Handler ana = new Handler(Looper.getMainLooper());
-    /** Bu görüşme için iş bitti: ya başladı ya da kullanıcı durdurdu. Elle durdurulan kayıt geri açılmaz. */
     private static DialerCall bakilan;
     private static int kalan;
+    private static boolean bekliyor;
+    /** Kaydı elle durdurulan görüşmeler. Bekletip dönünce de kayıt geri açılmaz. */
+    private static final Set<DialerCall> elle = Collections.newSetFromMap(new WeakHashMap<>());
 
     private OtoKayit() {}
 
@@ -55,20 +60,29 @@ public final class OtoKayit {
             if (g == null) { bakilan = null; return; }
             if (k.context == null || k.service == null) return;
             if (g != bakilan) { bakilan = g; kalan = DENEME; }
-            if (kalan <= 0) return;
-            if (k.isRecording()) { kalan = 0; return; }
+            // Liste sık değişir; bekleyen deneme varken yeni deneme hakkı harcanmaz.
+            if (kalan <= 0 || bekliyor || elle.contains(g)) return;
+            // Yarım kalan başlatma isRecording'i açık bırakır ama kayıt bilgisi olmaz; servis onu yeni başlatmada temizler.
+            if (k.isRecording() && k.getActiveRecording() != null) { kalan = 0; return; }
             if (!ayarlar(k.context).getBoolean(ACIK, true) || !k.canRecordInCurrentCountry()) return;
             if (k.startRecording(g.getNumber(), g.getCreationTimeMillis())) {
                 kalan = 0;
                 Log.i(AD, "kayıt başladı");
             } else if (--kalan > 0) {
                 // Modem ses yolu görüşme bağlandıktan biraz sonra hazır olabilir.
-                ana.postDelayed(() -> dene(k), 1000);
+                bekliyor = true;
+                ana.postDelayed(() -> { bekliyor = false; dene(k); }, 1000);
             }
         } catch (RuntimeException e) {
             kalan = 0;
             Log.e(AD, "kayıt başlatılamadı", e);
         }
+    }
+
+    /** Kullanıcı görüşme ekranında kaydı durdurdu. */
+    public static void elleDurdu() {
+        DialerCall g = CallList.getInstance().getActiveCall();
+        if (g != null) elle.add(g);
     }
 
     /** Son görüşme bitti: açık kalan kaydı kapatır, ölü servise bağlı kalmayı önler. */
@@ -100,6 +114,8 @@ public final class OtoKayit {
         s.setChecked(a.getBoolean(ACIK, true));
         s.setOnPreferenceChangeListener((p, yeni) -> {
             a.edit().putBoolean(ACIK, (Boolean) yeni).commit();
+            CallRecorder r = CallRecorder.getInstance();
+            if (!(Boolean) yeni && r.isRecording()) r.finishRecording();
             return true;
         });
         f.getPreferenceScreen().addPreference(s);

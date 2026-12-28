@@ -1,8 +1,8 @@
 # vince-lineage
 
-**LineageOS 23.2 (Android 16) tabanlı, Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`) için bakımı yapılan yapı.** Hazır ROM'un hataları düzeltilir; şifreleme, kernel ve günlük kullanım araçları eklenir. Her değişikliğin nedeni, ölçümü ve geri dönüşü yazılıdır.
+**Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`) için LineageOS 23.2 (Android 16) tabanlı bir topluluk ROM'una yamalar, araçlar ve belgeler.** Hatalar düzeltilir; şifreleme, kernel ve günlük kullanım araçları eklenir. Bu repo ROM dosyası dağıtmaz. Her değişikliğin nedeni, ölçümü ve geri dönüşü yazılıdır.
 
-*English: a LineageOS 23.2 based build for the Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`): real data encryption, fixed hardware keystore, patched 4.19 kernel, automatic call recording and a small companion app. Documentation is in Turkish.*
+*English: patches, tools and documentation for a community LineageOS 23.2 build for the Xiaomi Redmi 5 Plus / Redmi Note 5 (`vince`): real data encryption, fixed hardware keystore, 4.19 kernel patches, automatic call recording and a small companion app. Documentation is in Turkish.*
 
 > [!WARNING]
 > Kurulum telefondaki bütün veriyi siler ve açık bootloader gerektirir. Topluluk projesidir; LineageOS ya da Xiaomi ile bağı yoktur. Sorumluluk kurana aittir.
@@ -13,7 +13,7 @@ Geliştirme aşamasında. 28 Aralık 2026'da tek bir test telefonunda (4 GB RAM)
 
 | Çalışıyor | Denenmedi | Bilinen sınır |
 |---|---|---|
-| Şifreleme, donanım anahtar deposu, Wi-Fi 5 GHz, Bluetooth'un açılması, iki kamera, 4K video, algılayıcılar, banka uygulamalarının giriş ekranları | SIM: arama, SMS, mobil veri. Parmak izi, GPS, uzun süreli pil | Play Integrity geçmiyor, Google Cüzdan'la temassız ödeme beklenmez. Güvenlik yaması Ağustos 2026 |
+| Şifreleme, donanım anahtar deposu, Wi-Fi 5 GHz, Bluetooth'un açılması, iki kamera, 4K video, algılayıcılar, [11 banka uygulamasından 8'inin giriş formu](docs/bankalar.md#banka-banka) | SIM: arama, SMS, mobil veri. Parmak izi, GPS, uzun süreli pil | Play Integrity geçmiyor, Google Cüzdan'la temassız ödeme beklenmez. Güvenlik yaması Ağustos 2026 |
 
 ## Neler farklı
 
@@ -23,7 +23,7 @@ Geliştirme aşamasında. 28 Aralık 2026'da tek bir test telefonunda (4 GB RAM)
 | [Donanım anahtar deposu](docs/anahtar-deposu.md) | Yanlış Keymaster kaydı düzeltilir; bazı bankalar bunsuz açılmıyor |
 | [Kernel](kernel/README.md) | Bellek, ekran, USB, GPU ve kamera düzeltmeleri |
 | [Vince uygulaması](uygulama/README.md) | Güç modları, tek dokunuşluk ayarlar, açık kaynak araçlar |
-| [Görüşme kaydı](telefon/README.md) | Telefon uygulamasının içinde, otomatik ve kapatılabilir |
+| [Görüşme kaydı](telefon/README.md) | Telefon uygulamasının içinde, otomatik ve kapatılabilir. SIM'le gerçek görüşmede denenmedi |
 | [Wi-Fi ve açılış servisleri](sistem/README.md) | Yüklenmeyen Wi-Fi ayarları, açılışta Shizuku |
 
 Görüşme kaydının yasal koşulları ülkeye göre değişir; kullanan sorumludur.
@@ -36,7 +36,7 @@ Görüşme kaydının yasal koşulları ülkeye göre değişir; kullanan soruml
 | Cihaz ağacı | [Project-Nightcord](https://github.com/Project-Nightcord/android_device_xiaomi_vince), [Mi-Thorium](https://github.com/Mi-Thorium) |
 | Kernel | [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) `dd9b202f7` ve [yamalar](kernel/patches) |
 | Google paketi | NikGapps Core, Android 16, arm64 (isteğe bağlı) |
-| Root | Yok. İsteğe bağlı KernelSU ileride ayrı seçenek olarak düşünülüyor |
+| Root | Gerekmez. İsteğe bağlı KernelSU ileride ayrı seçenek olarak düşünülüyor |
 
 Play Integrity'yi atlatan ya da telefonu başka model gibi tanıtan araçlar projeye alınmaz.
 
@@ -44,12 +44,13 @@ Play Integrity'yi atlatan ya da telefonu başka model gibi tanıtan araçlar pro
 
 1. [Kurulum](docs/kurulum.md): yedek, kurulum, ilk açılış
 2. `python tools/vince.py kontrol`: SELinux, şifreleme, root izi, yama tarihi
-3. [Hız](docs/hiz.md) ve [bankalar](docs/bankalar.md)
-4. Sorun çıkarsa [bilinen hatalar](docs/hatalar.md) ve [geri dönüş](docs/geri-donus.md)
+3. İsteğe bağlı parçalar: [güç modları](docs/hiz.md), [açılış servisleri ve görüşme kaydı](sistem/README.md), [Vince uygulaması](uygulama/README.md), [kernel](kernel/README.md)
+4. [Bankalar](docs/bankalar.md)
+5. Sorun çıkarsa [bilinen hatalar](docs/hatalar.md) ve [geri dönüş](docs/geri-donus.md)
 
 ## Bakım aracı
 
-`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, vince dışındaki telefonu reddeder.
+`tools/vince.py` bilgisayarda Python 3.7+ ve adb ile çalışır. Root istemez, bölüm yazmaz, varsayılan olarak vince dışındaki telefonu reddeder.
 
 ```
 python tools/vince.py kontrol
@@ -86,6 +87,6 @@ ROM, kernel çıktısı, bölüm yedeği ve imza anahtarı repoya konmaz. Bölü
 
 ## Lisans
 
-Projenin kendi kodu [Apache 2.0](LICENSE). `kernel/` altındaki yamalar ve betikler Linux kerneli gibi GPL-2.0. Vince uygulamasının taşıdığı uygulamalar [kendi lisanslarıyla](uygulama/README.md) dağıtılır.
+Projenin kendi kodu [Apache 2.0](LICENSE). `kernel/` altındaki yamalar ve betikler Linux kerneli gibi [GPL-2.0](kernel/COPYING). Vince uygulamasının taşıdığı uygulamalar [kendi lisanslarıyla](uygulama/README.md) dağıtılır.
 
 LineageOS, Project-Nightcord, Mi-Thorium, imren0x ve adı belgelerde geçen bütün geliştiricilere teşekkürler.

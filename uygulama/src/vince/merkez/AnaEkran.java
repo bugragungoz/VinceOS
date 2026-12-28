@@ -31,7 +31,8 @@ public class AnaEkran extends Activity {
 
     private final Handler saat = new Handler(Looper.getMainLooper());
     private final Runnable tik = new Runnable() {
-        @Override public void run() { olcumuYenile(); saat.postDelayed(this, 2000); }
+        // Sonraki okuma ancak bu okuma bitince sıraya girer; takılan komut kuyruğu doldurmaz.
+        @Override public void run() { olcumuYenile(() -> { if (acik) saat.postDelayed(this, 2000); }); }
     };
     private final Shizuku.OnRequestPermissionResultListener izin = (kod, sonuc) -> hepsiniYenile();
     private final Shizuku.OnBinderReceivedListener geldi = this::hepsiniYenile;
@@ -44,7 +45,9 @@ public class AnaEkran extends Activity {
     private final Button[] uygulamalar = new Button[Gomulu.values().length];
     private final Switch[] ayarlar = new Switch[HizliAyar.values().length];
     private Button yukleyenler;
-    private boolean mesgul, ayarYaziliyor;
+    /** Derleme telefonda sürer; ekran yeniden kurulsa da bilinmelidir. */
+    private static boolean mesgul;
+    private boolean ayarYaziliyor, acik;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -124,6 +127,10 @@ public class AnaEkran extends Activity {
                 15, R.color.soluk, false));
         bakimDugmesi = ekle(k, dugme("Uygulamaları hızlandır", this::hizlandir));
         setContentView(kaydir);
+        if (mesgul) {
+            bakim.setText("Derleniyor. Uygulamadan çıkabilirsin.");
+            derlemeyiYokla();
+        }
 
         Shizuku.addRequestPermissionResultListener(izin);
         Shizuku.addBinderReceivedListener(geldi);
@@ -141,11 +148,14 @@ public class AnaEkran extends Activity {
         super.onResume();
         Yetki.rootuYenidenSor();
         hepsiniYenile();
+        acik = true;
+        saat.removeCallbacks(tik);
         saat.post(tik);
         KurulumSonucu.dinleyen = this::hepsiniYenile;
     }
 
     @Override protected void onPause() {
+        acik = false;
         saat.removeCallbacks(tik);
         KurulumSonucu.dinleyen = null;
         super.onPause();
@@ -215,8 +225,11 @@ public class AnaEkran extends Activity {
         });
     }
 
-    private void olcumuYenile() {
+    private void olcumuYenile() { olcumuYenile(() -> { }); }
+
+    private void olcumuYenile(Runnable sonra) {
         Yetki.calistir(Guc.OKU, c -> {
+            sonra.run();
             int[] s = Guc.sayilar(c);
             Guc simdi = Guc.coz(c);
             for (Guc g : Guc.values()) boya(gucler[g.ordinal()], g == simdi);
@@ -260,6 +273,7 @@ public class AnaEkran extends Activity {
     }
 
     private void derlemeyiYokla() {
+        if (isDestroyed()) return;
         Yetki.calistir("cat /data/local/tmp/vince-derle 2>/dev/null || echo suruyor", c -> {
             String s = c == null ? "" : c.trim();
             if (s.equals("suruyor")) { saat.postDelayed(this::derlemeyiYokla, 5000); return; }

@@ -31,18 +31,18 @@ Bu işlem telefondaki her şeyi siler. ROM ve NikGapps kurulduktan sonra, telefo
 
    Araç beklemediği bir tablo görürse durur. O durumda devam etme.
 
-2. Bloğu gönder. Aşağıdaki `6281` yerine aracın yazdığı numarayı koy. İlk komutun çıktısı `blok-asil.bin` özetiyle aynı değilse yazma:
+2. Bloğu gönder. `BLOK_NO` yerine her satırda aracın yazdığı numarayı koy. İlk özet `blok-asil.bin` ile aynı değilse **dur**; yanlış numaraya yazmak `vendor` bölümünü bozar:
 
    ```
    adb push blok/blok-fbe.bin /tmp/
-   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=6281 count=1 | sha256sum"
-   adb shell "dd if=/tmp/blok-fbe.bin of=/dev/block/mapper/vendor bs=4096 seek=6281 count=1 conv=notrunc; sync"
-   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=6281 count=1 | sha256sum"
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=BLOK_NO count=1 | sha256sum"
+   adb shell "dd if=/tmp/blok-fbe.bin of=/dev/block/mapper/vendor bs=4096 seek=BLOK_NO count=1 conv=notrunc; sync"
+   adb shell "dd if=/dev/block/mapper/vendor bs=4096 skip=BLOK_NO count=1 | sha256sum"
    ```
 
    Son özet `blok-fbe.bin` özetiyle aynı olmalı.
 
-3. Veriyi biçimlendir. OrangeFox `encrypt` özelliği olmadan biçimlendirdiği için özellik ayrıca eklenir:
+3. [Anahtar deposu](anahtar-deposu.md#uygulama) blokları da yazılacaksa önce onları yaz. Sonra veriyi biçimlendir. OrangeFox `encrypt` özelliği olmadan biçimlendirdiği için özellik ayrıca eklenir:
 
    ```
    adb shell twrp format data

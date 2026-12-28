@@ -29,6 +29,7 @@ jobs:
           path: ${{ runner.temp }}/clang
           key: clang-r563880c
       - name: ROM'un derleyicisi
+        shell: bash
         if: steps.clang.outputs.cache-hit != 'true'
         run: |
           mkdir "$RUNNER_TEMP/clang"
@@ -48,6 +49,7 @@ jobs:
           git -C msm-4.19 fetch -q --depth 1 https://github.com/imren0x/msm-4.19 dd9b202f76c4ab65193125bcb330267e4a70ef11
           git clone -q --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg mkbootimg
       - name: Derle
+        shell: bash # pipefail: derleme hatası tail arkasında gizlenmesin
         env:
           HZ250: ${{ inputs.hz250 && '--hz250' || '' }}
         run: |

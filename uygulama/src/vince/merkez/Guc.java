@@ -57,7 +57,9 @@ enum Guc {
     /** Yeniden başlatma modu dengeliye döndürür; yetki gelince kullanıcının seçimi geri konur. */
     static void geriKoy(Context c) {
         Guc g = kayitli(c);
-        if (g != DENGELI) g.uygula(c, x -> { });
+        if (g == DENGELI) return;
+        // Bilgisayardan başka bir mod seçildiyse ona dokunma.
+        Yetki.calistir(OKU, s -> { if (coz(s) == DENGELI) g.uygula(c, x -> { }); });
     }
 
     private static SharedPreferences ayar(Context c) { return c.getSharedPreferences("ayar", Context.MODE_PRIVATE); }

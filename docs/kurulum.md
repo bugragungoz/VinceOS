@@ -22,13 +22,20 @@ adb pull /sdcard/persist.img
 
 `persist`, `modemst1`, `modemst2` ve `fsg` telefona özeldir, IMEI bilgisi taşır. Bir telefonun yedeği öbürüne yazılmaz ve repoya konmaz (`.gitignore` engeller).
 
+Denenen dosyalar. Başka sürüm kullanılırsa belgelerdeki blok numaraları tutmayabilir:
+
+| Dosya | SHA-256 |
+|---|---|
+| `lineage-23.2-20260819-UNOFFICIAL-vince.zip` | `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72` |
+| `NikGapps-core-arm64-16-20260222-signed.zip` | `db4ee632ce0d2a1df864bdbccccd38ddd1b018ce9f4b525e9a60aff009e4fec5` |
+
 ## Kurulum
 
-1. Recovery'ye gir. OrangeFox kuruluysa yeterli; yoksa `fastboot flash recovery twrp.img`.
-2. ROM ve NikGapps zip'lerini `adb push` ile at, SHA-256 değerlerini karşılaştır:
+1. Recovery'ye gir: telefon kapalıyken Ses Açma + Güç. OrangeFox kuruluysa yeterli; yoksa fastboot'ta (kapalıyken Ses Kısma + Güç) `fastboot flash recovery twrp.img`.
+2. ROM ve NikGapps zip'lerini `adb push` ile at, SHA-256 değerlerini yukarıdaki tabloyla karşılaştır:
    `adb shell sha256sum /sdcard/*.zip`
 3. Önce LineageOS, hemen ardından NikGapps. İlk açılıştan sonra NikGapps eklenmez.
-4. [Şifreleme bloğunu yaz ve veriyi biçimlendir](sifreleme.md#uygulama).
+4. Önce [şifreleme](sifreleme.md#uygulama) bloğunu, sonra [anahtar deposu](anahtar-deposu.md#uygulama) bloklarını yaz. Veriyi ikisinden sonra **bir kez** biçimlendir.
 5. Yeniden başlat. İlk açılış 28 Aralık denemesinde yaklaşık 85 saniye sürdü.
 
 Kernel 4.9 kullanan bir ROM'un üstüne veri silmeden kurulmaz.

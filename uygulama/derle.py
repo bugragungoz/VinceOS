@@ -60,6 +60,9 @@ def main():
         subprocess.run([str(x) for x in k], check=True, **s)
 
     indir(os.path.join(is_, "gomulu"), GOMULU)
+    fazla = set(os.listdir(os.path.join(is_, "gomulu"))) - set(GOMULU)
+    if fazla:
+        sys.exit(f"gomulu klasöründe listede olmayan dosya var: {sorted(fazla)}")
     indir(os.path.join(is_, "kit"), KIT)
     ara = os.path.join(is_, "ara")
     shutil.rmtree(ara, ignore_errors=True)

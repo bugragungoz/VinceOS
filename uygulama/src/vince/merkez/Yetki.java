@@ -50,14 +50,16 @@ final class Yetki {
 
     /** Root'u yalnız su dosyası varsa sorar; root'suz telefonda boşuna süreç başlatmaz. */
     private static boolean rootVar() {
-        if (root == null) {
+        Boolean r = root;
+        if (r == null) {
             boolean dosya = false;
             String yol = System.getenv("PATH");
             for (String d : ((yol == null ? "" : yol) + ":/system/bin:/system/xbin:/product/bin").split(":"))
                 dosya |= !d.isEmpty() && new java.io.File(d, "su").exists();
-            root = dosya && surec("su", "-c", "id -u").trim().equals("0");
+            r = dosya && surec("su", "-c", "id -u").trim().equals("0");
+            root = r;
         }
-        return root;
+        return r;
     }
 
     /** Arka planda çağrılır. */

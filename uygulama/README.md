@@ -53,4 +53,6 @@ Android SDK (build-tools, android-36) ve JDK 17+ gerekir, Gradle gerekmez:
 python uygulama/derle.py CALISMA_KLASORU ANAHTAR_KLASORU
 ```
 
+Kurulum: `adb install -r CALISMA_KLASORU/vince.apk`
+
 Araç resmi APK'ları indirir ve özetlerini denetler. Anahtar klasörü repoya konmaz; kaybolursa yeni sürüm eskisinin üstüne kurulamaz.

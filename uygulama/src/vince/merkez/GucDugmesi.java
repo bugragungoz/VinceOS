@@ -29,7 +29,7 @@ public class GucDugmesi extends TileService {
         if (gecici != null) { yaz(Tile.STATE_ACTIVE, gecici); return; }
         Yetki.calistir(Guc.OKU, c -> {
             Guc g = Guc.coz(c);
-            yaz(g == null ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE, g == null ? "Yetki yok" : g.ad);
+            yaz(g == null ? Tile.STATE_INACTIVE : Tile.STATE_ACTIVE, g != null ? g.ad : Guc.sayilar(c) != null ? "Özel sınır" : "Yetki yok");
         });
     }
 

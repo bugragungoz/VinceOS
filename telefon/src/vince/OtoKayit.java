@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -85,6 +86,15 @@ public final class OtoKayit {
         if (g != null) elle.add(g);
     }
 
+    /** Görüşme ekranı yeniden açıldı: süren kayıt düğmede görünsün, yoksa kayıt oradan durdurulamaz. */
+    public static void ekranHazir(CallRecorder.RecordingProgressListener dugme) {
+        try {
+            if (CallRecorder.getInstance().getActiveRecording() != null) dugme.onStartRecording();
+        } catch (RuntimeException e) {
+            Log.e(AD, "düğme güncellenemedi", e);
+        }
+    }
+
     /** Son görüşme bitti: açık kalan kaydı kapatır, ölü servise bağlı kalmayı önler. */
     public static void bitti(CallRecorder k) {
         try {
@@ -127,5 +137,20 @@ public final class OtoKayit {
                 Uri.parse("content://com.android.externalstorage.documents/document/primary%3ARecordings%2FCall%20recordings"),
                 "vnd.android.document/directory"));
         f.getPreferenceScreen().addPreference(k);
+
+        Intent i = new Intent("vince.merkez.ARAMA_SUZGECI").setPackage("vince.merkez");
+        Preference e = new Preference(c);
+        e.setTitle(tr ? "İstenmeyen aramalar" : "Unwanted calls");
+        e.setSummary(tr ? "Susturma ve engelleme kuralları" : "Rules to silence or block calls");
+        e.setIconSpaceReserved(false);
+        e.setOnPreferenceClickListener(p -> {
+            try {
+                c.startActivity(i);
+            } catch (android.content.ActivityNotFoundException x) {
+                Toast.makeText(c, tr ? "Vince uygulaması kurulu değil" : "Vince app is not installed", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        });
+        f.getPreferenceScreen().addPreference(e);
     }
 }

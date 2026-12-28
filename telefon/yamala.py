@@ -51,6 +51,11 @@ def yamala(smali):
     dur = "    invoke-virtual {v0}, Lcom/android/incallui/call/CallRecorder;->finishRecording()V\n"
     degistir(os.path.join(smali, "com/android/incallui/CallButtonPresenter.smali"), " callRecordClicked(", dur,
              "    invoke-static {}, Lvince/OtoKayit;->elleDurdu()V\n\n" + dur)
+    hazir = "    iput-boolean v1, p0, Lcom/android/incallui/CallButtonPresenter;->isInCallButtonUiReady:Z\n"
+    dinleyen = "Lcom/android/incallui/call/CallRecorder$RecordingProgressListener;"
+    degistir(os.path.join(smali, "com/android/incallui/CallButtonPresenter.smali"), " onInCallButtonUiReady(", hazir, hazir
+             + "\n    iget-object p1, p0, Lcom/android/incallui/CallButtonPresenter;->recordingProgressListener:" + dinleyen
+             + "\n\n    invoke-static {p1}, Lvince/OtoKayit;->ekranHazir(" + dinleyen + ")V\n")
     ayar = os.path.join(smali, "com/android/dialer/app/settings/DialerSettingsActivity$PrefsFragment.smali")
     s = open(ayar, encoding="utf-8").read()
     ekran = re.findall(r"    invoke-virtual \{p0, \w+\}, [^\n]*;->setPreferenceScreen\([^\n]*\n", s)

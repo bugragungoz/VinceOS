@@ -1,5 +1,6 @@
 package com.android.incallui.call;
 public class CallRecorder {
+    public interface RecordingProgressListener { void onStartRecording(); }
     public android.content.Context context;
     public com.android.dialer.callrecord.ICallRecorderService service;
     public static CallRecorder getInstance(){return null;}

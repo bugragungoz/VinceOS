@@ -29,6 +29,8 @@ GOMULU = {
                    "7fe4c474a1ce162f0d508191d359e77ec7d18fa435fd6976f65363343e3611ef"),
     "hypatia.apk": (GH + "MaintainTeam/Hypatia/releases/download/v3.18/hypatia_v3.18.apk",
                     "d0e31c8dbb338e61220373be61ee524c8476f39aa2d59517984fe45c5e7576c3"),
+    "kumanda.apk": (GH + "iodn/android-ir-blaster/releases/download/v3.5.0/irblaster-arm64-v8a-release.apk",
+                    "4485db6f8f9aa7b38463336afd0291880efdcfb1be592807d4f3e27d0a7e38dd"),
 }
 KIT = {ad + ".aar": (MAVEN + "%s/13.1.5/%s-13.1.5.aar" % (ad, ad), ozet) for ad, ozet in (
     ("api", "4def9bde498ef8626614c2fc5db9af4749c86f16f6c33e3f5658d35e70bab59b"), ("provider", "b0f18cd9812464ec171c53cac93a819fe411718a3965c311f01eb4de265381b3"), ("aidl", "33fe7191cdd69fcb66d649264f3b0c47acb2f3d6343afc05b98dbbff6f221963"), ("shared", "4659642c9339be0a26e9c65bb8648f7ad6d8f4a465f557993ccbc78802381635"))}
@@ -81,7 +83,8 @@ def main():
     ham = os.path.join(ara, "ham.apk")
     calis(arac("aapt2"), "link", "-o", ham, "-I", android, "--manifest", os.path.join(BURASI, "AndroidManifest.xml"),
           "--java", os.path.join(ara, "gen"), "-A", os.path.join(is_, "gomulu"), "-0", "apk", os.path.join(ara, "res.zip"))
-    calis(arac("aidl"), "-I" + src, "-o" + os.path.join(ara, "gen"), os.path.join(src, "vince", "merkez", "IKomut.aidl"))
+    for f in glob.glob(os.path.join(src, "**", "*.aidl"), recursive=True):  # tek tek: aidl ikinci dosyayı çıktı sanıp ezer
+        calis(arac("aidl"), "-I" + src, "-o" + os.path.join(ara, "gen"), f)
     java = glob.glob(os.path.join(src, "**", "*.java"), recursive=True) + glob.glob(os.path.join(ara, "gen", "**", "*.java"), recursive=True)
     calis("javac", "-nowarn", "-encoding", "UTF-8", "--release", "17", "-cp", os.pathsep.join([android] + jarlar),
           "-d", os.path.join(ara, "sinif"), *java)

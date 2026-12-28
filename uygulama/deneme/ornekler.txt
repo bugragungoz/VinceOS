@@ -1,0 +1,73 @@
+# beklenen | amaç | mesaj     (beklenen "-" ise kod çıkmamalı)   Mesajların hepsi uydurmadır.
+482913|GIRIS|Internet Subesi'ne giris icin tek kullanimlik sifreniz: 482913. Sifrenizi kimseyle paylasmayin. B001
+739204|PARA|Garanti BBVA: 1.250,00 TL tutarindaki internet alisverisiniz icin 3D Secure sifreniz 739204. Kimseyle paylaşmayınız.
+105938|PARA|Sonu 4821 ile biten kartinizla ORNEKMARKET isyerinden 349,90 TL odeme icin onay kodu: 105938. Banka personeli dahil kimseyle paylasmayin.
+660127|PARA|Sayın Müşterimiz, 28.12.2026 14:35 tarihli 5.000 TL FAST işleminiz için onay kodunuz 660127'dir.
+84720163|GIRIS|İş Bankası: Mobil şubeye giriş şifreniz 84720163. Şifrenizi kimseye söylemeyin.
+3391|DIGER|Yemek uygulaması doğrulama kodun: 3391
+582014|GIRIS|e-Devlet Kapısı giriş işlemi için doğrulama kodunuz: 582014 Kod 3 dakika geçerlidir.
+914705|DIGER|WhatsApp kodunuz: 914-705. Bu kodu kimseyle paylasmayin
+274860|DIGER|<#> WhatsApp code: 274-860 You can also tap on this link to verify your phone: v.whatsapp.com/274860 Don't share this code with others 4sgLq1p5sV6
+538291|DIGER|G-538291 is your Google verification code.
+630418|DIGER|Google doğrulama kodunuz G-630418
+771245|DIGER|Your verification code is 771 245. It expires in 10 minutes.
+490336|DIGER|490336 is your Instagram code. Don't share it.
+56102|DIGER|Telegram code: 56102. Do not give this code to anyone, even if they say they are from Telegram!
+R4K7P|GIRIS|Your Steam login code is R4K7P
+7F3K9Q|DIGER|Doğrulama kodunuz: 7F3K9Q
+AB3-9XK|DIGER|Your confirmation code: AB3-9XK
+218840|DIGER|Microsoft hesabı güvenlik kodu: 218840
+7719|DIGER|Yolculuğun için kodun 7719. Asla paylaşma.
+402956|TANITMA|Yeni cihaz tanımlama işleminiz için şifreniz: 402956. Bu işlemi siz yapmadıysanız 0850 222 0 000 numaralı hattımızı arayın.
+118357|SIFRE|Kart sifrenizi degistirmek icin onay kodunuz 118357.
+905514|PARA|TR12 0006 2000 0000 1234 5678 90 IBAN'ina 12.500,00 TL havale icin SMS sifreniz 905514
+367021|DIGER|Kodunuz 367021. Ref: 88213345
+640982|DIGER|640982 dogrulama kodunuzdur. Mersis No: 0123456789012345
+251963|PARA|Kartınızı Google Pay cüzdanına eklemek ve 0 TL doğrulama için kod: 251963
+883204|TANITMA|Kartinizi Apple Pay'e eklemek icin aktivasyon kodunuz: 883204
+159753|GIRIS|Hepsi sitesine giriş yapmak için onay kodun: 159753 @ornek.com #159753
+447190|DIGER|Üyelik işleminiz için tek kullanımlık şifre (OTP) 447190
+620871|DIGER|Use 620871 as your verification code
+9042|DIGER|Your PIN is 9042
+773310|SIFRE|773310 is your code to reset your password.
+381945|DIGER|Kod: 381945. Bu mesajı almak istemiyorsanız RET yazıp 3340'a gönderin.
+128406|PARA|Payment of $54.20 at EXAMPLE STORE. Your one-time code is 128406. Never share it.
+305577|GIRIS|"305577" kodu ile oturum açabilirsiniz.
+69420815|DIGER|Onay kodunuz 6942 0815
+-||Sonu 4821 ile biten kartinizdan 349,90 TL harcama yapilmistir. Bilgi: 444 0 333
+-||28.12.2026 14:35 tarihinde hesabınıza 7500 TL yatırıldı. Bakiye: 12.834,55 TL
+-||Kargonuz yola çıktı. Takip no: 7340028841. Tahmini teslim 29.12.2026
+-||Siparişiniz kargoya verildi, takip numarası 48201937
+-||Teslimat kodunuz 482913. Kodu kuryeye söyleyin.
+-||Yılbaşına özel %20 indirim! İndirim kodu: YENI2027. Son gün 31.12.2026
+-||KIS50 indirim koduyla 500 TL uzeri alisverise 50 TL indirim
+-||Şifreniz başarıyla değiştirildi. İşlem size ait değilse 0850 222 0 000 numarasını arayın.
+-||Sifrenizi 3 kez hatali girdiniz. Kartiniz bloke edildi. 444 0 123
+-||Kart şifrenizi kimseyle paylaşmayın. Bankanız sizden asla şifre istemez. B002
+-||Faturanız hazır: 842,75 TL. Son ödeme 05.01.2027. Abone no: 4412098
+-||Randevunuz 30.12.2026 saat 09:40. Randevu no: 552103
+-||Merhaba, akşam 1930'da buluşalım mı? Numaram 0532 111 22 33
+-||Beni bu numaradan ara: +90 532 111 22 33
+-||TR33 0006 1005 1978 6457 8413 26 hesabına gönderebilirsin
+-||Kapının kodu değişti, akşam konuşuruz. 2026 güzel bir yıl olsun
+-||Paketinizde 2048 MB kaldı. Ek paket için 5500'e SMS gönderin.
+-||Kampanyaya katılmak için EVET yazıp 4455'e gönderin. İptal: RET yaz 4456
+-||Uçuşunuz TK1907, PNR: 7XK9QP. Kapı 14:20'de kapanır.
+-||Posta kodu: 34710 Kadıköy/İstanbul
+-||Your order 48201937 has shipped. Tracking number: 1Z999AA10123456784
+-||Use promo code SAVE2026 for 20% off your next ride.
+-||Your card ending in 4821 was charged $54.20 on 12/28/2026.
+-||Hediye çeki kodunuz: H7K2M9P4. 100 TL değerindedir.
+-||2026 yılı MTV 1. taksit son ödeme tarihi 31.01.2026. Tutar 3.120 TL.
+-||Hattınıza 1000 dakika ve 10 GB tanımlanmıştır.
+-||Hesabınıza yeni cihazdan giriş yapıldı. 28 Aralık 2026 21:15
+-||Dosya no 2026/48213 hakkında bilgi için e-Devlet kapısını ziyaret edin.
+-||IBAN kodu istemişsin: TR33 0006 1005 1978 6457 8413 26
+-||Your password was changed on 12/28/2026 at 14:35. Call 1-800-555-0100 if this was not you.
+-||Kart sonu 4821, son kullanma 12/29. Şifre değişikliği için şubeye gelin.
+-||Sınav sonucunuz açıklandı: 482 puan. Sıralamanız 15230
+-||Evrak 553201 sayılı karar ile onaylandı.
+-||İade kodunuz 88213345. Kargoya verirken kullanın.
+-||Sayaç okumanız 48213 kWh. Tesisat no: 7712034
+-||Anneciğim telefonum bozuldu bu yeni numaram 05321112233 bana 5000 TL gönder
+-||Referans kodunuz: 774120. Başvurunuz alınmıştır.

@@ -84,15 +84,7 @@ final class Yetki {
         if (d == ROOT) return surec("su", "-c", komut);
         if (d == YOK) return null;
         try {
-            IKomut s = servis;
-            if (s == null || !s.asBinder().pingBinder()) {
-                bekleyen = new CountDownLatch(1);
-                ANA.post(() -> {
-                    try { Shizuku.bindUserService(servisTanimi(), BAG); } catch (RuntimeException ignored) { }
-                });
-                if (!bekleyen.await(15, TimeUnit.SECONDS)) return null;
-                s = servis;
-            }
+            IKomut s = baglan();
             return s == null ? null : s.calistir(komut);
         } catch (Exception e) {
             servis = null;
@@ -100,9 +92,30 @@ final class Yetki {
         }
     }
 
+    /** Shizuku'nun başlattığı komut sürecine bağlanır; olmazsa null. */
+    private static synchronized IKomut baglan() throws InterruptedException {
+        IKomut s = servis;
+        if (s != null && s.asBinder().pingBinder()) return s;
+        bekleyen = new CountDownLatch(1);
+        ANA.post(() -> {
+            try { Shizuku.bindUserService(servisTanimi(), BAG); } catch (RuntimeException ignored) { }
+        });
+        return bekleyen.await(15, TimeUnit.SECONDS) ? servis : null;
+    }
+
+    /** Bkz. KomutServisi.panoyuIzle. Arka planda çağrılır; shell yoksa false. */
+    static boolean panoyuIzle(String etiket, int saniye) {
+        try {
+            // SMS uygulamayı yeni uyandırdıysa Shizuku bağlantısı bir an sonra gelir.
+            for (int i = 0; i < 20 && !shizukuIzinli(); i++) Thread.sleep(200);
+            IKomut s = shizukuIzinli() ? baglan() : null;
+            return s != null && s.panoyuIzle(etiket, saniye);
+        } catch (Exception e) { return false; }
+    }
+
     private static Shizuku.UserServiceArgs servisTanimi() {
         return new Shizuku.UserServiceArgs(new ComponentName("vince.merkez", KomutServisi.class.getName()))
-                .daemon(false).processNameSuffix("komut").version(1);
+                .daemon(false).processNameSuffix("komut").version(2);
     }
 
     static String surec(String... komut) {

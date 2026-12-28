@@ -22,7 +22,7 @@ Geliştirme aşamasında. 28 Aralık 2026'da tek bir test telefonunda (4 GB RAM)
 | [Veri şifreleme](docs/sifreleme.md) | ROM'da kapalı gelen dosya şifrelemesi açılır |
 | [Donanım anahtar deposu](docs/anahtar-deposu.md) | Yanlış Keymaster kaydı düzeltilir; bazı bankalar bunsuz açılmıyor |
 | [Kernel](kernel/README.md) | Bellek, ekran, USB, GPU ve kamera düzeltmeleri |
-| [Vince uygulaması](uygulama/README.md) | Güç modları, tek dokunuşluk ayarlar, açık kaynak araçlar |
+| [Vince uygulaması](uygulama/README.md) | Güç modları, pil koruması, arama süzgeci, üç parmakla ekran görüntüsü, uygulama kilidi, SMS kodu kopyalama, açık kaynak araçlar |
 | [Görüşme kaydı](telefon/README.md) | Telefon uygulamasının içinde, otomatik ve kapatılabilir. SIM'le gerçek görüşmede denenmedi |
 | [Wi-Fi ve açılış servisleri](sistem/README.md) | Yüklenmeyen Wi-Fi ayarları, açılışta Shizuku |
 

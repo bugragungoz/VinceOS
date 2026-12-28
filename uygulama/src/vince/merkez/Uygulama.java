@@ -9,6 +9,11 @@ public class Uygulama extends Application {
         super.onCreate();
         // Shizuku'nun başlattığı komut süreci de bu sınıfı yükleyebilir; orada dinleyici gerekmez.
         if (!getPackageName().equals(getProcessName())) return;
-        Shizuku.addBinderReceivedListenerSticky(() -> { if (Yetki.shizukuIzinli()) Guc.geriKoy(this); });
+        Shizuku.addBinderReceivedListenerSticky(() -> {
+            if (!Yetki.shizukuIzinli()) return;
+            Guc.geriKoy(this);
+            Pil.geriKoy(this);
+            BekciBag.guncelle(this);
+        });
     }
 }

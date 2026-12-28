@@ -44,7 +44,9 @@ public class AnaEkran extends Activity {
     private final TextView[] surumler = new TextView[Gomulu.values().length];
     private final Button[] uygulamalar = new Button[Gomulu.values().length];
     private final Switch[] ayarlar = new Switch[HizliAyar.values().length];
-    private Button yukleyenler;
+    private Button yukleyenler, pilDugmesi;
+    private Switch ucParmak;
+    private TextView bekci;
     /** Derleme telefonda sürer; ekran yeniden kurulsa da bilinmelidir. */
     private static boolean mesgul;
     private boolean ayarYaziliyor, acik;
@@ -102,6 +104,16 @@ public class AnaEkran extends Activity {
             ayarlar[h.ordinal()] = a;
         }
         yukleyenler = ekle(k, dugme("APK yükleyebilen uygulamalar", () -> Yukleyenler.goster(this)));
+        ekle(k, dugme("SMS kodunu kopyala", () -> startActivity(new Intent(this, SmsKoduEkrani.class))));
+        ekle(k, dugme("Gizli özellikler", () -> startActivity(new Intent(this, GizliEkrani.class))));
+
+        k = kart(ic, "Ekran ve gizlilik");
+        ucParmak = Arayuz.anahtar(k, "Üç parmakla ekran görüntüsü", "Üç parmağını aynı anda aşağı kaydır", this::ucParmakDegistir);
+        ekle(k, dugme("Uygulama kilidi", () -> startActivity(new Intent(this, KilitAyari.class))));
+        bekci = ekle(k, yazi("", 14, R.color.soluk, false));
+        k = kart(ic, "Pil");
+        pilDugmesi = ekle(k, dugme("Pil koruması", () -> startActivity(new Intent(this, PilEkrani.class))));
+        ekle(k, dugme("Şarj bilgisi", () -> SarjAyar.goster(this)));
 
         k = kart(ic, "Uygulamalar");
         for (Gomulu g : Gomulu.values()) {
@@ -121,6 +133,10 @@ public class AnaEkran extends Activity {
             surumler[g.ordinal()] = s;
             uygulamalar[g.ordinal()] = d;
         }
+
+        k = kart(ic, "Aramalar");
+        ekle(k, yazi("İstenmeyen aramaları kendi kurallarınla sustur veya reddet.", 15, R.color.soluk, false));
+        ekle(k, dugme("Arama süzgeci", () -> startActivity(new Intent(this, SuzgecEkrani.class))));
 
         k = kart(ic, "Bakım");
         bakim = ekle(k, yazi("Uygulamaları kullanımına göre yeniden derler, açılışlar hızlanır. Birkaç dakika sürer.",
@@ -147,6 +163,7 @@ public class AnaEkran extends Activity {
     @Override protected void onResume() {
         super.onResume();
         Yetki.rootuYenidenSor();
+        SarjIsi.hemen(this);
         hepsiniYenile();
         acik = true;
         saat.removeCallbacks(tik);
@@ -180,7 +197,9 @@ public class AnaEkran extends Activity {
                 bakimDugmesi.setEnabled(d != Yetki.YOK && !mesgul);
                 for (Button x : gucler) x.setEnabled(d != Yetki.YOK);
                 yukleyenler.setEnabled(d != Yetki.YOK);
+                pilDugmesi.setEnabled(d != Yetki.YOK);
                 ayarlariYenile();
+                bekciyiYenile();
                 olcumuYenile();
             });
         });
@@ -209,6 +228,20 @@ public class AnaEkran extends Activity {
             if (!onayda && (a == null || a[h.ordinal()] != ac)) bildir(h.ad + " değiştirilemedi");
             ayarlariYenile();
         });
+    }
+
+    private void bekciyiYenile() {
+        ucParmak.setChecked(BekciBag.ucParmak(this));
+        ucParmak.setEnabled(Yetki.shizukuIzinli() || ucParmak.isChecked());
+        Yetki.arkada(() -> BekciBag.sorun(this), s -> {
+            bekci.setText(s);
+            bekci.setVisibility(s == null ? View.GONE : View.VISIBLE);
+        });
+    }
+
+    private void ucParmakDegistir() {
+        BekciBag.ucParmak(this, ucParmak.isChecked());
+        saat.postDelayed(this::bekciyiYenile, 2500);
     }
 
     private void yetkiIste() {

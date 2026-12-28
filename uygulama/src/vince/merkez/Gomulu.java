@@ -17,7 +17,8 @@ enum Gomulu {
     SDMAID("SD Maid SE", "eu.darken.sdmse", "sdmaid.apk", "Gereksiz dosya temizliği"),
     DOSYALAR("Material Files", "me.zhanghai.android.files", "materialfiles.apk", "Dosya yöneticisi"),
     KAMERA("Kamera", "app.grapheneos.camera", "kamera.apk", "GrapheneOS Kamera: hızlı açılır, sade arayüz"),
-    HYPATIA("Hypatia", "org.maintainteam.hypatia", "hypatia.apk", "Açık kaynak antivirüs: dosya ve uygulama tarar");
+    HYPATIA("Hypatia", "org.maintainteam.hypatia", "hypatia.apk", "Açık kaynak antivirüs: dosya ve uygulama tarar"),
+    KUMANDA("IR Blaster", "org.nslabs.ir_blaster", "kumanda.apk", "Kızılötesi kumanda: TV, klima ve başka cihazlar");
 
     final String ad, paket, dosya, aciklama;
 

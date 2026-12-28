@@ -2,7 +2,7 @@
 
 İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını ve aşağıdaki sürücü hatalarını düzeltir.
 
-**Durum:** Yalnız 0001 ve 0002'yi içeren `-vince1` test telefonunda çalışıyor. 0003-0008'i içeren `-vince2` ve 0009-0026'yı da içeren `-vince3` henüz telefonda denenmedi. `-vince1` ile Wi-Fi, Bluetooth, arka kamera, algılayıcılar, şifreleme ve Garanti denendi; arama ve pil ömrü denenmedi. Açılış ve kaydırma süreleri ROM kerneliyle aynı düzeyde. ROM ayarından tek farkı kernel adı.
+**Durum:** 0001-0026'yı içeren `-vince3` test telefonunda çalışıyor. Şifreleme, Wi-Fi, IPv6 (yerel ağda), Wi-Fi paylaşımı, Bluetooth'un açılması, foto, video, algılayıcılar ve Garanti'nin giriş ekranı denendi. Arama, mobil veri, VPN ve pil ömrü denenmedi. Açılış ve kaydırma süreleri ROM kerneliyle aynı düzeyde. ROM ayarından tek farkı kernel adı.
 
 Ubuntu'nun clang 18'iyle derlenen ilk kernel `init` sırasında ölüp recovery'ye düştü. ROM'un sürümü (`r563880c`) zorunlu say.
 

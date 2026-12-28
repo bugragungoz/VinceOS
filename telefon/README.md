@@ -7,6 +7,8 @@ ROM'un kendi Telefon uygulamasına (Lineage Dialer) eklenir, ayrı uygulama yokt
 - Görüşmede kayıt düğmesiyle durdurulursa aynı görüşmede yeniden başlamaz. Beklemeye alınan görüşme devam edince yeni dosya açılır.
 - Ülke izni ROM'un listesinden gelir. Türkiye'de çalışır; listede kapalı bir ülkenin şebekesindeyken ya da SIM yokken İngilizce (ABD) dilde kayıt başlamaz.
 
+Ayarlar'daki **İstenmeyen aramalar** satırı [Vince](../uygulama/README.md#aramalar) arama süzgecini açar.
+
 **Karşı taraf duymaz.** Uygulamanın kayıt kodunda ses çalan ya da mesaj gönderen bir çağrı yok; görüşme sesi yalnız okunur (`VOICE_CALL`). Kendi telefonunda yeşil mikrofon simgesi görünür. Google'ın Telefon uygulaması varsayılan yapılırsa bu özellik devre dışı kalır, o uygulama kaydı duyurur.
 
 ## Durum

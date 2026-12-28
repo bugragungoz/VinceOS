@@ -22,6 +22,13 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq clang lld llvm flex bison bc make libssl-dev libelf-dev python3 patch
+      # Ubuntu'nun clang 18'iyle derlenen kernel telefonda açılmadı; ROM bu sürümle derleniyor.
+      - name: ROM'un derleyicisi
+        run: |
+          mkdir "$RUNNER_TEMP/clang"
+          curl -fsSL --retry 3 https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android16-qpr2-release/clang-r563880c.tar.gz | tar -xz -C "$RUNNER_TEMP/clang"
+          "$RUNNER_TEMP/clang/bin/clang" --version | tee /dev/stderr | grep -q r563880c
+          echo "$RUNNER_TEMP/clang/bin" >> "$GITHUB_PATH"
       - name: Kaynaklar
         env:
           GH_TOKEN: ${{ github.token }}

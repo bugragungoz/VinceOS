@@ -1,0 +1,49 @@
+name: kernel
+
+# Elle başlatılır. ROM'un boot.img dosyası "rom-boot" taslak sürümünden alınır.
+on:
+  workflow_dispatch:
+    inputs:
+      hz250:
+        description: 250 Hz ile derle
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # taslak sürümleri yalnız yazma izni görebilir
+
+jobs:
+  derle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang lld llvm flex bison bc make libssl-dev libelf-dev python3 patch
+      - name: Kaynaklar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/k" && cd "$RUNNER_TEMP/k"
+          gh release download rom-boot -R "$GITHUB_REPOSITORY" -p boot.img
+          echo "457e9e4b6a7e19c080160191b013a088e3390721ede97429d376b5f308485d38  boot.img" | sha256sum -c
+          git init -q msm-4.19
+          git -C msm-4.19 fetch -q --depth 1 https://github.com/imren0x/msm-4.19 dd9b202f76c4ab65193125bcb330267e4a70ef11
+          git clone -q --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg mkbootimg
+      - name: Derle
+        env:
+          HZ250: ${{ inputs.hz250 && '--hz250' || '' }}
+        run: |
+          cd "$RUNNER_TEMP/k"
+          bash "$GITHUB_WORKSPACE/kernel/build.sh" --kaynak msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg $HZ250 | tail -40
+          cat out/ayar-farki.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boot-vince
+          path: |
+            ${{ runner.temp }}/k/out/boot-vince.img
+            ${{ runner.temp }}/k/out/ayar-farki.txt
+            ${{ runner.temp }}/k/out/rom.config
+          retention-days: 30

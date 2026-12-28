@@ -2,7 +2,7 @@
 
 Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır LineageOS 23.2 yapısı, kapatılacak uygulama listesi, ölçülebilir hız ayarları ve isteğe bağlı kernel.
 
-**Durum:** Hiçbir şey telefonda denenmedi, kernel henüz derlenmedi. İlk deneme boştaki vince'te yapılacak.
+**Durum:** Hiçbir şey telefonda denenmedi. Kernel hatasız derleniyor. İlk deneme boştaki vince'te yapılacak.
 
 **Şu hâliyle babanın telefonuna kurulmamalı:** ROM'un kaynağında telefon verisinin şifrelemesi kapalı. Banka uygulamaları da önce boştaki vince'te denenmeli.
 

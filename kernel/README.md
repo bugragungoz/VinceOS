@@ -2,7 +2,7 @@
 
 İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını düzeltir.
 
-**Durum:** Yamalar kaynağa temiz uygulanıyor; ayar çıkarma ve `boot.img` paketleme yapay bir dosyayla sınandı. Kernel derlenmedi, telefonda denenmedi.
+**Durum:** İki yamayla hatasız derlendi (28 Aralık 2026, Ubuntu 24.04, clang 18, 4 çekirdekte yaklaşık 11 dakika). Derlemede ROM'un gömülü ayarı yerine geliştiricinin `msm8953-perf_defconfig` + `akari.config` tarifi kullanıldı, çünkü ROM dosyası o ortamda yoktu. Telefonda denenmedi. Telefona gidecek dosya, gerçek ROM `boot.img` dosyasıyla yeniden derlenmeli.
 
 | Dosya | Ne yapar |
 |---|---|
@@ -27,7 +27,7 @@ kernel/build.sh --kaynak msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
 
 `kaynakta ... kaydı yok` derse dal ilerlemiştir: `git -C msm-4.19 fetch --depth 1 origin dd9b202f76c4ab65193125bcb330267e4a70ef11`
 
-ROM'un cihaz ağacı Android'in clang `r563880c` sürümünü seçiyor. Ubuntu'nun clang'ı uyarı ya da hata verirse o sürüm kullanılmalı.
+ROM'un cihaz ağacı Android'in clang `r563880c` sürümünü seçiyor. Ubuntu 24.04'ün clang 18'i de derliyor; telefonda sorun çıkarsa önce ROM'un sürümüyle yeniden derle.
 
 Derlemeden sonra `out/ayar-farki.txt` okunur: yalnız kernel adı (ve `--hz250` ile zamanlayıcı) değişmiş olmalı. Derleyici sürümüyle ilgili satırlar normaldir.
 

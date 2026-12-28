@@ -2,7 +2,7 @@
 
 LineageOS 23.2'nin 19 Ağustos 2026 yapısında uygulamalar anahtarlarını telefonun güvenli donanımında (TEE) saklayamıyor. Garanti BBVA bu yüzden "Cihazınız artık desteklenmiyor" diyordu. Uygulamanın içindeki asıl hata: `Device has no support for hardware backed keystore`.
 
-**Durum:** 28 Aralık 2026'da boştaki vince'te düzeltildi. Garanti giriş formu açılıyor.
+**Durum:** 28 Aralık 2026'da test telefonunda düzeltildi. Garanti giriş formu açılıyor.
 
 ## Neden
 

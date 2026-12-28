@@ -1,14 +1,14 @@
-# Boştaki vince'e kurulum
+# Kurulum
 
-Bu adımlar telefondaki her şeyi siler. Yalnız boştaki vince içindir.
+**Bu adımlar telefondaki her şeyi siler.** Bootloader açık olmalı.
 
-Kurulumdan önce telefonda LunarisAOSP 3.12, KernelSU ve Play Integrity modülleri vardı. Banka denemesinin anlamlı olması için veri tamamen silinir ve bu modüller geri kurulmaz.
+Önceki ROM'dan kalan root ve Play Integrity modülleri banka uygulamalarını etkileyebilir. Veri bu yüzden tamamen silinir ve modüller geri kurulmaz.
 
 ## Hazırlık
 
 - [ ] LineageOS 23.2 zip'i (19 Ağustos), NikGapps Core (Android 16, arm64), OrangeFox R12.0 ya da TWRP 3.7.1 (16 Ağustos)
 - [ ] MIUI geri dönüş paketi: V11.0.2.0.OEGMIXM, fastboot sürümü
-- [ ] Lunaris 3.12 zip'i (ilk geri dönüş yolu)
+- [ ] Şu an kullandığın ROM'un zip'i (ilk geri dönüş yolu)
 - [ ] LineageOS zip'inin içindeki `boot.img` ayrı bir yere çıkarılmış
 - [ ] `persist`, `modemst1`, `modemst2`, `fsg`, `boot` yedekleri var ve boyutları sıfırdan büyük (`persist` 33.554.432 bayt)
 - [ ] Pil en az %60, telefondaki dosyalar bilgisayarda
@@ -55,7 +55,7 @@ Sonra elle: arama (iki SIM), VoLTE, SMS, mobil veri, Wi-Fi, Bluetooth, GPS, iki 
 
 ## Sonuç, 28 Aralık 2026
 
-Boştaki vince, arka kamera algılayıcısı `ov12a10`.
+Test telefonu, arka kamera algılayıcısı `ov12a10`.
 
 | Denenen | Sonuç |
 |---|---|
@@ -70,7 +70,7 @@ Boştaki vince, arka kamera algılayıcısı `ov12a10`.
 
 Açılıştan hemen sonra bir `rm` komutu bir kez `Bad address` verdi. Ardından 10 dosyalık yazma, kopyalama ve silme denemesi hatasız geçti.
 
-Geliştirici, bu yapıda Goodix parmak izi okuyucusunun çalışmadığını bildirdi. Bu telefonda eski ROM `fpc` bildiriyordu.
+Geliştirici, bu yapıda Goodix parmak izi okuyucusunun çalışmadığını bildirdi. Test telefonundaki okuyucu `fpc`.
 
 ## Yeni ROM yapısı çıkarsa
 

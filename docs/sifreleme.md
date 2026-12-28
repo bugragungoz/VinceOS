@@ -4,7 +4,7 @@ LineageOS 23.2'nin 19 Ağustos 2026 yapısı `/data` bölümünü şifrelemeden 
 
 Geliştirici, vince'in şifrelemeyi desteklediğini ve bunu kullanıcı şikâyetleri yüzünden kapattığını söylüyor.
 
-**Durum:** 28 Aralık 2026'da boştaki vince'te açıldı. İlk açılış ve bir yeniden başlatma sorunsuz geçti. Ekran kilidiyle yeniden başlatma henüz denenmedi.
+**Durum:** 28 Aralık 2026'da test telefonunda açıldı. İlk açılış ve bir yeniden başlatma sorunsuz geçti. Ekran kilidiyle yeniden başlatma henüz denenmedi.
 
 ## Ne değişiyor
 
@@ -64,6 +64,6 @@ Yeni ROM zip'i `vendor` bölümünü değiştirir ve şifreleme satırları kapa
 
 ## Kontrol
 
-`ro.crypto.state` tek başına kanıt değildir: eski Lunaris kurulumunda bir modül bu değeri `encrypted` gösteriyordu, veri ise şifresizdi. `vince.py kontrol` bu yüzden bağlama tablosuna da bakar.
+`ro.crypto.state` tek başına kanıt değildir: test telefonunun önceki ROM'unda bir modül bu değeri `encrypted` gösteriyordu, veri ise şifresizdi. `vince.py kontrol` bu yüzden bağlama tablosuna da bakar.
 
 Şifrelemenin koruması ekran kilidiyle başlar. PIN ya da parola yoksa telefonu eline alan herkes açar.

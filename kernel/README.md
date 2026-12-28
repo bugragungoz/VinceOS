@@ -1,15 +1,21 @@
 # Kernel (isteğe bağlı)
 
-İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını düzeltir.
+İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını ve aşağıdaki sürücü hatalarını düzeltir.
 
-**Durum:** 28 Aralık 2026'da GitHub Actions'ta ROM'un kendi derleyicisiyle derlendi ve boştaki vince'te çalışıyor. Wi-Fi, Bluetooth, arka kamera, algılayıcılar, şifreleme ve Garanti denendi; arama ve pil ömrü denenmedi. Açılış ve kaydırma süreleri ROM kerneliyle aynı düzeyde. ROM ayarından tek farkı kernel adı.
+**Durum:** 28 Aralık 2026'da GitHub Actions'ta ROM'un kendi derleyicisiyle derlendi ve test telefonunda çalışıyor. Wi-Fi, Bluetooth, arka kamera, algılayıcılar, şifreleme ve Garanti denendi; arama ve pil ömrü denenmedi. Açılış ve kaydırma süreleri ROM kerneliyle aynı düzeyde. ROM ayarından tek farkı kernel adı.
 
 Ubuntu'nun clang 18'iyle derlenen ilk kernel `init` sırasında ölüp recovery'ye düştü. ROM'un sürümü (`r563880c`) zorunlu say.
+
+0003-0008, aynı kernelin sonraki dalından ([imren0x/msm-4.19](https://github.com/imren0x/msm-4.19)) yazar bilgileri korunarak alındı.
 
 | Dosya | Ne yapar |
 |---|---|
 | `patches/0001-mm-swap-page-cluster-0.patch` | Takas zram'da olduğu için komşu sayfaları boşuna okumayı kapatır |
 | `patches/0002-sysctl-bellek-yazma-sinirlari.patch` | ROM'un belleği ve diske yazmayı aşırı geciktiren değerlerini reddeder |
+| `patches/0003`, `0004` | GPU yükünün fazla sayılmasını düzeltir; frekans gerçek yüke göre seçilir |
+| `patches/0005`, `0006` | Ekran sürücüsünde boş işaretçi çökmesi; ekran zaman aşımında telefonu yeniden başlatmaz |
+| `patches/0007` | USB dosya aktarımının "yükleniyor"da kalması ve bir kilit sızıntısı |
+| `patches/0008` | Kameranın reddedilen önbellek eşitlemeleri |
 | `vince.config` | Kernel adına `-vince2` ekler, `uname -r` ile ayırt edilir |
 | `hz250.config` | Deneysel: 100 Hz yerine 250 Hz (`--hz250`) |
 | `build.sh` | Derler, ROM'un `boot.img` dosyasında yalnız kerneli değiştirir |

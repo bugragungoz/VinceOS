@@ -1,6 +1,6 @@
 # ROM hataları
 
-19 Ağustos 2026 yapısında, 28 Aralık 2026'da boştaki vince'te bulunanlar.
+19 Ağustos 2026 yapısında, 28 Aralık 2026'da test telefonunda bulunanlar.
 
 ## Düzeltilenler
 
@@ -20,9 +20,10 @@ adb shell "umount /sdcard; umount /data; e2fsck -fp /dev/block/by-name/userdata;
 
 ## Bilinen, düzeltilmeyenler
 
-- Qualcomm performans servisi uygulama açılışında görev almıyor (`Failed to perform launch boost`). İşlemci yine 2 GHz'e çıkıyor, bu yüzden etkisi küçük görünüyor. Nedeni bulunmadı.
+- Qualcomm performans servisi uygulama açılışında görev almıyor (`Failed to perform launch boost`). Neden: `libqti-perfd.so` ROM'da olmayan `vendor.qti.memory.pasrmanager@1.1.so` ve `@1.0.so` dosyalarını istiyor. Eklenmedi; bkz. [öbür ROM'lar](diger-romlar.md#öbürleri).
 - Wi-Fi ağları telefonun gerçek MAC adresini görüyor. Gizleme bu telefonda bağlantıyı bozuyor.
 - Güvenlik yaması Ağustos 2026'da. Yenisi ancak yeni ROM yapısıyla gelir.
+- Kamera servisi kendi ayarlarını okuyamıyor: SELinux her açılışta yüzlerce kez engelliyor. Kamera çalışıyor, görünen etkisi yok. Politika dosyasını elle değiştirmek telefonun açılmasını engelleyebilir; ROM derlenirken düzeltilmeli.
 - `ss` komutu çöküyor; günlük kullanımı etkilemez.
 
 ## Güvenilirlik denetimi

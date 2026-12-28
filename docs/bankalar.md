@@ -14,7 +14,7 @@ Yani bir banka Device düzeyini şart koşuyorsa bu ROM'da açılmaz. Bu repo de
 
 ## Banka banka
 
-Kanıtlar tek tek forum yorumları; ayrıntısı araştırma belgesinde. Son sütun 28 Aralık 2026'da boştaki vince'te, uygulamalar Play Store'dan kurularak dolduruldu. Hiçbir hesaba girilmedi; engel giriş bilgisi verildikten sonra da çıkabilir. Deneme sırasında USB hata ayıklama açıktı.
+İkinci sütun tek tek forum yorumlarına dayanır, kesin değildir. Son sütun 28 Aralık 2026'da test telefonunda, uygulamalar Play Store'dan kurularak dolduruldu. Hiçbir hesaba girilmedi; engel giriş bilgisi verildikten sonra da çıkabilir. Deneme sırasında USB hata ayıklama açıktı.
 
 | Banka | Root'suz, kilidi açık telefonda | Uygulamanın istediği Android | Bizim sonuç |
 |---|---|---|---|
@@ -41,8 +41,7 @@ MIUI 11, vince'te Android 8.1 üzerinde çalışır. İşCep ve QNB'nin güncel 
 1. Geliştirici seçeneklerini ve USB hata ayıklamayı kapat.
 2. Play Store'daki bir denetleyici uygulamayla Integrity sonucunu not et.
 3. Uygulamayı Play Store'dan kur. Uyarı verdi mi, giriş ekranı geldi mi, yaz.
-4. Önce kendi hesabınla gir. Bazı bankalar yeni telefonu etkinleştirince eskisini kapatır; babanın hesabı en sona kalır.
-5. Baban Yapı Kredi kullanmıyor, atla. Garanti kullanıyorsa ilk onu dene.
+4. Bazı bankalar yeni telefonu etkinleştirince eskisini kapatır. Asıl kullandığın hesabı en sona bırak.
 
 Mobil imza kullanılıyorsa SIM menüsü (`com.android.stk`) gerekir. Bu yüzden korunan listede.
 

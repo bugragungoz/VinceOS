@@ -4,7 +4,7 @@ Redmi 5 Plus (vince) için root'suz, sade ve akıcı bir kurulum: hazır Lineage
 
 **Durum:** Hiçbir şey telefonda denenmedi, kernel henüz derlenmedi. İlk deneme boştaki vince'te yapılacak.
 
-**Şu hâliyle babanın telefonuna kurulmamalı:** ROM'un kaynağında telefon verisinin şifrelemesi kapalı ve Yapı Kredi'nin kilidi açık telefonda girişi engellediğine dair bildirim var.
+**Şu hâliyle babanın telefonuna kurulmamalı:** ROM'un kaynağında telefon verisinin şifrelemesi kapalı. Banka uygulamaları da önce boştaki vince'te denenmeli.
 
 ## Temel
 

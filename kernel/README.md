@@ -1,12 +1,13 @@
 # Kernel (isteğe bağlı)
 
-ROM'un kendi kerneliyle başla. Bu klasör ancak ölçüm gerektirirse kullanılır.
+İlk kurulum ROM'un kendi kerneliyle yapılır. Telefon sorunsuz açılınca bu kernel denenir; ROM'un iki riskli bellek ayarını düzeltir.
 
-**Durum:** Yama kaynağa temiz uygulanıyor; ayar çıkarma ve `boot.img` paketleme yapay bir dosyayla sınandı. Kernel derlenmedi, telefonda denenmedi.
+**Durum:** Yamalar kaynağa temiz uygulanıyor; ayar çıkarma ve `boot.img` paketleme yapay bir dosyayla sınandı. Kernel derlenmedi, telefonda denenmedi.
 
 | Dosya | Ne yapar |
 |---|---|
 | `patches/0001-mm-swap-page-cluster-0.patch` | Takas zram'da olduğu için komşu sayfaları boşuna okumayı kapatır |
+| `patches/0002-sysctl-bellek-yazma-sinirlari.patch` | ROM'un belleği ve diske yazmayı aşırı geciktiren değerlerini reddeder |
 | `vince.config` | Kernel adına `-vince1` ekler, `uname -r` ile ayırt edilir |
 | `hz250.config` | Deneysel: 100 Hz yerine 250 Hz (`--hz250`) |
 | `build.sh` | Derler, ROM'un `boot.img` dosyasında yalnız kerneli değiştirir |

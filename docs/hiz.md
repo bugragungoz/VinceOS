@@ -27,11 +27,14 @@ Kaynaklar: `mithorium-common` `lineage-23.2` (`5ae527184`) ve kernel `dd9b202f7`
 | Zamanlayıcı frekansı | 100 Hz | 250 Hz'i ayrı kernelle dene |
 | Hız aşırtma | Yok | Eklenmeyecek |
 
-## Şüpheli iki ayar
+## Kernelde düzeltilen iki ayar
 
-İkisini de ROM açılışta yazıyor. Telefonda ölçülmeden dokunulmadı.
+İkisini de ROM açılışta yazıyor. Kendi kernelimiz bu aşırı değerleri reddeder ([yama 0002](../kernel/README.md)), ROM'a dokunmak ya da root gerekmez.
 
-- **`watermark_scale_factor` = 1:** Kernel boş belleği en son anda toplar. 3 GB RAM'de uygulama açarken takılmaya yol açabilir; kernelin normal değeri 10.
-- **Yazma önbelleği:** `dirty_ratio` 99, diske yazma gecikmesi 10 dakika, `/data` ise `fsync_mode=nobarrier` ile bağlı. Pil aniden biterse ya da telefon kilitlenirse son dakikaların verisi kaybolabilir, büyük yazmalarda takılma olabilir.
+| Ayar | ROM | Kendi kernelimiz | Neden |
+|---|---|---|---|
+| `watermark_scale_factor` | 1 | 20 (kernelin varsayılanı) | 1 iken boş bellek en son anda toplanır, uygulama açarken takılabilir |
+| `dirty_ratio` / `dirty_background_ratio` | 99 / 50 | 20 / en çok 20 | RAM'in çoğu diske yazılmamış veriyle dolabilir, sonra toplu yazma takılma yapar |
+| Diske yazma gecikmesi | 10 dakika | en çok 30 saniye | Pil aniden biterse kaybolacak veri azalır |
 
-`olc` bu değerleri doğrularsa çözüm geliştiriciye bildirmek ya da kernelde sınır koymak.
+`olc` ile iki kernelde de karşılaştır; root'suz okunamayan değer varsa ölçüt `Janky frames` olur.

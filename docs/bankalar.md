@@ -38,7 +38,7 @@ MIUI 11, vince'te Android 8.1 üzerinde çalışır. İşCep ve QNB'nin güncel 
 2. Play Store'daki bir denetleyici uygulamayla Integrity sonucunu not et.
 3. Uygulamayı Play Store'dan kur. Uyarı verdi mi, giriş ekranı geldi mi, yaz.
 4. Önce kendi hesabınla gir. Bazı bankalar yeni telefonu etkinleştirince eskisini kapatır; babanın hesabı en sona kalır.
-5. Yapı Kredi ve Garanti'yi ilk sırada dene.
+5. Baban Yapı Kredi kullanmıyor, atla. Garanti kullanıyorsa ilk onu dene.
 
 Mobil imza kullanılıyorsa SIM menüsü (`com.android.stk`) gerekir. Bu yüzden korunan listede.
 
@@ -49,4 +49,4 @@ ROM'un incelenen iki kaynak dalında da (`a16/master`, Ocak 2026 ve `lineage-22.
 - Bunu bu repo eklemiyor, geliştiricinin tercihi.
 - Android 13 ve üstünde Device düzeyi donanımdan doğrulandığı için bu düzeyi kazandırması beklenmez.
 - Kendini başka model gibi tanıtan telefonu bir banka şüpheli sayabilir. Etkisi bilinmiyor.
-- Root'suz değiştirilemez. İstenmiyorsa yol, geliştiriciden düzeltme istemek ya da başka bir ROM seçmek.
+- Olduğu gibi bırakıldı; ROM seçimini etkilemiyor.

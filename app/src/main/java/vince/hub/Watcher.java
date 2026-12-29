@@ -6,6 +6,9 @@ import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.hardware.display.DisplayManager;
 import android.os.Binder;
 import android.os.Build;
@@ -36,10 +39,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /**
- * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe and locked apps.
+ * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe, locked apps and SMS access.
  * Runs only on events: no polling, no wake locks.
  */
 public class Watcher extends IWatcher.Stub {
@@ -49,7 +54,7 @@ public class Watcher extends IWatcher.Stub {
             "voip|webrtc|incall|incomingcall|callactivity|callingactivity|\\.calling\\.", Pattern.CASE_INSENSITIVE);
     private static final int PINNED = 2; // WINDOWING_MODE_PINNED: picture in picture
 
-    /** status() returns {swipe error, lock error}; WatcherClient turns them into text. */
+    /** status() returns {swipe error, lock error, SMS guard error}; WatcherClient turns them into text. */
     static final String NO_PANEL = "no_panel", UNREADABLE = "unreadable";
     static final String ERR_START = "start|", ERR_RUN = "run|", ERR_UNPROTECTED = "unprotected|", ERR_LAUNCH = "launch|";
 
@@ -59,7 +64,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError;
+    private volatile String swipeError, lockError, smsError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -77,6 +82,14 @@ public class Watcher extends IWatcher.Stub {
     private long lastShown;
     private int attempts;
     private final Runnable check = this::check, verify = this::verify;
+
+    // SMS guard. The set is replaced, never changed; commands run on their own thread so the lock does not wait.
+    private final ExecutorService smsWorker = Executors.newSingleThreadExecutor();
+    private final Runnable smsCheck = () -> smsWorker.execute(this::limitSms);
+    private volatile Set<String> smsAllowed;
+    private boolean smsListening;
+    /** Worker thread only: apps already limited; null before the first round. */
+    private Set<String> smsHandled;
 
     public Watcher(Context c) {
         this.c = c;
@@ -105,9 +118,11 @@ public class Watcher extends IWatcher.Stub {
 
     @Override public void destroy() { enforceCaller(true); System.exit(0); }
 
-    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs) {
+    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, boolean sms, String[] allowed) {
         enforceCaller(false);
         configureSwipe(swipe);
+        smsAllowed = sms ? new HashSet<>(Arrays.asList(allowed)) : null;
+        handler.post(this::configureSms);
         Set<String> s = new HashSet<>(Arrays.asList(packages));
         handler.post(() -> configureLock(lock, s, relockMs));
     }
@@ -118,7 +133,7 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, smsError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -216,6 +231,68 @@ public class Watcher extends IWatcher.Stub {
         return (Boolean) k.getMethod("injectInputEvent", InputEvent.class, int.class).invoke(o, e, 0);
     }
 
+    // ---- SMS guard ----
+
+    /** Permission and package events only trigger a new look at all apps. */
+    private void configureSms() {
+        smsError = null;
+        if (smsAllowed == null) { smsWorker.execute(() -> smsHandled = null); return; }
+        try {
+            if (!smsListening) {
+                Class<?> k = Class.forName("android.content.pm.PackageManager$OnPermissionsChangedListener");
+                Object l = Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
+                    if (m.getName().equals("hashCode")) return System.identityHashCode(proxy);
+                    if (m.getName().equals("equals")) return proxy == a[0];
+                    if (m.getName().equals("onPermissionsChanged")) smsChanged();
+                    return null;
+                });
+                PackageManager.class.getMethod("addOnPermissionsChangeListener", k).invoke(c.getPackageManager(), l);
+                Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "launcherapps");
+                Object apps = Class.forName("android.content.pm.ILauncherApps$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+                register(apps, "addOnAppsChangedListener", "android.content.pm.IOnAppsChangedListener", new Binder() {
+                    @Override protected boolean onTransact(int code, Parcel v, Parcel y, int f) throws android.os.RemoteException {
+                        if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, v, y, f);
+                        smsChanged();
+                        return true;
+                    }
+                }, "com.android.shell");
+                smsListening = true;
+            }
+        } catch (Throwable e) { smsError = cause(e); }
+        smsCheck.run();
+    }
+
+    private void smsChanged() {
+        if (smsAllowed == null) return;
+        handler.removeCallbacks(smsCheck);
+        handler.post(smsCheck);
+    }
+
+    /** Takes SMS access from every installed app the user did not allow. Parts of the ROM are left to the user. */
+    private void limitSms() {
+        Set<String> allowed = smsAllowed, seen = new HashSet<>();
+        if (allowed == null) return;
+        boolean first = smsHandled == null;
+        if (first) smsHandled = new HashSet<>();
+        try {
+            for (PackageInfo p : c.getPackageManager().getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
+                if (p.applicationInfo == null || (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
+                List<String> asked = SmsRules.requested(p.requestedPermissions);
+                if (asked.isEmpty()) continue;
+                if (allowed.contains(p.packageName)) continue;
+                seen.add(p.packageName);
+                boolean granted = !SmsActivity.granted(p).isEmpty();
+                if (!granted && smsHandled.contains(p.packageName)) continue;
+                Shell.exec("sh", "-c", SmsRules.block(p.packageName, asked));
+                if (granted || !first) Shell.exec("am", "broadcast", "-n", c.getPackageName() + "/" + SmsNoticeReceiver.class.getName(),
+                        "--es", SmsNoticeReceiver.PACKAGE, p.packageName);
+            }
+            // An app that was removed or allowed starts anew.
+            smsHandled = seen;
+            smsError = null;
+        } catch (Throwable e) { smsError = cause(e); }
+    }
+
     // ---- App lock ----
 
     private void configureLock(boolean on, Set<String> packages, long relockMs) {
@@ -283,7 +360,7 @@ public class Watcher extends IWatcher.Stub {
     }
 
     /** Fakes a hidden AIDL interface for asBinder() only; calls arrive raw at b. */
-    private static Object register(Object service, String method, String iface, Binder b) throws Exception {
+    private static Object register(Object service, String method, String iface, Binder b, Object... before) throws Exception {
         Class<?> k = Class.forName(iface);
         Object o = Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
             switch (m.getName()) {
@@ -295,7 +372,9 @@ public class Watcher extends IWatcher.Stub {
             }
         });
         b.attachInterface((IInterface) o, iface);
-        call(service, method, o);
+        Object[] a = Arrays.copyOf(before, before.length + 1);
+        a[before.length] = o;
+        call(service, method, a);
         return o;
     }
 

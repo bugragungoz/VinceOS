@@ -1,6 +1,7 @@
 package vince.hub;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Insets;
 import android.view.WindowInsets;
 import android.widget.LinearLayout;
@@ -26,6 +27,8 @@ abstract class PageActivity extends Activity {
         setContentView(scroll);
         return content;
     }
+
+    void open(Intent i) { if (!HiddenFeature.open(this, i)) toast(R.string.page_failed); }
 
     void toast(int text, Object... args) { Toast.makeText(this, getString(text, args), Toast.LENGTH_LONG).show(); }
 }

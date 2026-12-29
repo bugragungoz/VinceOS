@@ -10,7 +10,6 @@
     <!-- Granted only when the ROM carries the app; see system/privapp-permissions-vince.hub.xml. -->
     <uses-permission android:name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <!-- Number lookup on tap, and the optional PhoneBlock list. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -72,7 +71,7 @@
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
-        <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/security" />
+        <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/sec_title" />
         <activity android:name=".AppAccessActivity" android:exported="false" android:label="@string/pm_title" />
         <activity android:name=".AppAccessDetailActivity" android:exported="false" android:label="@string/pm_title" />
         <service android:name=".SecurityJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
@@ -86,12 +85,19 @@
         <receiver android:name=".InstallReceiver" android:exported="false" />
         <activity android:name=".SystemPartsActivity" android:exported="false" android:label="@string/parts" />
         <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />
-        <activity android:name=".OtpActivity" android:exported="false" android:label="@string/otp_title" />
-        <receiver android:name=".OtpReceiver" android:enabled="false" android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
+        <activity android:name=".QuickSettingsActivity" android:exported="false" android:label="@string/quick_settings" />
+        <activity android:name=".ToolsActivity" android:exported="false" android:label="@string/tools" />
+        <activity android:name=".InternetActivity" android:exported="false" android:label="@string/net_title" />
+        <activity android:name=".SmsActivity" android:exported="false" android:label="@string/sms_title" />
+        <receiver android:name=".RemovedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
         </receiver>
-        <receiver android:name=".OtpActionReceiver" android:exported="false" />
+        <!-- Called by the watcher, which runs as the shell. -->
+        <receiver android:name=".SmsNoticeReceiver" android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="vince.hub.shizuku"
             android:multiprocess="false" android:enabled="true" android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />

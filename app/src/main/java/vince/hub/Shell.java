@@ -103,19 +103,28 @@ final class Shell {
         return pending.await(15, TimeUnit.SECONDS) ? service : null;
     }
 
-    /** See ShellService.watchClipboard. Call from a background thread; false without shell access. */
-    static boolean watchClipboard(String label, int seconds) {
+    /** User ids without internet; null without shell access. Call from a background thread. */
+    static int[] blockedUids() {
         try {
-            // If the SMS just woke the app, Shizuku connects a moment later.
-            for (int i = 0; i < 20 && !shizukuGranted(); i++) Thread.sleep(200);
             IShell s = shizukuGranted() ? connect() : null;
-            return s != null && s.watchClipboard(label, seconds);
+            return s == null ? null : s.blockedUids();
+        } catch (Exception e) { return null; }
+    }
+
+    /** False if the phone did not accept the change. Call from a background thread. */
+    static boolean setInternet(int uid, boolean on) {
+        try {
+            IShell s = shizukuGranted() ? connect() : null;
+            if (s == null) return false;
+            s.setInternet(uid, on);
+            for (int u : s.blockedUids()) if (u == uid) return !on;
+            return on;
         } catch (Exception e) { return false; }
     }
 
     private static Shizuku.UserServiceArgs serviceArgs() {
         return new Shizuku.UserServiceArgs(new ComponentName("vince.hub", ShellService.class.getName()))
-                .daemon(false).processNameSuffix("shell").version(2);
+                .daemon(false).processNameSuffix("shell").version(BuildConfig.VERSION_CODE);
     }
 
     static String exec(String... command) {

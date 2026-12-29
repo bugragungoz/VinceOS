@@ -10,7 +10,8 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Charging info | Current, power, temperature, time left; level and heat alerts | Shizuku to turn on |
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
 | App lock | Fingerprint or screen lock before chosen apps | Shizuku |
-| SMS codes | Copies one-time codes, asks first for payment codes | Shizuku, SMS permission |
+| SMS access | Shows who can read SMS and switches it per app. The guard takes the permission back from any app not chosen and tells you | Shizuku |
+| Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints on Şikayetvar, one request per tap | Internet |
 | Security | Phone check, camera, microphone and USB block, risky app permissions, new-permission warning, idle Wi-Fi and Bluetooth off | Shizuku |
@@ -54,6 +55,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 
 - The security check looks at permissions and settings. It cannot prove that an app is safe.
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
+- The SMS guard needs Shizuku too. Apps that read notifications or the screen can still see codes; the page lists them.
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
 - A lookup sends the number to sikayetvar.com. The site can change or refuse it; the browser button remains.
 - The PhoneBlock list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.

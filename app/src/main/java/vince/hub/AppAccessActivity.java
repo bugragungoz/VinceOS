@@ -36,12 +36,9 @@ public class AppAccessActivity extends PageActivity {
         Shell.background(() -> load(all), l -> {
             if (isDestroyed() || all != system) return;
             list.removeAllViews();
-            for (App a : l) {
-                LinearLayout row = Ui.row(list, a.label, getString(R.string.pm_count, a.granted, a.asked));
-                Runnable open = () -> startActivity(new Intent(this, AppAccessDetailActivity.class).putExtra(AppAccessDetailActivity.PACKAGE, a.pkg));
-                row.addView(Ui.button(this, R.string.show, open), Ui.end(this));
-                row.setOnClickListener(v -> open.run());
-            }
+            for (App a : l)
+                Ui.link(list, a.label, getString(R.string.pm_count, a.granted, a.asked),
+                        () -> startActivity(new Intent(this, AppAccessDetailActivity.class).putExtra(AppAccessDetailActivity.PACKAGE, a.pkg)));
         });
     }
 

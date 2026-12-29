@@ -36,8 +36,6 @@ enum HiddenFeature {
             null, null, R.string.open, "com.android.settings", "android.settings.SECURITY_SETTINGS"),
     HIDDEN_APPS(Group.PRIVACY, R.string.hf_hidden_apps, R.string.hf_hidden_apps_info,
             null, null, R.string.open, "com.android.launcher3", Intent.ACTION_APPLICATION_PREFERENCES),
-    BLOCK_INTERNET(Group.PRIVACY, R.string.hf_block_internet, R.string.hf_block_internet_info,
-            null, null, R.string.choose, "com.android.settings", "android.settings.IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS"),
     BACKUP(Group.PRIVACY, R.string.hf_backup, R.string.hf_backup_info,
             null, null, R.string.open, "com.android.settings", "com.android.settings.BACKUP_SETTINGS"),
 
@@ -98,7 +96,6 @@ enum HiddenFeature {
         if (Intent.ACTION_MAIN.equals(action)) return c.getPackageManager().getLaunchIntentForPackage(pkg);
         Intent i = new Intent(action).setPackage(pkg);
         if (this == HIDDEN_APPS) i.putExtra(":settings:fragment_args_key", "pref_trust_apps");
-        if (this == BLOCK_INTERNET) i.setData(android.net.Uri.fromParts("package", c.getPackageName(), null));
         return i;
     }
 

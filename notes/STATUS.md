@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.3 and the matching dialer, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. The current `rom/build.sh` was not run since the translations were added.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.0 and the matching dialer, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. The current `rom/build.sh` was not run since the translations were added.
 
 Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
 
@@ -18,7 +18,7 @@ Shizuku has to run for these. The empty-data setting uses `cmd appops set --uid 
 
 ## Waiting for the owner, at home, last
 
-Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, SMS code, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
+Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
 
 ## Branches from the cloud session, not merged
 
@@ -42,6 +42,18 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 | Dialer: turning automatic recording off keeps a recording started by hand | Only that an automatic one stops. The recorder's legal notice has to be accepted by the owner first |
 | Dialer: number lookup when contacts cannot be read | No |
 | No app lock checks while the screen is off, spam list loaded only for calls | Only that Vince starts and runs normally |
+
+## Vince 3.0
+
+| Change | Tested on the phone |
+|---|---|
+| Home screen is a short list of pages; quick settings and the bundled apps have their own | Yes, every button was pressed, except those that need a PIN, a SIM or delete something |
+| "Who used the camera, microphone, location" opens. Android allows this page only to system apps and the shell, so it goes through the shell | Yes |
+| Internet access page instead of a detour through hidden features | Yes, a test app had no network until it was switched on again |
+| SMS access page and guard; copying of SMS codes was removed | Yes, with a test app: refused after install, a forced grant was gone within a second with a notification, reading worked after allowing it, and a removed app has to be allowed again |
+| Old Qualcomm network page off. It crashed and took `com.android.phone` down | Yes, off after the update |
+
+The SMS guard was left on. Allowed: Messages, Play services, Play Store, Phone.
 
 ## Vince 2.3, embedded in the system
 

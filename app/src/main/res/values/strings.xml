@@ -7,13 +7,11 @@
     <string name="start">Start</string>
     <string name="open">Open</string>
     <string name="show">Show</string>
-    <string name="choose">Choose</string>
     <string name="save">Save</string>
     <string name="remove">Remove</string>
     <string name="apply">Apply</string>
     <string name="allow">Allow</string>
     <string name="details">Details</string>
-    <string name="on">On</string>
     <string name="off">Off</string>
     <string name="running">Running</string>
     <string name="status">Status</string>
@@ -33,7 +31,6 @@
     <string name="no_access">No access</string>
 
     <!-- Access -->
-    <string name="access">Access</string>
     <string name="access_root">Working through root</string>
     <string name="access_shizuku">Working through Shizuku</string>
     <string name="access_denied">Shizuku is running, but this app has no permission</string>
@@ -92,7 +89,6 @@
     <string name="app_ir_info">Infrared remote for TVs, air conditioners and other devices</string>
 
     <!-- Screen and privacy -->
-    <string name="screen_privacy">Screen and privacy</string>
     <string name="swipe">Three-finger screenshot</string>
     <string name="swipe_info">Swipe down with three fingers at once</string>
     <string name="swipe_error">Three-finger swipe: %1$s</string>
@@ -183,50 +179,10 @@
     <string name="battery_hours_left">Battery %1$d%%, full in about %2$d h %3$d min</string>
     <string name="battery_minutes_left">Battery %1$d%%, full in about %2$d min</string>
 
-    <!-- SMS codes -->
-    <string name="otp_title">Copy SMS code</string>
-    <string name="otp_channel">SMS code</string>
-    <string name="otp_copying">Copying</string>
-    <string name="otp_toggle">Copy incoming codes</string>
-    <string name="otp_toggle_info">Puts a one-time code on the clipboard and clears it within 1 minute</string>
-    <string name="otp_try">Try with a sample message</string>
-    <string name="otp_try_payment">Try with a sample payment message</string>
-    <string name="otp_sample_sender">SAMPLE</string>
-    <string name="otp_sample">Your verification code: 123456</string>
-    <string name="otp_sample_payment">Your confirmation code for the 1,250.00 TL payment: 123456</string>
-    <string name="otp_how_title">How it works</string>
-    <string name="otp_how">Sign-in and verification codes are copied automatically.\n\nFor payments, password changes and new devices or cards, the sender, purpose and amount are shown first and you tap to copy. Fraudsters ask for these codes most.\n\nSender names can be faked and prove nothing on their own.\n\nThe code is not shown in the notification or on the lock screen, not saved and not sent anywhere.</string>
-    <string name="otp_off">Off. SMS messages are not read.</string>
-    <string name="otp_on_silent">On, but notifications are not allowed: you will not see payment codes.</string>
-    <string name="otp_status_no_shizuku">Shizuku is not running: the code is not cleared from the clipboard automatically.</string>
-    <string name="otp_status_restricted">Android may hide codes of some apps from this app. Turn it off and on again.</string>
-    <string name="otp_permission">Allow SMS in the app info screen</string>
-    <string name="otp_needs_shizuku">Start Shizuku first: it clears the code from the clipboard</string>
-    <string name="otp_money">Payment</string>
-    <string name="otp_password">Password change</string>
-    <string name="otp_enroll">New device or card</string>
-    <string name="otp_login">Sign-in</string>
-    <string name="otp_other">Verification</string>
-    <string name="otp_with_amount">%1$s · amount in message %2$s</string>
-    <string name="otp_arrived">Code received: %1$s</string>
-    <string name="otp_personal">This message came from a mobile number, not a company.</string>
-    <string name="otp_not_you">If you did not start this, do not use the code.</string>
-    <string name="otp_scam">Anyone who asks you for the code is a fraudster.</string>
-    <string name="otp_copy">Copy code</string>
-    <string name="otp_copied">Code copied: %1$s</string>
-    <string name="otp_clears">cleared from the clipboard within 1 minute</string>
-    <string name="otp_clear_manually">clear the clipboard after use</string>
-    <string name="otp_no_auto_clear">Shizuku is not running, so the code will not be cleared automatically.</string>
-    <string name="otp_clear">Clear clipboard</string>
-    <string name="otp_public">SMS code received</string>
-    <string name="otp_unknown_sender">unknown</string>
-    <string name="otp_expired">The code is no longer in memory. Open the message to copy it.</string>
-
     <!-- Hidden features -->
     <string name="hidden_features">Hidden features</string>
     <string name="hidden_features_info">Features already on this phone that are hard to find in the menus.</string>
     <string name="hidden_features_no_shizuku">The switches need Shizuku. The buttons still work.</string>
-    <string name="which_app">Which app?</string>
     <string name="status_bar_settings">Status bar settings</string>
     <string name="open_history">Open history</string>
     <string name="hf_group_screen">Screen and buttons</string>
@@ -255,8 +211,6 @@
     <string name="hf_private_space_info">A second, separately locked app area that can be hidden. Tap Private space on the page that opens</string>
     <string name="hf_hidden_apps">Hidden and protected apps</string>
     <string name="hf_hidden_apps_info">Hides an app from the menu or asks for the lock when it opens. Tap the row with the same name on the page that opens</string>
-    <string name="hf_block_internet">Block an app\'s internet</string>
-    <string name="hf_block_internet_info">Choose the app, then turn off \"Allow network access\" on the page that opens</string>
     <string name="hf_backup">Seedvault backup</string>
     <string name="hf_backup_info">Encrypted backup of apps and data to a USB drive or the cloud</string>
     <string name="hf_equalizer">AudioFX equalizer</string>
@@ -269,7 +223,6 @@
     <string name="hf_long_screenshot_info">Take a screenshot with power + volume down, then tap \"Capture more\" in the preview. The button is missing if the app does not support it</string>
 
     <!-- Calls -->
-    <string name="calls">Calls</string>
     <string name="calls_info">Silence or reject unwanted calls with your own rules.</string>
     <string name="call_filter">Call filter</string>
     <string name="filter_unsupported">This phone does not support call filtering.</string>
@@ -392,8 +345,6 @@
     <!-- Security -->
     <string name="app_hail" translatable="false">Hail</string>
     <string name="security">Security</string>
-    <string name="security_info">Checks the phone, controls the camera, microphone and USB, and lists apps with risky permissions.</string>
-    <string name="open_security">Open security</string>
     <string name="sec_check">Check</string>
     <string name="sec_checking">Checking…</string>
     <string name="sec_no_shizuku">The full check needs Shizuku.</string>
@@ -497,6 +448,8 @@
     <string name="part_remote_sim_info">Lets a car kit use the SIM card over Bluetooth.</string>
     <string name="part_embms">Mobile TV broadcast</string>
     <string name="part_embms_info">LTE broadcast (eMBMS). Few carriers ever offered it.</string>
+    <string name="part_old_network">Old mobile network page</string>
+    <string name="part_old_network_info">Crashes on this Android and takes the phone service down with it. Settings has its own page.</string>
     <string name="part_hotword">\"OK Google\" voice setup</string>
     <string name="part_hotword_info">Teaches the phone your voice so it can listen for the phrase.</string>
     <string name="part_browser">Simple browser (Jelly)</string>
@@ -518,4 +471,43 @@
     <string name="unit_hours">%1$s h</string>
     <string name="unit_minutes">%1$s min</string>
     <string name="unit_seconds">%1$s s</string>
+
+    <!-- Home and the pages for SMS and internet access -->
+    <string name="phone">Phone</string>
+    <string name="tools">Apps and maintenance</string>
+    <string name="tools_info">File manager, cleaner, camera, antivirus, faster starts</string>
+    <string name="sec_title">Phone check</string>
+    <string name="sec_title_info">Problems, camera, microphone and USB blocks, risky apps</string>
+    <string name="sec_permissions_info">What happened in the last 24 hours</string>
+    <string name="install_sources_info">Fake apps usually arrive this way</string>
+    <string name="pm_link">Every permission of every app; allow, deny or give empty data</string>
+    <string name="lock_link">Asks for your fingerprint or PIN before chosen apps</string>
+    <string name="battery_link">Limits apps that drain the battery in the background</string>
+    <string name="charge_link">Current, temperature, full and heat alerts</string>
+    <string name="qs_link">Debugging, animations, ad-blocking DNS, rotation</string>
+    <string name="vibration_info">Weak, normal or strong</string>
+    <string name="hf_link">One-handed mode, extra dim, notification history and others</string>
+    <string name="parts_link">Turn off parts of the ROM you do not use</string>
+    <string name="net_title">Internet access</string>
+    <string name="net_link">Turn off the internet for single apps</string>
+    <string name="net_info">An app that is off gets neither Wi-Fi nor mobile data.</string>
+    <string name="net_system_info">Turning these off can stop notifications and updates</string>
+    <string name="sms_title">Who can read SMS</string>
+    <string name="sms_link">Keeps your bank codes away from other apps</string>
+    <string name="sms_info">An app that reads your SMS can also read bank codes. Fraudsters want exactly this permission.</string>
+    <string name="sms_guard">Only the apps I choose</string>
+    <string name="sms_guard_info">Any other app is refused at once, even if someone talks you into allowing it. You get a notification.</string>
+    <string name="sms_installed">Your apps</string>
+    <string name="sms_system">Google and system</string>
+    <string name="sms_others">Other ways to see codes</string>
+    <string name="sms_others_info">These apps can see codes in notifications or on the screen. Remove any you do not know.</string>
+    <string name="sms_others_none">No app reads your notifications or screen.</string>
+    <string name="sms_none">No app here asks for SMS.</string>
+    <string name="sms_default">Your SMS app. Always on.</string>
+    <string name="sms_play">If off, apps cannot fill in codes by themselves</string>
+    <string name="sms_silent">No notification permission: you will not see what was refused.</string>
+    <string name="sms_blocked_title">SMS access refused</string>
+    <string name="sms_blocked">%1$s wanted to read your SMS. Tap to allow it if you trust it.</string>
+    <string name="sms_error">SMS guard: %1$s</string>
+    <string name="sec_new_sms_app">The default SMS app changed. It reads every code.</string>
 </resources>

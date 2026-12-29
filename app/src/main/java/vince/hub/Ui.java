@@ -67,6 +67,28 @@ final class Ui {
         return add(parent, row);
     }
 
+    /** A card without a title. */
+    static LinearLayout panel(LinearLayout parent) {
+        LinearLayout l = card(parent, R.string.app_name);
+        l.removeViewAt(0);
+        l.setPadding(l.getPaddingLeft(), dp(l.getContext(), 4), l.getPaddingRight(), l.getPaddingBottom());
+        return l;
+    }
+
+    /** A row that opens another page. */
+    static LinearLayout link(LinearLayout parent, CharSequence title, CharSequence info, Runnable action) {
+        LinearLayout row = row(parent, title, info);
+        Context c = parent.getContext();
+        TextView arrow = text(c, "\u203a", 24, R.color.muted, false);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(WRAP, WRAP);
+        p.setMarginStart(dp(c, 12));
+        row.addView(arrow, p);
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33808080), null, background(c, R.color.card, 14)));
+        row.setOnClickListener(v -> action.run());
+        return row;
+    }
+
     /** Adds a switch to a row; the whole row is tappable. */
     static Switch toggle(LinearLayout row, CharSequence label, Consumer<Boolean> action) {
         Context c = row.getContext();

@@ -1,23 +1,13 @@
 package vince.hub;
 
-import android.Manifest;
-import android.app.AlertDialog;
-import android.content.Intent;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.text.Collator;
-import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.TreeMap;
 
 public class HiddenFeaturesActivity extends PageActivity {
     private final Map<HiddenFeature, Switch> switches = new EnumMap<>(HiddenFeature.class);
@@ -80,31 +70,6 @@ public class HiddenFeaturesActivity extends PageActivity {
 
     private void open(HiddenFeature f) {
         if (f == HiddenFeature.SCREEN_RECORD) Shell.run("cmd statusbar expand-settings", output -> { if (output == null) toast(R.string.shizuku_not_running); });
-        else if (f == HiddenFeature.BLOCK_INTERNET) chooseApp();
         else if (!HiddenFeature.open(this, f.intent(this))) toast(R.string.open_failed, getString(f.label));
-    }
-
-    private void chooseApp() {
-        PackageManager m = getPackageManager();
-        Shell.background(() -> {
-            Map<String, String> l = new TreeMap<>(Collator.getInstance());
-            for (ResolveInfo r : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
-                String p = r.activityInfo.packageName;
-                try {
-                    PackageInfo info = m.getPackageInfo(p, PackageManager.GET_PERMISSIONS);
-                    if (info.requestedPermissions == null || !Arrays.asList(info.requestedPermissions).contains(Manifest.permission.INTERNET)) continue;
-                    String label = info.applicationInfo.loadLabel(m).toString();
-                    l.put(l.containsKey(label) && !p.equals(l.get(label)) ? label + " (" + p + ")" : label, p);
-                } catch (PackageManager.NameNotFoundException ignored) { }
-            }
-            return l;
-        }, l -> {
-            if (isDestroyed()) return;
-            String[] labels = l.keySet().toArray(new String[0]);
-            new AlertDialog.Builder(this).setTitle(R.string.which_app).setItems(labels, (d, n) -> {
-                Intent i = HiddenFeature.BLOCK_INTERNET.intent(this).setData(Uri.fromParts("package", l.get(labels[n]), null));
-                if (!HiddenFeature.open(this, i)) toast(R.string.page_failed);
-            }).setNegativeButton(R.string.cancel, null).show();
-        });
     }
 }

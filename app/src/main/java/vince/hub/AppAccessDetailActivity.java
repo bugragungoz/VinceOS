@@ -79,7 +79,7 @@ public class AppAccessDetailActivity extends PageActivity {
         if (system) Ui.add(content, Ui.muted(this, R.string.pm_system_warning));
         permissions = Ui.card(content, R.string.pm_permissions);
         special = Ui.card(content, R.string.pm_special);
-        Ui.add(content, Ui.button(this, R.string.pm_android, () -> HiddenFeature.open(this,
+        Ui.add(content, Ui.button(this, R.string.pm_android, () -> open(
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))));
     }
 
@@ -140,7 +140,10 @@ public class AppAccessDetailActivity extends PageActivity {
         String[] items = {getString(R.string.pm_allow), getString(R.string.pm_give_empty), getString(R.string.pm_deny)};
         new AlertDialog.Builder(this).setTitle(x.label).setSingleChoiceItems(items, state, (d, i) -> {
             d.dismiss();
-            if (i != state) apply(AppAccess.permissionCommand(pkg, x.name, x.op, i, background));
+            if (i == state) return;
+            // Otherwise the SMS guard would undo it.
+            if (SmsRules.READING.contains(x.name)) SmsActivity.allow(this, pkg, i == AppAccess.ALLOW);
+            apply(AppAccess.permissionCommand(pkg, x.name, x.op, i, background));
         }).setNegativeButton(R.string.cancel, null).show();
     }
 

@@ -6,13 +6,11 @@
     <string name="start">Başlat</string>
     <string name="open">Aç</string>
     <string name="show">Göster</string>
-    <string name="choose">Seç</string>
     <string name="save">Kaydet</string>
     <string name="remove">Kaldır</string>
     <string name="apply">Uygula</string>
     <string name="allow">İzin ver</string>
     <string name="details">Ayrıntılar</string>
-    <string name="on">Açık</string>
     <string name="off">Kapalı</string>
     <string name="running">Çalışıyor</string>
     <string name="status">Durum</string>
@@ -32,7 +30,6 @@
     <string name="no_access">Yetki yok</string>
 
     <!-- Access -->
-    <string name="access">Yetki</string>
     <string name="access_root">Root ile çalışıyor</string>
     <string name="access_shizuku">Shizuku ile çalışıyor</string>
     <string name="access_denied">Shizuku çalışıyor, bu uygulamaya izin verilmedi</string>
@@ -86,7 +83,6 @@
     <string name="app_ir_info">Kızılötesi kumanda: TV, klima ve başka cihazlar</string>
 
     <!-- Screen and privacy -->
-    <string name="screen_privacy">Ekran ve gizlilik</string>
     <string name="swipe">Üç parmakla ekran görüntüsü</string>
     <string name="swipe_info">Üç parmağını aynı anda aşağı kaydır</string>
     <string name="swipe_error">Üç parmak: %1$s</string>
@@ -173,50 +169,10 @@
     <string name="battery_hours_left">Pil %%%1$d, dolmasına yaklaşık %2$d sa %3$d dk</string>
     <string name="battery_minutes_left">Pil %%%1$d, dolmasına yaklaşık %2$d dk</string>
 
-    <!-- SMS codes -->
-    <string name="otp_title">SMS kodunu kopyala</string>
-    <string name="otp_channel">SMS kodu</string>
-    <string name="otp_copying">Kopyalama</string>
-    <string name="otp_toggle">Gelen kodu kopyala</string>
-    <string name="otp_toggle_info">Tek kullanımlık kod geldiğinde panoya alınır, 1 dakika içinde silinir</string>
-    <string name="otp_try">Örnek mesajla dene</string>
-    <string name="otp_try_payment">Örnek ödeme mesajıyla dene</string>
-    <string name="otp_sample_sender">ÖRNEK</string>
-    <string name="otp_sample">Doğrulama kodunuz: 123456</string>
-    <string name="otp_sample_payment">1.250,00 TL ödeme için onay kodunuz: 123456</string>
-    <string name="otp_how_title">Nasıl davranır</string>
-    <string name="otp_how">Giriş ve doğrulama kodları kendiliğinden kopyalanır.\n\nPara işlemi, şifre değişikliği, yeni cihaz ya da kart tanıtma kodlarında önce gönderen, işlem ve tutar gösterilir; kopyalamak için dokunman gerekir. Dolandırıcılar en çok bu kodları ister.\n\nGönderen adı taklit edilebilir, tek başına güvence değildir.\n\nKod bildirimde ve kilit ekranında yazmaz, kaydedilmez, hiçbir yere gönderilmez.</string>
-    <string name="otp_off">Kapalı. SMS\'ler okunmuyor.</string>
-    <string name="otp_on_silent">Açık, ama bildirim izni yok: para işlemi kodlarını göremezsin.</string>
-    <string name="otp_status_no_shizuku">Shizuku çalışmıyor: kod panodan kendiliğinden silinmez.</string>
-    <string name="otp_status_restricted">Android, bazı uygulamaların kodlarını bu uygulamadan saklayabilir. Kapatıp yeniden aç.</string>
-    <string name="otp_permission">SMS iznini uygulama bilgisinden açman gerekiyor</string>
-    <string name="otp_needs_shizuku">Önce Shizuku\'yu başlat: kodun panodan silinmesi için gerekli</string>
-    <string name="otp_money">Para işlemi</string>
-    <string name="otp_password">Şifre değişikliği</string>
-    <string name="otp_enroll">Cihaz ya da kart tanıtma</string>
-    <string name="otp_login">Giriş</string>
-    <string name="otp_other">Doğrulama</string>
-    <string name="otp_with_amount">%1$s · mesajdaki tutar %2$s</string>
-    <string name="otp_arrived">Kod geldi: %1$s</string>
-    <string name="otp_personal">Bu mesaj bir cep numarasından geldi, kurumdan değil.</string>
-    <string name="otp_not_you">Bu işlemi sen başlatmadıysan kodu kullanma.</string>
-    <string name="otp_scam">Kodu senden isteyen kişi dolandırıcıdır.</string>
-    <string name="otp_copy">Kodu kopyala</string>
-    <string name="otp_copied">Kod kopyalandı: %1$s</string>
-    <string name="otp_clears">1 dakika içinde panodan silinir</string>
-    <string name="otp_clear_manually">kullanınca panodan sil</string>
-    <string name="otp_no_auto_clear">Shizuku çalışmadığı için kod kendiliğinden silinmeyecek.</string>
-    <string name="otp_clear">Panodan sil</string>
-    <string name="otp_public">SMS kodu geldi</string>
-    <string name="otp_unknown_sender">bilinmeyen</string>
-    <string name="otp_expired">Kod artık bellekte değil. Mesajı açıp kopyala.</string>
-
     <!-- Hidden features -->
     <string name="hidden_features">Gizli özellikler</string>
     <string name="hidden_features_info">Telefonda zaten var olan, menülerde zor bulunan özellikler.</string>
     <string name="hidden_features_no_shizuku">Anahtarlar için Shizuku çalışmalı. Düğmeler yine de açılır.</string>
-    <string name="which_app">Hangi uygulama?</string>
     <string name="status_bar_settings">Durum çubuğu ayarları</string>
     <string name="open_history">Geçmişi aç</string>
     <string name="hf_group_screen">Ekran ve tuşlar</string>
@@ -244,8 +200,6 @@
     <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun</string>
     <string name="hf_hidden_apps">Gizli ve korunan uygulamalar</string>
     <string name="hf_hidden_apps_info">Uygulamayı menüden gizler ya da açılırken kilit sorar. Açılan sayfada aynı adlı satıra dokun</string>
-    <string name="hf_block_internet">Uygulamanın internetini kes</string>
-    <string name="hf_block_internet_info">Uygulamayı seç, açılan sayfada \"Ağ erişimine izin ver\"i kapat</string>
     <string name="hf_backup">Seedvault yedekleme</string>
     <string name="hf_backup_info">Uygulamaları ve verilerini şifreli olarak USB belleğe ya da buluta yedekler</string>
     <string name="hf_equalizer">AudioFX ekolayzer</string>
@@ -258,7 +212,6 @@
     <string name="hf_long_screenshot_info">Güç + ses kısma ile görüntü al, çıkan önizlemede \"Alanı genişlet\"e dokun. Uygulama desteklemiyorsa düğme çıkmaz</string>
 
     <!-- Calls -->
-    <string name="calls">Aramalar</string>
     <string name="calls_info">İstenmeyen aramaları kendi kurallarınla sustur veya reddet.</string>
     <string name="call_filter">Arama süzgeci</string>
     <string name="filter_unsupported">Bu telefonda arama süzme desteklenmiyor.</string>
@@ -379,8 +332,6 @@
 
     <!-- Security -->
     <string name="security">Güvenlik</string>
-    <string name="security_info">Telefonu denetler, kamera, mikrofon ve USB\'yi yönetir, riskli izni olan uygulamaları gösterir.</string>
-    <string name="open_security">Güvenliği aç</string>
     <string name="sec_check">Denetim</string>
     <string name="sec_checking">Denetleniyor…</string>
     <string name="sec_no_shizuku">Tam denetim için Shizuku gerekli.</string>
@@ -484,6 +435,8 @@
     <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar.</string>
     <string name="part_embms">Mobil TV yayını</string>
     <string name="part_embms_info">LTE yayını (eMBMS). Çok az operatör sundu.</string>
+    <string name="part_old_network">Eski mobil ağ sayfası</string>
+    <string name="part_old_network_info">Bu Android\'de çöküyor ve telefon servisini de düşürüyor. Ayarlar\'ın kendi sayfası var.</string>
     <string name="part_hotword">\"OK Google\" ses tanıtma</string>
     <string name="part_hotword_info">Telefon bu sözü dinleyebilsin diye sesini tanıtır.</string>
     <string name="part_browser">Basit tarayıcı (Jelly)</string>
@@ -505,4 +458,43 @@
     <string name="unit_hours">%1$s sa</string>
     <string name="unit_minutes">%1$s dk</string>
     <string name="unit_seconds">%1$s sn</string>
+
+    <!-- Home and the pages for SMS and internet access -->
+    <string name="phone">Telefon</string>
+    <string name="tools">Uygulamalar ve bakım</string>
+    <string name="tools_info">Dosya yöneticisi, temizlik, kamera, antivirüs, hızlandırma</string>
+    <string name="sec_title">Telefon denetimi</string>
+    <string name="sec_title_info">Sorunlar, kamera, mikrofon ve USB engeli, riskli uygulamalar</string>
+    <string name="sec_permissions_info">Son 24 saatte olanlar</string>
+    <string name="install_sources_info">Sahte uygulamalar çoğunlukla bu yolla girer</string>
+    <string name="pm_link">Her uygulamanın her izni; izin ver, reddet ya da boş veri ver</string>
+    <string name="lock_link">Seçtiğin uygulamalardan önce parmak izi ya da PIN sorar</string>
+    <string name="battery_link">Arka planda pil harcayan uygulamaları kısar</string>
+    <string name="charge_link">Akım, sıcaklık, doluluk ve ısınma uyarısı</string>
+    <string name="qs_link">Hata ayıklama, animasyon, reklam engelleyen DNS, döndürme</string>
+    <string name="vibration_info">Hafif, normal ya da güçlü</string>
+    <string name="hf_link">Tek el modu, ekstra loş, bildirim geçmişi ve diğerleri</string>
+    <string name="parts_link">ROM\'un kullanmadığın parçalarını kapat</string>
+    <string name="net_title">İnternet erişimi</string>
+    <string name="net_link">Uygulamanın internetini tek tuşla kes</string>
+    <string name="net_info">Kapattığın uygulama ne Wi-Fi ne de mobil veri kullanabilir.</string>
+    <string name="net_system_info">Bunları kapatmak bildirimleri ve güncellemeleri durdurabilir</string>
+    <string name="sms_title">SMS okuyabilenler</string>
+    <string name="sms_link">Banka kodlarını diğer uygulamalardan saklar</string>
+    <string name="sms_info">SMS okuyan uygulama banka kodlarını da okur. Dolandırıcılar en çok bu izni ister.</string>
+    <string name="sms_guard">Yalnız seçtiklerim okusun</string>
+    <string name="sms_guard_info">Diğerleri anında reddedilir; biri seni kandırıp izin verdirse bile izin geri alınır. Sana bildirim gelir.</string>
+    <string name="sms_installed">Senin uygulamaların</string>
+    <string name="sms_system">Google ve sistem</string>
+    <string name="sms_others">Kodları görmenin başka yolları</string>
+    <string name="sms_others_info">Bunlar kodu bildirimden ya da ekrandan görebilir. Tanımadığını kaldır.</string>
+    <string name="sms_others_none">Bildirimlerini ya da ekranını okuyan uygulama yok.</string>
+    <string name="sms_none">Burada SMS isteyen uygulama yok.</string>
+    <string name="sms_default">SMS uygulaman. Hep açık kalır.</string>
+    <string name="sms_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>
+    <string name="sms_silent">Bildirim izni yok: neyin reddedildiğini göremezsin.</string>
+    <string name="sms_blocked_title">SMS erişimi reddedildi</string>
+    <string name="sms_blocked">%1$s SMS\'lerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="sms_error">SMS koruması: %1$s</string>
+    <string name="sec_new_sms_app">Varsayılan SMS uygulaması değişti. Bütün kodları o okur.</string>
 </resources>

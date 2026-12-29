@@ -15,6 +15,7 @@ enum SystemPart {
     ESIM(R.string.part_esim, R.string.part_esim_info, null, "com.google.android.euicc", "com.qualcomm.qti.lpa", "jp.project2by2.c330ae.EuiccOverlay"),
     REMOTE_SIM(R.string.part_remote_sim, R.string.part_remote_sim_info, null, "com.qualcomm.uimremoteclient", "com.qualcomm.uimremoteserver"),
     EMBMS(R.string.part_embms, R.string.part_embms_info, null, "com.qualcomm.embms"),
+    OLD_NETWORK(R.string.part_old_network, R.string.part_old_network_info, null, "com.qualcomm.qti.networksetting"),
     HOTWORD(R.string.part_hotword, R.string.part_hotword_info, null, "com.android.hotwordenrollment.okgoogle", "com.android.hotwordenrollment.xgoogle"),
     BROWSER(R.string.part_browser, R.string.part_browser_info, null, "org.lineageos.jelly"),
     MESSAGING(R.string.part_messaging, R.string.part_messaging_info, null, "com.android.messaging"),

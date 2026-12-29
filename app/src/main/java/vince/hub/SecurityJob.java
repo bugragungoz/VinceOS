@@ -19,7 +19,7 @@ import android.os.PowerManager;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Optional periodic checks: new risky app permissions, radios left on without a connection, and the app lock process. */
+/** Optional periodic checks: new risky app permissions, radios left on without a connection, and the watcher process. */
 public class SecurityJob extends JobService {
     static final String WATCH = "watch", WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
     private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, NOTIFICATION = 73;
@@ -38,7 +38,7 @@ public class SecurityJob extends JobService {
         SharedPreferences p = prefs(c);
         plan(c, WATCH_ID, p.getBoolean(WATCH, false), 6 * 60 * 60 * 1000L);
         plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
-        plan(c, WATCHER_ID, WatcherClient.lock(c), JobInfo.getMinPeriodMillis());
+        plan(c, WATCHER_ID, WatcherClient.lock(c) || WatcherClient.sms(c), JobInfo.getMinPeriodMillis());
     }
 
     private static void plan(Context c, int id, boolean on, long period) {
@@ -73,12 +73,18 @@ public class SecurityJob extends JobService {
         for (SecurityScan.App a : s.apps) for (SecurityRules.Power w : a.powers)
             if (added.contains(a.pkg + "|" + w.name())) line(text, c.getString(R.string.sec_new_power, a.label, c.getString(SecurityScan.label(w))));
         for (String a : added) if (a.startsWith("certificates|")) line(text, c.getString(R.string.sec_certificates_found, s.userCertificates));
+        for (String a : added) if (a.startsWith("smsapp|")) line(text, c.getString(R.string.sec_new_sms_app));
         if (text.length() == 0) return;
+        notify(c, null, c.getString(R.string.sec_new_title), text, SecurityActivity.class);
+    }
+
+    /** tag: one notification each; null replaces the last one. */
+    static void notify(Context c, String tag, String title, CharSequence text, Class<?> page) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.security), NotificationManager.IMPORTANCE_HIGH));
-        PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, new Intent(c, SecurityActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        m.notify(NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
-                .setContentTitle(c.getString(R.string.sec_new_title)).setContentText(text)
+        PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, new Intent(c, page), PendingIntent.FLAG_IMMUTABLE);
+        m.notify(tag, NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build());
     }
 

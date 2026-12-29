@@ -18,19 +18,18 @@ import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Security check, switches and app permissions on one page. */
+/** Security check, switches and apps with risky permissions. */
 public class SecurityActivity extends PageActivity {
     private final Map<SecurityRules.Toggle, Switch> toggles = new EnumMap<>(SecurityRules.Toggle.class);
     private LinearLayout checks, apps;
     private TextView summary, appsNote;
     private int problems;
     private boolean writing;
-
     private Switch watch;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout content = page(R.string.security), card = Ui.card(content, R.string.sec_check);
+        LinearLayout content = page(R.string.sec_title), card = Ui.card(content, R.string.sec_check);
         summary = Ui.add(card, Ui.muted(this, R.string.sec_checking));
         checks = Ui.column(this);
         card.addView(checks);
@@ -49,9 +48,6 @@ public class SecurityActivity extends PageActivity {
         watch = option(card, SecurityJob.WATCH, R.string.sec_watch, R.string.sec_watch_info);
         apps = Ui.column(this);
         card.addView(apps);
-        Ui.add(card, Ui.button(this, R.string.pm_title, () -> startActivity(new Intent(this, AppAccessActivity.class))));
-        Ui.add(card, Ui.button(this, R.string.sec_permissions, () -> open(new Intent("android.intent.action.REVIEW_PERMISSION_USAGE"))));
-        Ui.add(card, Ui.button(this, R.string.hf_block_internet, () -> startActivity(new Intent(this, HiddenFeaturesActivity.class))));
     }
 
     @Override protected void onResume() { super.onResume(); refresh(); }
@@ -150,6 +146,4 @@ public class SecurityActivity extends PageActivity {
         new AlertDialog.Builder(this).setTitle(a.label).setMessage(a.powers.contains(SecurityRules.Power.SYSTEM_KEY) ? R.string.sec_system_key_info : R.string.sec_danger_info)
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.open, (d, w) -> open(page)).show();
     }
-
-    private void open(Intent i) { if (!HiddenFeature.open(this, i)) toast(R.string.page_failed); }
 }

@@ -1,0 +1,8 @@
+
+# Label /sys with all cores at boot instead of one.
+parallel_restorecon enabled
+parallel_restorecon_dir /sys
+parallel_restorecon_dir /sys/devices
+parallel_restorecon_dir /sys/devices/platform
+parallel_restorecon_dir /sys/devices/platform/soc
+parallel_restorecon_dir /sys/devices/virtual

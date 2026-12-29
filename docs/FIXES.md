@@ -79,6 +79,13 @@ SELinux kept the audio service from reading the speaker amplifier's factory cali
 
 The kernel log now shows that the calibration is loaded, and the refusals are gone. The phone loads a compiled policy from `odm`, so `rom/build.sh` compiles it again with the ROM's own `secilc`, run through qemu. It first checks that the unchanged sources give exactly the policy of the ROM.
 
+## Starting took 7 seconds longer than needed *
+
+- The boot animation was set to play to its end, so the phone waited 5 seconds after it was ready. Now it stops at once.
+- `ueventd` labelled the 20,000 files of `/sys` with one core while everything else waited. Android can use all cores for this, the ROM did not turn it on. Afterwards every label, mode and owner was the same as before.
+
+From kernel start to the lock screen: 38.3 seconds before, 30.7 and 31.3 after.
+
 ## Data roaming was on by default *
 
 Mobile data abroad could cost money without asking. The default is now off.

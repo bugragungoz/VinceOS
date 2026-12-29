@@ -10,6 +10,7 @@ Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, 
 
 - First: 484 screens opened one after another. The crashes left are in [fixes](../docs/FIXES.md#still-open).
 - Second: all Settings sections and the main apps tapped through, kernel log read, 8761 ROM files checked for missing libraries, symbols and broken XML, apps and cameras opened in a row. No crash. What was found is fixed and listed in [fixes](../docs/FIXES.md): Wi-Fi with the screen off, speaker calibration, camera settings, VP9, data roaming.
+- Third: logs of a normal start. The phone now starts 7 seconds faster, see [fixes](../docs/FIXES.md).
 
 While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the setting says; the radio cannot do both.
 

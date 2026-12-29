@@ -209,6 +209,14 @@ awk -v hevc="$hevc" -v vp9="$(cat "$here"/../vendor/vp9.xml)" '
 edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
 check vendor.img $f t/new vendor_configs_file
 
+# Boot: label /sys in parallel. init waits for this.
+f=/etc/ueventd.rc
+get vendor.img $f t/old
+! grep -q parallel_restorecon t/old || die "unexpected ueventd.rc"
+cat t/old "$here/../vendor/ueventd.rc" > t/new
+edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
+check vendor.img $f t/new vendor_configs_file
+
 # SELinux: let the audio service read the speaker calibration and the camera service its settings.
 # The phone loads the compiled policy in odm. The ROM's own compiler has to reproduce it first.
 echo "Compiling the SELinux policy"
@@ -280,6 +288,17 @@ edit product.img \
 check product.img $v/Vince.apk in/Vince.apk system_file
 check product.img $perm "in/${perm##*/}" system_file
 check product.img $sys "in/${sys##*/}" system_file
+
+# Boot animation: stop as soon as the phone is ready ("p") instead of playing to the end ("c").
+f=/media/bootanimation.zip
+get product.img $f t/anim.zip
+unzip -p t/anim.zip desc.txt > t/old
+sed 's/^c 0 0 part1$/p 0 0 part1/; s/^c 1 0 part2$/p 1 0 part2/' t/old > t/desc.txt
+[ "$(grep -c '^p ' t/desc.txt)" = 2 ] || die "unexpected boot animation"
+touch -d @$EPOCH t/desc.txt
+(cd t && zip -q -0 -X anim.zip desc.txt)
+edit product.img "rm $f" "write t/anim.zip $f" "$(meta system_file $f 0100644)"
+check product.img $f t/anim.zip system_file
 
 # Texts the ROM's apps lack in Turkish.
 for text in in/*.turkish.apk; do

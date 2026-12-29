@@ -1,0 +1,37 @@
+From: vince-lineage
+Subject: [PATCH] touchscreen: td4310: let wake_gesture be turned off
+
+kstrtouint() returns 0 on success, but the store function expected 1, as
+sscanf() would return. Every write failed with -EINVAL, so the gesture kept
+its default (on): double tap to wake could not be turned off and the touch
+controller kept scanning with the screen off.
+
+The same check is wrong in the firmware update and debug files. They are left
+alone, nothing uses them.
+---
+diff --git a/techpack/xiaomi-msm8953/touchscreen/td4310_e7/synaptics_dsx_core.c b/techpack/xiaomi-msm8953/touchscreen/td4310_e7/synaptics_dsx_core.c
+index ee2613c..81ff2fb 100644
+--- a/techpack/xiaomi-msm8953/touchscreen/td4310_e7/synaptics_dsx_core.c
++++ b/techpack/xiaomi-msm8953/touchscreen/td4310_e7/synaptics_dsx_core.c
+@@ -926,7 +926,7 @@ static ssize_t synaptics_rmi4_wake_gesture_store (struct device *dev,
+ 	unsigned int input;
+ 	struct synaptics_rmi4_data *rmi4_data = dev_get_drvdata(dev);
+ 
+-	if (kstrtouint(buf, 10, &input) != 1)
++	if (kstrtouint(buf, 10, &input))
+ 		return -EINVAL;
+ 
+ 	if (synaptics_gesture_func_on)
+diff --git a/techpack/xiaomi-msm8953/touchscreen/td4310_lansi_e7/synaptics_dsx_core.c b/techpack/xiaomi-msm8953/touchscreen/td4310_lansi_e7/synaptics_dsx_core.c
+index 985dec6..713bdb5 100644
+--- a/techpack/xiaomi-msm8953/touchscreen/td4310_lansi_e7/synaptics_dsx_core.c
++++ b/techpack/xiaomi-msm8953/touchscreen/td4310_lansi_e7/synaptics_dsx_core.c
+@@ -927,7 +927,7 @@ static ssize_t synaptics_rmi4_wake_gesture_store (struct device *dev,
+ 	unsigned int input;
+ 	struct synaptics_rmi4_data *rmi4_data = dev_get_drvdata(dev);
+ 
+-	if (kstrtouint(buf, 10, &input) != 1)
++	if (kstrtouint(buf, 10, &input))
+ 		return -EINVAL;
+ 
+ 	if (synaptics_gesture_func_on_lansi)

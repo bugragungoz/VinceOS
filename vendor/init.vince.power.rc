@@ -22,3 +22,7 @@ on property:debug.vince.vibration=normal
 
 on property:debug.vince.vibration=strong
     write /sys/class/leds/vibrator/vmax_mv 3300
+
+# Double tap to wake. The ROM gives the power service the file of input5, but the touchscreen is input4.
+on boot
+    chown system system /sys/devices/platform/soc/78b7000.i2c/i2c-3/3-0020/input/input4/wake_gesture

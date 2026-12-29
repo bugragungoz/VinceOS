@@ -14,6 +14,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0027 | RPM interrupt was missing, so the deepest sleep level was always refused |
 | 0028-0039 | Security fixes: IPsec, input devices, USB audio and MIDI, USB tethering |
 | 0040 | FIFOs and files of other users in shared folders are protected by default |
+| 0041 | Wi-Fi did not reconnect while the screen was off: background scan results were read 4 bytes too late |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

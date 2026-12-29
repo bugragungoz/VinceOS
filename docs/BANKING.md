@@ -20,9 +20,9 @@ Play Integrity gives no verdict, not even Basic. The Device level needs a locked
 | SELinux | Enforcing, no exempt process |
 | Open TCP ports, proxy, VPN, device owner | None |
 | Root certificates | 143. 138 are in the Mozilla, Chrome or LineageOS lists. The other five (GLOBALTRUST 2020, four from CommScope) are real but no longer in those lists |
-| ROM signing key | **Public.** The largest open risk, see [why](FIXES.md#still-open) |
+| ROM signing key | Replaced with private keys on the test phone. A zip from `rom/build.sh` still has the **public** ones, see [why](FIXES.md#still-open) |
 
-The security page in Vince reports any app that is signed with the ROM's key. That finds such an app, it does not stop it. The fix is a ROM signed with private keys.
+On the test phone, an app signed with the public platform key gets no system rights and cannot replace a system app. With the public keys still in place, the security page in Vince only reports such an app.
 
 These checks lower the risk. They cannot prove that a community ROM is as safe as the maker's own.
 

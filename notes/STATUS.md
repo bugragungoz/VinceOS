@@ -30,9 +30,17 @@ Standby drain with `vince5` unplugged (since `vince4` it uses a sleep level that
 | `claude/cloud-rom-source` | Patches and steps for a build from source, not built |
 | `claude/cloud-review` | Code review. Findings 1 to 5 and 10 and most of the wording are fixed in Vince 2.1. Open: 6 to 9, 11 to 13 (dialer), 14, 15 |
 
-## Open risk
+## Open risk: public signing keys
 
-The ROM is signed with public keys. Vince reports an app that uses them but cannot stop it. The fix is to sign the ROM with our own keys, either by re-signing the images or by a build from source. The owner decides.
+The ROM is signed with public keys, and so is its OTA certificate. Vince reports an app that uses them but cannot stop it.
+
+A re-signed set is ready on the owner's computer, **not written to the phone**. It replaces 205 files: 187 apps, 13 APEX modules (15 apps inside them used the public keys), two `mac_permissions.xml`, `otacerts.zip`, and `ro.build.version.incremental` in two `build.prop` files so that Android treats the change as an update.
+
+- Checked on image copies: no app is left with a public ROM key, every old signer maps to exactly one new one, shared user IDs stay consistent, no other file changed, and going back restores the old files.
+- Android keeps the data of system apps when their signature changes (`ReconcilePackageUtils.java`), as long as all apps of a shared user ID change together. Not tried on a phone yet.
+- The other APEX modules still use AOSP's per-module keys, which are public too. Replacing such a module needs install rights that normal apps do not have.
+- APEX images use shared blocks. After writing into one, compare every file in it.
+- Later updates of the system apps and the Dialer must use the new keys. `rom/build.sh` does not re-sign yet, so its zip must not be flashed over a re-signed phone.
 
 Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
 

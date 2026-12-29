@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Tue, 29 Dec 2026 10:28:00 +0000
+Subject: [PATCH 3/3] Allow the wired headset microphone in internet calls
+
+---
+ audio/audio_policy_configuration.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/audio/audio_policy_configuration.xml b/audio/audio_policy_configuration.xml
+index 87b33bf..6ecff5a 100644
+--- a/audio/audio_policy_configuration.xml
++++ b/audio/audio_policy_configuration.xml
+@@ -309,7 +309,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+                 <route type="mix" sink="voice_rx"
+                        sources="Telephony Rx"/>
+                 <route type="mix" sink="voip_tx"
+-                       sources="Built-In Mic,Built-In Back Mic"/>
++                       sources="Built-In Mic,Built-In Back Mic,Wired Headset Mic"/>
+                 <route type="mix" sink="fast input"
+                        sources="Built-In Mic,Built-In Back Mic,BT SCO Headset Mic"/>
+             </routes>

@@ -15,6 +15,7 @@ import android.telecom.TelecomManager;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
+import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,6 +26,14 @@ public class CallFilterService extends CallScreeningService {
     private static final long TIMEOUT_MS = 3000; // The system waits 5 seconds.
     private static final ExecutorService WORKER = Executors.newCachedThreadPool();
     private final Handler main = new Handler(Looper.getMainLooper());
+
+    /** Loads the number list when a call comes in, so the dialer's question a moment later gets a quick answer. */
+    @Override public void onCreate() {
+        super.onCreate();
+        new Thread(() -> {
+            try { Reputation.get(this); } catch (IOException e) { /* NumberCheck retries */ }
+        }, "reputation").start();
+    }
 
     @Override public void onScreenCall(Call.Details d) {
         if (d.getCallDirection() == Call.Details.DIRECTION_OUTGOING) { outgoing(d); return; }

@@ -1,6 +1,7 @@
 package vince.dialer;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -31,8 +32,15 @@ public final class SettingsRows {
                 Hub.text("The other party gets no sound or notice", "Karşı tarafa ses ya da bildirim gitmez"));
 
         Preference recordings = new Preference(context);
-        recordings.setIntent(new Intent(Intent.ACTION_VIEW).setPackage("com.android.documentsui")
-                .setDataAndType(RECORDINGS, "vnd.android.document/directory"));
+        recordings.setOnPreferenceClickListener(p -> {
+            try {
+                context.startActivity(new Intent(Intent.ACTION_VIEW).setPackage("com.android.documentsui")
+                        .setDataAndType(RECORDINGS, "vnd.android.document/directory"));
+            } catch (ActivityNotFoundException e) {
+                Hub.toast(context, Hub.text("The Files app is turned off", "Dosyalar uygulaması kapalı"));
+            }
+            return true;
+        });
         add(screen, recordings, Hub.text("Call recordings", "Görüşme kayıtları"), null);
 
         Preference filter = new Preference(context);
@@ -72,7 +80,13 @@ public final class SettingsRows {
 
     private static void lookUp(Context context, String number) {
         if (number.isEmpty()) return;
-        if (SpamCheck.isInContacts(context, number)) {
+        boolean known = false;
+        try {
+            known = SpamCheck.isInContacts(context, number);
+        } catch (RuntimeException e) {
+            // Contacts cannot be read. The user typed the number, so look it up.
+        }
+        if (known) {
             Hub.toast(context, Hub.text("This number is in your contacts", "Bu numara rehberinde kayıtlı"));
         } else {
             Hub.open(context, Hub.lookupIntent(number));

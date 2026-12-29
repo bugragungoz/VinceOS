@@ -314,7 +314,12 @@ public class Watcher extends IWatcher.Stub {
         return f.getInt(null);
     }
 
-    private void requestCheck() { handler.removeCallbacks(check); handler.post(check); }
+    /** Nothing can be seen while the screen is off, and displayChanged() checks when it comes on. */
+    private void requestCheck() {
+        if (!screenOn) return;
+        handler.removeCallbacks(check);
+        handler.post(check);
+    }
 
     private void check() {
         if (!lockOn) return;

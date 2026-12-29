@@ -96,7 +96,7 @@ public class MainActivity extends PageActivity {
         card = Ui.card(content, R.string.maintenance);
         compileStatus = Ui.add(card, Ui.muted(this, compiling ? R.string.compile_running : R.string.compile_info));
         compileButton = Ui.add(card, Ui.button(this, R.string.compile, this::confirmCompile));
-        if (compiling) pollCompile();
+        if (compiling) pollCompile(); else resumeCompile();
 
         Shizuku.addRequestPermissionResultListener(onPermission);
         Shizuku.addBinderReceivedListener(onShizuku);
@@ -251,6 +251,17 @@ public class MainActivity extends PageActivity {
                             + "(cmd package compile -m speed-profile -a >/dev/null 2>&1; echo $? > " + COMPILE_RESULT + ") "
                             + ">/dev/null 2>&1 & echo started", output -> clock.postDelayed(this::pollCompile, 5000));
                 }).show();
+    }
+
+    /** Android may have ended Vince while the phone was still compiling. */
+    private void resumeCompile() {
+        Shell.run("pgrep -f '[p]ackage compile -m speed-profile -a' >/dev/null && echo running", output -> {
+            if (isDestroyed() || compiling || output == null || !output.trim().equals("running")) return;
+            compiling = true;
+            compileButton.setEnabled(false);
+            compileStatus.setText(R.string.compile_running);
+            pollCompile();
+        });
     }
 
     private void pollCompile() {

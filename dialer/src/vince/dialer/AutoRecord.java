@@ -28,6 +28,8 @@ public final class AutoRecord {
     private static DialerCall current;
     private static int attemptsLeft;
     private static boolean retryPending;
+    /** The running recording was started here, not with the button. */
+    private static boolean automatic;
 
     private AutoRecord() {}
 
@@ -52,7 +54,7 @@ public final class AutoRecord {
     static void setEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(ENABLED, enabled).commit();
         CallRecorder recorder = CallRecorder.getInstance();
-        if (!enabled && recorder.isRecording()) recorder.finishRecording();
+        if (!enabled && automatic && recorder.isRecording()) recorder.finishRecording();
     }
 
     /** Called when the call list changes and when the recorder service connects. */
@@ -77,6 +79,7 @@ public final class AutoRecord {
             if (!isEnabled(recorder.context) || !recorder.canRecordInCurrentCountry()) return;
             if (recorder.startRecording(call.getNumber(), call.getCreationTimeMillis())) {
                 attemptsLeft = 0;
+                automatic = true;
                 Log.i(TAG, "recording started");
             } else if (--attemptsLeft > 0) {
                 // The modem audio path can come up slightly after the call connects.
@@ -93,6 +96,7 @@ public final class AutoRecord {
     }
 
     public static void onStoppedByUser() {
+        automatic = false;
         DialerCall call = CallList.getInstance().getActiveCall();
         if (call != null) stoppedByUser.add(call);
     }
@@ -112,6 +116,7 @@ public final class AutoRecord {
         } catch (RuntimeException e) {
             Log.e(TAG, "could not finish recording", e);
         }
+        automatic = false;
         current = null;
         recorder.service = null;
     }

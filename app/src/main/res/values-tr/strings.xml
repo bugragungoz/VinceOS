@@ -178,7 +178,7 @@
     <string name="otp_channel">SMS kodu</string>
     <string name="otp_copying">Kopyalama</string>
     <string name="otp_toggle">Gelen kodu kopyala</string>
-    <string name="otp_toggle_info">Tek kullanımlık kod geldiğinde panoya alınır, 1 dakika sonra silinir</string>
+    <string name="otp_toggle_info">Tek kullanımlık kod geldiğinde panoya alınır, 1 dakika içinde silinir</string>
     <string name="otp_try">Örnek mesajla dene</string>
     <string name="otp_try_payment">Örnek ödeme mesajıyla dene</string>
     <string name="otp_sample_sender">ÖRNEK</string>
@@ -204,7 +204,7 @@
     <string name="otp_scam">Kodu senden isteyen kişi dolandırıcıdır.</string>
     <string name="otp_copy">Kodu kopyala</string>
     <string name="otp_copied">Kod kopyalandı: %1$s</string>
-    <string name="otp_clears">1 dakika sonra panodan silinir</string>
+    <string name="otp_clears">1 dakika içinde panodan silinir</string>
     <string name="otp_clear_manually">kullanınca panodan sil</string>
     <string name="otp_no_auto_clear">Shizuku çalışmadığı için kod kendiliğinden silinmeyecek.</string>
     <string name="otp_clear">Panodan sil</string>

@@ -32,8 +32,7 @@ public class OtpActivity extends PageActivity {
         boolean on = OtpReceiver.enabled(this);
         toggle.setChecked(on);
         toggle.setEnabled(true);
-        boolean notifications = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-        status.setText(!on ? R.string.otp_off : !notifications ? R.string.otp_on_silent : R.string.on);
+        status.setText(!on ? R.string.otp_off : !canNotify() ? R.string.otp_on_silent : R.string.on);
         if (on) Shell.run("cmd appops get vince.hub READ_OTP_SMS", output -> {
             if (isDestroyed() || !OtpReceiver.enabled(this)) return;
             if (output == null) status.append("\n" + getString(R.string.otp_status_no_shizuku));
@@ -41,12 +40,16 @@ public class OtpActivity extends PageActivity {
         });
     }
 
+    private boolean canNotify() {
+        return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
     private void change(boolean on) {
         if (!on) {
             OtpReceiver.setEnabled(this, false);
             Shell.run("cmd appops set --uid vince.hub READ_OTP_SMS default", output -> { });
             refresh();
-        } else if (OtpReceiver.permitted(this)) turnOn();
+        } else if (OtpReceiver.permitted(this) && canNotify()) turnOn();
         else requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS, Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
 

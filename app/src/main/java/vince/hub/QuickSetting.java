@@ -10,7 +10,7 @@ enum QuickSetting {
     AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic"),
     AUTO_ROTATE(R.string.qs_rotate, R.string.qs_rotate_info, "system", "accelerometer_rotation", "1", "0");
 
-    private static final String DNS_SERVER = "dns.adguard-dns.com";
+    private static final String DNS_SERVER = "dns.adguard-dns.com", PREVIOUS_DNS = "vince_previous_dns";
 
     final int label, info;
     private final String table, key, onValue, offValue;
@@ -40,8 +40,14 @@ enum QuickSetting {
         String v = on ? onValue : offValue;
         return switch (this) {
             case FAST_ANIMATIONS -> "for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k " + v + "; done; ";
-            case AD_BLOCKING_DNS -> (on ? "settings put global private_dns_specifier " + DNS_SERVER + "; " : "")
-                    + "settings put global private_dns_mode " + v + "; ";
+            // Remembers a server the user had set and goes back to it.
+            case AD_BLOCKING_DNS -> on
+                    ? "h=$(settings get global private_dns_specifier); if [ \"$(settings get global private_dns_mode)\" = hostname ] && [ \"$h\" != " + DNS_SERVER + " ]; "
+                    + "then settings put global " + PREVIOUS_DNS + " \"$h\"; else settings delete global " + PREVIOUS_DNS + " >/dev/null; fi; "
+                    + "settings put global private_dns_specifier " + DNS_SERVER + "; settings put global private_dns_mode " + v + "; "
+                    : "h=$(settings get global " + PREVIOUS_DNS + "); if [ -n \"$h\" ] && [ \"$h\" != null ]; "
+                    + "then settings put global private_dns_specifier \"$h\"; settings delete global " + PREVIOUS_DNS + " >/dev/null; "
+                    + "else settings put global private_dns_mode " + v + "; fi; ";
             default -> "settings put " + table + " " + key + " " + v + "; ";
         };
     }

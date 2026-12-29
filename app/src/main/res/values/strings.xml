@@ -188,7 +188,7 @@
     <string name="otp_channel">SMS code</string>
     <string name="otp_copying">Copying</string>
     <string name="otp_toggle">Copy incoming codes</string>
-    <string name="otp_toggle_info">Puts a one-time code on the clipboard and clears it after 1 minute</string>
+    <string name="otp_toggle_info">Puts a one-time code on the clipboard and clears it within 1 minute</string>
     <string name="otp_try">Try with a sample message</string>
     <string name="otp_try_payment">Try with a sample payment message</string>
     <string name="otp_sample_sender">SAMPLE</string>
@@ -214,7 +214,7 @@
     <string name="otp_scam">Anyone who asks you for the code is a fraudster.</string>
     <string name="otp_copy">Copy code</string>
     <string name="otp_copied">Code copied: %1$s</string>
-    <string name="otp_clears">cleared from the clipboard after 1 minute</string>
+    <string name="otp_clears">cleared from the clipboard within 1 minute</string>
     <string name="otp_clear_manually">clear the clipboard after use</string>
     <string name="otp_no_auto_clear">Shizuku is not running, so the code will not be cleared automatically.</string>
     <string name="otp_clear">Clear clipboard</string>

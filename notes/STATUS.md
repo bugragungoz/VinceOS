@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.1 as a system app, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. `rom/build.sh` was run with the same files; that zip was never flashed.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.2 and the matching dialer (both installed as updates over the older system copies, so a data wipe brings the older ones back), kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. `rom/build.sh` was run with the same files; that zip was never flashed.
 
 Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
 
@@ -29,7 +29,29 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 | `claude/kernel-hardening` | `vince8`: vince5 plus shadow call stack and unmerged slab caches. Runs on the phone |
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: vince5 plus one sleep change each. Built, not flashed. They lack the `vince8` hardening. Measure one at a time against vince5 |
 | `claude/cloud-rom-source` | Patches and steps for a build from source, not built |
-| `claude/cloud-review` | Code review. Findings 1 to 5 and 10 and most of the wording are fixed in Vince 2.1. Open: 6 to 9, 11 to 13 (dialer), 14, 15 |
+| `claude/cloud-review` | Code review. All findings are fixed, the last ones in Vince 2.2 and its dialer |
+
+## Vince 2.2 and the dialer
+
+| Fix | Tested on the phone |
+|---|---|
+| Ad-blocking DNS goes back to the private DNS server the user had set | Yes, with and without one |
+| Compiling is still shown as running after Vince was closed | Yes |
+| The switch for codes also asks for the notification permission | No, it was already granted |
+| Dialer: "Call recordings" with the Files app turned off | Yes, shows a message |
+| Dialer: turning automatic recording off keeps a recording started by hand | Only that an automatic one stops. The recorder's legal notice has to be accepted by the owner first |
+| Dialer: number lookup when contacts cannot be read | No |
+| No app lock checks while the screen is off, spam list loaded only for calls | Only that Vince starts and runs normally |
+
+## Turned off on the phone
+
+Chosen by the owner on 29 December. This is a setting on the phone, not part of `rom/`; a data wipe undoes it.
+
+- Disabled: `com.google.android.euicc`, `com.qualcomm.qti.lpa`, `jp.project2by2.c330ae.EuiccOverlay`, `com.qualcomm.uimremoteclient`, `com.qualcomm.uimremoteserver`, `com.qualcomm.embms`, `com.android.hotwordenrollment.okgoogle`, `com.android.hotwordenrollment.xgoogle`, `org.lineageos.jelly`, `com.android.messaging`. Command: `pm disable-user --user 0 PKG`, undo with `pm enable PKG`.
+- Google Play services lost `CAMERA`, `RECORD_AUDIO`, `READ_CALL_LOG`, `WRITE_CALL_LOG` and `PROCESS_OUTGOING_CALLS`. Undo with `pm grant com.google.android.gms android.permission.NAME`.
+- Afterwards Garanti, WhatsApp, Messages, Play Store, Brave, the camera, the dialer and Drive open without a crash. There was no SIM in the phone, so calls and mobile data were not tested.
+
+Wait about 25 seconds before a restart, otherwise Android loses such changes.
 
 ## WebView and app speed
 

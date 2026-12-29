@@ -1,0 +1,25 @@
+package vince.hub;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+
+/** The watcher took a permission from an app; tells the user. Only the shell may call this, see the manifest. */
+public class GuardNoticeReceiver extends BroadcastReceiver {
+    static final String PACKAGE = "package", KIND = "kind";
+
+    @Override public void onReceive(Context c, Intent i) {
+        String pkg = i.getStringExtra(PACKAGE);
+        try {
+            Guard g = Guard.valueOf(String.valueOf(i.getStringExtra(KIND)));
+            PackageManager m = c.getPackageManager();
+            String label = m.getApplicationInfo(String.valueOf(pkg), 0).loadLabel(m).toString();
+            SecurityJob.notify(c, g + pkg, c.getString(R.string.guard_refused), c.getString(switch (g) {
+                case SMS -> R.string.guard_refused_sms;
+                case NOTIFICATIONS -> R.string.guard_refused_notifications;
+                case SCREEN -> R.string.guard_refused_screen;
+            }, label), GuardActivity.class);
+        } catch (PackageManager.NameNotFoundException | IllegalArgumentException ignored) { /* Already removed. */ }
+    }
+}

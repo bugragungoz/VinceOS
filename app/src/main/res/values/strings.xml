@@ -24,20 +24,20 @@
     <string name="page_failed">Could not open the page</string>
     <string name="settings_failed">Could not open settings</string>
     <string name="no_browser">No browser installed</string>
-    <string name="shizuku_not_running">Shizuku is not running</string>
-    <string name="shizuku_required">Shizuku is required</string>
-    <string name="shizuku_no_access">Shizuku is not running or Vince has no permission</string>
-    <string name="start_shizuku_first">Start Shizuku first</string>
+    <string name="shizuku_not_running">Shizuqu is not running</string>
+    <string name="shizuku_required">Shizuqu is required</string>
+    <string name="shizuku_no_access">Shizuqu is not running or Vince has no permission</string>
+    <string name="start_shizuku_first">Start Shizuqu first</string>
     <string name="no_access">No access</string>
 
     <!-- Access -->
     <string name="access_root">Working through root</string>
-    <string name="access_shizuku">Working through Shizuku</string>
-    <string name="access_denied">Shizuku is running, but this app has no permission</string>
-    <string name="access_not_started">Shizuku is installed but not started</string>
-    <string name="access_not_installed">Install Shizuku to use most features</string>
-    <string name="open_shizuku">Open Shizuku</string>
-    <string name="install_shizuku">Install Shizuku</string>
+    <string name="access_shizuku">Working through Shizuqu</string>
+    <string name="access_denied">Shizuqu is running, but this app has no permission</string>
+    <string name="access_not_started">Shizuqu is installed but not started</string>
+    <string name="access_not_installed">Install Shizuqu to use most features</string>
+    <string name="open_shizuku">Open Shizuqu</string>
+    <string name="install_shizuku">Install Shizuqu</string>
 
     <!-- Power mode -->
     <string name="power_mode">Power mode</string>
@@ -75,7 +75,7 @@
     <string name="install">Install</string>
     <string name="installed">%1$s installed</string>
     <string name="install_failed">Could not install %1$s: %2$s</string>
-    <string name="app_shizuku" translatable="false">Shizuku</string>
+    <string name="app_shizuku" translatable="false">Shizuqu</string>
     <string name="app_shizuku_info">Gives access without root; power modes and quick settings use it</string>
     <string name="app_sdmaid" translatable="false">SD Maid SE</string>
     <string name="app_sdmaid_info">Cleans up unneeded files</string>
@@ -94,7 +94,7 @@
     <string name="swipe_error">Three-finger swipe: %1$s</string>
     <string name="swipe_no_panel">touch panel not found</string>
     <string name="swipe_unreadable">cannot read the touch panel</string>
-    <string name="watcher_no_shizuku">Not working: Shizuku is not started or has not given permission</string>
+    <string name="watcher_no_shizuku">Not working: Shizuqu is not started or has not given permission</string>
     <string name="watcher_starting">Starting the background process</string>
     <string name="watcher_no_reply">The background process does not respond</string>
 
@@ -104,7 +104,7 @@
     <string name="lock_apps">Lock apps</string>
     <string name="lock_apps_info">Asks for a fingerprint or the screen lock however the app is opened</string>
     <string name="lock_notes_title">Good to know</string>
-    <string name="lock_notes">This is a privacy screen, not encryption. The app\'s data stays as it is.\n\nNotification content remains visible. The app may show for a moment before the lock appears. The thumbnail in recent apps is not hidden either.\n\nThe lock does not work while Shizuku is stopped. Anyone who can stop Shizuku or Vince can get past it.\n\nThe phone app cannot be locked. A locked app is not covered during a call or while it uses the microphone in the background; some apps may still ask before you can answer.</string>
+    <string name="lock_notes">This is a privacy screen, not encryption. The app\'s data stays as it is.\n\nNotification content remains visible. The app may show for a moment before the lock appears. The thumbnail in recent apps is not hidden either.\n\nThe lock does not work while Shizuqu is stopped. Anyone who can stop Shizuqu or Vince can get past it.\n\nThe phone app cannot be locked. A locked app is not covered during a call or while it uses the microphone in the background; some apps may still ask before you can answer.</string>
     <string name="lock_settings">Lock settings</string>
     <string name="lock_turn_on">Turn on app lock</string>
     <string name="lock_needs_credential">Set a screen lock (PIN, pattern or password) in Settings first</string>
@@ -125,7 +125,7 @@
 
     <!-- Battery protection -->
     <string name="battery_protection">Battery protection</string>
-    <string name="battery_unreadable">Could not read the phone. Shizuku must be running and allowed.</string>
+    <string name="battery_unreadable">Could not read the phone. Shizuqu must be running and allowed.</string>
     <string name="battery_sorted">Protected apps first, then the highest background use since the last full charge (Android\'s estimate).</string>
     <string name="battery_hint">Tap an app to choose its level.</string>
     <string name="level_normal" translatable="false">Normal</string>
@@ -142,7 +142,7 @@
     <string name="strict_info">Strict stops or delays this app\'s notifications, sync and alarms. Its battery exemption is removed if it has one. You can return to Normal at any time.</string>
     <string name="apply_anyway">Apply anyway</string>
     <string name="applying">Setting %1$s…</string>
-    <string name="apply_failed">Not applied. Is Shizuku running?</string>
+    <string name="apply_failed">Not applied. Is Shizuqu running?</string>
     <string name="normal_restored">Back to its original setting. Open the app once so all notifications arrive.</string>
     <string name="apply_partial">Partly applied. Android does not restrict it further because of a widget, background location or exact alarms.</string>
     <string name="applied">%1$s applied.</string>
@@ -182,7 +182,7 @@
     <!-- Hidden features -->
     <string name="hidden_features">Hidden features</string>
     <string name="hidden_features_info">Features already on this phone that are hard to find in the menus.</string>
-    <string name="hidden_features_no_shizuku">The switches need Shizuku. The buttons still work.</string>
+    <string name="hidden_features_no_shizuku">The switches need Shizuqu. The buttons still work.</string>
     <string name="status_bar_settings">Status bar settings</string>
     <string name="open_history">Open history</string>
     <string name="hf_group_screen">Screen and buttons</string>
@@ -338,7 +338,7 @@
     <string name="compile_info">Recompiles apps based on how you use them so they open faster. Takes a few minutes.</string>
     <string name="compile_running">Compiling. You can leave the app.</string>
     <string name="compile_done">Done.</string>
-    <string name="compile_failed">Not finished. If Shizuku is running, try again.</string>
+    <string name="compile_failed">Not finished. If Shizuqu is running, try again.</string>
     <string name="compile_confirm">Speed up apps?</string>
     <string name="compile_confirm_info">The phone may get warm and slow for a few minutes. It is better to do this while charging.</string>
 
@@ -347,7 +347,7 @@
     <string name="security">Security</string>
     <string name="sec_check">Check</string>
     <string name="sec_checking">Checking…</string>
-    <string name="sec_no_shizuku">The full check needs Shizuku.</string>
+    <string name="sec_no_shizuku">The full check needs Shizuqu.</string>
     <string name="sec_fine">No problem found.</string>
     <string name="sec_no_lock">No screen lock</string>
     <string name="sec_no_lock_info">Anyone who picks up the phone can open it. Without a PIN, encryption does not protect your data either.</string>
@@ -472,7 +472,7 @@
     <string name="unit_minutes">%1$s min</string>
     <string name="unit_seconds">%1$s s</string>
 
-    <!-- Home and the pages for SMS and internet access -->
+    <!-- Home and the page for internet access -->
     <string name="phone">Phone</string>
     <string name="tools">Apps and maintenance</string>
     <string name="tools_info">File manager, cleaner, camera, antivirus, faster starts</string>
@@ -492,22 +492,29 @@
     <string name="net_link">Turn off the internet for single apps</string>
     <string name="net_info">An app that is off gets neither Wi-Fi nor mobile data.</string>
     <string name="net_system_info">Turning these off can stop notifications and updates</string>
-    <string name="sms_title">Who can read SMS</string>
-    <string name="sms_link">Keeps your bank codes away from other apps</string>
-    <string name="sms_info">An app that reads your SMS can also read bank codes. Fraudsters want exactly this permission.</string>
-    <string name="sms_guard">Only the apps I choose</string>
-    <string name="sms_guard_info">Any other app is refused at once, even if someone talks you into allowing it. You get a notification.</string>
-    <string name="sms_installed">Your apps</string>
-    <string name="sms_system">Google and system</string>
-    <string name="sms_others">Other ways to see codes</string>
-    <string name="sms_others_info">These apps can see codes in notifications or on the screen. Remove any you do not know.</string>
-    <string name="sms_others_none">No app reads your notifications or screen.</string>
-    <string name="sms_none">No app here asks for SMS.</string>
-    <string name="sms_default">Your SMS app. Always on.</string>
-    <string name="sms_play">If off, apps cannot fill in codes by themselves</string>
-    <string name="sms_silent">No notification permission: you will not see what was refused.</string>
-    <string name="sms_blocked_title">SMS access refused</string>
-    <string name="sms_blocked">%1$s wanted to read your SMS. Tap to allow it if you trust it.</string>
-    <string name="sms_error">SMS guard: %1$s</string>
     <string name="sec_new_sms_app">The default SMS app changed. It reads every code.</string>
+
+    <!-- Fraud guard -->
+    <string name="guard_title">Fraud guard</string>
+    <string name="guard_link">Who can read SMS, notifications and the screen</string>
+    <string name="guard_info">Bank codes leak in three ways: SMS, notifications and the screen. Fraudsters talk people into allowing one of them.</string>
+    <string name="guard_switch">Only the apps I choose</string>
+    <string name="guard_switch_info">Any other app loses the access within a second or two, even if someone talks you into allowing it. You get a notification.</string>
+    <string name="guard_sms">SMS</string>
+    <string name="guard_sms_info">Reads the code as it arrives.</string>
+    <string name="guard_notifications">Notifications</string>
+    <string name="guard_notifications_info">Sees every notification, also codes and messages. Watches need it.</string>
+    <string name="guard_screen">Screen</string>
+    <string name="guard_screen_info">Accessibility: reads the screen and can tap for you. The most dangerous one.</string>
+    <string name="guard_none">No app here asks for it.</string>
+    <string name="guard_default">Your SMS app. Always on.</string>
+    <string name="guard_play">If off, apps cannot fill in codes by themselves</string>
+    <string name="guard_system">Part of the system</string>
+    <string name="guard_not_on">Allowed here, but not switched on in Android</string>
+    <string name="guard_silent">No notification permission: you will not see what was refused.</string>
+    <string name="guard_refused">Access taken back</string>
+    <string name="guard_refused_sms">%1$s wanted to read your SMS. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_notifications">%1$s wanted to read your notifications. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_screen">%1$s wanted to read and control your screen. If someone on the phone told you to allow it, hang up.</string>
+    <string name="guard_error">Fraud guard: %1$s</string>
 </resources>

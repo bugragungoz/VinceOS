@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.0 and the matching dialer, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. The current `rom/build.sh` was not run since the translations were added.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. The current `rom/build.sh` was not run since the translations were added.
 
 Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
 
@@ -43,6 +43,17 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 | Dialer: number lookup when contacts cannot be read | No |
 | No app lock checks while the screen is off, spam list loaded only for calls | Only that Vince starts and runs normally |
 
+## Vince 3.1
+
+| Change | Tested on the phone |
+|---|---|
+| Fraud guard covers notification listeners and accessibility services too, parts of the ROM included | Yes, with a test app: the screen was taken back in 0.1 to 0.8 s, notifications in about 1 s |
+| Shizuqu 13.7.0 replaces Shizuku 13.6.0. Same package name, other signature, so the old one has to be uninstalled and the apps allowed again. The ROM starts it; its own "Start on boot" stays off because it turns on wireless debugging | Yes |
+| `shizuku.sh` looks every 15 s instead of 60 s | Yes |
+| A new watcher ends an older one. After Shizuku was replaced, two were running | One runs after Shizuqu was killed and came back |
+
+Android does not let the shell process observe settings (`Failed to find PID`), so a job in Vince does it.
+
 ## Vince 3.0
 
 | Change | Tested on the phone |
@@ -53,7 +64,7 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 | SMS access page and guard; copying of SMS codes was removed | Yes, with a test app: refused after install, a forced grant was gone within a second with a notification, reading worked after allowing it, and a removed app has to be allowed again |
 | Old Qualcomm network page off. It crashed and took `com.android.phone` down | Yes, off after the update |
 
-The SMS guard was left on. Allowed: Messages, Play services, Play Store, Phone.
+The guard was left on. Allowed for SMS: Messages, Play services, Play Store, Phone. Allowed for notifications and the screen: none.
 
 ## Vince 2.3, embedded in the system
 
@@ -66,7 +77,7 @@ The SMS guard was left on. Allowed: Messages, Play services, Play Store, Phone.
 | Shizuku's boot receiver is disabled before the boot broadcast | It is disabled; the race itself was not reproduced |
 | Review fixes: the watcher is replaced after an app update, file access of apps can be blocked, app lock with several visible tasks, one lookup per number, Turkish sorting and units, and smaller ones | Unit tests, the watcher restart and normal use; not each fix by itself |
 
-The phone language is Turkish. Still English: Shizuku (no Turkish upstream, and its text names are stripped, so an overlay cannot reach them), one text in IR Blaster (compiled into its code) and Telegram until "Türkçe olarak devam et" is tapped.
+The phone language is Turkish. Still English: one text in IR Blaster (compiled into its code) and Telegram until "Türkçe olarak devam et" is tapped.
 
 The parts were chosen by the owner on 29 December. There was no SIM in the phone, so calls and mobile data were not tested without them. Wait about 25 seconds before a restart, otherwise Android loses such changes.
 

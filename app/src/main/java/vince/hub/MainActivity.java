@@ -62,7 +62,7 @@ public class MainActivity extends PageActivity {
 
         card = Ui.card(content, R.string.security);
         link(card, R.string.sec_title, R.string.sec_title_info, SecurityActivity.class);
-        link(card, R.string.sms_title, R.string.sms_link, SmsActivity.class);
+        link(card, R.string.guard_title, R.string.guard_link, GuardActivity.class);
         link(card, R.string.net_title, R.string.net_link, InternetActivity.class);
         link(card, R.string.pm_title, R.string.pm_link, AppAccessActivity.class);
         link(card, R.string.app_lock, R.string.lock_link, LockSettingsActivity.class);

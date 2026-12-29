@@ -141,8 +141,8 @@ public class AppAccessDetailActivity extends PageActivity {
         new AlertDialog.Builder(this).setTitle(x.label).setSingleChoiceItems(items, state, (d, i) -> {
             d.dismiss();
             if (i == state) return;
-            // Otherwise the SMS guard would undo it.
-            if (SmsRules.READING.contains(x.name)) SmsActivity.allow(this, pkg, i == AppAccess.ALLOW);
+            // Otherwise the fraud guard would undo it.
+            if (SmsRules.READING.contains(x.name)) WatcherClient.allow(this, Guard.SMS, pkg, i == AppAccess.ALLOW);
             apply(AppAccess.permissionCommand(pkg, x.name, x.op, i, background));
         }).setNegativeButton(R.string.cancel, null).show();
     }

@@ -48,11 +48,16 @@ final class WatcherClient {
     static Set<String> packages(Context c) { return new HashSet<>(prefs(c).getStringSet("packages", new HashSet<>())); }
     static long relockMs(Context c) { return prefs(c).getLong("relock_ms", 0); }
 
-    static boolean sms(Context c) { return prefs(c).getBoolean("sms", false); }
-    static Set<String> smsAllowed(Context c) { return new HashSet<>(prefs(c).getStringSet("sms_allowed", new HashSet<>())); }
+    static boolean guard(Context c) { return prefs(c).getBoolean("sms", false); }
+    static Set<String> allowed(Context c, Guard g) { return new HashSet<>(prefs(c).getStringSet(g.store, new HashSet<>())); }
 
-    static void setSms(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("sms", on)); }
-    static void setSmsAllowed(Context c, Set<String> p) { save(c, prefs(c).edit().putStringSet("sms_allowed", new HashSet<>(p))); }
+    static void setGuard(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("sms", on)); }
+    static void setAllowed(Context c, Guard g, Set<String> p) { save(c, prefs(c).edit().putStringSet(g.store, new HashSet<>(p))); }
+    static void allow(Context c, Guard g, String pkg, boolean on) {
+        Set<String> s = allowed(c, g);
+        if (on ? s.add(pkg) : s.remove(pkg)) setAllowed(c, g, s);
+    }
+
     static void setSwipe(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("swipe", on)); }
     static void setLock(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("lock", on)); }
     static void setPackages(Context c, Set<String> p) { save(c, prefs(c).edit().putStringSet("packages", new HashSet<>(p))); }
@@ -64,34 +69,36 @@ final class WatcherClient {
     static void update(Context context) {
         c = context.getApplicationContext();
         if (!Shell.shizukuGranted()) return;
-        boolean swipe = swipe(c), lock = lock(c), sms = sms(c);
+        boolean swipe = swipe(c), lock = lock(c), guard = guard(c);
         try {
-            if (!swipe && !lock && !sms) {
+            if (!swipe && !lock && !guard) {
                 watcher = null;
                 Shizuku.unbindUserService(serviceArgs(), CONNECTION, true);
                 return;
             }
             IWatcher w = watcher;
             if (w != null && w.asBinder().pingBinder()) w.configure(swipe, lock, packages(c).toArray(new String[0]), relockMs(c),
-                    sms, smsAllowed(c).toArray(new String[0]));
+                    guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN));
             else Shizuku.bindUserService(serviceArgs(), CONNECTION);
         } catch (Exception e) {
             android.util.Log.w("Vince", "watcher", e);
         }
     }
 
+    private static String[] array(Context c, Guard g) { return allowed(c, g).toArray(new String[0]); }
+
     /** Problem with the features that are on, or null. Call from a background thread. */
     static String problem(Context c) {
-        if (!swipe(c) && !lock(c) && !sms(c)) return null;
+        if (!swipe(c) && !lock(c) && !guard(c)) return null;
         if (!Shell.shizukuGranted()) return c.getString(R.string.watcher_no_shizuku);
         IWatcher w = watcher;
         if (w == null) return c.getString(R.string.watcher_starting);
         try {
             String[] s = w.status();
             String swipe = s[0] == null ? null : swipeError(c, s[0]), lock = s[1] == null ? null : lockError(c, s[1]);
-            String sms = s[2] == null ? null : c.getString(R.string.sms_error, s[2]);
+            String guard = s[2] == null ? null : c.getString(R.string.guard_error, s[2]);
             StringBuilder all = new StringBuilder();
-            for (String e : new String[]{swipe, lock, sms}) if (e != null) all.append(all.length() == 0 ? "" : "\n").append(e);
+            for (String e : new String[]{swipe, lock, guard}) if (e != null) all.append(all.length() == 0 ? "" : "\n").append(e);
             return all.length() == 0 ? null : all.toString();
         } catch (Exception e) { return c.getString(R.string.watcher_no_reply); }
     }

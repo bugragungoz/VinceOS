@@ -15,6 +15,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.Settings;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -22,7 +23,7 @@ import java.util.Set;
 /** Optional periodic checks: new risky app permissions, radios left on without a connection, and the watcher process. */
 public class SecurityJob extends JobService {
     static final String WATCH = "watch", WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
-    private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, NOTIFICATION = 73;
+    private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, READERS_ID = 78, NOTIFICATION = 73;
     private static final String CHANNEL = "security", KNOWN = "known";
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("security", MODE_PRIVATE); }
@@ -38,7 +39,17 @@ public class SecurityJob extends JobService {
         SharedPreferences p = prefs(c);
         plan(c, WATCH_ID, p.getBoolean(WATCH, false), 6 * 60 * 60 * 1000L);
         plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
-        plan(c, WATCHER_ID, WatcherClient.lock(c) || WatcherClient.sms(c), JobInfo.getMinPeriodMillis());
+        plan(c, WATCHER_ID, WatcherClient.lock(c) || WatcherClient.guard(c), JobInfo.getMinPeriodMillis());
+        if (!WatcherClient.guard(c)) for (int i = 0; i < 2; i++) c.getSystemService(JobScheduler.class).cancel(READERS_ID + i);
+        else if (c.getSystemService(JobScheduler.class).getPendingJob(READERS_ID) == null
+                && c.getSystemService(JobScheduler.class).getPendingJob(READERS_ID + 1) == null) observeReaders(c, READERS_ID);
+    }
+
+    /** Wakes Vince when a notification listener or accessibility service is switched on. Runs once, so each run plans the next under the other id. */
+    private static void observeReaders(Context c, int id) {
+        JobInfo.Builder b = new JobInfo.Builder(id, new ComponentName(c, SecurityJob.class)).setTriggerContentUpdateDelay(0).setTriggerContentMaxDelay(500);
+        for (Guard g : Guard.values()) if (g.setting != null) b.addTriggerContentUri(new JobInfo.TriggerContentUri(Settings.Secure.getUriFor(g.setting), 0));
+        c.getSystemService(JobScheduler.class).schedule(b.build());
     }
 
     private static void plan(Context c, int id, boolean on, long period) {
@@ -49,9 +60,10 @@ public class SecurityJob extends JobService {
     }
 
     @Override public boolean onStartJob(JobParameters p) {
+        if (p.getJobId() >= READERS_ID && WatcherClient.guard(this)) observeReaders(this, 2 * READERS_ID + 1 - p.getJobId());
         BatteryJob.awaitShizuku(20, () -> {
             if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
-            else if (p.getJobId() == WATCHER_ID) {
+            else if (p.getJobId() >= WATCHER_ID) {
                 WatcherClient.update(this);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> jobFinished(p, false), 5000);
             } else radios(() -> jobFinished(p, false));

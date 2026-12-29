@@ -88,7 +88,7 @@
         <activity android:name=".QuickSettingsActivity" android:exported="false" android:label="@string/quick_settings" />
         <activity android:name=".ToolsActivity" android:exported="false" android:label="@string/tools" />
         <activity android:name=".InternetActivity" android:exported="false" android:label="@string/net_title" />
-        <activity android:name=".SmsActivity" android:exported="false" android:label="@string/sms_title" />
+        <activity android:name=".GuardActivity" android:exported="false" android:label="@string/guard_title" />
         <receiver android:name=".RemovedReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
@@ -96,7 +96,7 @@
             </intent-filter>
         </receiver>
         <!-- Called by the watcher, which runs as the shell. -->
-        <receiver android:name=".SmsNoticeReceiver" android:exported="true"
+        <receiver android:name=".GuardNoticeReceiver" android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="vince.hub.shizuku"
             android:multiprocess="false" android:enabled="true" android:exported="true"

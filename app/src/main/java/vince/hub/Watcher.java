@@ -26,6 +26,7 @@ import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -44,7 +45,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /**
- * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe, locked apps and SMS access.
+ * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe, locked apps and apps that read SMS, notifications or the screen.
  * Runs only on events: no polling, no wake locks.
  */
 public class Watcher extends IWatcher.Stub {
@@ -54,7 +55,7 @@ public class Watcher extends IWatcher.Stub {
             "voip|webrtc|incall|incomingcall|callactivity|callingactivity|\\.calling\\.", Pattern.CASE_INSENSITIVE);
     private static final int PINNED = 2; // WINDOWING_MODE_PINNED: picture in picture
 
-    /** status() returns {swipe error, lock error, SMS guard error}; WatcherClient turns them into text. */
+    /** status() returns {swipe error, lock error, guard error}; WatcherClient turns them into text. */
     static final String NO_PANEL = "no_panel", UNREADABLE = "unreadable";
     static final String ERR_START = "start|", ERR_RUN = "run|", ERR_UNPROTECTED = "unprotected|", ERR_LAUNCH = "launch|";
 
@@ -64,7 +65,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, smsError;
+    private volatile String swipeError, lockError, listenError, guardError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -83,17 +84,18 @@ public class Watcher extends IWatcher.Stub {
     private int attempts;
     private final Runnable check = this::check, verify = this::verify;
 
-    // SMS guard. The set is replaced, never changed; commands run on their own thread so the lock does not wait.
-    private final ExecutorService smsWorker = Executors.newSingleThreadExecutor();
-    private final Runnable smsCheck = () -> smsWorker.execute(this::limitSms);
-    private volatile Set<String> smsAllowed;
-    private boolean smsListening;
+    // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
+    private final ExecutorService guardWorker = Executors.newSingleThreadExecutor();
+    private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders);
+    private volatile Map<Guard, Set<String>> allowed;
+    private boolean guardListening;
     /** Worker thread only: apps already limited; null before the first round. */
     private Set<String> smsHandled;
 
     public Watcher(Context c) {
         this.c = c;
         owner = c.getApplicationInfo().uid;
+        endOlder();
         keyguard = c.getSystemService(KeyguardManager.class);
         DisplayManager d = c.getSystemService(DisplayManager.class);
         display = d.getDisplay(Display.DEFAULT_DISPLAY);
@@ -108,6 +110,24 @@ public class Watcher extends IWatcher.Stub {
         else d.registerDisplayListener(l, handler);
     }
 
+    /** A watcher outlives a restart of Shizuku, which then starts another one. Two would take every screenshot twice. */
+    private static void endOlder() {
+        String me = name(Process.myPid());
+        String[] all = new File("/proc").list();
+        if (all == null || !me.endsWith(":watcher")) return;
+        for (String p : all) if (p.matches("[0-9]+") && Integer.parseInt(p) != Process.myPid() && name(Integer.parseInt(p)).equals(me))
+            Process.killProcess(Integer.parseInt(p));
+    }
+
+    private static String name(int pid) {
+        byte[] b = new byte[256];
+        try (FileInputStream in = new FileInputStream("/proc/" + pid + "/cmdline")) {
+            int n = in.read(b), end = 0;
+            while (end < n && b[end] != 0) end++;
+            return new String(b, 0, end, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) { return ""; }
+    }
+
     // ---- Calls from the app ----
 
     /** Stops another app that got hold of the binder from unlocking or changing settings. */
@@ -118,11 +138,12 @@ public class Watcher extends IWatcher.Stub {
 
     @Override public void destroy() { enforceCaller(true); System.exit(0); }
 
-    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, boolean sms, String[] allowed) {
+    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, boolean guard,
+            String[] sms, String[] notifications, String[] screen) {
         enforceCaller(false);
         configureSwipe(swipe);
-        smsAllowed = sms ? new HashSet<>(Arrays.asList(allowed)) : null;
-        handler.post(this::configureSms);
+        allowed = guard ? Map.of(Guard.SMS, Set.of(sms), Guard.NOTIFICATIONS, Set.of(notifications), Guard.SCREEN, Set.of(screen)) : null;
+        handler.post(this::configureGuard);
         Set<String> s = new HashSet<>(Arrays.asList(packages));
         handler.post(() -> configureLock(lock, s, relockMs));
     }
@@ -133,12 +154,13 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, smsError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError == null ? guardError : listenError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
         if (a == screenOn) return;
         screenOn = a;
+        if (allowed != null) readerCheck.run();
         if (!lockOn) return;
         if (!a) state.screenOff(SystemClock.elapsedRealtime());
         // When the screen goes off, show the lock under the keyguard once it settles, so the app is hidden when it comes back on.
@@ -231,14 +253,14 @@ public class Watcher extends IWatcher.Stub {
         return (Boolean) k.getMethod("injectInputEvent", InputEvent.class, int.class).invoke(o, e, 0);
     }
 
-    // ---- SMS guard ----
+    // ---- Fraud guard ----
 
-    /** Permission and package events only trigger a new look at all apps. */
-    private void configureSms() {
-        smsError = null;
-        if (smsAllowed == null) { smsWorker.execute(() -> smsHandled = null); return; }
+    /** Events only trigger a new look at all apps. Android lets only real apps observe settings, so SecurityJob does that and calls configure. */
+    private void configureGuard() {
+        listenError = null;
+        if (allowed == null) { guardWorker.execute(() -> smsHandled = null); return; }
         try {
-            if (!smsListening) {
+            if (!guardListening) {
                 Class<?> k = Class.forName("android.content.pm.PackageManager$OnPermissionsChangedListener");
                 Object l = Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
                     if (m.getName().equals("hashCode")) return System.identityHashCode(proxy);
@@ -256,22 +278,24 @@ public class Watcher extends IWatcher.Stub {
                         return true;
                     }
                 }, "com.android.shell");
-                smsListening = true;
+                guardListening = true;
             }
-        } catch (Throwable e) { smsError = cause(e); }
+        } catch (Throwable e) { android.util.Log.w("Vince", "guard", e); listenError = cause(e); }
         smsCheck.run();
+        readerCheck.run();
     }
 
     private void smsChanged() {
-        if (smsAllowed == null) return;
+        if (allowed == null) return;
         handler.removeCallbacks(smsCheck);
         handler.post(smsCheck);
     }
 
     /** Takes SMS access from every installed app the user did not allow. Parts of the ROM are left to the user. */
     private void limitSms() {
-        Set<String> allowed = smsAllowed, seen = new HashSet<>();
-        if (allowed == null) return;
+        Map<Guard, Set<String>> all = allowed;
+        if (all == null) return;
+        Set<String> sms = all.get(Guard.SMS), seen = new HashSet<>();
         boolean first = smsHandled == null;
         if (first) smsHandled = new HashSet<>();
         try {
@@ -279,18 +303,39 @@ public class Watcher extends IWatcher.Stub {
                 if (p.applicationInfo == null || (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
                 List<String> asked = SmsRules.requested(p.requestedPermissions);
                 if (asked.isEmpty()) continue;
-                if (allowed.contains(p.packageName)) continue;
+                if (sms.contains(p.packageName)) continue;
                 seen.add(p.packageName);
-                boolean granted = !SmsActivity.granted(p).isEmpty();
+                boolean granted = !GuardActivity.granted(p).isEmpty();
                 if (!granted && smsHandled.contains(p.packageName)) continue;
                 Shell.exec("sh", "-c", SmsRules.block(p.packageName, asked));
-                if (granted || !first) Shell.exec("am", "broadcast", "-n", c.getPackageName() + "/" + SmsNoticeReceiver.class.getName(),
-                        "--es", SmsNoticeReceiver.PACKAGE, p.packageName);
+                if (granted || !first) tell(Guard.SMS, p.packageName);
             }
             // An app that was removed or allowed starts anew.
             smsHandled = seen;
-            smsError = null;
-        } catch (Throwable e) { smsError = cause(e); }
+            guardError = null;
+        } catch (Throwable e) { guardError = cause(e); }
+    }
+
+    /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included. */
+    private void limitReaders() {
+        Map<Guard, Set<String>> all = allowed;
+        if (all == null) return;
+        try {
+            for (Guard g : Guard.values()) {
+                if (g.setting == null) continue;
+                String now = Shell.exec("settings", "get", "secure", g.setting).trim();
+                Set<String> refused = Guard.components(now, all.get(g), false);
+                if (refused.isEmpty()) continue;
+                Shell.exec("sh", "-c", g.off(now, all.get(g)));
+                Set<String> told = new HashSet<>();
+                for (String x : refused) if (told.add(Guard.pkg(x))) tell(g, Guard.pkg(x));
+            }
+        } catch (Throwable e) { guardError = cause(e); }
+    }
+
+    private void tell(Guard g, String pkg) {
+        Shell.exec("am", "broadcast", "-n", c.getPackageName() + "/" + GuardNoticeReceiver.class.getName(),
+                "--es", GuardNoticeReceiver.PACKAGE, pkg, "--es", GuardNoticeReceiver.KIND, g.name());
     }
 
     // ---- App lock ----

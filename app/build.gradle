@@ -42,8 +42,8 @@ def github = 'https://github.com/'
 def downloadApps = tasks.register('downloadApps', DownloadApps) {
     description = 'Downloads and verifies the bundled apps.'
     apps = [
-        'shizuku.apk'      : [github + 'RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk',
-                              '6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f'],
+        'shizuqu.apk'      : [github + 'bugragungoz/shizuqu/releases/download/v13.7.0/Shizuqu-v13.7.0.apk',
+                              '34d65c6af8152be327f218edec49fc9d1f6fb390f542274e6eb2a576099a62c9'],
         'sdmaid.apk'       : [github + 'd4rken-org/sdmaid-se/releases/download/v2.3.0-rc0/eu.darken.sdmse-v2.3.0-rc0-20300000-FOSS-RELEASE.apk',
                               '547dc9a0d4c03c83a7d2e62eaa8e537338858c9e76cbf69715b3ad811ddaaf39'],
         'materialfiles.apk': [github + 'zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-fdroid.apk',
@@ -73,8 +73,8 @@ android {
         applicationId = 'vince.hub'
         minSdk = 33
         targetSdk = 36
-        versionCode = 10
-        versionName = '3.0'
+        versionCode = 14
+        versionName = '3.1'
     }
     signingConfigs {
         if (keystore) release {

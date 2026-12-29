@@ -13,5 +13,5 @@ while :; do
             "$starter"
         fi
     fi
-    sleep 60
+    sleep 15
 done

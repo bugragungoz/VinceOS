@@ -10,7 +10,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Charging info | Current, power, temperature, time left; level and heat alerts | Shizuku to turn on |
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
 | App lock | Fingerprint or screen lock before chosen apps | Shizuku |
-| SMS access | Shows who can read SMS and switches it per app. The guard takes the permission back from any app not chosen and tells you | Shizuku |
+| Fraud guard | Shows who can read SMS, notifications and the screen (accessibility). Takes the access back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints on Şikayetvar, one request per tap | Internet |
@@ -26,7 +26,7 @@ Downloaded at build time from their official releases, checked by SHA-256 and sh
 
 | App | Version | Licence |
 | --- | --- | --- |
-| [Shizuku](https://github.com/RikkaApps/Shizuku) | 13.6.0 | Apache-2.0 |
+| [Shizuqu](https://github.com/bugragungoz/shizuqu), a Shizuku fork | 13.7.0 | Apache-2.0 |
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) (FOSS) | 2.3.0-rc0 | GPL-3.0 |
 | [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
 | [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
@@ -55,7 +55,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 
 - The security check looks at permissions and settings. It cannot prove that an app is safe.
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
-- The SMS guard needs Shizuku too. Apps that read notifications or the screen can still see codes; the page lists them.
+- The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen sharing and keyboards are not covered.
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
 - A lookup sends the number to sikayetvar.com. The site can change or refuse it; the browser button remains.
 - The PhoneBlock list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.

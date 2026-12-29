@@ -13,7 +13,7 @@ import java.io.OutputStream;
 
 /** Original apps carried unmodified inside the APK. */
 enum BundledApp {
-    SHIZUKU(R.string.app_shizuku, R.string.app_shizuku_info, "moe.shizuku.privileged.api", "shizuku.apk"),
+    SHIZUKU(R.string.app_shizuku, R.string.app_shizuku_info, "moe.shizuku.privileged.api", "shizuqu.apk"),
     SD_MAID(R.string.app_sdmaid, R.string.app_sdmaid_info, "eu.darken.sdmse", "sdmaid.apk"),
     MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "materialfiles.apk"),
     CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "camera.apk"),

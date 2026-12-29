@@ -23,20 +23,20 @@
     <string name="page_failed">Sayfa açılamadı</string>
     <string name="settings_failed">Ayar açılamadı</string>
     <string name="no_browser">Tarayıcı yok</string>
-    <string name="shizuku_not_running">Shizuku çalışmıyor</string>
-    <string name="shizuku_required">Shizuku gerekli</string>
-    <string name="shizuku_no_access">Shizuku çalışmıyor ya da Vince\'e izin verilmemiş</string>
-    <string name="start_shizuku_first">Önce Shizuku\'yu başlat</string>
+    <string name="shizuku_not_running">Shizuqu çalışmıyor</string>
+    <string name="shizuku_required">Shizuqu gerekli</string>
+    <string name="shizuku_no_access">Shizuqu çalışmıyor ya da Vince\'e izin verilmemiş</string>
+    <string name="start_shizuku_first">Önce Shizuqu\'yu başlat</string>
     <string name="no_access">Yetki yok</string>
 
     <!-- Access -->
     <string name="access_root">Root ile çalışıyor</string>
-    <string name="access_shizuku">Shizuku ile çalışıyor</string>
-    <string name="access_denied">Shizuku çalışıyor, bu uygulamaya izin verilmedi</string>
-    <string name="access_not_started">Shizuku kurulu ama başlatılmadı</string>
-    <string name="access_not_installed">Çoğu özellik için Shizuku kurulmalı</string>
-    <string name="open_shizuku">Shizuku\'yu aç</string>
-    <string name="install_shizuku">Shizuku\'yu kur</string>
+    <string name="access_shizuku">Shizuqu ile çalışıyor</string>
+    <string name="access_denied">Shizuqu çalışıyor, bu uygulamaya izin verilmedi</string>
+    <string name="access_not_started">Shizuqu kurulu ama başlatılmadı</string>
+    <string name="access_not_installed">Çoğu özellik için Shizuqu kurulmalı</string>
+    <string name="open_shizuku">Shizuqu\'yu aç</string>
+    <string name="install_shizuku">Shizuqu\'yu kur</string>
 
     <!-- Power mode -->
     <string name="power_mode">Güç modu</string>
@@ -88,7 +88,7 @@
     <string name="swipe_error">Üç parmak: %1$s</string>
     <string name="swipe_no_panel">dokunmatik panel bulunamadı</string>
     <string name="swipe_unreadable">panel okunamıyor</string>
-    <string name="watcher_no_shizuku">Çalışmıyor: Shizuku başlatılmamış ya da izin verilmemiş</string>
+    <string name="watcher_no_shizuku">Çalışmıyor: Shizuqu başlatılmamış ya da izin verilmemiş</string>
     <string name="watcher_starting">Arka plan işlemi başlatılıyor</string>
     <string name="watcher_no_reply">Arka plan işlemi yanıt vermiyor</string>
 
@@ -98,7 +98,7 @@
     <string name="lock_apps">Uygulamaları kilitle</string>
     <string name="lock_apps_info">Nereden açılırsa açılsın parmak izi ya da ekran kilidi sorar</string>
     <string name="lock_notes_title">Bilmen gerekenler</string>
-    <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuku kapanırsa kilit çalışmaz. Shizuku\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama arama yaparken ya da mikrofonu arka planda kullanırken kilit sorulmaz; bazı uygulamalar yanıtlamadan önce yine de sorabilir.</string>
+    <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuqu kapanırsa kilit çalışmaz. Shizuqu\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama arama yaparken ya da mikrofonu arka planda kullanırken kilit sorulmaz; bazı uygulamalar yanıtlamadan önce yine de sorabilir.</string>
     <string name="lock_settings">Kilit ayarları</string>
     <string name="lock_turn_on">Uygulama kilidini etkinleştir</string>
     <string name="lock_needs_credential">Önce Ayarlar\'dan ekran kilidi (PIN, desen ya da şifre) kurmalısın</string>
@@ -119,7 +119,7 @@
 
     <!-- Battery protection -->
     <string name="battery_protection">Pil koruması</string>
-    <string name="battery_unreadable">Okunamadı. Shizuku çalışıyor ve izinli olmalı.</string>
+    <string name="battery_unreadable">Okunamadı. Shizuqu çalışıyor ve izinli olmalı.</string>
     <string name="battery_sorted">Üstte korunanlar, sonra son tam şarjdan beri arka planda en çok pil harcayanlar (Android\'in tahmini).</string>
     <string name="battery_hint">Bir uygulamaya dokunup seviyesini seç.</string>
     <string name="level_normal_info">Uygulamanın ilk ayarına döner.</string>
@@ -135,7 +135,7 @@
     <string name="strict_info">Aşırı korumada bu uygulamanın bildirimleri, eşitlemesi ve alarmları durur ya da çok gecikir. Pil muafiyeti varsa kaldırılır. İstediğin an Normal\'e döndürebilirsin.</string>
     <string name="apply_anyway">Yine de uygula</string>
     <string name="applying">%1$s ayarlanıyor…</string>
-    <string name="apply_failed">Uygulanamadı. Shizuku çalışıyor mu?</string>
+    <string name="apply_failed">Uygulanamadı. Shizuqu çalışıyor mu?</string>
     <string name="normal_restored">İlk ayarına döndü. Bildirimlerin tam gelmesi için uygulamayı bir kez aç.</string>
     <string name="apply_partial">Kısmen uygulandı. Widget, arka plan konumu ya da tam alarm izni olduğu için Android uygulamayı daha çok kısamıyor.</string>
     <string name="applied">%1$s uygulandı.</string>
@@ -172,7 +172,7 @@
     <!-- Hidden features -->
     <string name="hidden_features">Gizli özellikler</string>
     <string name="hidden_features_info">Telefonda zaten var olan, menülerde zor bulunan özellikler.</string>
-    <string name="hidden_features_no_shizuku">Anahtarlar için Shizuku çalışmalı. Düğmeler yine de açılır.</string>
+    <string name="hidden_features_no_shizuku">Anahtarlar için Shizuqu çalışmalı. Düğmeler yine de açılır.</string>
     <string name="status_bar_settings">Durum çubuğu ayarları</string>
     <string name="open_history">Geçmişi aç</string>
     <string name="hf_group_screen">Ekran ve tuşlar</string>
@@ -326,7 +326,7 @@
     <string name="compile_info">Uygulamaları kullanımına göre yeniden derler, açılışlar hızlanır. Birkaç dakika sürer.</string>
     <string name="compile_running">Derleniyor. Uygulamadan çıkabilirsin.</string>
     <string name="compile_done">Tamamlandı.</string>
-    <string name="compile_failed">Tamamlanamadı. Shizuku çalışıyorsa yeniden dene.</string>
+    <string name="compile_failed">Tamamlanamadı. Shizuqu çalışıyorsa yeniden dene.</string>
     <string name="compile_confirm">Uygulamalar hızlandırılsın mı?</string>
     <string name="compile_confirm_info">Telefon birkaç dakika ısınabilir ve yavaşlayabilir. Şarjdayken yapman daha iyi olur.</string>
 
@@ -334,7 +334,7 @@
     <string name="security">Güvenlik</string>
     <string name="sec_check">Denetim</string>
     <string name="sec_checking">Denetleniyor…</string>
-    <string name="sec_no_shizuku">Tam denetim için Shizuku gerekli.</string>
+    <string name="sec_no_shizuku">Tam denetim için Shizuqu gerekli.</string>
     <string name="sec_fine">Sorun bulunmadı.</string>
     <string name="sec_no_lock">Ekran kilidi yok</string>
     <string name="sec_no_lock_info">Telefonu eline alan açabilir. PIN olmadan şifreleme de verini korumaz.</string>
@@ -459,7 +459,7 @@
     <string name="unit_minutes">%1$s dk</string>
     <string name="unit_seconds">%1$s sn</string>
 
-    <!-- Home and the pages for SMS and internet access -->
+    <!-- Home and the page for internet access -->
     <string name="phone">Telefon</string>
     <string name="tools">Uygulamalar ve bakım</string>
     <string name="tools_info">Dosya yöneticisi, temizlik, kamera, antivirüs, hızlandırma</string>
@@ -479,22 +479,29 @@
     <string name="net_link">Uygulamanın internetini tek tuşla kes</string>
     <string name="net_info">Kapattığın uygulama ne Wi-Fi ne de mobil veri kullanabilir.</string>
     <string name="net_system_info">Bunları kapatmak bildirimleri ve güncellemeleri durdurabilir</string>
-    <string name="sms_title">SMS okuyabilenler</string>
-    <string name="sms_link">Banka kodlarını diğer uygulamalardan saklar</string>
-    <string name="sms_info">SMS okuyan uygulama banka kodlarını da okur. Dolandırıcılar en çok bu izni ister.</string>
-    <string name="sms_guard">Yalnız seçtiklerim okusun</string>
-    <string name="sms_guard_info">Diğerleri anında reddedilir; biri seni kandırıp izin verdirse bile izin geri alınır. Sana bildirim gelir.</string>
-    <string name="sms_installed">Senin uygulamaların</string>
-    <string name="sms_system">Google ve sistem</string>
-    <string name="sms_others">Kodları görmenin başka yolları</string>
-    <string name="sms_others_info">Bunlar kodu bildirimden ya da ekrandan görebilir. Tanımadığını kaldır.</string>
-    <string name="sms_others_none">Bildirimlerini ya da ekranını okuyan uygulama yok.</string>
-    <string name="sms_none">Burada SMS isteyen uygulama yok.</string>
-    <string name="sms_default">SMS uygulaman. Hep açık kalır.</string>
-    <string name="sms_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>
-    <string name="sms_silent">Bildirim izni yok: neyin reddedildiğini göremezsin.</string>
-    <string name="sms_blocked_title">SMS erişimi reddedildi</string>
-    <string name="sms_blocked">%1$s SMS\'lerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
-    <string name="sms_error">SMS koruması: %1$s</string>
     <string name="sec_new_sms_app">Varsayılan SMS uygulaması değişti. Bütün kodları o okur.</string>
+
+    <!-- Fraud guard -->
+    <string name="guard_title">Dolandırıcılık koruması</string>
+    <string name="guard_link">SMS, bildirim ve ekranı kimler okuyabilir</string>
+    <string name="guard_info">Banka kodu üç yoldan sızar: SMS, bildirim ve ekran. Dolandırıcılar bunlardan birine izin verdirmeye çalışır.</string>
+    <string name="guard_switch">Yalnız seçtiklerim okusun</string>
+    <string name="guard_switch_info">Diğerlerinin izni bir iki saniyede geri alınır; biri seni kandırıp izin verdirse bile. Sana bildirim gelir.</string>
+    <string name="guard_sms">SMS okuyanlar</string>
+    <string name="guard_sms_info">Kodu geldiği anda okur.</string>
+    <string name="guard_notifications">Bildirim okuyanlar</string>
+    <string name="guard_notifications_info">Bütün bildirimleri görür, kod ve mesajlar dahil. Akıllı saat ve bileklik uygulamaları bunu ister.</string>
+    <string name="guard_screen">Ekranı okuyanlar</string>
+    <string name="guard_screen_info">Erişilebilirlik izni: ekranı okur, senin yerine dokunabilir. En tehlikelisi bu.</string>
+    <string name="guard_none">Burada bunu isteyen uygulama yok.</string>
+    <string name="guard_default">SMS uygulaman. Hep açık kalır.</string>
+    <string name="guard_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>
+    <string name="guard_system">Sistem parçası</string>
+    <string name="guard_not_on">Burada izinli ama Android\'de açılmamış</string>
+    <string name="guard_silent">Bildirim izni yok: neyin reddedildiğini göremezsin.</string>
+    <string name="guard_refused">İzin geri alındı</string>
+    <string name="guard_refused_sms">%1$s SMS\'lerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_notifications">%1$s bildirimlerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_screen">%1$s ekranını okumak ve yönetmek istedi. Bunu sana telefonda biri söylediyse kapat.</string>
+    <string name="guard_error">Dolandırıcılık koruması: %1$s</string>
 </resources>

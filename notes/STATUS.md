@@ -43,6 +43,8 @@ Tested on the phone with apps signed with the public platform key: system permis
 
 Still weaker than a phone with a locked bootloader: nobody checks the system files at startup, so someone with the phone in hand can change them. Xiaomi no longer updates the modem and other firmware.
 
+Play Integrity was looked into on 29 December and is closed: the security chip cannot attest, see [banking](../docs/BANKING.md).
+
 Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
 
 Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, MAC randomization (Wi-Fi did not connect with it), 1000 Hz timer, hardened_malloc.

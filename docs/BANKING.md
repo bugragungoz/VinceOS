@@ -11,6 +11,8 @@ Tested on 28 December 2026 without root and with apps from Play Store. Nobody si
 
 Play Integrity gives no verdict, not even Basic. The Device level needs a locked bootloader, so an app that insists on it will not work here. This project does not bypass the check and does not make the phone look like another model. The ROM itself carries a Pixel 2 build fingerprint; that is the builder's choice and was left as it is.
 
+Why not even Basic: on Android 13 and later Google wants key attestation signed by a key it put in the phone. A test app on this phone got a chain that ends in the public *Android Keystore Software Attestation Root*, with security level "software". The program in the security chip (`keymaster`, TZ.BF.4.0.5) lists its commands by name, and there is none for attestation or for loading such a key. The chip still stores keys in hardware, so encryption and app keys are not affected. No ROM or kernel change can add the missing key. What is left is using someone else's leaked key, which Google revokes and this project does not do.
+
 ## Checked for banking, 29 December 2026
 
 | Check | Result |

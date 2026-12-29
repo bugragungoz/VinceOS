@@ -18,6 +18,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 ## Open
 
 - **Security patches.** The phone has August 2026, LineageOS 23.2 is at December 2026. This needs a build from source (`claude/cloud-rom-source`, on hold) or a newer build from the maintainer.
+  The owner's computer (16 GB memory, 268 GB free) is too small for a build from source. Another way is being looked at: take the system files from the official LineageOS 23.2 build for `violet` of 23 December 2026 (patch level 2026-12-01, signature checked) and keep our vendor, kernel and Qualcomm files. Compared so far: nearly the same file list, and no library or function that our drivers need is missing. The official build is `userdebug`, so our SELinux policy has to stay and take over only the needed changes. Everything must be signed with our keys. Nothing was built or flashed yet.
 - The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
 - Not translated: one text in IR Blaster.

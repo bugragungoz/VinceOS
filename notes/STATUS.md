@@ -16,7 +16,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 ## Open
 
 - **Security patches.** The phone has August 2026, LineageOS 23.2 is at December 2026. This needs a build from source (`claude/cloud-rom-source`, on hold) or a newer build from the maintainer.
-- `rom/build.sh` was not run since the translations, VP9 and roaming changes, and it does not compile the SELinux policy.
+- `rom/build.sh` does not compile the SELinux policy, so the speaker and camera rules are only on the phone. The rest was run on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. The zip itself was not flashed.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
 - Not translated: one text in IR Blaster.
 

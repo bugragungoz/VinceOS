@@ -243,10 +243,10 @@ check product.img $perm "in/${perm##*/}" system_file
 check product.img $sys "in/${sys##*/}" system_file
 
 # Texts the ROM's apps lack in Turkish.
-for apk in in/*.turkish.apk; do
-    f=/overlay/${apk##*/}
-    edit product.img "write $apk $f" "$(meta system_file $f 0100644)"
-    check product.img $f $apk system_file
+for text in in/*.turkish.apk; do
+    f=/overlay/${text##*/}
+    edit product.img "write $text $f" "$(meta system_file $f 0100644)"
+    check product.img $f $text system_file
 done
 
 for p in vendor product; do

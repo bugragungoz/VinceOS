@@ -11,7 +11,7 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.ap
 
 | Partition | Change |
 |---|---|
-| vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, GPS assistance, [power modes and vibration](../vendor/init.vince.power.rc) |
+| vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, GPS assistance, hardware VP9, data roaming off, [power modes and vibration](../vendor/init.vince.power.rc) |
 | product | Dialer, Vince as a system app, [Turkish texts](../translations), [Shizuku at boot and link protection](../system/init.vince.rc) |
 | boot | Kernel |
 

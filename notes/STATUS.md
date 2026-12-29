@@ -37,6 +37,8 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 - Apps without a usage profile were never compiled. `cmd package compile -m speed -f PKG` was run for eight of them. Median cold start of five: Telegram 1893 to 1453 ms, Dialer 619 to 558 ms, the others within the noise.
 - System settings for kernel pointers, links, sysrq and perf were read and are already strict.
 
+Testing with `monkey`, even to start one app, turns auto-rotate back on. Use `am start`.
+
 ## Signing keys
 
 The base ROM is signed with public keys, and so was its OTA certificate. On 29 December the phone was moved to our own keys: 227 files, that is 187 apps, 35 APEX modules with 26 apps inside them, two `mac_permissions.xml`, `otacerts.zip`, and `ro.build.version.incremental` in two `build.prop` files. No data was lost and nothing crashed in two restarts.

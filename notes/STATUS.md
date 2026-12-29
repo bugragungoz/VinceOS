@@ -1,4 +1,4 @@
-# Status, 29 December 2026
+# Status, 30 December 2026
 
 ## On the phone
 
@@ -18,7 +18,13 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 ## Open
 
 - **Security patches.** The phone has August 2026, LineageOS 23.2 is at December 2026. This needs a build from source (`claude/cloud-rom-source`, on hold) or a newer build from the maintainer.
-  The owner's computer (16 GB memory, 268 GB free) is too small for a build from source. Another way is being looked at: take the system files from the official LineageOS 23.2 build for `violet` of 23 December 2026 (patch level 2026-12-01, signature checked) and keep our vendor, kernel and Qualcomm files. Compared so far: nearly the same file list, and no library or function that our drivers need is missing. The official build is `userdebug`, so our SELinux policy has to stay and take over only the needed changes. Everything must be signed with our keys. Nothing was built or flashed yet.
+  The owner's computer (16 GB memory, 229 GB free) is too small for a build from source. Another way is in progress: take the system files from an official LineageOS 23.2 build of 23 December 2026 (patch level 2026-12-01) and keep our vendor, kernel, Qualcomm files, SELinux policy and `init`.
+  - First try, 30 December, with the `violet` build: the phone went back to recovery within seconds. That build is made for a newer processor (`armv8-2a`), so even `init` stops with "Illegal instruction" on the Cortex-A53. `/data` was never mounted. The old system was written back, compared byte for byte, and the phone starts normally.
+  - Next try: the `gta4xl` build. It is the only current 23.2 target with the same setting (`armv8-a`, `cortex-a53`, 64 and 32 bit). It is an Exynos device, so first compare what it lacks against `violet`: boot class path, Qualcomm classes, libraries.
+  - Before writing anything: run core programs of the merged system with `qemu-aarch64-static -cpu cortex-a53` in a chroot. This test shows the `violet` error on the computer, and our current system passes it.
+  - Keep `ro.build.version.security_patch` at 2026-08-01 for the first start. Raising it upgrades the encryption keys, and the old system could then no longer open `/data`.
+  - The boot image has `androidboot.init_fatal_reboot_target=recovery`: a return to recovery right after the start means that `init` failed.
+  - Backup images, scripts and signing keys are on the owner's computer. Merging, signing and flashing can only be done there.
 - The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
 - Not translated: one text in IR Blaster.

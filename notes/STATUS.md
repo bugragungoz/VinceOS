@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.1 as a system app, and kernel `perf-vince5` from branch `claude/cloud-kernel` (not merged yet). `rom/build.sh` was run with the same files; that zip was never flashed.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.1 as a system app, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. `rom/build.sh` was run with the same files; that zip was never flashed.
 
 Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
 
@@ -18,17 +18,24 @@ Shizuku has to run for these. The empty-data setting uses `cmd appops set --uid 
 
 ## Waiting for the owner, at home, last
 
-Standby drain with `vince5` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, SMS code, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
+Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, SMS code, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
 
 ## Branches from the cloud session, not merged
 
 | Branch | |
 |---|---|
 | `claude/cloud-ci` | Workflows for the app and the dialer, green |
-| `claude/cloud-kernel` | `vince5`, runs on the phone |
-| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: vince5 plus one sleep change each. Built, not flashed. Measure one at a time against vince5 |
+| `claude/cloud-kernel` | `vince5`, the step before `vince8` |
+| `claude/kernel-hardening` | `vince8`: vince5 plus shadow call stack and unmerged slab caches. Runs on the phone |
+| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: vince5 plus one sleep change each. Built, not flashed. They lack the `vince8` hardening. Measure one at a time against vince5 |
 | `claude/cloud-rom-source` | Patches and steps for a build from source, not built |
 | `claude/cloud-review` | Code review. Findings 1 to 5 and 10 and most of the wording are fixed in Vince 2.1. Open: 6 to 9, 11 to 13 (dialer), 14, 15 |
+
+## WebView and app speed
+
+- The ROM came with WebView 151. On 29 December it was replaced with 159.0.8154.80 from the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) (hash checked against its LFS pointer, signed with our `releasekey`), in `/product`. **It does not update by itself.** Look there about once a month; an update installs with `adb install -r` after signing. `rom/build.sh` still ships 151.
+- Apps without a usage profile were never compiled. `cmd package compile -m speed -f PKG` was run for eight of them. Median cold start of five: Telegram 1893 to 1453 ms, Dialer 619 to 558 ms, the others within the noise.
+- System settings for kernel pointers, links, sysrq and perf were read and are already strict.
 
 ## Signing keys
 

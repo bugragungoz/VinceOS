@@ -1,6 +1,7 @@
 # system_server cannot use the files init opened; pm needs these to answer.
 exec </dev/null >/data/local/tmp/vince-shizuku.log 2>&1
 pkg=moe.shizuku.privileged.api
+sh /product/etc/vince/compile.sh &
 # init kills the children when this script ends, so it never does.
 # To stop Shizuku for good, disable the Shizuku app.
 while :; do

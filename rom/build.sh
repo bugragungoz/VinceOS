@@ -33,7 +33,7 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 mkdir zip in t
 unzip -qq "$rom" -d zip
-cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,disable-receiver.sh,privapp-permissions-vince.hub.xml,sysconfig-vince.hub.xml} in/
+cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,compile.sh,disable-receiver.sh,privapp-permissions-vince.hub.xml,sysconfig-vince.hub.xml} in/
 cp "$dialer" in/Dialer.apk
 cp "$app" in/Vince.apk
 cp "$translations"/*.turkish.apk in/
@@ -197,11 +197,13 @@ edit product.img \
     "write in/init.vince.rc /etc/init/init.vince.rc" "$(meta system_file /etc/init/init.vince.rc 0100644)" \
     "mkdir /etc/vince" "$(meta system_file /etc/vince 040755)" \
     "write in/shizuku.sh /etc/vince/shizuku.sh" "$(meta system_file /etc/vince/shizuku.sh 0100644)" \
+    "write in/compile.sh /etc/vince/compile.sh" "$(meta system_file /etc/vince/compile.sh 0100644)" \
     "write in/disable-receiver.sh /etc/vince/disable-receiver.sh" \
     "$(meta system_file /etc/vince/disable-receiver.sh 0100644)"
 check product.img $d/Dialer.apk in/Dialer.apk system_file
 check product.img /etc/init/init.vince.rc in/init.vince.rc system_file
 check product.img /etc/vince/shizuku.sh in/shizuku.sh system_file
+check product.img /etc/vince/compile.sh in/compile.sh system_file
 check product.img /etc/vince/disable-receiver.sh in/disable-receiver.sh system_file
 
 v=/priv-app/Vince

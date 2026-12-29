@@ -16,6 +16,14 @@ Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on
 
 Shizuku has to run for these. The empty-data setting uses `cmd appops set --uid PKG OP ignore`; without `--uid` Android 16 ignores it. A change made a second before a restart can be lost.
 
+## Bug scan of 29 December
+
+484 screens of the ROM were opened one after another. 45 crashes, nearly all because the screen was opened without the data it needs. The rest is in `docs/FIXES.md`.
+
+Tried and working: photo, video, flashlight, screen recording, timer from standby, forced deep sleep and back, hotspot next to Wi-Fi. While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the setting says; the radio cannot do both.
+
+No open network ports, no unexpected special permissions.
+
 ## Largest open gap: security patches
 
 The phone has the patches of August 2026. LineageOS 23.2 has been at December 2026 since 8 December. The base ROM is a finished build, so the missing four months need a build from source (`claude/cloud-rom-source` has the steps, not built yet) or a newer build from its maintainer.

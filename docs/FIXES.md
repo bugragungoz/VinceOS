@@ -52,7 +52,15 @@ Android could not protect its permission files and logged an error on every writ
 adb shell "umount /sdcard; umount /data; e2fsck -fp /dev/block/by-name/userdata; tune2fs -O verity /dev/block/by-name/userdata"
 ```
 
+## Most of the ROM's own apps ran uncompiled *
+
+Android compiles an app only after it has a usage profile, and 28 apps the user meets never got one: gallery, calendar, calculator, app installer, share sheet, phone services. `system/compile.sh` compiles them once, five minutes after a start on the charger. It takes about a minute and 140 MB.
+
+Median cold start of 12 runs each: calculator 761 to 602 ms, gallery 596 to 550 ms. Calendar and Vince did not change.
+
 ## Still open
+
+- Three pages crash when opened directly: assisted dialing in the phone app, notification redaction in Settings, and the Google Lens link of the camera. No menu or button on this phone leads to them.
 
 - **The ROM is signed with keys that anyone can download.** The certificate of its system apps is the same as `platform.x509.pem` in the builder's public [vendor_extra](https://github.com/Project-Nightcord/vendor_extra) repository, where the private key sits next to it. An app signed with that key can get system privileges on this ROM. Install apps only from sources you trust. The real fix is a build with our own keys.
 - Security patch level is August 2026. A newer one needs a newer ROM build.

@@ -36,4 +36,6 @@ Standby drain with `vince4` unplugged (it enables a sleep level that was never u
 
 Rejected: 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, MAC randomization (Wi-Fi did not connect with it), 1000 Hz timer, hardened_malloc.
 
-Mi Remote is being looked at on the owner's computer.
+## Mi Remote
+
+Version 5.7.2G from the official MIUI package for vince was read, not run. It uses the normal Android IR interface, so nothing in it is specific to this phone; that part is the IR driver, which the ROM already has unchanged. Remote codes come from Xiaomi's server. It should install unmodified. IR Blaster stays the default: offline, with many Turkish TV brands, but almost no air conditioners. Mi Remote is to be tried for those. The APK stays on the owner's computer.

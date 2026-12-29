@@ -12,8 +12,18 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0008 | Camera buffer cache syncs that were refused |
 | 0009-0026 | Security fixes: binder, USB, FUSE, IPv4, IPv6, Wi-Fi scan |
 | 0027 | RPM interrupt was missing, so the deepest sleep level was always refused |
+| 0028-0039 | Security fixes: IPsec, input devices, USB audio and MIDI, USB tethering |
 
-0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
+0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026 and 0028-0039 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
+
+Looked at and left out, because this kernel cannot hit the bug:
+
+| Upstream commit | Reason |
+|---|---|
+| `447c9303942c` tun: bound receive headroom | Needs an oversized request from Open vSwitch or packets from vhost; both are off |
+| `a13cdb19fcb2` HID: read past `field->usage` | Only the PicoLCD driver passes a bad offset, and it is off |
+| `3137b243c939` FunctionFS: initialize `reset_work` | Fixes a `cancel_work_sync()` call that this tree does not have; the work is already initialized before each use |
+| kgsl: ioctl data size check | The check can never fire: all sizes are fixed in the source and at most 32 bytes, the buffer has 128 |
 
 ## Build
 

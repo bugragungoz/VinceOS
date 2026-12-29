@@ -1,7 +1,7 @@
 #!/bin/bash
 # Patches the LineageOS 23.2 zip for vince into one flashable zip.
 # Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk TRANSLATIONS_DIR OUT_DIR
-# Needs: e2fsprogs brotli unzip zip, about 7 GB free. No root.
+# Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
 export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
 
@@ -13,7 +13,7 @@ die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
 [ $# = 6 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
-for t in debugfs e2fsck brotli unzip zip; do
+for t in debugfs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
@@ -49,7 +49,7 @@ cmp -s <(tail -c +65 "$boot" | head -c 512) <(tail -c +65 zip/boot.img | head -c
 # partition: rebuild PART.img from the zip
 unpack() {
     local op ranges r i n max=0
-    brotli -d --rm "zip/$1.new.dat.br" -o t/dat
+    brotli -d "zip/$1.new.dat.br" -o t/dat
     while read -r op ranges; do
         IFS=, read -ra r <<< "$ranges"
         for ((i = 1; i < ${#r[@]}; i += 2)); do
@@ -77,7 +77,7 @@ pack() {
             a=$b
         done
     } > "zip/$1.transfer.list"
-    brotli -q 6 -w 24 "$1.img" -o "zip/$1.new.dat.br"
+    brotli -f -q 6 -w 24 "$1.img" -o "zip/$1.new.dat.br"
 }
 
 # image commands...: debugfs always exits 0, so any message is an error
@@ -122,9 +122,8 @@ check() {
     echo "$(sha "$3")  /${1%.img}$2" >> changed.txt
 }
 
-echo "Unpacking vendor and product"
-unpack vendor
-unpack product
+echo "Unpacking"
+for p in vendor product odm system system_ext; do unpack $p; done
 
 echo "Patching vendor"
 # Encryption: change the two /data lines, use the two disabled ones as padding.
@@ -210,6 +209,46 @@ awk -v hevc="$hevc" -v vp9="$(cat "$here"/../vendor/vp9.xml)" '
 edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
 check vendor.img $f t/new vendor_configs_file
 
+# SELinux: let the audio service read the speaker calibration and the camera service its settings.
+# The phone loads the compiled policy in odm. The ROM's own compiler has to reproduce it first.
+echo "Compiling the SELinux policy"
+mkdir se
+for f in bin/secilc bin/bootstrap/linker64 lib64/bootstrap/{libc,libdl,libm}.so \
+    etc/selinux/{plat_sepolicy,plat_sepolicy_genfs_202504}.cil; do
+    get system.img /system/$f se/${f##*/}
+done
+get system.img /system/etc/selinux/mapping/202504.cil se/system.map.cil
+get system_ext.img /etc/selinux/system_ext_sepolicy.cil se/system_ext_sepolicy.cil
+get system_ext.img /etc/selinux/mapping/202504.cil se/system_ext.map.cil
+get product.img /etc/selinux/product_sepolicy.cil se/product_sepolicy.cil
+get product.img /etc/selinux/mapping/202504.cil se/product.map.cil
+get vendor.img /etc/selinux/plat_pub_versioned.cil se/plat_pub_versioned.cil
+get vendor.img /etc/selinux/vendor_sepolicy.cil se/vendor_sepolicy.cil
+get odm.img /etc/selinux/odm_sepolicy.cil se/odm_sepolicy.cil
+get odm.img /etc/selinux/precompiled_sepolicy se/old
+rm system.img system_ext.img
+chmod +x se/linker64 se/secilc
+
+# vendor_policy output
+compile_policy() {
+    (cd se && qemu-aarch64-static -E LD_LIBRARY_PATH="$PWD" "$PWD/linker64" "$PWD/secilc" -m -M true -G -N -c 30 \
+        plat_sepolicy.cil system.map.cil plat_sepolicy_genfs_202504.cil system_ext_sepolicy.cil system_ext.map.cil \
+        product_sepolicy.cil product.map.cil plat_pub_versioned.cil "$1" odm_sepolicy.cil -o "$2" -f /dev/null) \
+        > t/secilc 2>&1 && [ -s "se/$2" ] || { cat t/secilc; die "the SELinux policy does not compile"; }
+}
+compile_policy vendor_sepolicy.cil same
+cmp -s se/same se/old || die "the unchanged SELinux policy compiles differently"
+cat se/vendor_sepolicy.cil "$here/../vendor/sepolicy.cil" > se/vendor_new.cil
+compile_policy vendor_new.cil new
+! cmp -s se/new se/old || die "the SELinux rules changed nothing"
+
+f=/etc/selinux/vendor_sepolicy.cil
+edit vendor.img "rm $f" "write se/vendor_new.cil $f" "$(meta vendor_configs_file $f 0100644)"
+check vendor.img $f se/vendor_new.cil vendor_configs_file
+f=/etc/selinux/precompiled_sepolicy
+edit odm.img "rm $f" "write se/new $f" "$(meta sepolicy_file $f 0100644)"
+check odm.img $f se/new sepolicy_file
+
 echo "Patching product"
 d=/priv-app/Dialer
 # Android rereads a system app's manifest only if its folder is newer than the cached copy.
@@ -249,13 +288,12 @@ for text in in/*.turkish.apk; do
     check product.img $f $text system_file
 done
 
-for p in vendor product; do
+for p in vendor product odm; do
     e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }
 done
 
 echo "Packing"
-pack vendor
-pack product
+for p in vendor product odm; do pack $p; done
 cp "$boot" zip/boot.img
 cp "$here/check_data.sh" zip/install/bin/
 s=zip/META-INF/com/google/android/updater-script
@@ -272,6 +310,7 @@ EOF
     echo "removed  /product$d/oat"
     echo "$(sha vendor.img)  whole vendor partition"
     echo "$(sha product.img)  whole product partition"
+    echo "$(sha odm.img)  whole odm partition"
 } >> changed.txt
 # The original signature no longer applies; .br files do not compress further.
 rm zip/META-INF/com/android/otacert

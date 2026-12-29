@@ -68,16 +68,16 @@ Median cold start of 12 runs each: calculator 761 to 602 ms, gallery 596 to 550 
 
 The chip can decode VP9, but the decoder was not in the ROM's codec list. It is now. Nine test videos from 144p to 1080p, one with changing resolution, gave exactly the same pictures as the software decoder. At 1080p60 it reaches 117 frames per second with 1.2 cores instead of 72 with 3.1.
 
-## Speaker calibration and camera settings were blocked
+## Speaker calibration and camera settings were blocked *
 
-SELinux kept the audio service from reading the speaker amplifier's factory calibration, and the camera service from reading its own settings (438 refusals per start). Two rules were added to the policy on the phone:
+SELinux kept the audio service from reading the speaker amplifier's factory calibration, and the camera service from reading its own settings (438 refusals per start). Two rules were added to the policy:
 
 ```
 (allow hal_audio_default mnt_vendor_file_202504 (file (read getattr open)))
 (allow mm-qcamerad camera_prop (file (read getattr map open)))
 ```
 
-The kernel log now shows that the calibration is loaded, and the refusals are gone. The rules go into `vendor_sepolicy.cil`, and `/odm/etc/selinux/precompiled_sepolicy` has to be compiled again with the ROM's own `secilc`. `rom/build.sh` does not do this yet.
+The kernel log now shows that the calibration is loaded, and the refusals are gone. The phone loads a compiled policy from `odm`, so `rom/build.sh` compiles it again with the ROM's own `secilc`, run through qemu. It first checks that the unchanged sources give exactly the policy of the ROM.
 
 ## Data roaming was on by default *
 

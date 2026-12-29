@@ -1,0 +1,2 @@
+(allow hal_audio_default mnt_vendor_file_202504 (file (read getattr open)))
+(allow mm-qcamerad camera_prop (file (read getattr map open)))

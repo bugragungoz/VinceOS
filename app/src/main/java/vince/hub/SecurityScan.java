@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.provider.Telephony;
 
 import java.security.KeyStore;
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -66,7 +67,8 @@ final class SecurityScan {
             catch (PackageManager.NameNotFoundException e) { continue; }
             s.apps.add(a);
         }
-        s.apps.sort((a, b) -> a.risk() != b.risk() ? b.risk() - a.risk() : a.label.compareToIgnoreCase(b.label));
+        Collator names = Collator.getInstance();
+        s.apps.sort((a, b) -> a.risk() != b.risk() ? b.risk() - a.risk() : names.compare(a.label, b.label));
         return s;
     }
 

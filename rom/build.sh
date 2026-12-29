@@ -1,6 +1,6 @@
 #!/bin/bash
 # Patches the LineageOS 23.2 zip for vince into one flashable zip.
-# Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk OUT_DIR
+# Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk TRANSLATIONS_DIR OUT_DIR
 # Needs: e2fsprogs brotli unzip zip, about 7 GB free. No root.
 set -euo pipefail
 export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
@@ -12,12 +12,12 @@ EPOCH=1230768000    # 2009-01-01, the timestamp of every file in the ROM
 die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
-[ $# = 5 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
+[ $# = 6 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
 for t in debugfs e2fsck brotli unzip zip; do
     command -v $t >/dev/null || die "$t is not installed"
 done
-rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4")
-mkdir -p "$5"; out=$(realpath "$5")
+rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
+mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 [ ! -e "$out/$NAME" ] || die "$out/$NAME already exists"
 
@@ -25,6 +25,8 @@ echo "Checking inputs"
 [ "$(sha "$rom")" = $ROM_SHA ] || die "not the 2026-08-19 ROM zip"
 unzip -tqq "$dialer" || die "broken Dialer APK"
 unzip -tqq "$app" || die "broken Vince APK"
+ls "$translations"/*.turkish.apk >/dev/null || die "no translations; see translations/build.sh"
+for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; done
 
 work=$(mktemp -d "$out/work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -34,6 +36,7 @@ unzip -qq "$rom" -d zip
 cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,disable-receiver.sh,privapp-permissions-vince.hub.xml,sysconfig-vince.hub.xml} in/
 cp "$dialer" in/Dialer.apk
 cp "$app" in/Vince.apk
+cp "$translations"/*.turkish.apk in/
 chmod 644 in/*
 ! grep -q $'\r' in/*.rc in/*.sh || die "CRLF line endings in an init file"
 
@@ -186,10 +189,11 @@ check vendor.img $f t/new vendor_configs_file
 echo "Patching product"
 d=/priv-app/Dialer
 # Android rereads a system app's manifest only if its folder is newer than the cached copy.
+now=$(date +%s)
 edit product.img \
     "rm $d/oat/arm64/Dialer.odex" "rm $d/oat/arm64/Dialer.vdex" "rmdir $d/oat/arm64" "rmdir $d/oat" \
     "rm $d/Dialer.apk" "write in/Dialer.apk $d/Dialer.apk" "$(meta system_file $d/Dialer.apk 0100644)" \
-    "set_inode_field $d mtime @$(stat -c %Y "$dialer")" \
+    "set_inode_field $d mtime @$now" \
     "write in/init.vince.rc /etc/init/init.vince.rc" "$(meta system_file /etc/init/init.vince.rc 0100644)" \
     "mkdir /etc/vince" "$(meta system_file /etc/vince 040755)" \
     "write in/shizuku.sh /etc/vince/shizuku.sh" "$(meta system_file /etc/vince/shizuku.sh 0100644)" \
@@ -205,12 +209,19 @@ perm=/etc/permissions/privapp-permissions-vince.hub.xml sys=/etc/sysconfig/sysco
 edit product.img \
     "mkdir $v" "$(meta system_file $v 040755)" \
     "write in/Vince.apk $v/Vince.apk" "$(meta system_file $v/Vince.apk 0100644)" \
-    "set_inode_field $v mtime @$(stat -c %Y "$app")" \
+    "set_inode_field $v mtime @$now" \
     "write in/${perm##*/} $perm" "$(meta system_file $perm 0100644)" \
     "write in/${sys##*/} $sys" "$(meta system_file $sys 0100644)"
 check product.img $v/Vince.apk in/Vince.apk system_file
 check product.img $perm "in/${perm##*/}" system_file
 check product.img $sys "in/${sys##*/}" system_file
+
+# Texts the ROM's apps lack in Turkish.
+for apk in in/*.turkish.apk; do
+    f=/overlay/${apk##*/}
+    edit product.img "write $apk $f" "$(meta system_file $f 0100644)"
+    check product.img $f $apk system_file
+done
 
 for p in vendor product; do
     e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }

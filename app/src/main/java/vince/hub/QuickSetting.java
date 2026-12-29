@@ -40,14 +40,15 @@ enum QuickSetting {
         String v = on ? onValue : offValue;
         return switch (this) {
             case FAST_ANIMATIONS -> "for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k " + v + "; done; ";
-            // Remembers a server the user had set and goes back to it.
+            // Remembers what the user had: a server name, "off" or "opportunistic".
             case AD_BLOCKING_DNS -> on
-                    ? "h=$(settings get global private_dns_specifier); if [ \"$(settings get global private_dns_mode)\" = hostname ] && [ \"$h\" != " + DNS_SERVER + " ]; "
-                    + "then settings put global " + PREVIOUS_DNS + " \"$h\"; else settings delete global " + PREVIOUS_DNS + " >/dev/null; fi; "
+                    ? "m=$(settings get global private_dns_mode); h=$(settings get global private_dns_specifier); "
+                    + "if [ \"$m\" = hostname ]; then m=$h; fi; "
+                    + "if [ \"$m\" != " + DNS_SERVER + " ]; then settings put global " + PREVIOUS_DNS + " \"$m\"; fi; "
                     + "settings put global private_dns_specifier " + DNS_SERVER + "; settings put global private_dns_mode " + v + "; "
-                    : "h=$(settings get global " + PREVIOUS_DNS + "); if [ -n \"$h\" ] && [ \"$h\" != null ]; "
-                    + "then settings put global private_dns_specifier \"$h\"; settings delete global " + PREVIOUS_DNS + " >/dev/null; "
-                    + "else settings put global private_dns_mode " + v + "; fi; ";
+                    : "h=$(settings get global " + PREVIOUS_DNS + "); case \"$h\" in ''|null) h=" + v + ";; esac; "
+                    + "case \"$h\" in off|opportunistic) settings put global private_dns_mode \"$h\";; "
+                    + "*) settings put global private_dns_specifier \"$h\";; esac; settings delete global " + PREVIOUS_DNS + " >/dev/null; ";
             default -> "settings put " + table + " " + key + " " + v + "; ";
         };
     }

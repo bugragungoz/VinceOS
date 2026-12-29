@@ -82,7 +82,7 @@
     <string name="app_files_info">Dosya yöneticisi</string>
     <string name="app_camera">Kamera</string>
     <string name="app_camera_info">GrapheneOS Kamera: hızlı açılır, sade arayüz</string>
-    <string name="app_hypatia_info">Açık kaynak antivirüs: dosya ve uygulama tarar</string>
+    <string name="app_hypatia_info">Açık kaynaklı antivirüs: dosya ve uygulama tarar</string>
     <string name="app_ir_info">Kızılötesi kumanda: TV, klima ve başka cihazlar</string>
 
     <!-- Screen and privacy -->
@@ -104,9 +104,9 @@
     <string name="lock_notes_title">Bilmen gerekenler</string>
     <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuku kapanırsa kilit çalışmaz. Shizuku\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama arama yaparken ya da mikrofonu arka planda kullanırken kilit sorulmaz; bazı uygulamalar yanıtlamadan önce yine de sorabilir.</string>
     <string name="lock_settings">Kilit ayarları</string>
-    <string name="lock_turn_on">Uygulama kilidini aç</string>
+    <string name="lock_turn_on">Uygulama kilidini etkinleştir</string>
     <string name="lock_needs_credential">Önce Ayarlar\'dan ekran kilidi (PIN, desen ya da şifre) kurmalısın</string>
-    <string name="lock_not_verified">Doğrulanamadı, kilit açılmadı</string>
+    <string name="lock_not_verified">Doğrulanamadı, uygulama kilidi etkinleştirilmedi</string>
     <string name="lock_disabled">Telefonda ekran kilidi yok. Uygulama kilidi kapatıldı.</string>
     <string name="lock_error_start">Uygulama kilidi başlayamadı: %1$s</string>
     <string name="lock_error">Uygulama kilidi: %1$s</string>
@@ -124,7 +124,7 @@
     <!-- Battery protection -->
     <string name="battery_protection">Pil koruması</string>
     <string name="battery_unreadable">Okunamadı. Shizuku çalışıyor ve izinli olmalı.</string>
-    <string name="battery_sorted">Üstte korunanlar, sonra son tam şarjdan beri arkada en çok pil harcayanlar (Android\'in tahmini).</string>
+    <string name="battery_sorted">Üstte korunanlar, sonra son tam şarjdan beri arka planda en çok pil harcayanlar (Android\'in tahmini).</string>
     <string name="battery_hint">Bir uygulamaya dokunup seviyesini seç.</string>
     <string name="level_normal_info">Uygulamanın ilk ayarına döner.</string>
     <string name="level_save">Koru</string>
@@ -134,7 +134,7 @@
     <string name="restricted_by_android">Android ayarında kısıtlı</string>
     <string name="normal_pending">Normal\'e dönüş tamamlanmadı</string>
     <string name="level_pending">%1$s (telefon boşta kalınca yenilenir)</string>
-    <string name="background_usage">%1$s, arkada %2$.1f mAh</string>
+    <string name="background_usage">%1$s, arka planda %2$.1f mAh</string>
     <string name="strict_careful">Dikkat: %1$s</string>
     <string name="strict_info">Aşırı korumada bu uygulamanın bildirimleri, eşitlemesi ve alarmları durur ya da çok gecikir. Pil muafiyeti varsa kaldırılır. İstediğin an Normal\'e döndürebilirsin.</string>
     <string name="apply_anyway">Yine de uygula</string>
@@ -153,7 +153,7 @@
     <string name="charge_info">Şarj bilgisi</string>
     <string name="charge_alerts">Şarj uyarıları</string>
     <string name="charge_toggle">Şarjdayken bildirimde göster</string>
-    <string name="charge_toggle_info" formatted="false">Akım, güç, sıcaklık ve kalan süre. Yalnız fiş takılıyken çalışır. Fişten sonra pil %1 artınca başlar; hemen görmek için Vince\'i aç. Pil çok azken biraz dolmasını bekler. Bunun için Android\'in \"şarj oluyor\" kararı 15 dakika beklemez; başka uygulamaların şarj işleri de daha erken başlar.</string>
+    <string name="charge_toggle_info" formatted="false">Akım, güç, sıcaklık ve kalan süre. Yalnız fiş takılıyken çalışır. Fişe taktıktan sonra pil %1 artınca başlar; hemen görmek için Vince\'i aç. Pil çok azken biraz dolmasını bekler. Bunun için Android\'in \"şarj oluyor\" kararı 15 dakika beklemez; başka uygulamaların şarj işleri de daha erken başlar.</string>
     <string name="charge_target">Uyarı seviyesi: %%%1$d</string>
     <string name="charge_heat">Sıcaklık uyarısı: %1$d °C</string>
     <string name="charge_limit">Şarj sınırı</string>
@@ -322,8 +322,8 @@
     <!-- Number check, shown on the incoming call screen (40 characters at most) -->
     <string name="check_rule">Kuralın: %1$s</string>
     <plurals name="check_complaints">
-        <item quantity="one">Dolandırıcı olabilir · %1$d şikayet</item>
-        <item quantity="other">Dolandırıcı olabilir · %1$d şikayet</item>
+        <item quantity="one">İstenmeyen olabilir · %1$d şikayet</item>
+        <item quantity="other">İstenmeyen olabilir · %1$d şikayet</item>
     </plurals>
     <plurals name="check_reports">
         <item quantity="one">%1$s · %2$d bildirim</item>
@@ -346,7 +346,7 @@
     <string name="lookup_privacy">Numara sikayetvar.com\'a gönderilir.</string>
     <string name="lookup_unsupported">Orada yalnız Türkiye\'deki sabit, cep, 0850 ve 444 numaraları aranabilir.</string>
     <string name="lookup_running">Aranıyor…</string>
-    <string name="lookup_suspect">Dolandırıcı olabilir ya da istenmeyen arama.</string>
+    <string name="lookup_suspect">Dolandırıcılık ya da istenmeyen arama olabilir.</string>
     <plurals name="lookup_count">
         <item quantity="one">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
         <item quantity="other">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
@@ -389,9 +389,9 @@
     <string name="sec_no_lock_info">Telefonu eline alan açabilir. PIN olmadan şifreleme de verini korumaz.</string>
     <string name="sec_set_lock">Kur</string>
     <string name="sec_old_patch">Eski güvenlik yaması</string>
-    <string name="sec_old_patch_info">Yama düzeyi: %1$s. Yeni ROM kur.</string>
+    <string name="sec_old_patch_info">Yama düzeyi: %1$s. Daha yeni bir ROM sürümü kur.</string>
     <string name="sec_selinux">SELinux kapalı</string>
-    <string name="sec_selinux_info">Uygulamalar birbirinden doğru ayrılmıyor. ROM\'un kernelini yeniden kur.</string>
+    <string name="sec_selinux_info">Uygulamalar birbirinden düzgün yalıtılmıyor. ROM\'un kernelini yeniden kur.</string>
     <string name="sec_play_protect">Play Protect kapalı</string>
     <string name="sec_play_protect_info">Yüklenen uygulamalar taranmıyor.</string>
     <string name="sec_certificates">Sonradan eklenmiş kök sertifika</string>
@@ -401,14 +401,14 @@
     <string name="sec_adb">USB hata ayıklama açık</string>
     <string name="sec_adb_info">Onaylı bilgisayar geniş erişim alır. İşin yoksa kapat.</string>
     <string name="sec_bootloader">Önyükleyici kilidi açık</string>
-    <string name="sec_bootloader_info">Bu ROM için gerekli. Telefonu eline alan sistemi değiştirebilir, yabancıya bırakma. Yeniden kilitleme, telefon açılmaz.</string>
+    <string name="sec_bootloader_info">Bu ROM için gerekli. Telefonu eline alan sistemi değiştirebilir, yabancıya bırakma. Önyükleyiciyi sakın yeniden kilitleme; kilitlersen telefon açılmaz.</string>
     <string name="sec_protection">Koruma</string>
     <string name="sec_usb">Kilitliyken USB\'yi engelle</string>
     <string name="sec_usb_info">Kilitliyken takılan kablo yalnız şarj eder. Zaten bağlı olan çalışmaya devam eder.</string>
-    <string name="sec_camera">Kamerayı kapat</string>
+    <string name="sec_camera">Kamerayı engelle</string>
     <string name="sec_camera_info">Hiçbir uygulama kullanamaz</string>
-    <string name="sec_mic">Mikrofonu kapat</string>
-    <string name="sec_mic_info">Hiçbir uygulama dinleyemez. Kapatana dek aramada sesin gitmeyebilir.</string>
+    <string name="sec_mic">Mikrofonu engelle</string>
+    <string name="sec_mic_info">Hiçbir uygulama dinleyemez. Engeli kaldırana dek aramada sesin gitmeyebilir.</string>
     <string name="sec_lockscreen">Kilitliyken bildirim içeriğini gizle</string>
     <string name="sec_lockscreen_info">Mesaj ve kodlar okunmaz. Ekran kilidi ister.</string>
     <string name="sec_adb_expiry">Bilgisayarları 7 gün sonra unut</string>
@@ -451,7 +451,7 @@
     <string name="pm_system">Sistem uygulamalarını göster</string>
     <string name="pm_system_info">Değiştirmek arama veya mesajları bozabilir</string>
     <string name="pm_system_warning">Bu, sistemin parçası. Yanlış değişiklik telefonun işlevlerini bozabilir.</string>
-    <string name="pm_bank">Banka uygulaması boş veriyle çalışmayabilir. Olursa İzin ver veya Reddet seç.</string>
+    <string name="pm_bank">Banka uygulaması boş veriyle çalışmayabilir. Çalışmazsa İzin ver ya da Reddet seç.</string>
     <string name="pm_count">%2$d izinden %1$d tanesi verilmiş</string>
     <string name="pm_permissions">İzinler</string>
     <string name="pm_special">Diğer erişimler</string>
@@ -471,6 +471,38 @@
     <string name="pm_files">tüm dosyaları okur</string>
     <string name="pm_settings">sistem ayarlarını değiştirir</string>
     <string name="pm_awake">telefonu uyanık tutar</string>
-    <string name="power_system_key">ROM\'un herkese açık anahtarıyla imzalı</string>
-    <string name="sec_system_key_info">Bu uygulama ROM\'un anahtarıyla imzalı. O anahtar herkese açık; böyle bir uygulamayı herkes yapabilir ve sistem yetkisi alabilir. Bilerek yüklemediysen hemen kaldır, o zamana dek banka uygulaması açma.</string>
+    <string name="power_system_key">ROM\'un sistem anahtarıyla imzalı</string>
+    <string name="sec_system_key_info">Bu uygulama ROM\'un sistem anahtarıyla imzalı ve sistem yetkisi alabilir. Bilerek yüklemediysen hemen kaldır, o zamana dek banka uygulaması açma.</string>
+    <string name="parts">Sistem parçaları</string>
+    <string name="parts_info">Çoğu kişinin kullanmadığı ROM parçaları. Vince bunları telefon ilk kurulduğunda bir kez kapatır; kullandığını buradan aç.</string>
+    <string name="parts_rom">Servisler ve uygulamalar</string>
+    <string name="parts_play">Google Play Hizmetleri</string>
+    <string name="part_needed">Önce başka bir uygulamayı varsayılan yap, yoksa bu işi yapacak uygulama kalmaz</string>
+    <string name="part_esim">eSIM</string>
+    <string name="part_esim_info">Bu telefonda eSIM çipi yok.</string>
+    <string name="part_remote_sim">Uzaktan SIM erişimi</string>
+    <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar.</string>
+    <string name="part_embms">Mobil TV yayını</string>
+    <string name="part_embms_info">LTE yayını (eMBMS). Çok az operatör sundu.</string>
+    <string name="part_hotword">\"OK Google\" ses tanıtma</string>
+    <string name="part_hotword_info">Telefon bu sözü dinleyebilsin diye sesini tanıtır.</string>
+    <string name="part_browser">Basit tarayıcı (Jelly)</string>
+    <string name="part_browser_info">ROM\'un kendi tarayıcısı.</string>
+    <string name="part_messaging">Eski SMS uygulaması</string>
+    <string name="part_messaging_info">Google Mesajlar varken gerekmez.</string>
+    <string name="part_equalizer">Ekolayzer (AudioFX)</string>
+    <string name="part_equalizer_info">Müziğin sesini ayarlar. Açıkken gizli özelliklerde de görünür.</string>
+    <string name="part_profiles">Sistem profilleri</string>
+    <string name="part_profiles_info">Sesi ve bağlantıları yere ya da saate göre değiştirir.</string>
+    <string name="part_extras">Küçük ekler</string>
+    <string name="part_extras_info">Ekran koruyucular, canlı ve ek duvar kağıtları, yazıcı önerileri, eski yer imleri ve Android oyunu.</string>
+    <string name="part_play_sensors">Kamera ve mikrofon</string>
+    <string name="part_play_sensors_info">Google\'ın kendi ekranlarında kod okutmak ve sesli özellikler için gerekir. Diğer uygulamaların izinleri değişmez.</string>
+    <string name="part_play_calls">Arama geçmişi</string>
+    <string name="part_play_calls_info">Arama geçmişini Google\'a yedeklemek için gerekir.</string>
+    <string name="sec_watch_permission">Uyarı için bildirim izni gerekli</string>
+    <string name="unit_days">%1$s gün</string>
+    <string name="unit_hours">%1$s sa</string>
+    <string name="unit_minutes">%1$s dk</string>
+    <string name="unit_seconds">%1$s sn</string>
 </resources>

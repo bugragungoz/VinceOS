@@ -19,7 +19,8 @@ public class PowerTile extends TileService {
             PowerMode current = PowerMode.parse(output);
             PowerMode next = modes[((current == null ? PowerMode.SAVER : current).ordinal() + 1) % modes.length];
             next.apply(this, done -> {
-                if (!done) Toast.makeText(this, R.string.start_shizuku_first, Toast.LENGTH_LONG).show();
+                if (!done) Toast.makeText(this, output == null ? getString(R.string.start_shizuku_first)
+                        : getString(R.string.power_failed, getString(next.label)), Toast.LENGTH_LONG).show();
                 show();
             });
         });

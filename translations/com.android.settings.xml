@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mtrl_button_collapsed_content_description">Daraltıldı</string>
+    <string name="mtrl_button_expanded_content_description">Genişletildi</string>
+    <string name="mtrl_button_overflow_icon_content_description">Taşma menüsü</string>
+    <string name="nav_rail_collapsed_a11y_label">Daraltıldı</string>
+    <string name="nav_rail_expanded_a11y_label">Genişletildi</string>
+    <string name="platform_compat_target_sdk_title">targetSdkVersion &gt;= %d için açık</string>
+    <string name="settingslib_action_label_pause">duraklat</string>
+    <string name="settingslib_action_label_resume">sürdür</string>
+    <string name="settingslib_illustration_content_description">Animasyon</string>
+    <string name="sud_back_button_label">Geri</string>
+    <string name="sud_card_view_check_mark_icon_label">işaretli</string>
+    <string name="sud_default_device_name">Cihaz</string>
+    <string name="sud_expressive_accessibility_more_button_label">Aşağı kaydırma</string>
+    <string name="sud_less_info">Daha az bilgi</string>
+    <string name="sud_lottie_animation_view_accessibility_action_pause">duraklat</string>
+    <string name="sud_lottie_animation_view_accessibility_action_resume">sürdür</string>
+    <string name="sud_lottie_animation_view_accessibility_animation_paused_status">animasyon duraklatıldı</string>
+    <string name="sud_lottie_animation_view_accessibility_animation_playing_status">animasyon oynuyor</string>
+    <string name="sud_lottie_animation_view_accessibility_description">Animasyon</string>
+    <string name="sud_lottie_animation_view_role_description">Durdurulabilir animasyon</string>
+    <string name="sud_more_button_label">Daha fazla</string>
+    <string name="sud_more_info">Daha fazla bilgi</string>
+    <string name="sud_next_button_label">Sonraki</string>
+    <string name="sud_skip_button_label">Atla</string>
+    <string name="testing_sim_toolkit">SIM araç seti</string>
+</resources>

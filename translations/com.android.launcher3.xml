@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manage_windows_icon_text">%1$d numaralı pencereyi aç</string>
+    <string name="mtrl_button_overflow_icon_content_description">Taşma menüsü</string>
+    <string name="pebble_shape_title">Çakıl taşı</string>
+    <string name="pref_sleep_gesture_summary">Ekranı kapatmak için ana ekranda boş bir yere iki kez dokun</string>
+    <string name="pref_sleep_gesture_title">Çift dokunarak kapat</string>
+    <string name="pure_square_shape_title">Tam kare</string>
+    <string name="rounded_rect_shape_title">Yuvarlatılmış dikdörtgen</string>
+    <string name="squircle_shape_title">Yuvarlak kare</string>
+    <string name="tapered_rect_shape_title">Daralan dikdörtgen</string>
+    <string name="teardrop_shape_title">Damla</string>
+    <string name="vessel_shape_title">Kap</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clock_default_name">Varsayılan</string>
+    <string name="manage_windows_icon_text">%1$d numaralı pencereyi aç</string>
+    <string name="settingslib_action_label_pause">duraklat</string>
+    <string name="settingslib_action_label_resume">sürdür</string>
+    <string name="settingslib_illustration_content_description">Animasyon</string>
+    <string name="sud_less_info">Daha az bilgi</string>
+    <string name="sud_more_info">Daha fazla bilgi</string>
+</resources>

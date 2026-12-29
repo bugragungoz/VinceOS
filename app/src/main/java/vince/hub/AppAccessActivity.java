@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,7 +59,8 @@ public class AppAccessActivity extends PageActivity {
             a.label = p.applicationInfo.loadLabel(m).toString();
             l.add(a);
         }
-        l.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
+        Collator names = Collator.getInstance();
+        l.sort((a, b) -> names.compare(a.label, b.label));
         return l;
     }
 }

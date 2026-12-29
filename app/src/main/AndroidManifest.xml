@@ -54,7 +54,9 @@
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter><action android:name="android.telecom.CallScreeningService" /></intent-filter>
         </service>
+        <!-- One task per lookup: Android would otherwise bring back the last one, with another number on top. -->
         <activity android:name=".LookupActivity" android:exported="true" android:label="@string/lookup_title"
+            android:documentLaunchMode="always" android:autoRemoveFromRecents="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
             <intent-filter>
                 <action android:name="vince.hub.LOOKUP" />
@@ -82,6 +84,7 @@
                 android:value="Shows live charging current and battery alerts only while the charger is connected" />
         </service>
         <receiver android:name=".InstallReceiver" android:exported="false" />
+        <activity android:name=".SystemPartsActivity" android:exported="false" android:label="@string/parts" />
         <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />
         <activity android:name=".OtpActivity" android:exported="false" android:label="@string/otp_title" />
         <receiver android:name=".OtpReceiver" android:enabled="false" android:exported="true"

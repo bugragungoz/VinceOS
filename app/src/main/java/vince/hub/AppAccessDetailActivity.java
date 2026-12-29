@@ -117,11 +117,23 @@ public class AppAccessDetailActivity extends PageActivity {
     private void row(LinearLayout card, String label, int state, AppAccess.Op op, Runnable action) {
         StringBuilder info = new StringBuilder(getString(state == AppAccess.ALLOW ? R.string.pm_allowed
                 : state == AppAccess.EMPTY ? R.string.pm_empty : R.string.pm_denied));
-        if (op != null && op.used != null) info.append("\n").append(getString(R.string.pm_used, op.used));
-        if (op != null && op.blocked != null) info.append("\n").append(getString(R.string.pm_blocked, op.blocked));
+        if (op != null && op.used != null) info.append("\n").append(getString(R.string.pm_used, age(op.used)));
+        if (op != null && op.blocked != null) info.append("\n").append(getString(R.string.pm_blocked, age(op.blocked)));
         Button b = Ui.button(this, R.string.change, action);
         b.setContentDescription(label + ", " + getString(R.string.change));
         Ui.row(card, label, info).addView(b, Ui.end(this));
+    }
+
+    /** "3h" in the phone's language. */
+    private String age(String s) {
+        int unit = switch (s.charAt(s.length() - 1)) {
+            case 'd' -> R.string.unit_days;
+            case 'h' -> R.string.unit_hours;
+            case 'm' -> R.string.unit_minutes;
+            case 's' -> R.string.unit_seconds;
+            default -> 0;
+        };
+        return unit == 0 ? s : getString(unit, s.substring(0, s.length() - 1));
     }
 
     private void choosePermission(Permission x, int state, boolean background) {

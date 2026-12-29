@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="disable_jpeg_with_raw_summary">RAW çekim açıkken JPEG\'i kapat</string>
+    <string name="disable_jpeg_with_raw_title">RAW ile JPEG\'i kapat</string>
+    <string name="enable_raw_image_capture_summary">RAW çekimi açar. RAW açıkken fotoğraflar JPEG Ultra HDR olarak kaydedilemez</string>
+    <string name="enable_raw_image_capture_title">RAW çekimi aç</string>
+    <string name="use_photo_jpeg_ultra_hdr_summary">HDR görüntüleri iyileştirmek için varsa JPEG Ultra HDR olarak kaydet</string>
+    <string name="use_photo_jpeg_ultra_hdr_title">JPEG Ultra HDR olarak kaydet</string>
+</resources>

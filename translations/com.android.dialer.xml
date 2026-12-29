@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="current_voicemail_greeting_record_instruction">Karşılama mesajı kaydet</string>
+    <string name="current_voicemail_greeting_recording_title">Sesli mesaj karşılamam</string>
+    <string name="dialpad_activity_title">Tuş takımı</string>
+    <string name="dialpad_button_content_description">tuş takımı</string>
+    <string name="incall_video_call_operation_failed">İşlem yapılamadı</string>
+    <string name="main_remove_contact">Kaldır</string>
+    <string name="mtrl_button_collapsed_content_description">Daraltıldı</string>
+    <string name="mtrl_button_expanded_content_description">Genişletildi</string>
+    <string name="mtrl_button_overflow_icon_content_description">Taşma menüsü</string>
+    <string name="nav_rail_collapsed_a11y_label">Daraltıldı</string>
+    <string name="nav_rail_expanded_a11y_label">Genişletildi</string>
+    <string name="settings">Ayarlar</string>
+</resources>

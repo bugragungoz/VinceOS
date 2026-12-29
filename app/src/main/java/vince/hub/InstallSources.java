@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.widget.Toast;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,7 +27,8 @@ final class InstallSources {
             if (!system && !p.packageName.equals(a.getPackageName()) && p.requestedPermissions != null
                     && Arrays.asList(p.requestedPermissions).contains(Manifest.permission.REQUEST_INSTALL_PACKAGES)) l.add(p);
         }
-        l.sort((x, y) -> label(m, x).compareToIgnoreCase(label(m, y)));
+        Collator names = Collator.getInstance();
+        l.sort((x, y) -> names.compare(label(m, x), label(m, y)));
         StringBuilder command = new StringBuilder();
         for (PackageInfo p : l) command.append(read(p.packageName));
         Shell.run(command.append("true").toString(), output -> {

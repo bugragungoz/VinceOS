@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sud_back_button_label">Geri</string>
+    <string name="sud_expressive_accessibility_more_button_label">Aşağı kaydırma</string>
+    <string name="sud_less_info">Daha az bilgi</string>
+    <string name="sud_more_info">Daha fazla bilgi</string>
+</resources>

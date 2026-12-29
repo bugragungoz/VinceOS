@@ -363,7 +363,7 @@ public class Watcher extends IWatcher.Stub {
             boolean visible = (Boolean) g.getClass().getField("isVisible").get(g);
             if (!visible && !first) continue;
             first = false;
-            if (g.topActivity.getClassName().equals(LockActivity.class.getName())) { lockShown = true; continue; }
+            if (g.topActivity.getClassName().equals(LockActivity.class.getName())) { lockShown = true; break; }
             // An app shown over the keyguard is a call or alarm screen; leave it alone.
             boolean skip = keyguardLocked && visible || isInCall(g.topActivity);
             // The app that started the task is visible behind another app's small window.
@@ -377,7 +377,8 @@ public class Watcher extends IWatcher.Stub {
         state.expire(now);
         if (lockShown) foreground.clear();
         if (screenOn && !keyguardLocked) state.foreground(foreground, now);
-        if (!lockShown) for (String p : candidates) if (!exempt.contains(p) && state.mustAsk(p)) return p;
+        // Tasks come front to back: what was found before the lock lies above it.
+        for (String p : candidates) if (!exempt.contains(p) && state.mustAsk(p)) return p;
         return null;
     }
 

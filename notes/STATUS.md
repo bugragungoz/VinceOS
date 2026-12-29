@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.2 and the matching dialer (both installed as updates over the older system copies, so a data wipe brings the older ones back), kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. `rom/build.sh` was run with the same files; that zip was never flashed.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.3 and the matching dialer, kernel `perf-vince8` from branch `claude/kernel-hardening` (not merged yet) and WebView 159. The current `rom/build.sh` was not run since the translations were added.
 
 Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
 
@@ -43,15 +43,20 @@ Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that
 | Dialer: number lookup when contacts cannot be read | No |
 | No app lock checks while the screen is off, spam list loaded only for calls | Only that Vince starts and runs normally |
 
-## Turned off on the phone
+## Vince 2.3, embedded in the system
 
-Chosen by the owner on 29 December. This is a setting on the phone, not part of `rom/`; a data wipe undoes it.
+| Change | Tested on the phone |
+|---|---|
+| Vince 2.3 and the dialer are the system copies in `/product`; nothing newer lies in `/data`. A data wipe keeps them. Write every new release there too | Yes, permissions and settings stayed the same |
+| System parts page: eSIM, mobile TV, old browser and SMS app, equalizer and others, and the camera, microphone and call history permissions of Google Play services | Equalizer and Play services camera switched on and off |
+| Vince turns these parts off once by itself after a data wipe, when it gets access to Shizuku | No, that needs a wipe |
+| [Turkish texts](../translations) for 26 apps that lacked some | Yes, all active; checked in the updater, the camera, Glimpse, Material Files, Hypatia and the clock |
+| Shizuku's boot receiver is disabled before the boot broadcast | It is disabled; the race itself was not reproduced |
+| Review fixes: the watcher is replaced after an app update, file access of apps can be blocked, app lock with several visible tasks, one lookup per number, Turkish sorting and units, and smaller ones | Unit tests, the watcher restart and normal use; not each fix by itself |
 
-- Disabled: `com.google.android.euicc`, `com.qualcomm.qti.lpa`, `jp.project2by2.c330ae.EuiccOverlay`, `com.qualcomm.uimremoteclient`, `com.qualcomm.uimremoteserver`, `com.qualcomm.embms`, `com.android.hotwordenrollment.okgoogle`, `com.android.hotwordenrollment.xgoogle`, `org.lineageos.jelly`, `com.android.messaging`. Command: `pm disable-user --user 0 PKG`, undo with `pm enable PKG`.
-- Google Play services lost `CAMERA`, `RECORD_AUDIO`, `READ_CALL_LOG`, `WRITE_CALL_LOG` and `PROCESS_OUTGOING_CALLS`. Undo with `pm grant com.google.android.gms android.permission.NAME`.
-- Afterwards Garanti, WhatsApp, Messages, Play Store, Brave, the camera, the dialer and Drive open without a crash. There was no SIM in the phone, so calls and mobile data were not tested.
+The phone language is Turkish. Still English: Shizuku (no Turkish upstream, and its text names are stripped, so an overlay cannot reach them), one text in IR Blaster (compiled into its code) and Telegram until "Türkçe olarak devam et" is tapped.
 
-Wait about 25 seconds before a restart, otherwise Android loses such changes.
+The parts were chosen by the owner on 29 December. There was no SIM in the phone, so calls and mobile data were not tested without them. Wait about 25 seconds before a restart, otherwise Android loses such changes.
 
 ## WebView and app speed
 

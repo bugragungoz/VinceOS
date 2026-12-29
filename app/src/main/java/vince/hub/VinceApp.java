@@ -1,6 +1,7 @@
 package vince.hub;
 
 import android.app.Application;
+import android.content.Context;
 
 import rikka.shizuku.Shizuku;
 
@@ -10,11 +11,16 @@ public class VinceApp extends Application {
         // Processes started by Shizuku may load this class too; they need no listener.
         if (!getPackageName().equals(getProcessName())) return;
         Shizuku.addBinderReceivedListenerSticky(() -> {
-            if (!Shell.shizukuGranted()) return;
-            PowerMode.restore(this);
-            Vibration.restore(this);
-            BatteryGuard.restore(this);
-            WatcherClient.update(this);
+            if (Shell.shizukuGranted()) restoreAll(this);
         });
+    }
+
+    /** When Shizuku starts and when the user grants access to it. */
+    static void restoreAll(Context c) {
+        PowerMode.restore(c);
+        Vibration.restore(c);
+        BatteryGuard.restore(c);
+        WatcherClient.update(c);
+        SystemPart.applyDefaults(c);
     }
 }

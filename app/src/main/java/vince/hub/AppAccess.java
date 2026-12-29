@@ -70,7 +70,9 @@ final class AppAccess {
     /** For access that has no permission dialog, such as the clipboard. */
     static String specialCommand(String pkg, String op, boolean allow) {
         check(pkg, op);
-        return "cmd appops set " + pkg + " " + op + (allow ? " allow; " : " ignore; ");
+        String mode = " " + op + (allow ? " allow; " : " ignore; "), set = "cmd appops set " + pkg + mode;
+        // Android's settings store this one for the app id, which wins over the package's mode.
+        return op.equals("MANAGE_EXTERNAL_STORAGE") ? "cmd appops set --uid " + pkg + mode + set : set;
     }
 
     private static void check(String... names) {

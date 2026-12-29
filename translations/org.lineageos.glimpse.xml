@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="double_tap_to_seek_enabled_description">Geri ya da ileri atlamak için videonun soluna ya da sağına iki kez dokun</string>
+    <string name="double_tap_to_seek_enabled_title">Çift dokunarak atlamayı aç</string>
+    <string name="double_tap_to_seek_seconds_description">Videoya iki kez dokununca atlanacak saniye</string>
+    <string name="double_tap_to_seek_seconds_title">Çift dokunuşta atlama süresi</string>
+    <string name="edge_tap_navigation_enable_title">Kenara dokunarak gezinme</string>
+    <string name="edge_tap_navigation_enabled_description">Medyalar arasında geçmek için ekranın sol ya da sağ kenarına dokun</string>
+    <string name="general_header">Genel</string>
+    <string name="hide_native_seek_buttons_description">Video denetimlerinde geri ve ileri sarma düğmelerini gizle</string>
+    <string name="hide_native_seek_buttons_title">Sarma düğmelerini gizle</string>
+    <string name="motion_photo_show_photo">Fotoğrafı göster</string>
+    <string name="motion_photo_show_video">Videoyu göster</string>
+    <string name="remember_video_playback_position_enabled_description">Videoları kaldığı yerden sürdür</string>
+    <string name="remember_video_playback_position_enabled_title">Oynatma konumunu hatırla</string>
+    <string name="title_activity_settings">Ayarlar</string>
+</resources>

@@ -91,7 +91,11 @@ public class SecurityJob extends JobService {
 
     /** Turns a radio off when two checks in a row find it idle and the screen is off. */
     private void radios(Runnable done) {
-        if (getSystemService(PowerManager.class).isInteractive()) { done.run(); return; }
+        if (getSystemService(PowerManager.class).isInteractive()) {
+            prefs(this).edit().remove("idle_" + WIFI).remove("idle_" + BLUETOOTH).apply();
+            done.run();
+            return;
+        }
         Shell.run(SecurityRules.READ_RADIOS, output -> {
             boolean[] idle = SecurityRules.idleRadios(output);
             if (idle == null) { done.run(); return; }

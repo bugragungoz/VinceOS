@@ -89,7 +89,8 @@ final class ChargeDialog {
                 toast(a, R.string.shizuku_required);
                 return;
             }
-            if (on && !prefs.contains("delay")) prefs.edit().putString("delay", current).commit();
+            // 1000 is our own value, left over if Vince's data was cleared.
+            if (on && !prefs.contains("delay")) prefs.edit().putString("delay", current.equals("1000") ? "null" : current).commit();
             String original = prefs.getString("delay", "null");
             String wanted = on ? "1000" : original;
             Shell.run((wanted.equals("null") ? "settings delete global " + DELAY : "settings put global " + DELAY + " " + wanted)

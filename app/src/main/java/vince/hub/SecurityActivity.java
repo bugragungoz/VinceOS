@@ -26,6 +26,8 @@ public class SecurityActivity extends PageActivity {
     private int problems;
     private boolean writing;
 
+    private Switch watch;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         LinearLayout content = page(R.string.security), card = Ui.card(content, R.string.sec_check);
@@ -44,7 +46,7 @@ public class SecurityActivity extends PageActivity {
 
         card = Ui.card(content, R.string.sec_apps);
         appsNote = Ui.add(card, Ui.muted(this, R.string.sec_checking));
-        option(card, SecurityJob.WATCH, R.string.sec_watch, R.string.sec_watch_info);
+        watch = option(card, SecurityJob.WATCH, R.string.sec_watch, R.string.sec_watch_info);
         apps = Ui.column(this);
         card.addView(apps);
         Ui.add(card, Ui.button(this, R.string.pm_title, () -> startActivity(new Intent(this, AppAccessActivity.class))));
@@ -54,7 +56,15 @@ public class SecurityActivity extends PageActivity {
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
-    private void option(LinearLayout card, String key, int label, int info) {
+    /** Without notifications the warning would be recorded as given but never shown. */
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        SecurityJob.set(this, SecurityJob.WATCH, false);
+        watch.setChecked(false);
+        toast(R.string.sec_watch_permission);
+    }
+
+    private Switch option(LinearLayout card, String key, int label, int info) {
         Switch s = Ui.toggle(Ui.row(card, getString(label), getString(info)), getString(label), on -> {
             if (on && key.equals(SecurityJob.WATCH) && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
@@ -62,6 +72,7 @@ public class SecurityActivity extends PageActivity {
             if (on) refresh();
         });
         s.setChecked(SecurityJob.prefs(this).getBoolean(key, false));
+        return s;
     }
 
     private void refresh() {

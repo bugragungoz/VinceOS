@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cannot_open_link">Bu bağlantıyı açabilecek uygulama yok.</string>
+</resources>

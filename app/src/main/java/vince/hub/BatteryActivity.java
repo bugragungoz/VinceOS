@@ -14,6 +14,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -102,10 +103,11 @@ public class BatteryActivity extends Activity {
 
     private void sort() {
         boolean measured = apps.stream().filter(x -> x.backgroundMah > 0).count() >= 3;
+        Collator names = Collator.getInstance();
         apps.sort((a, b) -> {
             if ((a.saved != null) != (b.saved != null)) return a.saved != null ? -1 : 1;
             int k = measured ? Double.compare(b.backgroundMah, a.backgroundMah) : 0;
-            return k != 0 ? k : a.label.compareToIgnoreCase(b.label);
+            return k != 0 ? k : names.compare(a.label, b.label);
         });
         status.setText(measured ? R.string.battery_sorted : R.string.battery_hint);
         adapter.notifyDataSetChanged();

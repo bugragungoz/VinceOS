@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapalıyken alarm</string>
+    <string name="dismiss">kapat</string>
+    <string name="firing_message">Alarm çalıyor!</string>
+    <string name="permdesc_power_off_alarm">kapalı telefonu açacak alarmı kurma ve silme</string>
+    <string name="permlab_power_off_alarm">Kapalıyken alarm</string>
+    <string name="power_on_off_text">Telefon açılsın mı, kapansın mı?</string>
+    <string name="poweron_no">Kapat</string>
+    <string name="poweron_yes">Aç</string>
+    <string name="snooze">ertele</string>
+</resources>

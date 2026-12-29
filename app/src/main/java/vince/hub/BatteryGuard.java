@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.provider.Telephony;
 import android.telecom.TelecomManager;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -98,7 +99,8 @@ final class BatteryGuard {
             x.alarm = permissions.contains(Manifest.permission.USE_EXACT_ALARM) || permissions.contains(Manifest.permission.SCHEDULE_EXACT_ALARM);
             l.add(x);
         }
-        l.sort((a, b) -> a.label.compareToIgnoreCase(b.label));
+        Collator names = Collator.getInstance();
+        l.sort((a, b) -> names.compare(a.label, b.label));
         return l;
     }
 

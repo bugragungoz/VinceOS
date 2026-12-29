@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ampache_compatible">Uyumlu</string>
+    <string name="fullscreen_mode">Tam ekran modu</string>
+    <string name="fullscreen_mode_summary">Tam ekran modunu açar. Gezinme ve durum çubukları gizlenir, dokunulabilir içerik ekran çentiğiyle çakışmaz</string>
+</resources>

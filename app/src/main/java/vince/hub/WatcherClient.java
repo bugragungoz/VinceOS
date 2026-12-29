@@ -99,9 +99,9 @@ final class WatcherClient {
                 : e.startsWith(Watcher.ERR_LAUNCH) ? R.string.lock_error_launch : R.string.lock_error, detail);
     }
 
-    /** Raise the version when Watcher or IWatcher changes; Shizuku then replaces the old process. */
+    /** A new app version makes Shizuku replace the old process, which would otherwise keep running the old code. */
     private static Shizuku.UserServiceArgs serviceArgs() {
         return new Shizuku.UserServiceArgs(new ComponentName("vince.hub", Watcher.class.getName()))
-                .daemon(true).processNameSuffix("watcher").version(1);
+                .daemon(true).processNameSuffix("watcher").version(BuildConfig.VERSION_CODE);
     }
 }

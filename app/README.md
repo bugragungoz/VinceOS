@@ -17,6 +17,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
 | Hidden features | Shortcuts to settings that are hard to find | - |
+| System parts | Switches for parts of the ROM few people need. Vince turns them off once after a fresh setup | Shizuku |
 
 ## Bundled apps
 

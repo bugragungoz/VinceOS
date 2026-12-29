@@ -113,7 +113,11 @@ final class NumberReputation {
             if (c.getResponseCode() != 200) throw new IOException("PhoneBlock HTTP " + c.getResponseCode());
             byte[] body = c.getInputStream().readNBytes(MAX_BYTES + 1);
             if (body.length > MAX_BYTES) throw new IOException("PhoneBlock list too large");
-            apply(new String(body, StandardCharsets.UTF_8), now);
+            synchronized (updateLock) {
+                // The list was cleared meanwhile; a delta would leave it incomplete.
+                if (version != since) return false;
+                apply(new String(body, StandardCharsets.UTF_8), now);
+            }
             return true;
         } finally {
             c.disconnect();

@@ -2,6 +2,7 @@ package vince.hub;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.os.BatteryManager;
@@ -22,9 +23,15 @@ public class MainActivity extends PageActivity {
     private final Handler clock = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         // The next read is queued only after this one ends, so a stuck command cannot fill the queue.
-        @Override public void run() { refreshReadings(() -> { if (resumed) clock.postDelayed(this, 2000); }); }
+        @Override public void run() { refreshReadings(() -> { 
+            clock.removeCallbacks(this);
+            if (resumed) clock.postDelayed(this, 2000);
+        }); }
     };
-    private final Shizuku.OnRequestPermissionResultListener onPermission = (code, result) -> refreshAll();
+    private final Shizuku.OnRequestPermissionResultListener onPermission = (code, result) -> {
+        if (result == PackageManager.PERMISSION_GRANTED) VinceApp.restoreAll(getApplicationContext());
+        refreshAll();
+    };
     private final Shizuku.OnBinderReceivedListener onShizuku = this::refreshAll;
     private final Shizuku.OnBinderDeadListener onShizukuGone = this::refreshAll;
 
@@ -72,6 +79,7 @@ public class MainActivity extends PageActivity {
         Ui.add(card, Ui.button(this, R.string.otp_title, () -> open(OtpActivity.class)));
         vibration = Ui.add(card, Ui.button(this, R.string.vibration, () -> Vibration.show(this)));
         Ui.add(card, Ui.button(this, R.string.hidden_features, () -> open(HiddenFeaturesActivity.class)));
+        Ui.add(card, Ui.button(this, R.string.parts, () -> open(SystemPartsActivity.class)));
 
         card = Ui.card(content, R.string.screen_privacy);
         swipe = Ui.toggle(Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info)), getString(R.string.swipe), this::setSwipe);
@@ -267,7 +275,8 @@ public class MainActivity extends PageActivity {
     private void pollCompile() {
         if (isDestroyed()) return;
         Shell.run("cat " + COMPILE_RESULT + " 2>/dev/null || echo running", output -> {
-            String s = output == null ? "" : output.trim();
+            // No access says nothing about the phone, which may still be compiling.
+            String s = output == null ? "running" : output.trim();
             if (s.equals("running")) { clock.postDelayed(this::pollCompile, 5000); return; }
             compiling = false;
             compileStatus.setText(s.equals("0") ? R.string.compile_done : R.string.compile_failed);

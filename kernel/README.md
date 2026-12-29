@@ -15,12 +15,15 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0028-0039 | Security fixes: IPsec, input devices, USB audio and MIDI, USB tethering |
 | 0040 | FIFOs and files of other users in shared folders are protected by default |
 | 0041 | Wi-Fi did not reconnect while the screen was off: background scan results were read 4 bytes too late |
+| 0042 | CVE-2026-143204: any app could become root through a freed network socket. Ported by hand |
+| 0043-0067 | Security and stability fixes: timers, futex, TCP, IPv6, connection tracking, HID, USB audio, sound controls, memory |
+| 0068 | Double tap to wake could not be turned off |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 
 CIP `cip138` was read: eight fixes for a Renesas memory card driver, nothing for this phone.
 
-0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026 and 0028-0039 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
+0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026, 0028-0039 and 0043-0067 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
 
 Looked at and left out, because this kernel cannot hit the bug:
 

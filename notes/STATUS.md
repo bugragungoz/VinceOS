@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince9` and WebView 159.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince10` and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -11,6 +11,7 @@ Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, 
 - First: 484 screens opened one after another. The crashes left are in [fixes](../docs/FIXES.md#still-open).
 - Second: all Settings sections and the main apps tapped through, kernel log read, 8761 ROM files checked for missing libraries, symbols and broken XML, apps and cameras opened in a row. No crash. What was found is fixed and listed in [fixes](../docs/FIXES.md): Wi-Fi with the screen off, speaker calibration, camera settings, VP9, data roaming.
 - Third: logs of a normal start. The phone now starts 7 seconds faster, see [fixes](../docs/FIXES.md).
+- Fourth: known flaws and reported bugs of LineageOS 23.2, this kernel and other vince ROMs, checked on this phone. Found and fixed: CVE-2026-143204, open audio DSP, double tap to wake, stale WebView data. Not present here: navigation gesture freeze, files shortcut crash, time zone, notification light, vibration, double photos, silence with reverb and virtualizer together, hotspot.
 
 While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the setting says; the radio cannot do both.
 
@@ -23,7 +24,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Waiting for the owner, at home, last
 
-Standby drain unplugged (since `vince4` the kernel uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, headset microphone in an internet call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
+Standby drain unplugged (since `vince4` the kernel uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, headset microphone in an internet call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS, touch after waking with double tap to wake turned off (if it does not react, press the power button twice and turn the setting on again).
 
 Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 

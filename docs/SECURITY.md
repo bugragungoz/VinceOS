@@ -8,6 +8,7 @@
 | App keys | Stored in hardware through Keymaster 3.0 |
 | SELinux | Enforcing, no exempt process |
 | Root, `su`, debug build | None |
+| Audio DSP | Closed to apps. The ROM lets every app open it, and this driver has been attacked before |
 | Open TCP ports, proxy, VPN, device owner | None |
 | Root certificates | 143. 138 are in the Mozilla, Chrome or LineageOS lists. The other five (GLOBALTRUST 2020, four from CommScope) are real but no longer in those lists |
 
@@ -18,6 +19,8 @@ Checked on the test phone on 29 December 2026.
 - **Public signing keys.** The base ROM is signed with keys that anyone can download, and a zip from `rom/build.sh` still has them. An app signed with the platform key can get system rights. On the test phone the keys were replaced with private ones: there such an app gets no system rights and cannot replace a system app.
 - **Unlocked bootloader.** Nobody checks the system files at startup, so someone with the phone in hand can change them.
 - **Old firmware.** Xiaomi no longer updates the modem and other firmware, and the Android patches are from August 2026.
+- **Missing Android patches.** The bulletins of September to December 2026 are not in this ROM. They fix critical bugs in the system, some of which work from a distance without a tap from the user. The kernel fixes here do not cover them. LineageOS already has patches from this period; they need a new ROM build. Until then: keep Bluetooth off when it is not used, keep apps and WebView up to date, and install apps only from known sources.
+- **The real Wi-Fi address is used.** Networks can recognise the phone, because a random address does not work with this Wi-Fi driver, see [fixes](FIXES.md#wi-fi-settings-did-not-load-).
 
 These checks lower the risk. They cannot prove that a community ROM is as safe as the maker's own.
 

@@ -6,3 +6,7 @@ parallel_restorecon_dir /sys/devices
 parallel_restorecon_dir /sys/devices/platform
 parallel_restorecon_dir /sys/devices/platform/soc
 parallel_restorecon_dir /sys/devices/virtual
+
+# The ROM lets every app open the audio DSP. Only system services and the camera need it.
+/dev/adsprpc-smd          0660   system     camera
+/dev/adsprpc-smd-secure   0640   system     system

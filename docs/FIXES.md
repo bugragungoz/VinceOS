@@ -86,6 +86,22 @@ The kernel log now shows that the calibration is loaded, and the refusals are go
 
 From kernel start to the lock screen: 38.3 seconds before, 30.7 and 31.3 after.
 
+## Any app could become root
+
+CVE-2026-143204: the kernel could use a network socket after it was freed. An exploit is public. Fixed in the [kernel](../kernel), patch 0042 (`vince10`), with 25 more fixes from the 4.19 stable trees. These flaws were already closed in the ROM's kernel: CVE-2026-43499, CVE-2026-53256, CVE-2026-21385, CVE-2025-38352, CVE-2024-53104, CVE-2024-53197, CVE-2024-50302, CVE-2024-43047, CVE-2023-33107. This was read in the source, no exploit was run.
+
+## Every app could open the audio DSP *
+
+`/dev/adsprpc-smd` was readable for everyone. Now only system services and the camera can open it. Camera, sensors and sound still work.
+
+## Double tap to wake could not be turned off *
+
+The touch driver refused every write to the switch, and the ROM gave the power service the rights to the wrong file (`input5`, the touchscreen is `input4`). The touchscreen stayed awake with the screen off whatever the setting said. Fixed in the [kernel](../kernel), patch 0068, and in `vendor/init.vince.power.rc`. With the switch off, the touchscreen now behaves differently when the screen goes off and on, so the switch arrives. Whether touch always works after waking with it off still needs a test with a finger.
+
+## An updated WebView was ignored
+
+A new `webview.apk` was in `/product`, but Android kept using the old version's data, because it looks at the date of the folder and not of the file. After replacing a system app, also `touch` its folder and delete its `oat` folder.
+
 ## Data roaming was on by default *
 
 Mobile data abroad could cost money without asking. The default is now off.

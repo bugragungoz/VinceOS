@@ -10,7 +10,7 @@ Standby drain with `vince4` unplugged (it enables a sleep level that was never u
 
 ## Can be done in the cloud
 
-1. **CI for the app and the dialer.** Workflows that run `./gradlew test lint assembleRelease` in `app/` and build `dialer/` (the stock APK is `Dialer-asil.apk` in the draft release `rom-boot`). Upload unsigned results as artifacts, 30 days.
+1. **CI for the app and the dialer.** Done on branch `claude/cloud-ci`: `app.yml` runs tests, lint and an unsigned release build, `dialer.yml` builds the patched Dialer and the fake call app. Both runs were green; artifacts are kept 30 days.
 2. **Next kernel.** `notes/kernel-next/` has 16 more upstream security fixes (xfrm, tun, HID, USB audio, RNDIS, NCM, FunctionFS, kgsl) that were selected but never built. Check that they apply after 0027, review each one against `dd9b202f7`, build on a branch. Not for the phone until `vince4` has passed the standby test.
 3. **ROM from source.** `notes/source/` has a draft manifest and notes. The point is our own signing keys: the current ROM uses keys that are public. Port the fixes in `rom/build.sh` to device tree patches, write the build steps for a rented machine (about 600 GB disk, 64 GB RAM; Colab is too small). Do not rent anything; the owner decides. Do not generate the real keys in the cloud.
 4. **Code review** of `app/` and `dialer/`: bugs, battery use, wording in both languages.

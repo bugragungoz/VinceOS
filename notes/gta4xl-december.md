@@ -1,10 +1,73 @@
-# The `gta4xl` build of 23 December as a source for system files
+# December 2026 patches for the August ROM
 
-**Verdict: usable with limits.** The code runs on the Cortex-A53 and is the same source as the Qualcomm build `violet`. The three limits: its boot image does not fit our boot class path and must be rebuilt, `libui` and `surfaceflinger` lack two Qualcomm settings, and everything Qualcomm-specific must stay ours.
+**Verdict: usable, by replacing only what changed.** Do not swap the whole system. Between 18 August and 23 December only about 140 files of the common LineageOS part really changed. [`rom/december.sh`](../rom/december.sh) collects them and rebuilds the compiled code that depends on them.
 
-Not tested on the phone. Our own system files are not available in the cloud, so everything here compares `gta4xl` with `violet`, not with our August build.
+Not tested on the phone. Our own ROM zip is not available in the cloud, so the script ran from start to end (5 minutes) on a stand-in, and the lines in `review.txt` for a ROM that differs were not tried. The stand-in is the official `Mi8937` build of 18 August 2026: same LineageOS branch, same Mi-Thorium device code, same processor type, boot class path with `telephony-ext`.
 
-## Measured
+## What changed since August
+
+`Mi8937` (August) against `gta4xl` (December), `system`, `system_ext` and `product`:
+
+| | |
+|---|---|
+| Identical, byte for byte | 6247 files, among them the platform SELinux policy, all platform contexts and all `init` files in `system` |
+| Taken | 81 programs and libraries, 18 APEX modules, 31 apps, 4 JARs, 5 data files, 112 root certificates (36 others are removed) |
+| Different only in pictures, resource table or signature | 50 apps, `framework-res` and 6 APEX modules. Ours stay |
+| Different because of the device | `init`, `libui`, `build.prop`, VINTF files, SELinux files in `system_ext` and `product`. Ours stay |
+
+The commits between the two manifests match this: 124 in `frameworks/base`, 17 in `frameworks/av`, 17 in Bluetooth, 6 in `frameworks/native`, and one to a few in most others, nearly all security fixes.
+
+## Limits of the first report that are gone
+
+- **`libui`**: its source has no commit between August and December, so our own file is already up to date. The extra setting is also only used by the Gralloc 2 code, and this device tree uses Gralloc 4. The copy in the `com.android.media.swcodec` APEX comes from `gta4xl` without the setting.
+- **`surfaceflinger`**: read in the source. Without the Qualcomm part, virtual displays always use the GPU, even with `debug.sf.enable_hwc_vds=1`, which our vendor sets. With it, only Wi-Fi Display uses the display hardware. Screen recording takes the GPU path in both.
+- **Boot image**: rebuilt for our class path, 32 and 64 bit, with the extension for the APEX modules.
+- **Maintainer changes**: the public manifest of the ROM replaces no framework project. The script compares every file it replaces with the August build and lists differences in `review.txt`.
+- **Garbage collector**: the device tree turns userfaultfd on for kernel 4.19, as in `gta4xl`.
+- **`netbpfload`**: `ro.bpf.kver_override=5.10.239` is set in the `Mi8937` build. Our `build.prop` files stay, so this does not change.
+
+## Checks on the merged stand-in
+
+| Check | Result |
+|---|---|
+| 3658 programs and libraries, vendor included, 354,000 imported symbols | no new missing library or symbol |
+| Resource numbers compiled into `framework.jar` | identical |
+| Removed framework methods used by the 98 device-only apps and libraries | none |
+| APEX version numbers | all 36 equal |
+| `init` with the December libraries, `toybox`, `sh`, `secilc` on an emulated Cortex-A53 | load and run |
+| ART with the rebuilt boot image, 32 and 64 bit | accepted. The August image with December files is rejected, as it should be |
+| Android's own `dexoptanalyzer` on every compiled file | all 295 accepted. 38 had to be compiled again, the other files hold no machine code and stay valid |
+| Size | `system` and `system_ext` 1 MB smaller, `product` 2 MB bigger |
+
+## Steps at home
+
+1. `rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip out`. It checks the hashes of all three zips and runs as root (`sudo`); that is how it was tested. `gta4xl` is on download.lineageos.org, `Mi8937` of 18 August on lineage-archive.timschumi.net.
+2. Read `out/review.txt`. Every line is a file where our ROM is not the plain August build. Decide each one before going on.
+3. Sign the APKs and APEX modules in `out/files` with our keys. Signing does not change the code inside, so the compiled files stay valid.
+4. Write `out/files` into copies of the current images, keep mode, owner and label of each old file, and delete the certificates in `out/remove.txt`. New certificates get the label of their neighbours.
+5. Run the four programs above from the finished images in the emulator, and compare all other files with the backup.
+6. Keep `ro.build.version.security_patch` at 2026-08-01 for the first start. Raise it only when everything works, because after that the old system cannot open `/data`.
+7. Flash `system`, `system_ext` and `product` only. Vendor, boot and everything else stay.
+
+Going back to August works until step 6 is finished, with two exceptions: the databases of Twelve (music) and of emergency broadcasts get a newer version. Clear the data of these two apps after going back.
+
+## Other ways
+
+| | |
+|---|---|
+| Newer `vince` build of the same ROM | none found after 19 August. The forum thread could not be read |
+| Lunaris for `vince`, 5 November | patch level October only, presents itself as a Pixel, needs a full wipe |
+| Generic system image (GSI) with December patches | test keys, private builder, needs a wipe, never tried on this phone |
+| Build from source | cleanest and keeps everything ours, but needs a rented server. Still the fallback |
+| Whole `gta4xl` system | works against us: loses our Qualcomm files and settings |
+
+## Open risks
+
+- Display, camera, audio, calls and speed cannot be checked in the emulator. A first start can still fail; the backup images are the way back.
+- Not covered: the closed Qualcomm and Xiaomi files in `vendor`, the modem and the kernel. They get no patches from this. WebView and the dialer are ours and have to be updated on their own; the December fixes in the LineageOS Dialer are not included.
+- LineageOS moves to 24.0. Only 19 devices still get 23.2, and `gta4xl` is one of them. The same steps work for later months as long as it stays.
+
+## First report: `gta4xl` against `violet`
 
 Both zips have the expected sha256 (`2fba2eeb...0a49`, `27c48695...0dc2`). Both have patch level 2026-12-01 and build ID BP4A.251205.006. Their manifests differ only in device, kernel and vendor hardware projects.
 
@@ -56,48 +119,3 @@ The `gta4xl` boot image covers 14 JARs: five from ART, our list without `telepho
 - All 183 `.odex` files outside the APEX modules store the checksum of the official boot image. With another boot image they no longer match.
 - Rebuilding works on a PC: the build's own `dex2oat64` under `qemu-aarch64-static -cpu cortex-a53` made the 64-bit image in 20 seconds. The 32-bit image and `services.odex` took 28 seconds together. `telephony-ext.jar` came from `violet`; ours should be used.
 - The official files are built for the userfaultfd garbage collector (`concurrent-copying=false`, `ro.dalvik.vm.enable_uffd_gc=true`). A runtime without it rejects them. The kernel in the ROM's `boot.img` has `CONFIG_USERFAULTFD=y`.
-
-## Take
-
-- `system`: programs, libraries, JARs, APKs, fonts, APEX modules.
-- `system_ext` and `product`: the common LineageOS apps, libraries and permission files.
-- All `.jar` files together with the `.odex`/`.vdex` built from them. Never mix JARs from one build with `.odex` files from the other.
-
-## Do not take from `gta4xl`
-
-- The zip itself. It writes Samsung bootloader and modem images.
-- `boot`, `dtbo`, `recovery`, `vbmeta`, `vendor`, `odm`.
-- `SamsungDAP` and its overlay; every `*__lineage_gta4xl__*` and `*__tablet__*` overlay; `android.software.freeform_window_management.xml`.
-- All `build.prop` files. They name a Samsung tablet, `userdebug` and tablet settings. Ours stay, with the patch level as described in [status](STATUS.md).
-- `compatibility_matrix.device.xml`, `bootclasspath.pb`, `fs_config_*`, and the `system_ext` and `product` SELinux files.
-- `boot*.art`, `boot*.oat`, `boot*.vdex` and the `.odex` files, unless rebuilt.
-- WebView, Dialer and anything else we already replace.
-
-## What a Qualcomm phone would miss
-
-Keep ours where we have them. `violet` shows the usual set:
-
-- Telephony: `telephony-ext`, `qti-telephony-common`, `extphonelib`, `qcrilhook`, `QtiTelephonyService`, `qcrilmsgtunnel`, their permission files. `qti-telephony-common` needs `telephony-ext` on the boot class path.
-- Calls over LTE: `ims.apk`, `lib-imsvt*`, `libimsmedia_jni`, `libimscamera_jni`, `vendor.qti.imsrtpservice`, `ims-ext-common`.
-- FM radio: `qcom.fmradio.jar`, `FM2`, `libqcomfm_jni`, `fm_helium`, `libfm-hci`.
-- Wi-Fi Display, data port mapper (`dpmd`, `tcmclient`), `libdisplayconfig.system.qti`, `vendor.display.config`, `libdiag_system`, `PowerOffAlarm`, `libaudio-resampler`.
-- Their `init` files, class path entries and SELinux contexts.
-
-`violet` itself is no source for 64-bit libraries: two of its Qualcomm ones, `libdisplayconfig.system.qti.so` and `vendor.qti.hardware.display.config-V5-ndk.so`, also contain LSE atomics.
-
-## Check on the owner's computer before flashing
-
-1. `strings system/lib64/libui.so | grep "additional valid usage bits"` on our August system. A hit means that the `gta4xl` `libui` is not enough. There is no ready replacement: ours is from August, the one from `violet` does not run.
-2. Boot class path order in our `bootclasspath.pb`, and `ro.dalvik.vm.enable_uffd_gc` in our `build.prop`. Rebuild the boot images (32 and 64 bit), the extension for the APEX JARs and all `.odex` files to match.
-3. sha256 of our `plat_sepolicy.cil` and `plat_service_contexts`. December has `abdb865e...e589` and `f50794b6...1865`. If ours differ, compare all `plat_*_contexts` files: a service that our policy does not know cannot register.
-4. Names, dependencies and imported symbols of all our Qualcomm files, `init` and vendor programs against the December libraries.
-5. The four programs above, from the merged system, in the emulator. Then our `init` with the December libraries.
-6. Sign again with our keys, APEX modules included.
-
-## Open risks
-
-- Our base ROM is not plain LineageOS. Changes its maintainer made to the framework or system libraries are lost, and nothing here can show which ones.
-- August `init`, SELinux policy and Qualcomm files with December libraries are a mix that nobody has run.
-- The network filter loader (`netbpfload`) contains the text "Android 25Q2 requires kernel 5.4". We have 4.19. `violet` (4.14) sets `ro.bpf.kver_override=5.10.239`, `gta4xl` (4.14) does not. Keep whatever our build sets. If the loader fails, there is no network and the phone may not start.
-- Emulation shows only that programs start. It says nothing about display, camera, audio, radio or speed.
-- What Android does on the phone with a boot image that does not fit (slow start, compiling again, or no start) was not tested. Do not rely on it.

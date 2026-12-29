@@ -19,3 +19,7 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.ap
 System, system_ext and recovery are not touched. `out/changed.txt` lists the hash of every changed file.
 
 The zip loses the original signature, so signature checking in recovery must be off. The ROM and its vendor files have no license that allows redistribution. Share the script, not the zip, unless the authors agree.
+
+## December patches
+
+`december.sh` collects the files with the December 2026 security patches from two official LineageOS builds and compiles what depends on them. It writes files, not a zip, and they must be signed before use. Not tested on the phone. Steps and limits: [notes](../notes/gta4xl-december.md).

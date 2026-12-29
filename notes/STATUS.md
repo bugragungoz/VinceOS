@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince9` from branch `claude/kernel-pno` and WebView 159.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince9` and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -30,9 +30,6 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 
 | Branch | |
 |---|---|
-| `claude/kernel-pno` | `vince9`: `claude/kernel-hardening` plus the Wi-Fi fix |
-| `claude/kernel-hardening` | `vince8`: `vince5` plus shadow call stack and unmerged slab caches |
-| `claude/cloud-kernel` | `vince5` |
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: `vince5` plus one sleep change each. Built, not flashed. Measure one at a time |
 | `claude/cloud-ci` | Workflows for the app and the dialer |
 | `claude/cloud-rom-source` | Patches and steps for a build from source, not built |

@@ -1,0 +1,63 @@
+Subject: [PATCH] prima: read PNO results from firmware without the freq field
+
+The driver expects a 4-byte freq field between frameLength and the frame in
+the "preferred network found" message. The WCNSS firmware of this phone
+(CNSS-PR-4-0-00537) does not send it, so the frame was read 4 bytes too late:
+the network showed up with a wrong BSSID, no SSID and no WPA. Android found no
+known network in it and did not reconnect to Wi-Fi while the screen was off.
+
+Tell the two layouts apart by the value in the freq position, and check the
+frame length against the message size.
+---
+--- a/drivers/staging/prima/CORE/WDI/CP/src/wlan_qct_wdi.c
++++ b/drivers/staging/prima/CORE/WDI/CP/src/wlan_qct_wdi.c
+@@ -28634,6 +28634,8 @@
+   WDI_LowLevelIndType   wdiInd;
+   tpPrefNetwFoundParams pNetwFoundParams;
+   wpt_uint32 msgsize;
++  wpt_uint32 headersize;
++  wpt_uint32 freq;
+ 
+ 
+   /*-------------------------------------------------------------------------
+@@ -28653,6 +28655,28 @@
+   -------------------------------------------------------------------------*/
+   pNetwFoundParams = (tpPrefNetwFoundParams)(pEventData->pEventData);
+ 
++  /*
++   * Older firmware does not send the freq field: the frame starts right after
++   * frameLength. What is read as freq is then the frame control and duration
++   * of a beacon or probe response, which is never 0 or a Wi-Fi frequency.
++   */
++  headersize = sizeof(tPrefNetwFoundParams);
++  freq = pNetwFoundParams->freq;
++  if (freq != 0 && (freq < 2400 || freq > 6000))
++  {
++     headersize -= sizeof(pNetwFoundParams->freq);
++     freq = 0;
++  }
++
++  if (pEventData->uEventDataSize < headersize ||
++      pNetwFoundParams->frameLength > pEventData->uEventDataSize - headersize)
++  {
++     WPAL_TRACE( eWLAN_MODULE_DAL_CTRL, eWLAN_PAL_TRACE_LEVEL_ERROR,
++                 "%s: bad length, frame %u message %u", __func__,
++                 pNetwFoundParams->frameLength, pEventData->uEventDataSize);
++     return WDI_STATUS_E_FAILURE;
++  }
++
+   msgsize = sizeof(tPrefNetwFoundParams) + pNetwFoundParams->frameLength;
+   wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.pData =
+       (wpt_uint8 *)wpalMemoryAllocate(msgsize);
+@@ -28673,9 +28697,9 @@
+   wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.rssi = pNetwFoundParams->rssi;
+   wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.frameLength =
+       pNetwFoundParams->frameLength;
+-  wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.freq = pNetwFoundParams->freq;
++  wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.freq = freq;
+   wpalMemoryCopy( wdiInd.wdiIndicationData.wdiPrefNetworkFoundInd.pData,
+-      (wpt_uint8 *)pEventData->pEventData + sizeof(tPrefNetwFoundParams),
++      (wpt_uint8 *)pEventData->pEventData + headersize,
+       pNetwFoundParams->frameLength);
+ 
+   /*Fill in the indication parameters*/

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Tue, 29 Dec 2026 10:30:00 +0000
+Subject: [PATCH] fs: restrict FIFOs and files in sticky directories
+
+Turn on protected_fifos and protected_regular by default. O_CREAT no
+longer opens a FIFO or file of another user in a world-writable sticky
+directory. The sysctls still allow turning it off.
+---
+ fs/namei.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/fs/namei.c b/fs/namei.c
+--- a/fs/namei.c
++++ b/fs/namei.c
+@@ -981,8 +981,8 @@ static inline void put_link(struct nameidata *nd)
+ 
+ int sysctl_protected_symlinks __read_mostly = 0;
+ int sysctl_protected_hardlinks __read_mostly = 0;
+-int sysctl_protected_fifos __read_mostly;
+-int sysctl_protected_regular __read_mostly;
++int sysctl_protected_fifos __read_mostly = 1;
++int sysctl_protected_regular __read_mostly = 1;
+ 
+ /**
+  * may_follow_link - Check symlink following for unsafe situations

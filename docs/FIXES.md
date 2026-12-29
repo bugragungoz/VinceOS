@@ -20,7 +20,7 @@ Encryption starts to protect you when you set a PIN or password.
 
 ## Hardware keystore was missing *
 
-Garanti BBVA said "your device is no longer supported". The error behind it was `Device has no support for hardware backed keystore`.
+A banking app said "your device is no longer supported". The error behind it was `Device has no support for hardware backed keystore`.
 
 The device tree moved the manifest from Keymaster 3.0 to 4.0, but the ROM only has the 3.0 library that talks to the hardware. The 3.0 service was refused and restarted every 5 seconds, the 4.0 service only gave software keys. The manifest now lists 3.0 and the 4.0 service is off. Android 16 still accepts 3.0.
 
@@ -32,6 +32,12 @@ Keys that protect `/data` come from this service, so this change also needs a da
 
 MAC randomization is left off. With it on, Wi-Fi did not connect in 4 tries; without it, it connected in 6 seconds.
 
+## Wi-Fi did not reconnect while the screen was off
+
+With the screen off, the Wi-Fi chip searches for known networks by itself. The driver expects a frequency field in its answer that this chip's firmware does not send, so it read the answer 4 bytes too late. The network appeared with a wrong address and no name, and Android ignored it until the screen came on.
+
+Fixed in the [kernel](../kernel), patch 0041 (`vince9`). Before, the phone stayed offline for the 75 seconds of the test. Now it is back in 6 to 9 seconds, in three tries.
+
 ## Memory and writeback limits
 
 The ROM lets 99 % of memory fill with unwritten data and keeps it for up to 10 minutes. The [kernel](../kernel) refuses these values.
@@ -42,7 +48,7 @@ The kernel's device tree had no interrupt for the power controller (RPM). The dr
 
 ## Headset microphone in internet calls *
 
-The audio policy listed only the built-in microphones for calls made by apps such as WhatsApp. The wired headset microphone is now listed too. Not tested with a headset yet.
+The audio policy listed only the built-in microphones for calls made over the internet by messaging apps. The wired headset microphone is now listed too. Not tested with a headset yet.
 
 ## fs-verity was off on /data
 
@@ -58,13 +64,32 @@ Android compiles an app only after it has a usage profile, and 28 apps the user 
 
 Median cold start of 12 runs each: calculator 761 to 602 ms, gallery 596 to 550 ms. Calendar and Vince did not change.
 
+## VP9 video was decoded by the processor *
+
+The chip can decode VP9, but the decoder was not in the ROM's codec list. It is now. Nine test videos from 144p to 1080p, one with changing resolution, gave exactly the same pictures as the software decoder. At 1080p60 it reaches 117 frames per second with 1.2 cores instead of 72 with 3.1.
+
+## Speaker calibration and camera settings were blocked
+
+SELinux kept the audio service from reading the speaker amplifier's factory calibration, and the camera service from reading its own settings (438 refusals per start). Two rules were added to the policy on the phone:
+
+```
+(allow hal_audio_default mnt_vendor_file_202504 (file (read getattr open)))
+(allow mm-qcamerad camera_prop (file (read getattr map open)))
+```
+
+The kernel log now shows that the calibration is loaded, and the refusals are gone. The rules go into `vendor_sepolicy.cil`, and `/odm/etc/selinux/precompiled_sepolicy` has to be compiled again with the ROM's own `secilc`. `rom/build.sh` does not do this yet.
+
+## Data roaming was on by default *
+
+Mobile data abroad could cost money without asking. The default is now off.
+
 ## Still open
 
 - Three pages crash when opened directly: assisted dialing in the phone app, notification redaction in Settings, and the Google Lens link of the camera. No menu or button on this phone leads to them.
 
 - **The ROM is signed with keys that anyone can download.** The certificate of its system apps is the same as `platform.x509.pem` in the builder's public [vendor_extra](https://github.com/Project-Nightcord/vendor_extra) repository, where the private key sits next to it. An app signed with that key can get system privileges on this ROM. Install apps only from sources you trust. The real fix is a build with our own keys.
 - Security patch level is August 2026. A newer one needs a newer ROM build.
-- Play Integrity does not pass, see [banking](BANKING.md).
-- `Failed to perform launch boost` in the log: the performance service wants two libraries that the ROM does not have.
-- SELinux blocks the camera service from reading its own settings. The camera works.
+- Play Integrity does not pass, see [security](SECURITY.md).
+- `Failed to perform launch boost` in the log: the performance service wants libraries that the ROM does not have. A higher processor speed while an app starts was measured by hand: calculator 609 to 548 ms, calendar 635 to 604, Settings 733 to 757. Not worth fixing.
+- Missing vendor libraries: Miracast over Wi-Fi Display, low-light camera processing, ANT+. Nothing on the phone uses them.
 - The builder reports that Goodix fingerprint readers do not work. The test phone has an FPC reader.

@@ -1,0 +1,35 @@
+# Changelog
+
+## 3.1
+
+- The fraud guard also covers notifications and the screen (accessibility), parts of the ROM included.
+- Shizuqu 13.7.0 replaces Shizuku 13.6.0.
+- After an update only one watcher keeps running.
+
+## 3.0
+
+- Fraud guard for SMS: only chosen apps can read it. Copying of SMS codes was removed.
+- Internet access has its own page with one switch per app.
+- Shorter home screen; quick settings and bundled apps moved to their own pages.
+- "Who used the camera, microphone, location" opens again.
+- The old Qualcomm network page is turned off, it crashed the phone service.
+
+## 2.3
+
+- System parts page: eSIM, mobile TV, equalizer and other parts can be turned off.
+- Vince and the dialer are system apps and survive a data wipe.
+- Fixes from a code review: app lock with several visible tasks, file access of apps, one lookup per number.
+
+## 2.2
+
+- Ad-blocking DNS goes back to the server the user had set.
+- The recordings shortcut works without the Files app.
+
+## 2.1
+
+- Security page, permission manager with empty data, vibration strength.
+- Warning when a new app gets risky permissions.
+
+## 2.0
+
+- English and Turkish, call filter and number lookup, app lock, battery protection.

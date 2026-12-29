@@ -111,12 +111,12 @@ meta() {
         "atime @$EPOCH" "ctime @$EPOCH" "mtime @$EPOCH" "crtime @$EPOCH"
 }
 
-# image path file label: read back content, mode, owner and label
+# image path file label [mode]: read back content, mode, owner and label
 check() {
     get "$1" "$2" t/back
     cmp -s t/back "$3" || die "$2 is wrong after writing"
     debugfs -R "stat $2" "$1" > t/stat 2>/dev/null
-    grep -q 'Type: regular    Mode:  0644' t/stat || die "$2 has a wrong mode"
+    grep -q "Type: regular    Mode:  ${5:-0644}" t/stat || die "$2 has a wrong mode"
     grep -qE 'User: +0 +Group: +0 ' t/stat || die "$2 has a wrong owner"
     grep -qF "= \"u:object_r:$4:s0\\000\"" t/stat || die "$2 has a wrong label"
     echo "$(sha "$3")  /${1%.img}$2" >> changed.txt
@@ -166,6 +166,14 @@ get vendor.img $f t/old
 sed -e 's/^LPP_PROFILE = 2$/LPP_PROFILE = 3/' -e 's/^A_GLONASS_POS_PROTOCOL_SELECT = 0$/A_GLONASS_POS_PROTOCOL_SELECT = 7/' t/old > t/new
 same_size vendor.img $f t/new vendor_configs_file
 
+# Mobile data abroad stays off until the user turns it on.
+f=/build.prop
+get vendor.img $f t/old
+[ "$(grep -cx 'ro.com.android.dataroaming=true' t/old)" = 1 ] || die "unexpected build.prop"
+sed 's/^ro.com.android.dataroaming=true$/ro.com.android.dataroaming=false/' t/old > t/new
+edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_file $f 0100600)"
+check vendor.img $f t/new vendor_file 0600
+
 # Wi-Fi: Android rejects two overlay packages in one folder.
 apk=WifiOverlay_5GHz.apk
 get vendor.img /overlay/WifiOverlay/$apk t/overlay
@@ -183,6 +191,22 @@ f=/etc/audio_policy_configuration.xml
 get vendor.img $f t/old
 sed '/sink="voip_tx"/{n;s/"Built-In Mic,Built-In Back Mic"/"Built-In Mic,Built-In Back Mic,Wired Headset Mic"/}' t/old > t/new
 [ "$(($(stat -c %s t/new) - $(stat -c %s t/old)))" = 18 ] || die "unexpected audio policy"
+edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
+check vendor.img $f t/new vendor_configs_file
+
+# VP9 in hardware. The device tree removed it in 2023; with this kernel its output matches libvpx.
+# The syntax reference in the first comment goes, because vendor is full.
+f=/etc/media_codecs_vendor.xml
+get vendor.img $f t/old
+hevc='        <MediaCodec name="OMX.qcom.video.decoder.hevc" type="video/hevc" >'
+[ "$(grep -cxF "$hevc" t/old)" = 1 ] && ! grep -q 'decoder\.vp9' t/old || die "unexpected codec list"
+awk -v hevc="$hevc" -v vp9="$(cat "$here"/../vendor/vp9.xml)" '
+    /^<!--$/ { getline next_line
+        if (next_line ~ /^<!DOCTYPE/) { skip = 1 } else { print; $0 = next_line } }
+    skip { if (/-->/) skip = 0; next }
+    $0 == hevc { print vp9 }
+    { print }' t/old > t/new
+[ "$(stat -c %s t/new)" -lt "$(stat -c %s t/old)" ] && grep -q 'decoder\.vp9' t/new || die "codec list was not changed"
 edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
 check vendor.img $f t/new vendor_configs_file
 

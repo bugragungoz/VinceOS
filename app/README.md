@@ -13,7 +13,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Fraud guard | Shows who can read SMS, notifications and the screen (accessibility). Takes the access back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
-| Number lookup | Complaints on Şikayetvar, one request per tap | Internet |
+| Number lookup | Complaints from a Turkish complaint site, one request per tap | Internet |
 | Security | Phone check, camera, microphone and USB block, risky app permissions, new-permission warning, idle Wi-Fi and Bluetooth off | Shizuku |
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
@@ -57,6 +57,6 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
 - The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen sharing and keyboards are not covered.
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
-- A lookup sends the number to sikayetvar.com. The site can change or refuse it; the browser button remains.
-- The PhoneBlock list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.
-- Ad-blocking DNS sends address lookups to AdGuard. Hypatia does not replace Play Protect.
+- A lookup sends the number to the complaint site named in the app. The site can change or refuse it; the browser button remains.
+- The community spam list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.
+- Ad-blocking DNS sends address lookups to an outside provider, named in the app. Hypatia does not replace Play Protect.

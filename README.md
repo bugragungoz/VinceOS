@@ -1,32 +1,57 @@
 <h1 align="center">vince-lineage</h1>
 
-<p align="center"><b>LineageOS 23.2 (Android 16) for the Xiaomi Redmi 5 Plus / Redmi Note 5, with working encryption, a patched kernel and a few tools built in.</b></p>
+<p align="center">LineageOS 23.2 (Android 16) for the Xiaomi Redmi 5 Plus / Redmi Note 5</p>
 
 <p align="center">
   <a href="docs/INSTALL.md">Install</a> ·
-  <a href="docs/FIXES.md">What was broken</a> ·
-  <a href="docs/BANKING.md">Banking apps</a> ·
-  <a href="kernel">Kernel</a>
+  <a href="docs/FIXES.md">Fixes</a> ·
+  <a href="docs/SECURITY.md">Security</a> ·
+  <a href="kernel">Kernel</a> ·
+  <a href="app">Vince app</a>
 </p>
 
-The base is a community LineageOS build for `vince`. It runs well, but it shipped with data encryption turned off, a broken hardware keystore and a few kernel bugs. This repo fixes those and packs the result into one flashable zip.
+<p align="center">
+  <img src="docs/img/tour.gif" width="230" alt="Tour of the Vince app">
+  <img src="docs/img/security.png" width="230" alt="Phone check">
+  <img src="docs/img/parts.png" width="230" alt="System parts">
+</p>
+
+Based on the community LineageOS build for `vince`. It adds working encryption, a hardware keystore, a patched kernel and a companion app for privacy and power settings.
 
 > [!WARNING]
-> Installing wipes the phone and needs an unlocked bootloader. Tested on a single 4 GB phone. Not affiliated with LineageOS or Xiaomi, and you use it at your own risk.
+> Installing wipes the phone and needs an unlocked bootloader. Tested on a single 4 GB phone. Use it at your own risk.
+
+## Device
+
+| | |
+|---|---|
+| Codename | `vince` |
+| Chipset | Qualcomm Snapdragon 625 (MSM8953), Adreno 506 |
+| Memory | 3 or 4 GB |
+| Display | 5.99", 1080 x 2160 |
+| Battery | 4000 mAh |
+| Android | 16, security patch August 2026 |
+| Kernel | Linux 4.19.325 |
 
 ## Features
 
-- **Real encryption.** Files on `/data` are encrypted with AES-256. The original build left them readable from recovery.
-- **Hardware keystore.** Fixed, Garanti BBVA did not open without it.
-- **Kernel.** 27 patches on Linux 4.19: security, memory, display, USB, camera and deep sleep.
-- **Call recording.** Automatic, inside the phone app. The other side hears nothing. Check the law in your country before using it.
-- **Call warnings.** Numbers you listed or looked up before show a warning while ringing, and one tap searches for complaints about an unknown number.
-- **Security page.** Checks the phone, blocks the camera, the microphone or USB while locked, and flags apps with the permissions that banking trojans use.
-- **Permission manager.** Per app: allow, deny, or allow but give empty data.
-- **Fraud guard.** Only the apps you choose can read SMS, notifications or the screen. Any other app loses the access within a second or two, even if someone talks you into granting it.
-- **[Vince app](app).** Power modes, battery limits per app, app lock, three-finger screenshot, internet switch per app, hidden settings, switches for system parts few people need.
+**Security**
+- `/data` is encrypted with AES-256, and app keys are kept in hardware
+- Fraud guard: only the apps you choose can read SMS, notifications or the screen
+- Permission manager: allow, deny, or allow but give empty data
+- Internet switch per app, app lock, camera and microphone block, USB block while locked
 
-No root and nothing that fakes Play Integrity or the phone's model.
+**Phone**
+- Automatic call recording inside the phone app. Check the law in your country before using it
+- Warning for reported numbers, call filter and number lookup
+
+**System**
+- Kernel fixes for security, memory, display, USB, camera and deep sleep
+- Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
+- Unused system parts can be turned off
+- English and Turkish
+
+There is no root and no Play Integrity bypass, and the phone's model is not changed.
 
 ## Status
 
@@ -34,13 +59,18 @@ No root and nothing that fakes Play Integrity or the phone's model.
 |---|---|
 | Works | Wi-Fi, Bluetooth on/off, both cameras, 4K video, sensors, encryption, keystore |
 | Not tested yet | SIM calls, SMS and mobile data, fingerprint, GPS fix, battery life |
-| Does not work | Play Integrity, so do not expect contactless payment with Google Wallet |
-| Security patch | August 2026 |
+| Does not work | Play Integrity, so contactless payment and some apps may refuse the phone |
 
 > [!IMPORTANT]
-> The base ROM is signed with keys that are public. Do not install apps from sources you do not trust, see [why](docs/FIXES.md#still-open).
+> The base ROM is signed with public keys. Install apps only from sources you trust, see [security](docs/SECURITY.md).
+
+## Install
+
+There is no ready-made download. Build the zip as below, then follow the [install guide](docs/INSTALL.md).
 
 ## Build
+
+You need the original ROM zip of 19 August 2026. The README in each folder explains its step.
 
 ```
 kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
@@ -49,13 +79,26 @@ translations/build.sh android.jar translations-out
 rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk vince.apk translations-out out
 ```
 
-Each folder has its own short README. To remove apps you do not need, [adbDebloat](https://github.com/bugragungoz/adbDebloat) does it safely and can undo it.
+| Folder | |
+|---|---|
+| [`rom`](rom) | Turns the original zip into the patched one |
+| [`kernel`](kernel) | Patches, config and build script |
+| [`app`](app) | The Vince app |
+| [`dialer`](dialer) | Patches for the phone app |
+| [`translations`](translations) | Turkish texts the ROM's apps lack |
+| [`system`](system), [`vendor`](vendor) | Files added to the ROM |
+| [`docs`](docs), [`notes`](notes) | Guides and working notes |
 
 ## Credits
 
-ROM and kernel by [imren0x](https://github.com/imren0x) and [Project-Nightcord](https://github.com/Project-Nightcord), device work by [Mi-Thorium](https://github.com/Mi-Thorium), on top of [LineageOS](https://lineageos.org). Please report problems here, not to them.
+- [imren0x](https://github.com/imren0x) and [Project-Nightcord](https://github.com/Project-Nightcord): the base ROM and its kernel
+- [Mi-Thorium](https://github.com/Mi-Thorium): device and kernel work for MSM8953
+- [LineageOS](https://lineageos.org) and the Android Open Source Project
+- [CIP](https://www.cip-project.org): long-term kernel fixes
+- The authors of the [bundled apps](app#bundled-apps)
 
-Kernel files are GPL-2.0, the rest is Apache-2.0. Vendor files belong to Xiaomi, Qualcomm and their owners and are not included.
+This project is not affiliated with any of them or with Xiaomi. Please report problems here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 
-> [!NOTE]
-> Most of the code and text here was written with Claude and tested on my own phone.
+## License
+
+Kernel files are [GPL-2.0](kernel/COPYING), the rest is [Apache-2.0](LICENSE). Vendor files belong to Xiaomi, Qualcomm and their owners and are not included.

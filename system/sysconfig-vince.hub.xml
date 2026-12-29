@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installed in /product/etc/sysconfig. Keeps the app lock, call filter and SMS codes working while the phone sleeps. -->
+<config>
+    <allow-in-power-save package="vince.hub"/>
+    <allow-in-power-save package="moe.shizuku.privileged.api"/>
+</config>

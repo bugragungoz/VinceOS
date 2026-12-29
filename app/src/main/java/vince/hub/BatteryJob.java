@@ -8,7 +8,7 @@ import android.os.Looper;
 /** Runs after the screen has been off for about half an hour and takes a few seconds. */
 public class BatteryJob extends JobService {
     @Override public boolean onStartJob(JobParameters p) {
-        awaitShizuku(20, () -> BatteryGuard.repair(this, true, () -> jobFinished(p, false)));
+        awaitShizuku(20, () -> BatteryGuard.repair(this, true, read -> jobFinished(p, false)));
         return true;
     }
 

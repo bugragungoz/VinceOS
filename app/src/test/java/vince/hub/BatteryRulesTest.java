@@ -70,6 +70,8 @@ public class BatteryRulesTest {
 
     @Test public void warnings() {
         assertEquals(R.string.warn_bank, BatteryRules.warning("com.garanti.cepsubesi", "Garanti BBVA", false, false));
+        for (String p : new String[] {"com.pozitron.iscep", "com.kuveytturk.mobil", "com.teb"})
+            assertEquals(p, R.string.warn_bank, BatteryRules.warning(p, "", false, false));
         assertEquals(R.string.warn_chat, BatteryRules.warning("com.whatsapp", "WhatsApp", true, false));
         assertEquals(R.string.warn_auth, BatteryRules.warning("com.google.android.apps.authenticator2", "Authenticator", false, false));
         assertEquals(R.string.warn_alarm, BatteryRules.warning("com.x.y", "Uyandır", true, false));

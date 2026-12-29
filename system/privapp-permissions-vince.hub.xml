@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installed in /product/etc/permissions. Only what the app uses. -->
+<permissions>
+    <privapp-permissions package="vince.hub">
+        <permission name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND"/>
+    </privapp-permissions>
+</permissions>

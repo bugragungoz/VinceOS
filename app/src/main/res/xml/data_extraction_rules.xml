@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The PhoneBlock API key never leaves the phone. -->
+<!-- The PhoneBlock API key, the call history and the list of risky apps never leave the phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="phoneblock.xml" />
+        <exclude domain="sharedpref" path="calls.xml" />
+        <exclude domain="sharedpref" path="security.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="phoneblock.xml" />
+        <exclude domain="sharedpref" path="calls.xml" />
+        <exclude domain="sharedpref" path="security.xml" />
     </device-transfer>
 </data-extraction-rules>

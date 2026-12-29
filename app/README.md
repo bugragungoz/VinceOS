@@ -13,6 +13,9 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | SMS codes | Copies one-time codes, asks first for payment codes | Shizuku, SMS permission |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints on Şikayetvar, one request per tap | Internet |
+| Security | Phone check, camera, microphone and USB block, risky app permissions, new-permission warning, idle Wi-Fi and Bluetooth off | Shizuku |
+| Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
+| Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
 | Hidden features | Shortcuts to settings that are hard to find | - |
 
 ## Bundled apps
@@ -26,6 +29,7 @@ Downloaded at build time from their official releases, checked by SHA-256 and sh
 | [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
 | [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
 | [Hypatia](https://github.com/MaintainTeam/Hypatia) | 3.18 | AGPL-3.0 |
+| [Hail](https://github.com/aistra0528/Hail) | 1.11.0 | GPL-3.0 |
 | [IR Blaster](https://github.com/iodn/android-ir-blaster) | 3.5.0 | GPL-3.0 |
 
 ## Build
@@ -47,6 +51,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 
 ## Limits
 
+- The security check looks at permissions and settings. It cannot prove that an app is safe.
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
 - A lookup sends the number to sikayetvar.com. The site can change or refuse it; the browser button remains.

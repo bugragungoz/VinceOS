@@ -18,6 +18,7 @@ enum BundledApp {
     MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "materialfiles.apk"),
     CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "camera.apk"),
     HYPATIA(R.string.app_hypatia, R.string.app_hypatia_info, "org.maintainteam.hypatia", "hypatia.apk"),
+    HAIL(R.string.app_hail, R.string.app_hail_info, "com.aistra.hail", "hail.apk"),
     IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "irblaster.apk");
 
     final int label, info;

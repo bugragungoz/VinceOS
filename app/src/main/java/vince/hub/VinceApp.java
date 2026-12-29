@@ -18,6 +18,7 @@ public class VinceApp extends Application {
         Shizuku.addBinderReceivedListenerSticky(() -> {
             if (!Shell.shizukuGranted()) return;
             PowerMode.restore(this);
+            Vibration.restore(this);
             BatteryGuard.restore(this);
             WatcherClient.update(this);
         });

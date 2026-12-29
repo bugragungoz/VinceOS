@@ -12,3 +12,13 @@ on property:debug.vince.power=balanced
 on property:debug.vince.power=performance
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2016000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1401600
+
+# Vibration strength in millivolts, set by the Vince app. The ROM's value is 3000, the driver's limit 3596.
+on property:debug.vince.vibration=weak
+    write /sys/class/leds/vibrator/vmax_mv 1800
+
+on property:debug.vince.vibration=normal
+    write /sys/class/leds/vibrator/vmax_mv 3000
+
+on property:debug.vince.vibration=strong
+    write /sys/class/leds/vibrator/vmax_mv 3300

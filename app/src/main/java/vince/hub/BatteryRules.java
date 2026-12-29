@@ -147,7 +147,7 @@ final class BatteryRules {
         if (containsAny(s, "authenticator", "otp", "2fa", "aegis", "authy", "e-devlet", "turkiye.gov"))
             return R.string.warn_auth;
         if (containsAny(s, "bank", "banka", "garanti", "ziraat", "yapikredi", "ykb", "vakif", "halkb", "enpara", "akbank",
-                "finansb", "denizb", "teb.", "papara", "param", "paycell", "paypal", "wise", "midas", "binance", "btcturk"))
+                "finansb", "denizb", "teb.", "com.teb", "iscep", "kuveyt", "qnb", "papara", "param", "paycell", "paypal", "wise", "midas", "binance", "btcturk"))
             return R.string.warn_bank;
         if (containsAny(s, "whatsapp", "telegram", "signal", "securesms", "orca", "messenger", "discord", "viber", "skype", "teams",
                 "slack", "bip", "threema", "wechat", "tencent.mm", "line.android", "element", "snapchat", "instagram", "mail",

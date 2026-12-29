@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.FutureTask;
@@ -146,10 +147,10 @@ final class BatteryGuard {
     }
 
     /** Using an app raises its bucket; only apps that drifted are set again. stopStrict: also stop strict apps left in the background. */
-    static void repair(Context c, boolean stopStrict, Runnable done) {
+    static void repair(Context c, boolean stopStrict, Consumer<Boolean> done) {
         Context u = c.getApplicationContext();
         Map<String, BatteryRules.Saved> k = savedApps(u);
-        if (k.isEmpty()) { schedule(u); done.run(); return; }
+        if (k.isEmpty()) { schedule(u); done.accept(true); return; }
         Shell.run(BatteryRules.readCommand(), output -> {
             BatteryRules.Table t = BatteryRules.parse(output);
             StringBuilder s = new StringBuilder();
@@ -160,16 +161,16 @@ final class BatteryGuard {
                 else if (match != BatteryRules.FULL) s.append(BatteryRules.applyCommand(e.getKey(), x));
                 else if (stopStrict && x.level == BatteryRules.STRICT) s.append(BatteryRules.stopCommand(e.getKey(), x.uid));
             }
-            if (s.length() == 0) done.run(); else Shell.run(s.toString(), b -> done.run());
+            if (s.length() == 0) done.accept(t != null); else Shell.run(s.toString(), b -> done.accept(true));
         });
     }
 
-    /** Once per boot, when Shizuku is ready. */
+    /** Once per boot, when Shizuku is ready. Tried again if the phone's state could not be read. */
     static void restore(Context c) {
         int bootCount = Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         SharedPreferences a = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
         if (a.getInt("battery_boot", -1) == bootCount) return;
-        repair(c, false, () -> a.edit().putInt("battery_boot", bootCount).apply());
+        repair(c, false, read -> { if (read) a.edit().putInt("battery_boot", bootCount).apply(); });
     }
 
     /** Schedules idle-time repair while any app is protected, else cancels it. */

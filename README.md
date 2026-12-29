@@ -21,6 +21,8 @@ The base is a community LineageOS build for `vince`. It runs well, but it shippe
 - **Kernel.** 27 patches on Linux 4.19: security, memory, display, USB, camera and deep sleep.
 - **Call recording.** Automatic, inside the phone app. The other side hears nothing. Check the law in your country before using it.
 - **Call warnings.** Numbers you listed or looked up before show a warning while ringing, and one tap searches for complaints about an unknown number.
+- **Security page.** Checks the phone, blocks the camera, the microphone or USB while locked, and flags apps with the permissions that banking trojans use.
+- **Permission manager.** Per app: allow, deny, or allow but give empty data.
 - **[Vince app](app).** Power modes, battery limits per app, app lock, three-finger screenshot, SMS code copy, hidden settings.
 
 No root and nothing that fakes Play Integrity or the phone's model.
@@ -42,7 +44,7 @@ No root and nothing that fakes Play Integrity or the phone's model.
 ```
 kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
 dialer/build.sh Dialer.apk SMALI_DIR vince-dialer.apk
-rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk out
+rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk vince.apk out
 ```
 
 Each folder has its own short README. To remove apps you do not need, [adbDebloat](https://github.com/bugragungoz/adbDebloat) does it safely and can undo it.

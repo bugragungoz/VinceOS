@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Granted only when the ROM carries the app; see system/privapp-permissions-vince.hub.xml. -->
+    <uses-permission android:name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <!-- Number lookup on tap, and the optional PhoneBlock list. -->
@@ -19,6 +21,7 @@
         <package android:name="me.zhanghai.android.files" />
         <package android:name="app.grapheneos.camera" />
         <package android:name="org.nslabs.ir_blaster" />
+        <package android:name="com.aistra.hail" />
     </queries>
     <application android:name=".VinceApp" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Vince" android:allowBackup="false" android:usesCleartextTraffic="false"
@@ -67,6 +70,10 @@
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>
+        <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/security" />
+        <activity android:name=".AppAccessActivity" android:exported="false" android:label="@string/pm_title" />
+        <activity android:name=".AppAccessDetailActivity" android:exported="false" android:label="@string/pm_title" />
+        <service android:name=".SecurityJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity android:name=".BatteryActivity" android:exported="false" />
         <service android:name=".BatteryJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".ChargeJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />

@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -22,15 +23,19 @@ final class WatcherClient {
     private static volatile IWatcher watcher;
     private static Context c;
     private static int attempts;
+    private static long connectedAt;
 
     private static final ServiceConnection CONNECTION = new ServiceConnection() {
         @Override public void onServiceConnected(ComponentName name, IBinder b) {
             watcher = IWatcher.Stub.asInterface(b);
+            connectedAt = SystemClock.elapsedRealtime();
             update(c);
         }
         @Override public void onServiceDisconnected(ComponentName name) {
             watcher = null;
             // If Shizuku stopped, VinceApp reconnects when it returns; retry here only if the watcher alone died.
+            // A watcher that ran for a while gets its retries back; one that dies at once does not.
+            if (SystemClock.elapsedRealtime() - connectedAt > 60_000) attempts = 0;
             if (attempts++ < 3) MAIN.postDelayed(() -> update(c), 5000);
         }
     };
@@ -48,7 +53,7 @@ final class WatcherClient {
     static void setPackages(Context c, Set<String> p) { save(c, prefs(c).edit().putStringSet("packages", new HashSet<>(p))); }
     static void setRelockMs(Context c, long ms) { save(c, prefs(c).edit().putLong("relock_ms", ms)); }
 
-    private static void save(Context c, SharedPreferences.Editor e) { e.apply(); attempts = 0; update(c); }
+    private static void save(Context c, SharedPreferences.Editor e) { e.apply(); attempts = 0; SecurityJob.schedule(c); update(c); }
 
     /** Main thread only. Does nothing without Shizuku. */
     static void update(Context context) {

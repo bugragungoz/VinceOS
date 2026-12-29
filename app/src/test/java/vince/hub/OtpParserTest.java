@@ -29,4 +29,10 @@ public class OtpParserTest {
             assertEquals(OtpParser.Purpose.MONEY, OtpParser.parse(s).purpose);
         }
     }
+
+    @Test public void transactionCodesNeedATap() {
+        for (String m : new String[] {"İşlem şifreniz: 482913", "İşlem onay kodunuz 482913", "İşleminizi onaylamak için kodunuz: 482913"})
+            assertEquals(m, OtpParser.Purpose.MONEY, OtpParser.parse(m).purpose);
+        assertEquals(OtpParser.Purpose.OTHER, OtpParser.parse("Doğrulama kodunuz: 482913").purpose);
+    }
 }

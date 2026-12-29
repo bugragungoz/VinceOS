@@ -1,6 +1,6 @@
 #!/bin/bash
 # Patches the LineageOS 23.2 zip for vince into one flashable zip.
-# Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk OUT_DIR
+# Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk OUT_DIR
 # Needs: e2fsprogs brotli unzip zip, about 7 GB free. No root.
 set -euo pipefail
 export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
@@ -12,26 +12,28 @@ EPOCH=1230768000    # 2009-01-01, the timestamp of every file in the ROM
 die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
-[ $# = 4 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
+[ $# = 5 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
 for t in debugfs e2fsck brotli unzip zip; do
     command -v $t >/dev/null || die "$t is not installed"
 done
-rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3")
-mkdir -p "$4"; out=$(realpath "$4")
+rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4")
+mkdir -p "$5"; out=$(realpath "$5")
 here=$(cd "$(dirname "$0")" && pwd)
 [ ! -e "$out/$NAME" ] || die "$out/$NAME already exists"
 
 echo "Checking inputs"
 [ "$(sha "$rom")" = $ROM_SHA ] || die "not the 2026-08-19 ROM zip"
 unzip -tqq "$dialer" || die "broken Dialer APK"
+unzip -tqq "$app" || die "broken Vince APK"
 
 work=$(mktemp -d "$out/work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 cd "$work"
 mkdir zip in t
 unzip -qq "$rom" -d zip
-cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,disable-receiver.sh} in/
+cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuku.sh,disable-receiver.sh,privapp-permissions-vince.hub.xml,sysconfig-vince.hub.xml} in/
 cp "$dialer" in/Dialer.apk
+cp "$app" in/Vince.apk
 chmod 644 in/*
 ! grep -q $'\r' in/*.rc in/*.sh || die "CRLF line endings in an init file"
 
@@ -154,6 +156,13 @@ get vendor.img $f t/old
 sed 's|^    class early_hal$|    disabled       |' t/old > t/new
 same_size vendor.img $f t/new vendor_configs_file
 
+# GPS: LTE positioning over both planes, and GLONASS assistance.
+f=/etc/gps.conf
+get vendor.img $f t/old
+[ "$(grep -cxE 'LPP_PROFILE = 2|A_GLONASS_POS_PROTOCOL_SELECT = 0' t/old)" = 2 ] || die "unexpected gps.conf"
+sed -e 's/^LPP_PROFILE = 2$/LPP_PROFILE = 3/' -e 's/^A_GLONASS_POS_PROTOCOL_SELECT = 0$/A_GLONASS_POS_PROTOCOL_SELECT = 7/' t/old > t/new
+same_size vendor.img $f t/new vendor_configs_file
+
 # Wi-Fi: Android rejects two overlay packages in one folder.
 apk=WifiOverlay_5GHz.apk
 get vendor.img /overlay/WifiOverlay/$apk t/overlay
@@ -190,6 +199,18 @@ check product.img $d/Dialer.apk in/Dialer.apk system_file
 check product.img /etc/init/init.vince.rc in/init.vince.rc system_file
 check product.img /etc/vince/shizuku.sh in/shizuku.sh system_file
 check product.img /etc/vince/disable-receiver.sh in/disable-receiver.sh system_file
+
+v=/priv-app/Vince
+perm=/etc/permissions/privapp-permissions-vince.hub.xml sys=/etc/sysconfig/sysconfig-vince.hub.xml
+edit product.img \
+    "mkdir $v" "$(meta system_file $v 040755)" \
+    "write in/Vince.apk $v/Vince.apk" "$(meta system_file $v/Vince.apk 0100644)" \
+    "set_inode_field $v mtime @$(stat -c %Y "$app")" \
+    "write in/${perm##*/} $perm" "$(meta system_file $perm 0100644)" \
+    "write in/${sys##*/} $sys" "$(meta system_file $sys 0100644)"
+check product.img $v/Vince.apk in/Vince.apk system_file
+check product.img $perm "in/${perm##*/}" system_file
+check product.img $sys "in/${sys##*/}" system_file
 
 for p in vendor product; do
     e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }

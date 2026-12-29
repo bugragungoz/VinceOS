@@ -19,3 +19,11 @@ service vince_shizuku_receiver /system/bin/sh /product/etc/vince/disable-receive
 on property:sys.boot_completed=1 && property:sys.user.0.ce_available=true
     start vince_shizuku_receiver
     start vince_shizuku
+
+# Protect links, FIFOs and files in shared folders; Android leaves these off.
+on boot
+    write /proc/sys/fs/protected_symlinks 1
+    write /proc/sys/fs/protected_hardlinks 1
+    write /proc/sys/fs/protected_fifos 1
+    write /proc/sys/fs/protected_regular 1
+    write /proc/sys/net/ipv4/tcp_rfc1337 1

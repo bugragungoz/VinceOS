@@ -1,0 +1,138 @@
+package vince.hub;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Security page logic without Android: commands, output parsing, decisions. */
+final class SecurityRules {
+    /** Switches; the value is always read from the phone. */
+    enum Toggle {
+        USB(R.string.sec_usb, R.string.sec_usb_info),
+        CAMERA(R.string.sec_camera, R.string.sec_camera_info),
+        MICROPHONE(R.string.sec_mic, R.string.sec_mic_info),
+        LOCK_SCREEN(R.string.sec_lockscreen, R.string.sec_lockscreen_info),
+        ADB_EXPIRY(R.string.sec_adb_expiry, R.string.sec_adb_expiry_info);
+
+        final int label, info;
+        Toggle(int label, int info) { this.label = label; this.info = info; }
+
+        String writeCommand(boolean on) {
+            return switch (this) {
+                case USB -> "settings --lineage put global trust_restrict_usb " + (on ? 1 : 0) + "; ";
+                case CAMERA -> "cmd sensor_privacy " + (on ? "enable" : "disable") + " 0 camera; ";
+                case MICROPHONE -> "cmd sensor_privacy " + (on ? "enable" : "disable") + " 0 microphone; ";
+                case LOCK_SCREEN -> "settings put secure lock_screen_allow_private_notifications " + (on ? 0 : 1) + "; ";
+                // 0 means that an approved computer is never forgotten; Android's default is 7 days.
+                case ADB_EXPIRY -> "settings put global adb_allowed_connection_time " + (on ? 604800000 : 0) + "; ";
+            };
+        }
+    }
+
+    /** What an app may do that banking trojans abuse. SYSTEM_KEY: signed with the ROM's key, which is public, so it can get system rights. */
+    enum Power { SYSTEM_KEY, ACCESSIBILITY, ADMIN, NOTIFICATIONS, SMS, OVERLAY, INSTALL }
+
+    static final int CALM = 0, CHECK = 1, DANGER = 2;
+
+    static final class Table {
+        final Set<Toggle> on = EnumSet.noneOf(Toggle.class);
+        final Set<String> accessibility = new HashSet<>(), notifications = new HashSet<>(),
+                overlay = new HashSet<>(), install = new HashSet<>();
+        boolean adb, adbWifi, playProtect = true, enforcing;
+    }
+
+    static final String READ = "echo \"@selinux $(getenforce)\"; echo \"@adb $(settings get global adb_enabled)\"; "
+            + "echo \"@adbwifi $(settings get global adb_wifi_enabled)\"; "
+            + "echo \"@verify $(settings get global package_verifier_enable) $(settings get global package_verifier_user_consent)\"; "
+            + "echo \"@usb $(settings --lineage get global trust_restrict_usb)\"; "
+            + "echo \"@private $(settings get secure lock_screen_allow_private_notifications)\"; "
+            + "echo \"@expiry $(settings get global adb_allowed_connection_time)\"; "
+            + "echo \"@accessibility $(settings get secure enabled_accessibility_services)\"; "
+            + "echo \"@listeners $(settings get secure enabled_notification_listeners)\"; "
+            + "echo @overlay; cmd appops query-op SYSTEM_ALERT_WINDOW allow; "
+            + "echo @install; cmd appops query-op REQUEST_INSTALL_PACKAGES allow; "
+            + "echo @sensors; dumpsys sensor_privacy; echo @end";
+
+    private SecurityRules() {}
+
+    /** Null if the output is incomplete, so a failed read never looks safe. */
+    static Table parse(String output) {
+        if (output == null) return null;
+        Table t = new Table();
+        String section = "", sensor = "";
+        for (String line : output.split("\n")) {
+            String s = line.trim();
+            if (s.startsWith("@")) {
+                int i = s.indexOf(' ');
+                section = i < 0 ? s : s.substring(0, i);
+                String v = i < 0 ? "" : s.substring(i + 1).trim();
+                switch (section) {
+                    case "@selinux": t.enforcing = v.equals("Enforcing"); break;
+                    case "@adb": t.adb = v.equals("1"); break;
+                    case "@adbwifi": t.adbWifi = v.equals("1"); break;
+                    // Consent -1 means that the user refused; an unset switch is on.
+                    case "@verify": t.playProtect = !v.startsWith("0") && !v.endsWith("-1"); break;
+                    case "@usb": if (v.equals("1") || v.equals("2")) t.on.add(Toggle.USB); break;
+                    case "@private": if (v.equals("0")) t.on.add(Toggle.LOCK_SCREEN); break;
+                    case "@expiry": if (!v.equals("0")) t.on.add(Toggle.ADB_EXPIRY); break;
+                    case "@accessibility": components(v, t.accessibility); break;
+                    case "@listeners": components(v, t.notifications); break;
+                    default:
+                }
+                continue;
+            }
+            switch (section) {
+                case "@overlay": if (BatteryRules.valid(s)) t.overlay.add(s); break;
+                case "@install": if (BatteryRules.valid(s)) t.install.add(s); break;
+                case "@sensors":
+                    if (s.startsWith("sensor=")) sensor = s.substring(7);
+                    else if (s.equals("state_type=1")) {
+                        if (sensor.equals("1")) t.on.add(Toggle.MICROPHONE);
+                        if (sensor.equals("2")) t.on.add(Toggle.CAMERA);
+                    }
+                    break;
+                default:
+            }
+        }
+        return section.equals("@end") ? t : null;
+    }
+
+    private static void components(String s, Set<String> k) {
+        for (String c : s.split(":")) {
+            String p = c.split("/")[0];
+            if (BatteryRules.valid(p)) k.add(p);
+        }
+    }
+
+    /**
+     * Fake bank and parcel apps are installed from outside the store, read the screen through accessibility
+     * and cover other apps, read SMS or stop their own removal. One power alone is common in honest apps.
+     */
+    static int risk(Set<Power> p, boolean fromStore) {
+        if (p.contains(Power.SYSTEM_KEY)) return DANGER;
+        if (p.contains(Power.ACCESSIBILITY) && p.size() > 1) return fromStore ? CHECK : DANGER;
+        if (p.contains(Power.ACCESSIBILITY) || p.contains(Power.ADMIN)) return CHECK;
+        return !fromStore && p.contains(Power.SMS) && p.contains(Power.OVERLAY) ? CHECK : CALM;
+    }
+
+    /** Days since the patch level; -1 if unreadable. */
+    static long patchAge(String patch, LocalDate today) {
+        try { return Math.max(0, ChronoUnit.DAYS.between(LocalDate.parse(patch), today)); }
+        catch (DateTimeParseException | NullPointerException e) { return -1; }
+    }
+
+    static final String READ_RADIOS = "echo @wifi; cmd wifi status; echo @bt; dumpsys bluetooth_manager | grep -E '^ *(enabled|ConnectionState):'; echo @end";
+
+    /** {Wi-Fi idle, Bluetooth idle}: switched on but not connected. Null if unreadable. */
+    static boolean[] idleRadios(String output) {
+        if (output == null) return null;
+        int b = output.indexOf("@bt"), e = output.indexOf("@end");
+        if (b < 0 || e < b) return null;
+        String wifi = output.substring(0, b), bt = output.substring(b, e);
+        return new boolean[]{wifi.contains("Wifi is enabled") && wifi.contains("Wifi is not connected") && !wifi.contains("Wifi is connected"),
+                bt.contains("enabled: true") && bt.contains("ConnectionState: STATE_DISCONNECTED")};
+    }
+}

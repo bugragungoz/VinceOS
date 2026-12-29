@@ -1,0 +1,110 @@
+package vince.hub;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.job.JobInfo;
+import android.app.job.JobParameters;
+import android.app.job.JobScheduler;
+import android.app.job.JobService;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** Optional periodic checks: new risky app permissions, radios left on without a connection, and the app lock process. */
+public class SecurityJob extends JobService {
+    static final String WATCH = "watch", WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
+    private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, NOTIFICATION = 73;
+    private static final String CHANNEL = "security", KNOWN = "known";
+
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("security", MODE_PRIVATE); }
+
+    static void set(Context c, String key, boolean on) {
+        SharedPreferences.Editor e = prefs(c).edit().putBoolean(key, on);
+        if (key.equals(WATCH)) e.remove(KNOWN); else e.remove("idle_" + key);
+        e.apply();
+        schedule(c);
+    }
+
+    static void schedule(Context c) {
+        SharedPreferences p = prefs(c);
+        plan(c, WATCH_ID, p.getBoolean(WATCH, false), 6 * 60 * 60 * 1000L);
+        plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
+        plan(c, WATCHER_ID, WatcherClient.lock(c), JobInfo.getMinPeriodMillis());
+    }
+
+    private static void plan(Context c, int id, boolean on, long period) {
+        JobScheduler s = c.getSystemService(JobScheduler.class);
+        if (!on) s.cancel(id);
+        else if (s.getPendingJob(id) == null)
+            s.schedule(new JobInfo.Builder(id, new ComponentName(c, SecurityJob.class)).setPeriodic(period).setPersisted(true).build());
+    }
+
+    @Override public boolean onStartJob(JobParameters p) {
+        BatteryJob.awaitShizuku(20, () -> {
+            if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
+            else if (p.getJobId() == WATCHER_ID) {
+                WatcherClient.update(this);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> jobFinished(p, false), 5000);
+            } else radios(() -> jobFinished(p, false));
+        });
+        return true;
+    }
+
+    @Override public boolean onStopJob(JobParameters p) { return false; }
+
+    /** The first scan is only remembered. A failed scan changes nothing. */
+    private static void compare(Context c, SecurityScan s) {
+        if (s == null || !prefs(c).getBoolean(WATCH, false)) return;
+        Set<String> known = prefs(c).getStringSet(KNOWN, null), now = s.fingerprint(), added = new HashSet<>(now);
+        prefs(c).edit().putStringSet(KNOWN, now).apply();
+        if (known == null) return;
+        added.removeAll(known);
+        if (added.isEmpty()) return;
+        StringBuilder text = new StringBuilder();
+        for (SecurityScan.App a : s.apps) for (SecurityRules.Power w : a.powers)
+            if (added.contains(a.pkg + "|" + w.name())) line(text, c.getString(R.string.sec_new_power, a.label, c.getString(SecurityScan.label(w))));
+        for (String a : added) if (a.startsWith("certificates|")) line(text, c.getString(R.string.sec_certificates_found, s.userCertificates));
+        if (text.length() == 0) return;
+        NotificationManager m = c.getSystemService(NotificationManager.class);
+        m.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.security), NotificationManager.IMPORTANCE_HIGH));
+        PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, new Intent(c, SecurityActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        m.notify(NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle(c.getString(R.string.sec_new_title)).setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build());
+    }
+
+    private static void line(StringBuilder s, String t) { if (s.length() > 0) s.append('\n'); s.append(t); }
+
+    /** Called with a fresh scan while the user looks at the page, so the same change is not reported again. */
+    static void seen(Context c, SecurityScan s) {
+        if (prefs(c).getBoolean(WATCH, false)) prefs(c).edit().putStringSet(KNOWN, s.fingerprint()).apply();
+    }
+
+    /** Turns a radio off when two checks in a row find it idle and the screen is off. */
+    private void radios(Runnable done) {
+        if (getSystemService(PowerManager.class).isInteractive()) { done.run(); return; }
+        Shell.run(SecurityRules.READ_RADIOS, output -> {
+            boolean[] idle = SecurityRules.idleRadios(output);
+            if (idle == null) { done.run(); return; }
+            String command = radio(WIFI, idle[0], "cmd wifi set-wifi-enabled disabled; ")
+                    + radio(BLUETOOTH, idle[1], "cmd bluetooth_manager disable; ");
+            if (command.isEmpty()) done.run(); else Shell.run(command, x -> done.run());
+        });
+    }
+
+    private String radio(String key, boolean idle, String off) {
+        SharedPreferences p = prefs(this);
+        boolean before = p.getBoolean("idle_" + key, false), act = p.getBoolean(key, false) && idle && before;
+        p.edit().putBoolean("idle_" + key, idle && !act).apply();
+        return act ? off : "";
+    }
+}

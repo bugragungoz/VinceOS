@@ -125,7 +125,7 @@ final class OtpParser {
     private static final Pattern SENTENCE = re("[.!?;](?: |$)");
     private static final Pattern ADJACENT = re("[a-z']{0,8} ?(?:\\([a-z ]{0,20}\\))? ?(?:is|olan|olarak)? ?[:=>\"'(\\[ -]{0,5}");
     private static final Pattern BEFORE = re("['\\u2019]?[a-z]{0,5}[\"')\\] ]{0,3}[:=-]? ?(?:is|olan|numarali)? ?(?:your|the)? ?(?:[a-z0-9]{1,14} )?");
-    private static final Pattern MONEY_WORDS = re("\\b(?:odeme|havale|eft|fast|para (?:gonder|transfer|cek)|transfer|alisveris|harcama|satin al|tahsilat|provizyon|3d secure|3-d|payment|purchase|withdraw)");
+    private static final Pattern MONEY_WORDS = re("\\b(?:odeme|havale|eft|fast|para (?:gonder|transfer|cek)|transfer|alisveris|harcama|satin al|tahsilat|provizyon|3d secure|3-d|payment|purchase|withdraw|islem (?:sifre|kod|onay|parola|dogrula)|islemi[a-z]* onay)");
     private static final Pattern PASSWORD_WORDS = re("sifre[a-z]* (?:degis|sifirla|yenile|belirle|olustur|unut)|(?:reset|change)[a-z]* (?:your |the )?(?:\\w+ )?(?:password|pin)|(?:password|pin) (?:reset|change)");
     private static final Pattern ENROLL_WORDS = re("(?:cihaz|telefon|kart)[a-z]* (?:ekle|tanit|tanim|eslestir|kayit|aktif)|(?:yeni|new) (?:cihaz|device)|aktivasyon|(?:google|apple) (?:pay|wallet|cuzdan)|(?:limit|talimat|hat tasi|numara tasi|e-?imza|kredi basvuru)|register[a-z]* (?:your |a )?(?:device|phone)|\\badd(?:ing)? (?:your |a )?card");
     private static final Pattern LOGIN_WORDS = re("giris|oturum|log ?in|sign[- ]?in|\\blog on");

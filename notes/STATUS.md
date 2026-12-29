@@ -1,41 +1,43 @@
-# Status, 28 December 2026
+# Status, 29 December 2026
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo: kernel `perf-vince4`, Vince 2.0, patched Dialer, encryption, Keymaster 3.0, Wi-Fi and headset fixes. Tested with fake calls, Wi-Fi, camera start and Bluetooth on/off. A patched ROM zip with the same files was built but never flashed.
+LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 2.1 as a system app, and kernel `perf-vince5` from branch `claude/cloud-kernel` (not merged yet). `rom/build.sh` was run with the same files; that zip was never flashed.
+
+Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on/off, camera, Garanti sign-in form, WhatsApp start screen, no crashes.
+
+| New in Vince 2.1 | Tested on the phone |
+|---|---|
+| Security page | The switches for camera, microphone, USB, notification text and old computers change the real setting. USB, notification text, old computers and the new-app warning were left on |
+| Warning about a new risky app | Yes, with a test app that reads SMS |
+| Permission manager | Yes. "Empty data" returns no calendar rows, a silent microphone and no camera picture while the app still sees "allowed", and it survives a restart. Location not verified |
+| Vibration strength | The setting is applied without an error, the difference was not felt by anyone yet |
+| Idle Wi-Fi and Bluetooth off, Hail | Not tested |
+
+Shizuku has to run for these. The empty-data setting uses `cmd appops set --uid PKG OP ignore`; without `--uid` Android 16 ignores it. A change made a second before a restart can be lost.
 
 ## Waiting for the owner, at home, last
 
-Standby drain with `vince4` unplugged (it enables a sleep level that was never used; if the phone does not wake, go back to the previous kernel), SIM call and recording, SMS code, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
+Standby drain with `vince5` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, SMS code, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.
 
-## Can be done in the cloud
+## Branches from the cloud session, not merged
 
-1. **CI for the app and the dialer.** Workflows that run `./gradlew test lint assembleRelease` in `app/` and build `dialer/` (the stock APK is `Dialer-asil.apk` in the draft release `rom-boot`). Upload unsigned results as artifacts, 30 days.
-2. **Next kernel.** `notes/kernel-next/` has 16 more upstream security fixes (xfrm, tun, HID, USB audio, RNDIS, NCM, FunctionFS, kgsl) that were selected but never built. Check that they apply after 0027, review each one against `dd9b202f7`, build on a branch. Not for the phone until `vince4` has passed the standby test.
-3. **ROM from source.** `notes/source/` has a draft manifest and notes. The point is our own signing keys: the current ROM uses keys that are public. Port the fixes in `rom/build.sh` to device tree patches, write the build steps for a rented machine (about 600 GB disk, 64 GB RAM; Colab is too small). Do not rent anything; the owner decides. Do not generate the real keys in the cloud.
-4. **Code review** of `app/` and `dialer/`: bugs, battery use, wording in both languages.
-
-## Feature candidates, owner has not chosen yet
-
-| Candidate | Note |
+| Branch | |
 |---|---|
-| Compact background apps into zram | Kernel lacks `MADV_COLD`/`MADV_PAGEOUT`. Patch for another 4.19 tree: `Qwertyysl/Cusrom-Lancelot` `e163bc0044`. Memory management risk, needs measuring |
-| Kernel heap hardening | `SLAB_FREELIST_RANDOM`, `SLAB_FREELIST_HARDENED`, `LDISC_AUTOLOAD=n` |
-| Safer sysctl values | `dmesg_restrict`, `protected_hardlinks`, `protected_symlinks`, `protected_fifos`, `protected_regular` |
-| Block new USB devices while locked | LineageOS Trust; the service exists, the setting was not confirmed on the phone |
-| Per-app internet switch | Already in LineageOS, needs a shortcut in Vince |
-| Reboot after N hours locked | Data goes back to encrypted. No alarms or messages until unlock |
-| Turn Wi-Fi off after a while without a network | From CalyxOS |
-| Freeze rarely used apps | Hail. Not for banking apps |
-| Tracker blocking per app | Rethink. Needs an always-on VPN |
-| Thermal HAL trip point fix | zrDroid `67d5b04`; also raise the 8953 skin limit from 40 to 50 °C |
-| Fewer wakeups in sleep | imren0x `5c0cb7d7` (smp2p), `79a92703` (Wi-Fi). After the standby test, one per build |
-| GPS assistance | A-GLONASS, LPP 3 in `gps.conf` |
-| Vibration strength, battery capacity 4000 mAh, KCAL colors | Small, optional |
-| LTE only | Calls may fail without VoLTE, possibly emergency calls |
+| `claude/cloud-ci` | Workflows for the app and the dialer, green |
+| `claude/cloud-kernel` | `vince5`, runs on the phone |
+| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: vince5 plus one sleep change each. Built, not flashed. Measure one at a time against vince5 |
+| `claude/cloud-rom-source` | Patches and steps for a build from source, not built |
+| `claude/cloud-review` | Code review. Findings 1 to 5 and 10 and most of the wording are fixed in Vince 2.1. Open: 6 to 9, 11 to 13 (dialer), 14, 15 |
 
-Rejected: 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, MAC randomization (Wi-Fi did not connect with it), 1000 Hz timer, hardened_malloc.
+## Open risk
+
+The ROM is signed with public keys. Vince reports an app that uses them but cannot stop it. The fix is to sign the ROM with our own keys, either by re-signing the images or by a build from source. The owner decides.
+
+Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
+
+Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, MAC randomization (Wi-Fi did not connect with it), 1000 Hz timer, hardened_malloc.
 
 ## Mi Remote
 
-Version 5.7.2G from the official MIUI package for vince was read, not run. It uses the normal Android IR interface, so nothing in it is specific to this phone; that part is the IR driver, which the ROM already has unchanged. Remote codes come from Xiaomi's server. It should install unmodified. IR Blaster stays the default: offline, with many Turkish TV brands, but almost no air conditioners. Mi Remote is to be tried for those. The APK stays on the owner's computer.
+Version 5.7.2G from the official MIUI package for vince was read, not run. It uses the normal Android IR interface, so nothing in it is specific to this phone; that part is the IR driver, which the ROM already has unchanged. Remote codes come from Xiaomi's server. Play Protect blocked the install on 29 December as an app that collects tracking data, and this was not bypassed. IR Blaster stays the default: offline, with many Turkish TV brands, but almost no air conditioners. The APK stays on the owner's computer.

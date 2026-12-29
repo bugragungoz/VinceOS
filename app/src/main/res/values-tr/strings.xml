@@ -37,7 +37,7 @@
     <string name="access_shizuku">Shizuku ile çalışıyor</string>
     <string name="access_denied">Shizuku çalışıyor, bu uygulamaya izin verilmedi</string>
     <string name="access_not_started">Shizuku kurulu ama başlatılmadı</string>
-    <string name="access_not_installed">Güç modları için Shizuku kurulmalı</string>
+    <string name="access_not_installed">Çoğu özellik için Shizuku kurulmalı</string>
     <string name="open_shizuku">Shizuku\'yu aç</string>
     <string name="install_shizuku">Shizuku\'yu kur</string>
 
@@ -93,8 +93,8 @@
     <string name="swipe_no_panel">dokunmatik panel bulunamadı</string>
     <string name="swipe_unreadable">panel okunamıyor</string>
     <string name="watcher_no_shizuku">Çalışmıyor: Shizuku başlatılmamış ya da izin verilmemiş</string>
-    <string name="watcher_starting">Bekçi başlatılıyor</string>
-    <string name="watcher_no_reply">Bekçi yanıt vermiyor</string>
+    <string name="watcher_starting">Arka plan işlemi başlatılıyor</string>
+    <string name="watcher_no_reply">Arka plan işlemi yanıt vermiyor</string>
 
     <!-- App lock -->
     <string name="app_lock">Uygulama kilidi</string>
@@ -153,9 +153,9 @@
     <string name="charge_info">Şarj bilgisi</string>
     <string name="charge_alerts">Şarj uyarıları</string>
     <string name="charge_toggle">Şarjdayken bildirimde göster</string>
-    <string name="charge_toggle_info" formatted="false">Akım, güç, ısı ve kalan süre. Yalnız fiş takılıyken çalışır. Fişten sonra pil %1 artınca başlar; hemen görmek için Vince\'i aç. Pil çok azken biraz dolmasını bekler. Bunun için Android\'in \"şarj oluyor\" kararı 15 dakika beklemez; başka uygulamaların şarj işleri de daha erken başlar.</string>
+    <string name="charge_toggle_info" formatted="false">Akım, güç, sıcaklık ve kalan süre. Yalnız fiş takılıyken çalışır. Fişten sonra pil %1 artınca başlar; hemen görmek için Vince\'i aç. Pil çok azken biraz dolmasını bekler. Bunun için Android\'in \"şarj oluyor\" kararı 15 dakika beklemez; başka uygulamaların şarj işleri de daha erken başlar.</string>
     <string name="charge_target">Uyarı seviyesi: %%%1$d</string>
-    <string name="charge_heat">Isı uyarısı: %1$d °C</string>
+    <string name="charge_heat">Sıcaklık uyarısı: %1$d °C</string>
     <string name="charge_limit">Şarj sınırı</string>
     <string name="charge_limit_missing">Bu telefonda şarj sınırı ayarı yok</string>
     <string name="charge_permission">Bildirim izni verip anahtarı yeniden aç</string>
@@ -239,7 +239,7 @@
     <string name="hf_profiles">Sistem profilleri</string>
     <string name="hf_profiles_info">Ev, iş, gece gibi durumlara göre ses ve bağlantı ayarları birlikte değişir</string>
     <string name="hf_charging">Şarj kontrolü</string>
-    <string name="hf_charging_info" formatted="false">Pili örneğin %80\'de durdurup ömrünü uzatır</string>
+    <string name="hf_charging_info" formatted="false">Şarjı örneğin %80\'de durdurup pilin ömrünü uzatır</string>
     <string name="hf_private_space">Özel alan</string>
     <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun</string>
     <string name="hf_hidden_apps">Gizli ve korunan uygulamalar</string>
@@ -268,7 +268,7 @@
     <string name="filter_change">Kapat veya değiştir</string>
     <string name="filter_turn_on">Süzgeci aç</string>
     <string name="rules">Kurallar</string>
-    <string name="rules_info">Susturulan arama çalmaz, cevapsız arama olarak görünür. Reddedilen arama hemen kapanır ve bildirim çıkarmaz.\nRehberindekiler ve acil çağrılar engellenmez. 3 dakika içinde yeniden arayan, engel listende değilse geçer. 112\'yi aradıktan sonra 48 saat hiçbir arama engellenmez.</string>
+    <string name="rules_info">Susturulan arama çalmaz, cevapsız arama olarak görünür. Reddedilen arama hemen kapanır ve bildirim çıkarmaz.\nRehberindekiler ve acil çağrılar engellenmez. 3 dakika içinde yeniden arayan, engel listende değilse geçer. 112\'yi aradıktan sonra 48 saat hiçbir arama engellenmez; 112 rehberinde kayıtlıysa bu çalışmaz.</string>
     <string name="rule_blocklist">Engel listem</string>
     <string name="rule_blocklist_info">Aşağıdaki listeye eklediğin numaralar ve ön ekler.</string>
     <string name="rule_hidden">Gizli numaralar</string>
@@ -276,7 +276,7 @@
     <string name="rule_business">0850 ve 444 hatları</string>
     <string name="rule_business_info">Tanıtım aramalarında sık görülür; banka, kargo ve hastaneler de bu hatlardan arar.</string>
     <string name="rule_foreign">Yurt dışı numaralar</string>
-    <string name="rule_foreign_info">Ülke kodu Türkiye\'nin veya SIM kartının ülkesinin kodu olmayanlar.</string>
+    <string name="rule_foreign_info">Ülke kodu ne Türkiye\'nin ne de SIM kartının ülkesinin olanlar.</string>
     <string name="rule_unknown">Rehberde olmayanlar</string>
     <string name="rule_unknown_info">Rehberinde bulunmayan bütün numaralar. Kurye ve hastane aramaları da buna takılır.</string>
     <string name="rule_spoofed">Doğrulanamayan numaralar</string>
@@ -313,7 +313,7 @@
     <string name="phoneblock_remove">Anahtarı ve listeyi sil</string>
     <string name="phoneblock_off">Kapalı. Kayıtlı anahtar yok.</string>
     <string name="phoneblock_waiting">Anahtar kayıtlı. Liste henüz indirilmedi.</string>
-    <string name="phoneblock_failed">Son güncelleme başarısız. Anahtarı denetle.</string>
+    <string name="phoneblock_failed">Son güncelleme başarısız. Anahtarı ve bağlantıyı denetle.</string>
     <plurals name="phoneblock_size">
         <item quantity="one">Anahtar kayıtlı. Listede %1$d numara var.</item>
         <item quantity="other">Anahtar kayıtlı. Listede %1$d numara var.</item>
@@ -376,4 +376,101 @@
     <string name="compile_failed">Tamamlanamadı. Shizuku çalışıyorsa yeniden dene.</string>
     <string name="compile_confirm">Uygulamalar hızlandırılsın mı?</string>
     <string name="compile_confirm_info">Telefon birkaç dakika ısınabilir ve yavaşlayabilir. Şarjdayken yapman daha iyi olur.</string>
+
+    <!-- Security -->
+    <string name="security">Güvenlik</string>
+    <string name="security_info">Telefonu denetler, kamera, mikrofon ve USB\'yi yönetir, riskli izni olan uygulamaları gösterir.</string>
+    <string name="open_security">Güvenliği aç</string>
+    <string name="sec_check">Denetim</string>
+    <string name="sec_checking">Denetleniyor…</string>
+    <string name="sec_no_shizuku">Tam denetim için Shizuku gerekli.</string>
+    <string name="sec_fine">Sorun bulunmadı.</string>
+    <string name="sec_no_lock">Ekran kilidi yok</string>
+    <string name="sec_no_lock_info">Telefonu eline alan açabilir. PIN olmadan şifreleme de verini korumaz.</string>
+    <string name="sec_set_lock">Kur</string>
+    <string name="sec_old_patch">Eski güvenlik yaması</string>
+    <string name="sec_old_patch_info">Yama düzeyi: %1$s. Yeni ROM kur.</string>
+    <string name="sec_selinux">SELinux kapalı</string>
+    <string name="sec_selinux_info">Uygulamalar birbirinden doğru ayrılmıyor. ROM\'un kernelini yeniden kur.</string>
+    <string name="sec_play_protect">Play Protect kapalı</string>
+    <string name="sec_play_protect_info">Yüklenen uygulamalar taranmıyor.</string>
+    <string name="sec_certificates">Sonradan eklenmiş kök sertifika</string>
+    <string name="sec_certificates_found">Eklenen kök sertifika: %1$d. Sahibi bazı şifreli trafiği okuyabilir. Tanımadığını kaldır.</string>
+    <string name="sec_adb_wifi">Kablosuz hata ayıklama açık</string>
+    <string name="sec_adb_wifi_info">İşin yoksa kapat.</string>
+    <string name="sec_adb">USB hata ayıklama açık</string>
+    <string name="sec_adb_info">Onaylı bilgisayar geniş erişim alır. İşin yoksa kapat.</string>
+    <string name="sec_bootloader">Önyükleyici kilidi açık</string>
+    <string name="sec_bootloader_info">Bu ROM için gerekli. Telefonu eline alan sistemi değiştirebilir, yabancıya bırakma. Yeniden kilitleme, telefon açılmaz.</string>
+    <string name="sec_protection">Koruma</string>
+    <string name="sec_usb">Kilitliyken USB\'yi engelle</string>
+    <string name="sec_usb_info">Kilitliyken takılan kablo yalnız şarj eder. Zaten bağlı olan çalışmaya devam eder.</string>
+    <string name="sec_camera">Kamerayı kapat</string>
+    <string name="sec_camera_info">Hiçbir uygulama kullanamaz</string>
+    <string name="sec_mic">Mikrofonu kapat</string>
+    <string name="sec_mic_info">Hiçbir uygulama dinleyemez. Kapatana dek aramada sesin gitmeyebilir.</string>
+    <string name="sec_lockscreen">Kilitliyken bildirim içeriğini gizle</string>
+    <string name="sec_lockscreen_info">Mesaj ve kodlar okunmaz. Ekran kilidi ister.</string>
+    <string name="sec_adb_expiry">Bilgisayarları 7 gün sonra unut</string>
+    <string name="sec_adb_expiry_info">Bir hafta bağlanmayan bilgisayar yeniden onay ister</string>
+    <string name="sec_wifi">Boştaki Wi-Fi\'yi kapat</string>
+    <string name="sec_wifi_info">Ekran kapalıyken yarım saat kadar bağlantı yoksa kapanır. Kendin açarsın.</string>
+    <string name="sec_bluetooth">Boştaki Bluetooth\'u kapat</string>
+    <string name="sec_bluetooth_info">Aynı kural. Bazı akıllı bileklikler bağlı sayılmaz; kullanıyorsan açma.</string>
+    <string name="sec_apps">Uygulama izinleri</string>
+    <string name="sec_apps_none">Riskli izni olan uygulama yok.</string>
+    <string name="sec_apps_info">Sahte banka ve kargo uygulamaları bu izinleri ister. Listede olmak kötü demek değil; tanıdığından emin ol.</string>
+    <string name="sec_watch">Yeni izinde uyar</string>
+    <string name="sec_watch_info">Birkaç saatte bir bakar: ekranı veya bildirimleri okuyabilen ya da telefonu yönetebilen, veya Play Store dışından gelip SMS okuyan yeni uygulama var mı</string>
+    <string name="sec_new_title">Yeni riskli izin</string>
+    <string name="sec_new_power">%1$s: %2$s</string>
+    <string name="sec_permissions">Kamera, mikrofon, konumu kim kullandı</string>
+    <string name="sec_not_store">Play Store\'dan yüklenmemiş</string>
+    <string name="sec_danger">Tehlikeli: %1$s</string>
+    <string name="sec_look">Kontrol et: %1$s</string>
+    <string name="sec_danger_info">Bu uygulama ekranı okuyup yönetebiliyor ve bir güçlü izni daha var; bilinen banka truva atları gibi. Tanımıyorsan izinlerini al, sonra kaldır. O zamana dek banka uygulaması açma.</string>
+    <string name="power_accessibility">ekranı okuyup yönetir</string>
+    <string name="power_admin">cihaz yöneticisi</string>
+    <string name="power_notifications">bildirimleri okur</string>
+    <string name="power_sms">SMS okur</string>
+    <string name="power_overlay">başka uygulamaların üstünde görünür</string>
+    <string name="power_install">uygulama yükler</string>
+    <string name="vibration">Titreşim gücü</string>
+    <string name="vibration_weak">Hafif</string>
+    <string name="vibration_normal">Normal</string>
+    <string name="vibration_strong">Güçlü</string>
+    <string name="app_hail_info">Az kullandığın uygulamaları dondurur. Donan uygulamaya bildirim gelmez; banka uygulamasını dondurma.</string>
+    <plurals name="sec_problems">
+        <item quantity="one">Bakılacak %1$d konu var</item>
+        <item quantity="other">Bakılacak %1$d konu var</item>
+    </plurals>
+
+    <!-- Permission manager -->
+    <string name="pm_title">İzin yöneticisi</string>
+    <string name="pm_info">Her uygulamanın ne istediğini ve ne zaman kullandığını gör. İzin ver, reddet ya da izin verip boş veri gönder.</string>
+    <string name="pm_system">Sistem uygulamalarını göster</string>
+    <string name="pm_system_info">Değiştirmek arama veya mesajları bozabilir</string>
+    <string name="pm_system_warning">Bu, sistemin parçası. Yanlış değişiklik telefonun işlevlerini bozabilir.</string>
+    <string name="pm_bank">Banka uygulaması boş veriyle çalışmayabilir. Olursa İzin ver veya Reddet seç.</string>
+    <string name="pm_count">%2$d izinden %1$d tanesi verilmiş</string>
+    <string name="pm_permissions">İzinler</string>
+    <string name="pm_special">Diğer erişimler</string>
+    <string name="pm_none">Bu uygulama izin istemiyor.</string>
+    <string name="pm_android">Android sayfasını aç</string>
+    <string name="pm_allowed">İzin var</string>
+    <string name="pm_empty">İzin var sanıyor, boş veri alıyor</string>
+    <string name="pm_denied">Reddedildi</string>
+    <string name="pm_used">Son kullanım: %1$s önce</string>
+    <string name="pm_blocked">Son engelleme: %1$s önce</string>
+    <string name="pm_allow">İzin ver</string>
+    <string name="pm_give_empty">Boş veri ver (uygulama izin var sanır)</string>
+    <string name="pm_deny">Reddet</string>
+    <string name="change">Değiştir</string>
+    <string name="pm_clipboard">panoyu okur</string>
+    <string name="pm_usage">hangi uygulamaları kullandığını görür</string>
+    <string name="pm_files">tüm dosyaları okur</string>
+    <string name="pm_settings">sistem ayarlarını değiştirir</string>
+    <string name="pm_awake">telefonu uyanık tutar</string>
+    <string name="power_system_key">ROM\'un herkese açık anahtarıyla imzalı</string>
+    <string name="sec_system_key_info">Bu uygulama ROM\'un anahtarıyla imzalı. O anahtar herkese açık; böyle bir uygulamayı herkes yapabilir ve sistem yetkisi alabilir. Bilerek yüklemediysen hemen kaldır, o zamana dek banka uygulaması açma.</string>
 </resources>

@@ -29,7 +29,7 @@ public class MainActivity extends PageActivity {
     private final Shizuku.OnBinderDeadListener onShizukuGone = this::refreshAll;
 
     private TextView access, readings, compileStatus, watcherStatus;
-    private Button accessButton, compileButton, installSources, batteryButton;
+    private Button accessButton, compileButton, installSources, batteryButton, vibration;
     private final Button[] modes = new Button[PowerMode.values().length];
     private final TextView[] appInfo = new TextView[BundledApp.values().length];
     private final Button[] appButtons = new Button[BundledApp.values().length];
@@ -61,11 +61,16 @@ public class MainActivity extends PageActivity {
         Ui.add(card, row);
         readings = Ui.add(card, Ui.muted(this, 0));
 
+        card = Ui.card(content, R.string.security);
+        Ui.add(card, Ui.muted(this, R.string.security_info));
+        Ui.add(card, Ui.button(this, R.string.open_security, () -> open(SecurityActivity.class)));
+
         card = Ui.card(content, R.string.quick_settings);
         for (QuickSetting q : QuickSetting.values())
             settings[q.ordinal()] = Ui.toggle(Ui.row(card, getString(q.label), getString(q.info)), getString(q.label), on -> change(q, on));
         installSources = Ui.add(card, Ui.button(this, R.string.install_sources, () -> InstallSources.show(this)));
         Ui.add(card, Ui.button(this, R.string.otp_title, () -> open(OtpActivity.class)));
+        vibration = Ui.add(card, Ui.button(this, R.string.vibration, () -> Vibration.show(this)));
         Ui.add(card, Ui.button(this, R.string.hidden_features, () -> open(HiddenFeaturesActivity.class)));
 
         card = Ui.card(content, R.string.screen_privacy);
@@ -144,6 +149,7 @@ public class MainActivity extends PageActivity {
                 for (Button m : modes) m.setEnabled(granted);
                 installSources.setEnabled(granted);
                 batteryButton.setEnabled(granted);
+                vibration.setEnabled(granted);
                 refreshSettings();
                 refreshWatcher();
                 refreshReadings(() -> { });

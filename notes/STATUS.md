@@ -16,6 +16,10 @@ Checked on 29 December: boot, SELinux enforcing, encryption, Wi-Fi, Bluetooth on
 
 Shizuku has to run for these. The empty-data setting uses `cmd appops set --uid PKG OP ignore`; without `--uid` Android 16 ignores it. A change made a second before a restart can be lost.
 
+## Largest open gap: security patches
+
+The phone has the patches of August 2026. LineageOS 23.2 has been at December 2026 since 8 December. The base ROM is a finished build, so the missing four months need a build from source (`claude/cloud-rom-source` has the steps, not built yet) or a newer build from its maintainer.
+
 ## Waiting for the owner, at home, last
 
 Standby drain with `vince8` unplugged (since `vince4` it uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, headset microphone in a WhatsApp call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS.

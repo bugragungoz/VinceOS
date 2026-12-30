@@ -42,6 +42,7 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 |---|---|
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: `vince5` plus one sleep change each. Built, not flashed. Measure one at a time |
 | `claude/cloud-review` | Code review, all findings are fixed |
+| `claude/stoic-knuth-98uvr1` | Second review of Vince and the dialer with fixes, see [the note](app-review-december.md). Not tested on the phone |
 
 ## Working on the phone
 

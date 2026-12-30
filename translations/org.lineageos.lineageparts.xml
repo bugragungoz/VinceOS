@@ -29,4 +29,5 @@
     <string name="sud_next_button_label">Sonraki</string>
     <string name="sud_skip_button_label">Atla</string>
     <string name="volume_panel_position_title">Ses paneli konumu</string>
+    <string name="profile_lockmode_disable_warning">Kilit ekranını devre dışı bırakırsanız bu cihaza erişen herkes PIN, desen veya şifre girmeden cihazı açıp verilerinizi görebilir.</string>
 </resources>

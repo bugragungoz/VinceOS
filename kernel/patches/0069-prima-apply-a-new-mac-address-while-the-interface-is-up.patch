@@ -1,0 +1,134 @@
+From: vince-lineage
+Subject: [PATCH] prima: apply a new MAC address while the interface is up
+
+The Wi-Fi HAL of this ROM is built with WIFI_AVOID_IFACE_RESET_MAC_CHANGE and
+sets the address without taking wlan0 down. The driver only changed
+macAddressCurrent and dev_addr. The SME session and the self station in the
+firmware kept the address from the last hdd_open(), so authentication and
+association went out with the old one. wpa_supplicant used the new one for
+the WPA keys, the access point the old one, and the 4-way handshake failed.
+
+If the station interface is open, close it in the driver, change the address
+and open it again. The netdev stays up. A scheduled scan is stopped first, as
+cfg80211 does when an interface goes down.
+
+Also fix the search in the address table: it replaced the first entry that
+did not match, so a later hotspot could get the address of wlan0.
+---
+diff --git a/drivers/staging/prima/CORE/HDD/inc/wlan_hdd_cfg80211.h b/drivers/staging/prima/CORE/HDD/inc/wlan_hdd_cfg80211.h
+index 7f336a0..b3f7a08 100644
+--- a/drivers/staging/prima/CORE/HDD/inc/wlan_hdd_cfg80211.h
++++ b/drivers/staging/prima/CORE/HDD/inc/wlan_hdd_cfg80211.h
+@@ -1846,6 +1846,10 @@ enum qca_wlan_vendor_roaming_subcmd {
+     QCA_WLAN_VENDOR_ROAMING_SUBCMD_CONTROL_CLEAR = 9,
+ };
+ 
++#ifdef FEATURE_WLAN_SCAN_PNO
++void wlan_hdd_cfg80211_abort_sched_scan(hdd_adapter_t *pAdapter);
++#endif
++
+ struct cfg80211_bss* wlan_hdd_cfg80211_update_bss_db( hdd_adapter_t *pAdapter,
+                                       tCsrRoamInfo *pRoamInfo
+                                       );
+diff --git a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
+index 3c3f519..47d5de9 100644
+--- a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
++++ b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
+@@ -20935,6 +20935,22 @@ static int wlan_hdd_cfg80211_sched_scan_stop(struct wiphy *wiphy,
+ 
+     return ret;
+ }
++
++/*
++ * FUNCTION: wlan_hdd_cfg80211_abort_sched_scan
++ * Stop PNO before the driver closes the session of an interface that stays up.
++ * cfg80211 does this itself when the interface goes down. Needs the rtnl lock.
++ */
++void wlan_hdd_cfg80211_abort_sched_scan(hdd_adapter_t *pAdapter)
++{
++    hdd_context_t *pHddCtx = WLAN_HDD_GET_CTX(pAdapter);
++
++    if (!pHddCtx->isPnoEnable)
++        return;
++
++    __wlan_hdd_cfg80211_sched_scan_stop(pHddCtx->wiphy, pAdapter->dev);
++    cfg80211_sched_scan_stopped_rtnl(pHddCtx->wiphy, 0);
++}
+ #endif /*FEATURE_WLAN_SCAN_PNO*/
+ 
+ 
+diff --git a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c
+index 7511782..47938db 100644
+--- a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c
++++ b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_main.c
+@@ -9291,6 +9291,7 @@ static int __hdd_set_mac_address(struct net_device *dev, void *addr)
+    hdd_context_t *pHddCtx;
+    struct sockaddr *psta_mac_addr = addr;
+    int ret = 0, i;
++   bool reopen;
+    v_MACADDR_t mac_addr;
+ 
+    ENTER();
+@@ -9332,19 +9333,53 @@ static int __hdd_set_mac_address(struct net_device *dev, void *addr)
+          return -EINVAL;
+    }
+ 
+-  for (i = 0; i < VOS_MAX_CONCURRENCY_PERSONA; i++) {
+-          if (!vos_mem_compare(&pAdapter->macAddressCurrent.bytes,
+-              &pHddCtx->cfg_ini->intfMacAddr[i].bytes[0], VOS_MAC_ADDR_SIZE)) {
+-              memcpy(&pHddCtx->cfg_ini->intfMacAddr[i].bytes[0], mac_addr.bytes,
+-                     VOS_MAC_ADDR_SIZE);
+-             break;
+-        }
+-  }
++   /*
++    * The SME session and the self station in the firmware get their address
++    * when the interface is opened. If it is open now, close it in the driver
++    * and open it again below, or frames keep the old address while the
++    * network stack and wpa_supplicant use the new one.
++    */
++   reopen = pAdapter->device_mode == WLAN_HDD_INFRA_STATION &&
++            test_bit(DEVICE_IFACE_OPENED, &pAdapter->event_flags);
++   if (reopen) {
++#ifdef FEATURE_WLAN_SCAN_PNO
++       wlan_hdd_cfg80211_abort_sched_scan(pAdapter);
++#endif
++       ret = __hdd_stop(dev);
++       if (ret) {
++           hddLog(VOS_TRACE_LEVEL_ERROR,
++                  FL("Failed to close the session: %d"), ret);
++           return ret;
++       }
++       if (test_bit(SME_SESSION_OPENED, &pAdapter->event_flags)) {
++           /* Timed out: the firmware still has the old address, so keep it */
++           hddLog(VOS_TRACE_LEVEL_ERROR, FL("The session did not close"));
++           __hdd_open(dev);
++           return -EIO;
++       }
++   }
++
++   /* Replace the entry of this interface, not one of another interface */
++   for (i = 0; i < VOS_MAX_CONCURRENCY_PERSONA; i++) {
++       if (vos_mem_compare(pAdapter->macAddressCurrent.bytes,
++               &pHddCtx->cfg_ini->intfMacAddr[i].bytes[0], VOS_MAC_ADDR_SIZE)) {
++           memcpy(&pHddCtx->cfg_ini->intfMacAddr[i].bytes[0], mac_addr.bytes,
++                  VOS_MAC_ADDR_SIZE);
++           break;
++       }
++   }
+    memcpy(&pAdapter->macAddressCurrent, psta_mac_addr->sa_data, ETH_ALEN);
+    memcpy(dev->dev_addr, psta_mac_addr->sa_data, ETH_ALEN);
+ 
++   if (reopen) {
++       ret = __hdd_open(dev);
++       if (ret)
++           hddLog(VOS_TRACE_LEVEL_ERROR,
++                  FL("Failed to open the session again: %d"), ret);
++   }
++
+    EXIT();
+-   return 0;
++   return ret;
+ }
+ 
+ /**---------------------------------------------------------------------------

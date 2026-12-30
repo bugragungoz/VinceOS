@@ -18,6 +18,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0042 | CVE-2026-143204: any app could become root through a freed network socket. Ported by hand |
 | 0043-0067 | Security and stability fixes: timers, futex, TCP, IPv6, connection tracking, HID, USB audio, sound controls, memory |
 | 0068 | Double tap to wake could not be turned off |
+| 0069 | Wi-Fi did not connect with a random MAC address: the firmware kept the old one. Not tested on the phone, see [the note](../notes/mac-randomization.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Insets;
 import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Toast;
@@ -16,15 +17,22 @@ abstract class PageActivity extends Activity {
         LinearLayout content = Ui.column(this);
         scroll = new ScrollView(this);
         scroll.addView(content);
+        // With an id Android keeps the position when the phone is turned.
+        scroll.setId(R.id.page);
         scroll.setClipToPadding(false);
-        scroll.setOnApplyWindowInsetsListener((v, w) -> {
+        int p = Ui.dp(this, 16);
+        scroll.setPadding(p, p, p, p);
+        // The insets belong to a frame around the page: text must not run under the clock, and a ScrollView brings the field
+        // being edited above the keyboard only if it gets smaller itself.
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(scroll);
+        frame.setOnApplyWindowInsetsListener((v, w) -> {
             Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            int p = Ui.dp(this, 16);
-            v.setPadding(i.left + p, i.top + p, i.right + p, i.bottom + p);
+            v.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsets.CONSUMED;
         });
         content.addView(Ui.text(this, getString(title), 28, R.color.text, true));
-        setContentView(scroll);
+        setContentView(frame);
         return content;
     }
 

@@ -44,6 +44,7 @@ public class CallFilterActivity extends PageActivity {
         card = Ui.card(content, R.string.blocklist);
         Ui.add(card, note(R.string.blocklist_info));
         input = field(R.string.blocklist_hint, InputType.TYPE_CLASS_PHONE);
+        input.setId(R.id.number_input);
         addInput(card, input, R.string.block, this::block);
         blocked = Ui.add(card, Ui.column(this));
 

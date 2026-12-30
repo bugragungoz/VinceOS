@@ -26,7 +26,7 @@ final class ChargeDialog {
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(p, p / 2, p, 0);
-        Switch s = new Switch(a);
+        Switch s = Ui.newSwitch(a);
         s.setText(R.string.charge_toggle);
         s.setTextSize(17);
         s.setMinHeight(p * 12 / 5);

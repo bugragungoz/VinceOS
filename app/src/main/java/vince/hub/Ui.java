@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -19,6 +20,20 @@ final class Ui {
     private static final int MATCH = LinearLayout.LayoutParams.MATCH_PARENT, WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
 
     private Ui() {}
+
+    /** Dragging the thumb changes a Switch without a click, so the action would not run and the switch would show a wrong state. */
+    private static final class Toggle extends Switch {
+        Toggle(Context c) { super(c); }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            boolean before = isChecked(), handled = super.onTouchEvent(e);
+            // A tap is posted and arrives later; only a drag has changed the state by now.
+            if (isChecked() != before) callOnClick();
+            return handled;
+        }
+    }
+
+    static Switch newSwitch(Context c) { return new Toggle(c); }
 
     static int dp(Context c, int d) { return Math.round(d * c.getResources().getDisplayMetrics().density); }
 
@@ -92,7 +107,7 @@ final class Ui {
     /** Adds a switch to a row; the whole row is tappable. */
     static Switch toggle(LinearLayout row, CharSequence label, Consumer<Boolean> action) {
         Context c = row.getContext();
-        Switch s = new Switch(c);
+        Switch s = newSwitch(c);
         s.setContentDescription(label);
         s.setMinHeight(dp(c, 48));
         s.setPadding(dp(c, 12), 0, 0, 0);

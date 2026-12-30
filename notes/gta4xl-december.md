@@ -43,9 +43,9 @@ The commits between the two manifests match this: 124 in `frameworks/base`, 17 i
 
 ## Steps at home
 
-1. `rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip out`. It checks the hashes of all three zips and runs as root (`sudo`); that is how it was tested. `gta4xl` is on download.lineageos.org, `Mi8937` of 18 August on lineage-archive.timschumi.net.
+1. `rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip PHONE.zip out`. `PHONE.zip` is the `violet` build of the same day and optional, see [README](../rom/README.md#december-patches). It checks the hashes of all zips and runs as root (`sudo`); that is how it was tested. `gta4xl` is on download.lineageos.org, `Mi8937` of 18 August on lineage-archive.timschumi.net.
 2. Read `out/review.txt`. Every line is a file where our ROM is not the plain August build. Decide each one before going on.
-3. Sign the APKs and APEX modules in `out/files` with our keys. Signing does not change the code inside, so the compiled files stay valid.
+3. Sign the APKs and APEX modules in `out/files` with our keys: `rom/sign.sh out/files KEYS_DIR`. Signing does not change the code inside, so the compiled files stay valid.
 4. Write `out/files` into copies of the current images, keep mode, owner and label of each old file, and delete the certificates in `out/remove.txt`. New certificates get the label of their neighbours.
 5. Run the four programs above from the finished images in the emulator, and compare all other files with the backup.
 6. Keep `ro.build.version.security_patch` at 2026-08-01 for the first start. Raise it only when everything works, because after that the old system cannot open `/data`.

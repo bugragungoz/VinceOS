@@ -20,14 +20,14 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
   - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](gta4xl-december.md). The result was signed with our keys on the owner's computer.
   - 392 files replaced, 6 root certificates added, 36 removed. SELinux policy, `init`, `libui`, vendor and kernel are ours. Also ours: `vold`, `libfs_mgr`, `libsnapshot`, `gsid` and `abb`, because their source did not change.
-  - `gta4xl` is a tablet, so its texts say "tablet". 30 apps with the same code were taken from the `violet` build of the same day, which is a phone. `rom/december.sh` does not do this.
+  - `gta4xl` is a tablet, so its texts say "tablet". 30 apps with the same code were taken by hand from the `violet` build of the same day, which is a phone. `rom/december.sh` can now do this itself.
   - The new files come from a `userdebug` build. `ro.debuggable` is 0 and `adb root` is refused.
   - Checked before writing: content, mode, owner, label and certificate of every file, missing symbols, new app permissions, core programs on an emulated Cortex-A53. This last test is needed: a first try with the `violet` build ended in recovery, because that build is for a newer processor.
   - Checked on the phone: several starts, SELinux enforcing, encryption, 25 apps opened without a crash, photo, H.264, VP9 and AV1 video, Bluetooth on/off, Wi-Fi after sleep, hotspot. Not checked again: SIM calls, sound by ear, GPS, fingerprint.
   - The boot image has `androidboot.init_fatal_reboot_target=recovery`: a return to recovery right after the start means that `init` failed.
   - The same steps work for later months as long as `gta4xl` gets 23.2 builds. Images, backups and keys are on the owner's computer.
 - The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
-- WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
+- WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
@@ -66,7 +66,7 @@ The base ROM and its OTA certificate use public keys. On 29 December the phone w
 
 - `com.android.apex.cts.shim` was not re-signed, because Android checks its hash. Its two apps ask for no permissions.
 - Keys, tools and old files are on the owner's computer, not in this repo.
-- **`rom/build.sh` does not re-sign. Do not flash its zip on this phone.** New system files (Vince excepted) must be signed with the matching new key, and all apps of a shared user ID must change together.
+- **`rom/build.sh` signs only with `SIGN_KEYS`. Do not flash an unsigned zip on this phone.** [`rom/sign.sh`](../rom/README.md#signing) does all of the above except `ro.build.version.incremental`. It was tested on public builds with throw-away keys, not with our keys and not on the phone. New system files (Vince excepted) must be signed with the matching new key, and all apps of a shared user ID must change together.
 - APEX images use shared blocks. After writing into one, compare every file in it.
 
 Still weaker than a phone with a locked bootloader: nobody checks the system files at startup, so someone with the phone in hand can change them. Xiaomi no longer updates the modem and other firmware.

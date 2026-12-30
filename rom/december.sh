@@ -1,8 +1,9 @@
 #!/bin/bash
 # Collects the December 2026 security patches for the 19 August ROM. Writes files, does not flash.
-# Usage: rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip OUT_DIR
+# Usage: rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip [PHONE.zip] OUT_DIR
 #   AUGUST    lineage-23.2-20260818-nightly-Mi8937-signed.zip
 #   DECEMBER  lineage-23.2-20261223-nightly-gta4xl-signed.zip
+#   PHONE     lineage-23.2-20261223-nightly-violet-signed.zip, because gta4xl is a tablet and says so
 # Needs: e2fsprogs erofs-utils brotli unzip binutils qemu-user-static, about 20 GB free.
 set -euo pipefail
 export LC_ALL=C
@@ -10,21 +11,24 @@ export LC_ALL=C
 ROM_SHA=${ROM_SHA:-55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72}
 AUGUST_SHA=37a894e0e346ddc22e24a94d794a9384b9f18ea6a6daba4bd073973fe2f2236b
 DECEMBER_SHA=2fba2eebf95ce02646877bf5489a4ee886efa7fb0f88709456046a8c0c1b0a49
+PHONE_SHA=${PHONE_SHA:-27c48695a7bc85b0efb7979d3e8e9849a998f892d3a71bc8a5d6d263f32a0dc2}
 
 die() { echo "error: $*" >&2; exit 1; }
-[ $# = 4 ] || { sed -n '2,6s/^# //p' "$0"; exit 2; }
+[ $# = 4 ] || [ $# = 5 ] || { sed -n '2,7s/^# //p' "$0"; exit 2; }
 for t in debugfs fsck.erofs brotli unzip strings qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
-mkdir -p "$4"; out=$(realpath "$4")
+mkdir -p "${!#}"; out=$(realpath "${!#}")
 [ ! -e "$out/files" ] || die "$out/files already exists"
 
 echo "Checking inputs"
-rom=$(realpath "$1") august=$(realpath "$2") december=$(realpath "$3")
+rom=$(realpath "$1") august=$(realpath "$2") december=$(realpath "$3") phone_zip=
+[ $# = 4 ] || phone_zip=$(realpath "$4")
 check_sha() { [ "$(sha256sum < "$1")" = "$2  -" ] || die "$1 is not the expected file"; }
 check_sha "$rom" "$ROM_SHA"
 check_sha "$august" "$AUGUST_SHA"
 check_sha "$december" "$DECEMBER_SHA"
+[ -z "$phone_zip" ] || check_sha "$phone_zip" "$PHONE_SHA"
 
 work=$(mktemp -d "$out/work.XXXXXX")
 trap 'rm -rf "${work:?}"' EXIT
@@ -74,12 +78,17 @@ unapex() {
 }
 
 # folder zip
-tree() {
-    local p f n
+partitions() {
+    local p
     for p in system system_ext product; do unpack "$2" "$1" $p; done
     mv "$1/system" "$1/root"
     mv "$1/root/system" "$1/system"
     [ -d "$1/system/framework" ] && [ -d "$1/system_ext/etc" ] && [ -d "$1/product/etc" ] || die "$1 is incomplete"
+}
+# folder zip: with the content of the APEX modules
+tree() {
+    local f n
+    partitions "$1" "$2"
     for f in "$1"/system/apex/*apex; do n=${f##*/}; unapex "$f" "$1/apex/${n%.*}"; done
 }
 
@@ -87,6 +96,7 @@ echo "Unpacking"
 tree rom "$rom" & a=$!
 tree august "$august" & b=$!
 tree december "$december" & c=$!
+if [ -n "$phone_zip" ]; then partitions phone "$phone_zip"; fi
 wait $a; wait $b; wait $c
 
 # APK or JAR: entries without signature, pictures and resource table. Those depend on the device.
@@ -141,6 +151,21 @@ done
 for f in framework services telephony-common org.lineageos.platform; do
     grep -qx "system/framework/$f.jar" taken.txt || die "$f.jar was not collected"
 done
+
+# Texts for a phone instead of a tablet. The phone build is made for a newer processor, so an app is
+# taken from it only if everything but pictures and resource table equals the December file.
+: > phone.txt
+if [ -n "$phone_zip" ]; then
+    while read -r f; do
+        [[ $f = *.apk ]] || continue
+        if [ ! -f "phone/$f" ] || [ "$(entries "phone/$f")" != "$(entries "december/$f")" ]; then
+            echo "not the same code in the phone build: $f" >> review.txt
+        elif ! cmp -s "phone/$f" "december/$f"; then
+            cp "phone/$f" "files/$f"
+            echo "$f" >> phone.txt
+        fi
+    done < taken.txt
+fi
 
 echo "Building the boot image for this phone"
 root=$work/merged
@@ -268,6 +293,6 @@ phone --list /system/bin/init > /dev/null || die "init does not find its librari
 [ "$(phone /system/bin/toybox uname -m)" = aarch64 ] || die "toybox does not run"
 
 (cd files && find . -type f | sed 's|^\./||' | sort | xargs -d '\n' sha256sum) > "$out/changed.txt"
-mv files review.txt remove.txt "$out/"
-echo "$(wc -l < taken.txt) files from December, $(wc -l < compiled.txt) compiled files,"
+mv files review.txt remove.txt phone.txt "$out/"
+echo "$(wc -l < taken.txt) files from December, $(wc -l < "$out/phone.txt") of them from the phone build, $(wc -l < compiled.txt) compiled files,"
 echo "$(wc -l < "$out/remove.txt") certificates to remove, $(wc -l < "$out/review.txt") lines to read in review.txt"

@@ -23,21 +23,25 @@ public class InternetActivity extends PageActivity {
     /** Apps with the same user id share one switch, because Android blocks the id. */
     private static final class App { int uid; String label; boolean system, blocked; }
 
+    private static final String SYSTEM = "system";
     private LinearLayout list;
     private TextView note;
     private boolean system;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        system = b != null && b.getBoolean(SYSTEM);
         LinearLayout content = page(R.string.net_title);
         note = Ui.add(content, Ui.muted(this, R.string.net_info));
         LinearLayout card = Ui.card(content, R.string.apps);
         Ui.toggle(Ui.row(card, getString(R.string.pm_system), getString(R.string.net_system_info)), getString(R.string.pm_system),
-                on -> { system = on; refresh(); });
+                on -> { system = on; refresh(); }).setChecked(system);
         list = Ui.column(this);
         card.addView(list);
         Ui.add(list, Ui.muted(this, R.string.reading));
     }
+
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putBoolean(SYSTEM, system); }
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 

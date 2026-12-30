@@ -65,7 +65,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, guardError;
+    private volatile String swipeError, lockError, listenError, smsError, readerError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -81,7 +81,6 @@ public class Watcher extends IWatcher.Stub {
     private final KeyguardManager.KeyguardLockedStateListener keyguardListener = locked -> requestCheck();
     private String lastPackage;
     private long lastShown;
-    private int attempts;
     private final Runnable check = this::check, verify = this::verify;
 
     // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
@@ -151,10 +150,10 @@ public class Watcher extends IWatcher.Stub {
     @Override public void unlocked(String pkg) {
         enforceCaller(false);
         // Must be handled before the lock screen closes; the next check comes right after.
-        handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
+        handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError == null ? guardError : listenError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -163,6 +162,7 @@ public class Watcher extends IWatcher.Stub {
         if (allowed != null) readerCheck.run();
         if (!lockOn) return;
         if (!a) state.screenOff(SystemClock.elapsedRealtime());
+        state.retry();
         // When the screen goes off, show the lock under the keyguard once it settles, so the app is hidden when it comes back on.
         handler.removeCallbacks(check);
         handler.postDelayed(check, a ? 0 : 400);
@@ -297,7 +297,6 @@ public class Watcher extends IWatcher.Stub {
         if (all == null) return;
         Set<String> sms = all.get(Guard.SMS), seen = new HashSet<>();
         boolean first = smsHandled == null;
-        if (first) smsHandled = new HashSet<>();
         try {
             for (PackageInfo p : c.getPackageManager().getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
                 if (p.applicationInfo == null || (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
@@ -305,15 +304,17 @@ public class Watcher extends IWatcher.Stub {
                 if (asked.isEmpty()) continue;
                 if (sms.contains(p.packageName)) continue;
                 seen.add(p.packageName);
-                boolean granted = !GuardActivity.granted(p).isEmpty();
-                if (!granted && smsHandled.contains(p.packageName)) continue;
+                List<String> granted = GuardActivity.granted(p);
+                boolean reads = !granted.isEmpty() && SmsRules.reads(granted, AppAccess.parse(Shell.exec("cmd", "appops", "get", p.packageName)));
+                // An app that was given empty data in the permission manager keeps it.
+                if (!reads && (!granted.isEmpty() || !first && smsHandled.contains(p.packageName))) continue;
                 Shell.exec("sh", "-c", SmsRules.block(p.packageName, asked));
-                if (granted || !first) tell(Guard.SMS, p.packageName);
+                if (reads || !first) tell(Guard.SMS, p.packageName);
             }
             // An app that was removed or allowed starts anew.
             smsHandled = seen;
-            guardError = null;
-        } catch (Throwable e) { guardError = cause(e); }
+            smsError = null;
+        } catch (Throwable e) { smsError = cause(e); }
     }
 
     /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included. */
@@ -330,7 +331,8 @@ public class Watcher extends IWatcher.Stub {
                 Set<String> told = new HashSet<>();
                 for (String x : refused) if (told.add(Guard.pkg(x))) tell(g, Guard.pkg(x));
             }
-        } catch (Throwable e) { guardError = cause(e); }
+            readerError = null;
+        } catch (Throwable e) { readerError = cause(e); }
     }
 
     private void tell(Guard g, String pkg) {
@@ -347,7 +349,7 @@ public class Watcher extends IWatcher.Stub {
             state.configure(on ? packages : new HashSet<>(), relockMs);
             if (on != lockOn) { if (on) listen(); else stopListening(); }
             lockOn = on;
-            attempts = 0;
+            state.retry();
             lockError = null;
             if (on) check();
         } catch (Throwable e) {
@@ -449,9 +451,9 @@ public class Watcher extends IWatcher.Stub {
         if (!lockOn) return;
         try {
             String p = packageToLock();
-            if (p == null) { attempts = 0; return; }
+            if (p == null) { state.retry(); return; }
             long s = SystemClock.elapsedRealtime();
-            if (attempts > 2) return;
+            if (state.givenUp(p)) return;
             // Events caused by the lock opening must not start it again; look once more when the time is up.
             if (p.equals(lastPackage) && s - lastShown < 600) {
                 handler.removeCallbacks(check);
@@ -470,9 +472,10 @@ public class Watcher extends IWatcher.Stub {
         if (!lockOn || !screenOn) return;
         try {
             String p = packageToLock();
-            if (p == null) { attempts = 0; lockError = null; return; }
+            if (p == null) { state.retry(); lockError = null; return; }
             lockError = ERR_UNPROTECTED + p;
-            if (++attempts <= 2) { lastPackage = null; check(); }
+            state.failed(p);
+            if (!state.givenUp(p)) { lastPackage = null; check(); }
         } catch (Throwable e) { lockError = ERR_RUN + cause(e); }
     }
 

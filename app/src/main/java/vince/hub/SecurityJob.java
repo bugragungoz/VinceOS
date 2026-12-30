@@ -17,7 +17,6 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /** Optional periodic checks: new risky app permissions, radios left on without a connection, and the watcher process. */
@@ -64,8 +63,9 @@ public class SecurityJob extends JobService {
         BatteryJob.awaitShizuku(20, () -> {
             if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
             else if (p.getJobId() >= WATCHER_ID) {
-                WatcherClient.update(this);
-                new Handler(Looper.getMainLooper()).postDelayed(() -> jobFinished(p, false), 5000);
+                // The watcher almost always runs; only a new start needs the phone to stay awake a little longer.
+                if (WatcherClient.update(this)) jobFinished(p, false);
+                else new Handler(Looper.getMainLooper()).postDelayed(() -> jobFinished(p, false), 5000);
             } else radios(() -> jobFinished(p, false));
         });
         return true;
@@ -76,10 +76,10 @@ public class SecurityJob extends JobService {
     /** The first scan is only remembered. A failed scan changes nothing. */
     private static void compare(Context c, SecurityScan s) {
         if (s == null || !prefs(c).getBoolean(WATCH, false)) return;
-        Set<String> known = prefs(c).getStringSet(KNOWN, null), now = s.fingerprint(), added = new HashSet<>(now);
+        Set<String> known = prefs(c).getStringSet(KNOWN, null), now = s.fingerprint();
         prefs(c).edit().putStringSet(KNOWN, now).apply();
         if (known == null) return;
-        added.removeAll(known);
+        Set<String> added = SecurityRules.added(known, now);
         if (added.isEmpty()) return;
         StringBuilder text = new StringBuilder();
         for (SecurityScan.App a : s.apps) for (SecurityRules.Power w : a.powers)

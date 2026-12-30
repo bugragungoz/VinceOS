@@ -15,6 +15,7 @@ import android.widget.Toast;
 /** The bundled apps and the compile button. */
 public class ToolsActivity extends PageActivity {
     private static final String COMPILE_RESULT = "/data/local/tmp/vince-compile";
+    private static final String RUNNING = "pgrep -f '[p]ackage compile -m speed-profile -a' >/dev/null && echo running";
     /** Compilation continues on the phone, so this must survive a recreated screen. */
     private static boolean compiling;
 
@@ -55,6 +56,7 @@ public class ToolsActivity extends PageActivity {
             PackageInfo p = a.installed(this);
             info[a.ordinal()].setText(p == null ? getString(a.info) : getString(R.string.version, p.versionName));
             buttons[a.ordinal()].setText(p == null ? R.string.install : R.string.open);
+            buttons[a.ordinal()].setContentDescription(getString(a.label) + ", " + buttons[a.ordinal()].getText());
         }
         Shell.background(Shell::access, level -> compileButton.setEnabled(level != Shell.NONE && !compiling));
     }
@@ -83,7 +85,13 @@ public class ToolsActivity extends PageActivity {
                     // Runs in the background so other commands do not wait; completion is polled.
                     Shell.run("rm -f " + COMPILE_RESULT + "; "
                             + "(cmd package compile -m speed-profile -a >/dev/null 2>&1; echo $? > " + COMPILE_RESULT + ") "
-                            + ">/dev/null 2>&1 & echo started", output -> clock.postDelayed(poll, 5000));
+                            + ">/dev/null 2>&1 & echo started", output -> {
+                        if (output != null) { clock.postDelayed(poll, 5000); return; }
+                        compiling = false;
+                        if (isDestroyed()) return;
+                        compileStatus.setText(R.string.compile_failed);
+                        refresh();
+                    });
                 }).show();
     }
 
@@ -95,7 +103,7 @@ public class ToolsActivity extends PageActivity {
 
     /** Android may have ended Vince while the phone was still compiling. */
     private void resumeCompile() {
-        Shell.run("pgrep -f '[p]ackage compile -m speed-profile -a' >/dev/null && echo running", output -> {
+        Shell.run(RUNNING, output -> {
             if (isDestroyed() || compiling || output == null || !output.trim().equals("running")) return;
             showCompiling();
             pollCompile();
@@ -103,7 +111,9 @@ public class ToolsActivity extends PageActivity {
     }
 
     private void pollCompile() {
-        Shell.run("cat " + COMPILE_RESULT + " 2>/dev/null || echo running", output -> {
+        // No result and no process: it was ended from outside. The second look covers an end between the first two steps.
+        String read = "cat " + COMPILE_RESULT + " 2>/dev/null";
+        Shell.run(read + " || { " + RUNNING + "; } || " + read + " || echo ended", output -> {
             if (isDestroyed()) return;
             // No access says nothing about the phone, which may still be compiling.
             String s = output == null ? "running" : output.trim();

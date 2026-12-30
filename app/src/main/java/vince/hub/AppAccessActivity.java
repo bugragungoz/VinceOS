@@ -13,6 +13,7 @@ import java.util.List;
 
 /** Chooses the app for AppAccessDetailActivity. */
 public class AppAccessActivity extends PageActivity {
+    private static final String SYSTEM = "system";
     private LinearLayout list;
     private boolean system;
 
@@ -20,14 +21,17 @@ public class AppAccessActivity extends PageActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        system = b != null && b.getBoolean(SYSTEM);
         LinearLayout content = page(R.string.pm_title);
         Ui.add(content, Ui.muted(this, R.string.pm_info));
         LinearLayout card = Ui.card(content, R.string.apps);
         Ui.toggle(Ui.row(card, getString(R.string.pm_system), getString(R.string.pm_system_info)), getString(R.string.pm_system),
-                on -> { system = on; refresh(); });
+                on -> { system = on; refresh(); }).setChecked(system);
         list = Ui.column(this);
         card.addView(list);
     }
+
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putBoolean(SYSTEM, system); }
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 

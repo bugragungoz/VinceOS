@@ -118,6 +118,23 @@ final class SecurityRules {
         return !fromStore && p.contains(Power.SMS) && p.contains(Power.OVERLAY) ? CHECK : CALM;
     }
 
+    /**
+     * Entries of a scan that are worth a warning, compared with the last one. Fewer root certificates than before is good news,
+     * and a phone without an SMS app has none that could read codes.
+     */
+    static Set<String> added(Set<String> known, Set<String> now) {
+        Set<String> k = new HashSet<>(now);
+        k.removeAll(known);
+        k.remove("smsapp|null");
+        k.removeIf(x -> x.startsWith("certificates|") && certificates(now) <= certificates(known));
+        return k;
+    }
+
+    private static int certificates(Set<String> scan) {
+        for (String s : scan) if (s.startsWith("certificates|")) return Integer.parseInt(s.substring(13));
+        return 0;
+    }
+
     /** Days since the patch level; -1 if unreadable. */
     static long patchAge(String patch, LocalDate today) {
         try { return Math.max(0, ChronoUnit.DAYS.between(LocalDate.parse(patch), today)); }

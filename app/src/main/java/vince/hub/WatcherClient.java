@@ -65,24 +65,30 @@ final class WatcherClient {
 
     private static void save(Context c, SharedPreferences.Editor e) { e.apply(); attempts = 0; SecurityJob.schedule(c); update(c); }
 
-    /** Main thread only. Does nothing without Shizuku. */
-    static void update(Context context) {
+    /**
+     * Main thread only. Starting and stopping the watcher needs Shizuku; one that still runs gets its settings without it.
+     * True if a running watcher has the settings now.
+     */
+    static boolean update(Context context) {
         c = context.getApplicationContext();
-        if (!Shell.shizukuGranted()) return;
-        boolean swipe = swipe(c), lock = lock(c), guard = guard(c);
+        boolean swipe = swipe(c), lock = lock(c), guard = guard(c), any = swipe || lock || guard, told = false;
         try {
-            if (!swipe && !lock && !guard) {
+            IWatcher w = watcher;
+            if (w != null && w.asBinder().pingBinder()) {
+                w.configure(swipe, lock, packages(c).toArray(new String[0]), relockMs(c),
+                        guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN));
+                told = true;
+            }
+            if (told && any || !Shell.shizukuGranted()) return told;
+            if (any) Shizuku.bindUserService(serviceArgs(), CONNECTION);
+            else {
                 watcher = null;
                 Shizuku.unbindUserService(serviceArgs(), CONNECTION, true);
-                return;
             }
-            IWatcher w = watcher;
-            if (w != null && w.asBinder().pingBinder()) w.configure(swipe, lock, packages(c).toArray(new String[0]), relockMs(c),
-                    guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN));
-            else Shizuku.bindUserService(serviceArgs(), CONNECTION);
         } catch (Exception e) {
             android.util.Log.w("Vince", "watcher", e);
         }
+        return told;
     }
 
     private static String[] array(Context c, Guard g) { return allowed(c, g).toArray(new String[0]); }

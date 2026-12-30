@@ -172,7 +172,7 @@
     <!-- Hidden features -->
     <string name="hidden_features">Gizli özellikler</string>
     <string name="hidden_features_info">Telefonda zaten var olan, menülerde zor bulunan özellikler.</string>
-    <string name="hidden_features_no_shizuku">Anahtarlar için Shizuqu çalışmalı. Düğmeler yine de açılır.</string>
+    <string name="hidden_features_no_shizuku">Anahtarlar için Shizuqu çalışmalı. Düğmeler yine de çalışır.</string>
     <string name="status_bar_settings">Durum çubuğu ayarları</string>
     <string name="open_history">Geçmişi aç</string>
     <string name="hf_group_screen">Ekran ve tuşlar</string>
@@ -502,6 +502,6 @@
     <string name="guard_refused">İzin geri alındı</string>
     <string name="guard_refused_sms">%1$s SMS\'lerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
     <string name="guard_refused_notifications">%1$s bildirimlerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
-    <string name="guard_refused_screen">%1$s ekranını okumak ve yönetmek istedi. Bunu sana telefonda biri söylediyse kapat.</string>
+    <string name="guard_refused_screen">%1$s ekranını okumak ve yönetmek istedi. Bunu sana telefonda biri söylediyse görüşmeyi bitir.</string>
     <string name="guard_error">Dolandırıcılık koruması: %1$s</string>
 </resources>

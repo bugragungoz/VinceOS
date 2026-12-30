@@ -10,7 +10,8 @@ import android.content.Intent;
 
 /**
  * Starts ChargeService when a charger is connected. Manifest receivers do not get ACTION_POWER_CONNECTED (Android 8+),
- * so this is a job with a charging constraint. Shizuku grants the short exemption needed to start a foreground service.
+ * so this is a job with a charging constraint. Starting a foreground service from here needs a permission that Vince has as
+ * a system app, or a short exemption from Shizuku.
  */
 public class ChargeJob extends JobService {
     private static final int JOB_ID = 72;
@@ -39,7 +40,7 @@ public class ChargeJob extends JobService {
     @Override public boolean onStartJob(JobParameters p) {
         if (!enabled(this) || ChargeService.running || !ChargeService.pluggedIn(this)) return false;
         BatteryJob.awaitShizuku(20, () -> Shell.run("cmd deviceidle tempwhitelist -d 20000 " + getPackageName(), output -> {
-            if (output != null && enabled(this) && !ChargeService.running && ChargeService.pluggedIn(this)) launch(this);
+            if (enabled(this) && !ChargeService.running && ChargeService.pluggedIn(this)) launch(this);
             jobFinished(p, false);
         }));
         return true;

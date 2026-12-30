@@ -29,11 +29,12 @@ public class HiddenFeaturesActivity extends PageActivity {
                     Switch s = Ui.toggle(row, getString(f.label), on -> change(f, on));
                     s.setEnabled(false);
                     switches.put(f, s);
-                    ((LinearLayout) row.getChildAt(0)).addView(Ui.button(this, f.button, () -> open(f)),
+                    Button button = Ui.button(this, f.button, () -> open(f));
+                    button.setContentDescription(getString(f.label) + ", " + button.getText());
+                    ((LinearLayout) row.getChildAt(0)).addView(button,
                             new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                 } else if (f.button != 0) {
-                    Button button = Ui.button(this, f.button, () -> open(f));
-                    row.addView(button, Ui.end(this));
+                    Button button = Ui.rowButton(row, getString(f.label), f.button, () -> open(f));
                     if (f == HiddenFeature.SCREEN_RECORD) recordButton = button;
                 }
             }

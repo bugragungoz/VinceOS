@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Views whose state Android keeps when the screen is recreated. -->
+<resources>
+    <item name="page" type="id" />
+    <item name="number_input" type="id" />
+</resources>

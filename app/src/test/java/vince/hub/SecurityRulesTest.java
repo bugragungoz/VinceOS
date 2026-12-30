@@ -85,6 +85,15 @@ public class SecurityRulesTest {
         assertEquals(-1, SecurityRules.patchAge("?", LocalDate.of(2026, 12, 29)));
     }
 
+    @Test public void warnsOnlyAboutWhatGotWorse() {
+        assertEquals(Set.of("a.b|SMS"), SecurityRules.added(Set.of("c.d|SMS"), Set.of("a.b|SMS", "c.d|SMS")));
+        assertEquals(Set.of("certificates|1"), SecurityRules.added(Set.of(), Set.of("certificates|1")));
+        assertEquals(Set.of("certificates|10"), SecurityRules.added(Set.of("certificates|9"), Set.of("certificates|10")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|2"), Set.of("certificates|1")));
+        assertEquals(Set.of("smsapp|a.b"), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|a.b")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|null")));
+    }
+
     @Test public void idleRadios() {
         String s = "@wifi\nWifi is enabled\nWifi is %s\n@bt\n  enabled: true\n  ConnectionState: STATE_%s\n@end";
         assertArrayEquals(new boolean[]{true, true}, SecurityRules.idleRadios(String.format(s, "not connected", "DISCONNECTED")));

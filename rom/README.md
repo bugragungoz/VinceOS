@@ -79,6 +79,23 @@ It writes files, not a zip. They still have to be copied into the images. `PHONE
 
 The files of 30 December 2026 on the test phone were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/gta4xl-december.md), what was kept and checked: [status](../notes/STATUS.md).
 
+## Tested
+
+On 30 December 2026 on Ubuntu 24.04, with throw-away keys. Our ROM zip was not available, so the official `Mi8937` build of 18 August stood in for it, signed with the published AOSP keys first.
+
+| Checked | Result |
+|---|---|
+| `sign.sh` on all five images, RSA 2048 and RSA 4096 keys, 3 to 4 minutes | 191 apps, 35 APEX modules with 26 apps inside, two `mac_permissions.xml` and `otacerts.zip` signed, every signature verifies |
+| Search for the bytes of the published keys in every file, APEX modules unpacked | 196 files before, only the CTS shim after |
+| Mode, owner, label and date of all 10,765 files and folders, content of all others | unchanged |
+| `/vendor` with 6 free blocks and an APEX with none | fits, with smaller signatures |
+| Foreign app, second run, unsigned app, wrong, published, missing or repeated keys | kept, nothing to do, refused |
+| `december.sh` with and without the phone build, then `sign.sh` on the result | 251 files, only 21 apps differ. "tablet" is gone where a phone build does not have it either |
+| WebView 159.0.8154.80 into `/product`; wrong hash, wrong signer, not newer, no room | written, refused |
+| Signing and packing part of `build.sh` | the packed partitions unpack to the same images |
+
+Not tested: anything on the phone, `build.sh` from start to end with the new options, our own ROM zip and our own keys, and whether Android accepts the new APEX modules at startup.
+
 ## From source
 
 [`source`](source) has the same changes as patches for a full build. Nobody has built it yet.

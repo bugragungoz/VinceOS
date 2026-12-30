@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 import rikka.shizuku.Shizuku;
 
-/** Runs commands as root if available, else through Shizuku. */
+/** Runs commands as root if available, else through Shizuku. The shell process (40 MB) ends after a minute without work. */
 final class Shell {
     static final int NONE = 0, SHIZUKU = 1, ROOT = 2;
 
@@ -27,6 +27,12 @@ final class Shell {
     private static volatile Boolean root;
     private static volatile IShell service;
     private static volatile CountDownLatch pending;
+    private static final long IDLE = 60_000;
+    private static final Runnable RELEASE = Shell::release;
+    /** Not the lock of connect(): that waits for the main thread, where release() runs. */
+    private static final Object BUSY = new Object();
+    /** Calls that need the shell process now. */
+    private static int busy;
 
     private static final ServiceConnection CONNECTION = new ServiceConnection() {
         @Override public void onServiceConnected(ComponentName name, IBinder b) {
@@ -34,7 +40,11 @@ final class Shell {
             CountDownLatch k = pending;
             if (k != null) k.countDown();
         }
-        @Override public void onServiceDisconnected(ComponentName name) { service = null; }
+        @Override public void onServiceDisconnected(ComponentName name) {
+            // May arrive after a new process has taken over.
+            IShell s = service;
+            if (s != null && !s.asBinder().pingBinder()) service = null;
+        }
     };
 
     private Shell() {}
@@ -96,12 +106,30 @@ final class Shell {
         int d = access();
         if (d == ROOT) return exec("su", "-c", command);
         if (d == NONE) return null;
+        begin();
         try {
             IShell s = connect();
             return s == null ? null : s.run(command);
         } catch (Exception e) {
             service = null;
             return null;
+        } finally { end(); }
+    }
+
+    /** Keeps the shell process until end() is called as often. */
+    static void begin() { synchronized (BUSY) { busy++; } }
+
+    static void end() {
+        synchronized (BUSY) { busy--; }
+        MAIN.removeCallbacks(RELEASE);
+        MAIN.postDelayed(RELEASE, IDLE);
+    }
+
+    private static void release() {
+        synchronized (BUSY) {
+            if (busy > 0 || service == null) return; // end() will ask again
+            service = null;
+            try { Shizuku.unbindUserService(serviceArgs(), CONNECTION, true); } catch (RuntimeException ignored) { }
         }
     }
 
@@ -118,14 +146,17 @@ final class Shell {
 
     /** User ids without internet; null without shell access. Call from a background thread. */
     static int[] blockedUids() {
+        begin();
         try {
             IShell s = shizukuGranted() ? connect() : null;
             return s == null ? null : s.blockedUids();
         } catch (Exception e) { return null; }
+        finally { end(); }
     }
 
     /** False if the phone did not accept the change. Call from a background thread. */
     static boolean setInternet(int uid, boolean on) {
+        begin();
         try {
             IShell s = shizukuGranted() ? connect() : null;
             if (s == null) return false;
@@ -133,9 +164,10 @@ final class Shell {
             for (int u : s.blockedUids()) if (u == uid) return !on;
             return on;
         } catch (Exception e) { return false; }
+        finally { end(); }
     }
 
-    /** The pipe described in StorageHashes, or null without shell access. Call from a background thread. */
+    /** The pipe described in StorageHashes, or null without shell access. Call from a background thread, between begin() and end(). */
     static ParcelFileDescriptor storageHashes() {
         try {
             IShell s = shizukuGranted() ? connect() : null;

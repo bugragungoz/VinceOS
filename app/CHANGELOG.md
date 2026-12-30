@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1
+
+- The helper process ends after a minute without work and frees about 40 MB.
+- System parts: AT command forwarding, which does not work in this ROM, is turned off.
+
 ## 4.0
 
 - Antivirus inside Vince, in place of the Hypatia app: checks new apps at once and everything at a time and interval you choose.

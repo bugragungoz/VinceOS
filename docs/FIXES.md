@@ -66,6 +66,12 @@ Android compiles an app only after it has a usage profile, and 28 apps the user 
 
 Median cold start of 12 runs each: calculator 761 to 602 ms, gallery 596 to 550 ms. Calendar and Vince did not change.
 
+Apps built into `/product/app` were missed at first, because Android reports them as `run-from-apk` and not as `verify`. Median of three cold starts before and after: SD Maid 1984 and 592 ms, file manager 1358 and 600 ms, camera 720 and 486 ms.
+
+## Two processes ran for nothing *
+
+The AT command service of Qualcomm (`com.qualcomm.atfwd`) starts at every boot and fails to register, because the ROM does not declare it. Vince turns it off with the other system parts. The helper process of Vince stayed after its first command; it now ends after a minute without work and comes back when needed.
+
 ## VP9 video was decoded by the processor *
 
 The chip can decode VP9, but the decoder was not in the ROM's codec list. It is now. Nine test videos from 144p to 1080p, one with changing resolution, gave exactly the same pictures as the software decoder. At 1080p60 it reaches 117 frames per second with 1.2 cores instead of 72 with 3.1.

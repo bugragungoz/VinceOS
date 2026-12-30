@@ -429,6 +429,8 @@
     <string name="part_esim_info">Bu telefonda eSIM çipi yok.</string>
     <string name="part_remote_sim">Uzaktan SIM erişimi</string>
     <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar.</string>
+    <string name="part_at">AT komut iletimi</string>
+    <string name="part_at_info">Modemin telefona komut göndermesi içindir. Bu ROM\'da çalışmaz</string>
     <string name="part_embms">Mobil TV yayını</string>
     <string name="part_embms_info">LTE yayını (eMBMS). Çok az operatör sundu.</string>
     <string name="part_old_network">Eski mobil ağ sayfası</string>

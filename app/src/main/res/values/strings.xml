@@ -441,6 +441,8 @@
     <string name="part_esim_info">This phone has no eSIM chip.</string>
     <string name="part_remote_sim">Remote SIM access</string>
     <string name="part_remote_sim_info">Lets a car kit use the SIM card over Bluetooth.</string>
+    <string name="part_at">AT command forwarding</string>
+    <string name="part_at_info">Lets the modem send commands to the phone. Does not work in this ROM</string>
     <string name="part_embms">Mobile TV broadcast</string>
     <string name="part_embms_info">LTE broadcast (eMBMS). Few carriers ever offered it.</string>
     <string name="part_old_network">Old mobile network page</string>

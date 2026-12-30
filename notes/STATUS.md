@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.8 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.9 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -44,7 +44,7 @@ Also: USB tethering and file transfer, headset microphone in an internet call, a
 
 Not planned on this phone: standby drain (worn battery), calls and recording over the mobile network (no service), fingerprint.
 
-Not tested either: idle Wi-Fi and Bluetooth off, the first start of the embedded apps after a data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
+Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Bluetooth off, the first start of the embedded apps after a data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 
 ## Branches, not merged
 

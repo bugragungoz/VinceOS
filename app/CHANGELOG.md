@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.9
+
+- New page for apps with calls: shows what voice and video calls miss and gives it in one step.
+- A tap on a notice of the fraud guard asks about that app, instead of opening the long list. Screen reading and device administrators still need the list.
+
 ## 4.8
 
 - The freeze page says when Hail freezes an app again by itself.

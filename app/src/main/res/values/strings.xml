@@ -589,4 +589,21 @@
     <string name="fz_confirm_info">It stops now and disappears from the home screen until you unfreeze it here.</string>
     <string name="fz_hail">Groups and automatic freezing</string>
     <string name="fz_hail_info">Opens Hail. It freezes an app again when the screen locks, but only if you opened the app from Hail.</string>
+    <string name="cn_title">Apps with calls</string>
+    <string name="cn_link">Gives chat apps what voice and video calls need</string>
+    <string name="cn_info">Voice and video calls fail without these permissions. The fraud guard leaves alone what you allow here.</string>
+    <string name="cn_none">No installed app makes calls.</string>
+    <string name="cn_ready">Ready for calls</string>
+    <string name="cn_missing">Missing: %1$s</string>
+    <string name="cn_saving">Battery protection limits this app; calls may arrive late.</string>
+    <string name="cn_microphone">microphone</string>
+    <string name="cn_camera">camera</string>
+    <string name="cn_notifications">notifications</string>
+    <string name="cn_headset">Bluetooth headset</string>
+    <string name="cn_full_screen">call page on the lock screen</string>
+    <string name="cn_overlay">small window over other apps (optional)</string>
+    <string name="cn_contacts">contacts (optional)</string>
+    <string name="guard_ask">Allow %1$s?</string>
+    <string name="guard_ask_info">%1$s: %2$s\n\nAllow it only if you were just setting up this app yourself.</string>
+    <string name="guard_keep_off">Keep off</string>
 </resources>

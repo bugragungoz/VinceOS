@@ -66,6 +66,7 @@ public class MainActivity extends PageActivity {
         link(card, R.string.guard_title, R.string.guard_link, GuardActivity.class);
         link(card, R.string.net_title, R.string.net_link, InternetActivity.class);
         link(card, R.string.pm_title, R.string.pm_link, AppAccessActivity.class);
+        link(card, R.string.cn_title, R.string.cn_link, CallAppsActivity.class);
         link(card, R.string.app_lock, R.string.lock_link, LockSettingsActivity.class);
         link(card, R.string.call_filter, R.string.calls_info, CallFilterActivity.class);
         Ui.link(card, getString(R.string.sec_permissions), getString(R.string.sec_permissions_info), this::openPrivacyDashboard);

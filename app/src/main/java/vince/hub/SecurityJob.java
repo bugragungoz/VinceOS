@@ -91,10 +91,12 @@ public class SecurityJob extends JobService {
     }
 
     /** tag: one notification each; null replaces the last one. */
-    static void notify(Context c, String tag, String title, CharSequence text, Class<?> page) {
+    static void notify(Context c, String tag, String title, CharSequence text, Class<?> page) { notify(c, tag, title, text, new Intent(c, page)); }
+
+    static void notify(Context c, String tag, String title, CharSequence text, Intent page) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.security), NotificationManager.IMPORTANCE_HIGH));
-        PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, new Intent(c, page), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, page, PendingIntent.FLAG_IMMUTABLE);
         m.notify(tag, NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
                 .setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build());

@@ -1,6 +1,7 @@
 package vince.hub;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -10,6 +11,7 @@ import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.provider.Settings;
@@ -40,12 +42,22 @@ public class GuardActivity extends PageActivity {
     private final Map<Guard, LinearLayout> lists = new EnumMap<>(Guard.class);
     private Switch guard;
     private TextView problem;
+    /** From a notice: the power and the package to ask about. */
+    private Uri ask;
     /** Null without shell access. */
     private Map<Guard, List<App>> state;
     private boolean writing;
 
+    /** Opens this page with a question about one app. The data keeps the notices apart; Android ignores extras there. */
+    static Intent ask(Context c, Guard g, String pkg) {
+        Intent i = new Intent(c, GuardActivity.class);
+        // These two take over the phone, so a tap on a notice must not be enough: the user reads the page.
+        return g == Guard.SCREEN || g == Guard.ADMIN ? i : i.setData(Uri.fromParts("guard", g.name(), pkg));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (b == null) ask = getIntent().getData();
         LinearLayout content = page(R.string.guard_title);
         Ui.add(content, Ui.muted(this, R.string.guard_info));
         LinearLayout card = Ui.panel(content);
@@ -101,8 +113,21 @@ public class GuardActivity extends PageActivity {
                 }
                 if (l.getChildCount() == 0) Ui.add(l, Ui.muted(this, R.string.guard_none));
             }
+            if (s != null && ask != null) { showQuestion(ask); ask = null; }
         });
     }
+
+    private void showQuestion(Uri u) {
+        for (Guard g : Guard.values()) if (g.name().equals(u.getSchemeSpecificPart()))
+            for (App a : state.get(g)) if (a.pkg.equals(u.getFragment()) && !a.on)
+                new AlertDialog.Builder(this).setTitle(getString(R.string.guard_ask, a.label))
+                        // The card of the power: title, then what it can do.
+                        .setMessage(getString(R.string.guard_ask_info, text(g, 0), text(g, 1)))
+                        .setNegativeButton(R.string.guard_keep_off, null)
+                        .setPositiveButton(R.string.pm_allow, (d, i) -> change(g, a, true)).show();
+    }
+
+    private CharSequence text(Guard g, int i) { return ((TextView) ((LinearLayout) lists.get(g).getParent()).getChildAt(i)).getText(); }
 
     private boolean silent() { return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED; }
 

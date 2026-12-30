@@ -577,4 +577,21 @@
     <string name="fz_confirm_info">Hemen durur ve buradan çözene kadar ana ekranda görünmez.</string>
     <string name="fz_hail">Gruplar ve otomatik dondurma</string>
     <string name="fz_hail_info">Hail\'i açar. Ekran kilitlenince uygulamayı yeniden dondurabilir, ama yalnızca uygulamayı Hail\'den açtıysan.</string>
+    <string name="cn_title">Arama yapan uygulamalar</string>
+    <string name="cn_link">Mesajlaşma uygulamalarına sesli ve görüntülü aramanın gerektirdiği izinleri verir</string>
+    <string name="cn_info">Sesli ve görüntülü arama bu izinler olmadan çalışmaz. Burada izin verdiklerine dolandırıcılık koruması dokunmaz.</string>
+    <string name="cn_none">Arama yapan kurulu uygulama yok.</string>
+    <string name="cn_ready">Aramaya hazır</string>
+    <string name="cn_missing">Eksik: %1$s</string>
+    <string name="cn_saving">Pil koruması bu uygulamayı kısıyor; aramalar geç gelebilir.</string>
+    <string name="cn_microphone">mikrofon</string>
+    <string name="cn_camera">kamera</string>
+    <string name="cn_notifications">bildirim</string>
+    <string name="cn_headset">Bluetooth kulaklık</string>
+    <string name="cn_full_screen">kilit ekranında arama sayfası</string>
+    <string name="cn_overlay">diğer uygulamaların üstünde küçük pencere (isteğe bağlı)</string>
+    <string name="cn_contacts">kişiler (isteğe bağlı)</string>
+    <string name="guard_ask">%1$s uygulamasına izin verilsin mi?</string>
+    <string name="guard_ask_info">%1$s: %2$s\n\nYalnızca az önce bu uygulamayı kendin ayarlıyorduysan izin ver.</string>
+    <string name="guard_keep_off">Kapalı kalsın</string>
 </resources>

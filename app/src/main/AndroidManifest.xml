@@ -87,6 +87,7 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows live charging current and battery alerts only while the charger is connected" />
         </service>
+        <activity android:name=".CallAppsActivity" android:exported="false" android:label="@string/cn_title" />
         <activity android:name=".FreezeActivity" android:exported="false" android:label="@string/fz_title" />
         <activity android:name=".SystemPartsActivity" android:exported="false" android:label="@string/parts" />
         <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />

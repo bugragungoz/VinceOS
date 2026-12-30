@@ -19,6 +19,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
 | Hidden features | Shortcuts to settings that are hard to find | - |
+| Apps with calls | Shows what voice and video calls in a chat app miss (microphone, camera, notifications, headset, the page of an incoming call) and gives it in one step | Shizuku |
 | Freeze apps | Turns off apps you rarely use until you need them; shares its state with [Hail](https://github.com/aistra0528/Hail), which adds groups and automatic freezing | Shizuku |
 | System parts | Switches for parts of the ROM few people need. Vince turns them off once after a fresh setup | Shizuku |
 

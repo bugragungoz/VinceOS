@@ -566,4 +566,15 @@
     <string name="av_delete">Sil</string>
     <string name="av_delete_failed">Dosya silinemedi. Shizuqu çalışıyor mu?</string>
     <string name="download">İndir</string>
+    <string name="fz_title">Uygulama dondurma</string>
+    <string name="fz_link">Az kullandığın uygulamaları gerekene kadar kapatır</string>
+    <string name="fz_info">Donan uygulama çalışmaz, bildirim almaz ve ana ekrandan kalkar. Verisi durur.</string>
+    <string name="fz_frozen">Donanlar</string>
+    <string name="fz_none">Donan uygulama yok.</string>
+    <string name="fz_freeze">Dondur</string>
+    <string name="fz_thaw">Çöz</string>
+    <string name="fz_confirm">%1$s dondurulsun mu?</string>
+    <string name="fz_confirm_info">Hemen durur ve buradan çözene kadar ana ekranda görünmez.</string>
+    <string name="fz_hail">Gruplar ve otomatik dondurma</string>
+    <string name="fz_hail_info">Hail\'i açar. Orada donanlar burada da görünür.</string>
 </resources>

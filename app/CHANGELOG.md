@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7
+
+- Apps can be frozen and unfrozen in Vince. Hail shares the same state and adds groups and automatic freezing.
+
 ## 4.6
 
 - The fraud guard was blind for minutes after a private space was set up or many apps were installed at once.

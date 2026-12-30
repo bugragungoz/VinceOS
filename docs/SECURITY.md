@@ -20,7 +20,8 @@ Checked on the test phone on 29 December 2026.
 - **Unlocked bootloader.** Nobody checks the system files at startup, so someone with the phone in hand can change them.
 - **Old firmware.** Xiaomi no longer updates the modem, other firmware and the closed drivers.
 - **Missing Android patches.** The ROM and a zip from `rom/build.sh` have the patches of August 2026. The bulletins of September to December fix critical bugs in the system, some of which work from a distance without a tap from the user. On the test phone the system files were replaced with those of the official LineageOS build of 23 December 2026; the patch date it shows is still August. With the plain zip: keep Bluetooth off when it is not used, keep apps and WebView up to date, and install apps only from known sources.
-- **The real Wi-Fi address is used.** Networks can recognise the phone, because a random address does not work with this Wi-Fi driver, see [fixes](FIXES.md#wi-fi-settings-did-not-load-).
+- **Hail takes orders from any app.** Its interface for other apps has no permission check, so an installed app can freeze or unfreeze the apps you ticked in Hail. Apps frozen only in Vince are not affected. Do not tick apps you depend on.
+- **The Wi-Fi address with an old kernel.** Every network gets its own random address, but only with kernel `vince14` or newer and the overlay, see [the ROM scripts](../rom/README.md#random-mac-address). Without them networks can recognise the phone.
 
 These checks lower the risk. They cannot prove that a community ROM is as safe as the maker's own.
 

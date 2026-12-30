@@ -33,7 +33,7 @@ final class BatteryGuard {
     static final class App {
         String pkg, label;
         int uid;
-        boolean alarm, listener, stopped;
+        boolean alarm, listener, stopped, critical;
         BatteryRules.State state;
         BatteryRules.Saved saved;
         double backgroundMah;
@@ -77,6 +77,7 @@ final class BatteryGuard {
                 for (App x : l) {
                     x.state = t.state(x.pkg);
                     x.saved = k.get(x.pkg);
+                    x.critical = critical.contains(x.pkg);
                     x.listener = t.listeners.contains(x.pkg);
                 }
                 return l;

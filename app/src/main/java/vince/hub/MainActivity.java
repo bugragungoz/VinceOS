@@ -77,6 +77,7 @@ public class MainActivity extends PageActivity {
 
         card = Ui.card(content, R.string.phone);
         swipe = Ui.toggle(Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info)), getString(R.string.swipe), this::setSwipe);
+        link(card, R.string.fz_title, R.string.fz_link, FreezeActivity.class);
         link(card, R.string.quick_settings, R.string.qs_link, QuickSettingsActivity.class);
         Ui.link(card, getString(R.string.vibration), getString(R.string.vibration_info), () -> Vibration.show(this));
         link(card, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);

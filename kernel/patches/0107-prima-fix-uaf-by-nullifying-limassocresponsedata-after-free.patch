@@ -1,0 +1,69 @@
+From 9904e597854de501a11293bf31251c602d9622b4 Mon Sep 17 00:00:00 2001
+From: Jyoti Kumari <jyotkuma@qti.qualcomm.com>
+Date: Tue, 28 Apr 2026 12:02:26 +0530
+Subject: [PATCH] prima: Fix UAF by nullifying limAssocResponseData after
+ free
+
+Fix use-after-free in lim_process_assoc_rsp_frame() by setting
+session_entry->limAssocResponseData to NULL after freeing memory
+in error path. This prevents dangling pointer access on
+subsequent association attempts with the same session.
+
+The vulnerability can be triggered by malicious association
+response with invalid IE fields, causing
+lim_update_sta_vdev_punc() to fail and jump to error path where
+memory is freed but pointer remains.
+
+Change-Id: Id84cead3e7fd7691454380a2db0fcf2c4bc116aa
+CRs-Fixed: 4516383
+(from CodeLinaro qcacld-3.0 commit f4743c978bbea4f7e05902f7c52d181f64e805b4,
+ CVE-2026-65073)
+[ prima: adapted by hand to the older driver. Here the reject path is
+  reached with the pointer set on reassociation only, when the station
+  entry is missing or the cleanup before joining the new access point
+  fails. The pointer is cleared before the failure is reported, because
+  that may delete the session and free it. Two error paths in
+  limProcessMlmRspMessages.c cleared an unused global variable instead
+  of the pointer in the session and are fixed too. ]
+---
+ .../prima/CORE/MAC/src/pe/lim/limProcessAssocRspFrame.c       | 4 ++++
+ .../prima/CORE/MAC/src/pe/lim/limProcessMlmRspMessages.c      | 4 ++--
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessAssocRspFrame.c b/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessAssocRspFrame.c
+index ccc8ec710..aef2e25f1 100644
+--- a/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessAssocRspFrame.c
++++ b/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessAssocRspFrame.c
+@@ -982,6 +982,10 @@ limProcessAssocRspFrame(tpAniSirGlobal pMac, tANI_U8 *pRxPacketInfo, tANI_U8 sub
+   
+ 
+ assocReject:
++    /* pAssocRsp is freed below, and the calls before that may delete the session */
++    if (psessionEntry->limAssocResponseData == pAssocRsp)
++        psessionEntry->limAssocResponseData = NULL;
++
+     if ((subType == LIM_ASSOC)
+ #ifdef WLAN_FEATURE_VOWIFI_11R
+                     || ((subType == LIM_REASSOC) && (psessionEntry->limMlmState == eLIM_MLM_WT_FT_REASSOC_RSP_STATE))
+diff --git a/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessMlmRspMessages.c b/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessMlmRspMessages.c
+index 173551c62..0cc4edafc 100644
+--- a/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessMlmRspMessages.c
++++ b/drivers/staging/prima/CORE/MAC/src/pe/lim/limProcessMlmRspMessages.c
+@@ -4912,7 +4912,7 @@ limHandleDelBssInReAssocContext(tpAniSirGlobal pMac, tpDphHashNode pStaDs,tpPESe
+                 mlmReassocCnf.protStatusCode = eSIR_MAC_UNSPEC_FAILURE_STATUS;
+                 vos_mem_free(assocRsp);
+                 vos_mem_vfree(pBeaconStruct);
+-                pMac->lim.gLimAssocResponseData = NULL;
++                psessionEntry->limAssocResponseData = NULL;
+                 goto Error;
+             }
+             vos_mem_free(assocRsp);
+@@ -5092,7 +5092,7 @@ limHandleAddBssInReAssocContext(tpAniSirGlobal pMac, tpDphHashNode pStaDs, tpPES
+                 mlmReassocCnf.resultCode = eSIR_SME_RESOURCES_UNAVAILABLE;
+                 mlmReassocCnf.protStatusCode = eSIR_MAC_UNSPEC_FAILURE_STATUS;
+                 vos_mem_free(assocRsp);
+-                pMac->lim.gLimAssocResponseData = NULL;
++                psessionEntry->limAssocResponseData = NULL;
+                 vos_mem_free(pBeaconStruct);
+                 goto Error;
+             }

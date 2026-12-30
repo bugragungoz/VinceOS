@@ -22,4 +22,8 @@ The zip loses the original signature, so signature checking in recovery must be 
 
 ## December patches
 
-`december.sh` collects the files with the December 2026 security patches from two official LineageOS builds and compiles what depends on them. It writes files, not a zip, and they must be signed before use. Not tested on the phone. Steps and limits: [notes](../notes/gta4xl-december.md).
+`december.sh` collects the files with the December 2026 security patches from two official LineageOS builds and compiles what depends on them. It writes files, not a zip, and they must be signed before use. The result runs on the test phone since 30 December 2026. Steps and limits: [notes](../notes/gta4xl-december.md), what was kept and checked: [status](../notes/STATUS.md).
+
+## From source
+
+[`source`](source) has the same changes as patches for a full build. Nobody has built it yet.

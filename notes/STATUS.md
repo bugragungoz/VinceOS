@@ -18,7 +18,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 ## Open
 
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
-  - How it was made: branch `claude/sweet-euler-roi5tt` has `rom/december.sh`, which compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone. The result was signed with our keys on the owner's computer.
+  - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](gta4xl-december.md). The result was signed with our keys on the owner's computer.
   - 392 files replaced, 6 root certificates added, 36 removed. SELinux policy, `init`, `libui`, vendor and kernel are ours. Also ours: `vold`, `libfs_mgr`, `libsnapshot`, `gsid` and `abb`, because their source did not change.
   - `gta4xl` is a tablet, so its texts say "tablet". 30 apps with the same code were taken from the `violet` build of the same day, which is a phone. `rom/december.sh` does not do this.
   - The new files come from a `userdebug` build. `ro.debuggable` is 0 and `adb root` is refused.
@@ -41,8 +41,6 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 | Branch | |
 |---|---|
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: `vince5` plus one sleep change each. Built, not flashed. Measure one at a time |
-| `claude/cloud-ci` | Workflows for the app and the dialer |
-| `claude/cloud-rom-source` | Patches and steps for a build from source, not built |
 | `claude/cloud-review` | Code review, all findings are fixed |
 
 ## Working on the phone

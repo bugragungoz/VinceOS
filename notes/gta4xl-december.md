@@ -2,7 +2,9 @@
 
 **Verdict: usable, by replacing only what changed.** Do not swap the whole system. Between 18 August and 23 December only about 140 files of the common LineageOS part really changed. [`rom/december.sh`](../rom/december.sh) collects them and rebuilds the compiled code that depends on them.
 
-Not tested on the phone. Our own ROM zip is not available in the cloud, so the script ran from start to end (5 minutes) on a stand-in, and the lines in `review.txt` for a ROM that differs were not tried. The stand-in is the official `Mi8937` build of 18 August 2026: same LineageOS branch, same Mi-Thorium device code, same processor type, boot class path with `telephony-ext`.
+Update, 30 December: done at home with our ROM zip, and the phone runs on it. Differences from the steps below are in [STATUS](STATUS.md).
+
+Our own ROM zip is not available in the cloud, so the script ran from start to end (5 minutes) on a stand-in, and the lines in `review.txt` for a ROM that differs were not tried. The stand-in is the official `Mi8937` build of 18 August 2026: same LineageOS branch, same Mi-Thorium device code, same processor type, boot class path with `telephony-ext`.
 
 ## What changed since August
 

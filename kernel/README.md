@@ -18,14 +18,15 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0042 | CVE-2026-143204: any app could become root through a freed network socket. Ported by hand |
 | 0043-0067 | Security and stability fixes: timers, futex, TCP, IPv6, connection tracking, HID, USB audio, sound controls, memory |
 | 0068 | Double tap to wake could not be turned off |
+| 0069-0107 | Security fixes, second round: async I/O, UDP, IPv6, VPN tunnel, USB gadget, USB storage and network adapters, HID, ext4, f2fs, FUSE, GPU and Wi-Fi driver. See [the note](../notes/kernel-vince13.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 
-CIP `cip138` was read: eight fixes for a Renesas memory card driver, nothing for this phone.
-
 0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026, 0028-0039 and 0043-0067 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
 
-Looked at and left out, because this kernel cannot hit the bug:
+0069-0105 come from `cip137..cip138` (1279 commits) and from the newer stable trees up to 7.4, 0106 and 0107 from Qualcomm. Fixes that needed changes for 4.19 say so at the end of their message.
+
+Looked at and left out, because this kernel cannot hit the bug (the second round is in [the note](../notes/kernel-vince13.md#looked-at-and-left-out)):
 
 | Upstream commit | Reason |
 |---|---|

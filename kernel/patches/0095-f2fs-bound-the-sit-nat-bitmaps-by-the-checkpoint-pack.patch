@@ -1,0 +1,90 @@
+From 441de1ffa313327c23d3c6d0951a4e0187e0a0aa Mon Sep 17 00:00:00 2001
+From: Kaixuan Li <kaixuanli0131@gmail.com>
+Date: Tue, 10 Nov 2026 17:32:34 -0500
+Subject: [PATCH] f2fs: bound the SIT/NAT bitmaps by the checkpoint pack
+
+[ Upstream commit 080833a32fd5dc10b3acf2fa9af9b3213e6cb617 ]
+
+sit_ver_bitmap_bytesize and nat_ver_bitmap_bytesize are used as memcpy
+lengths into and out of sbi->ckpt, which is sized from cp_payload alone,
+and nothing compares either length against that allocation.
+
+sanity_check_ckpt() has checked these two fields since c77ec61ca0a4, which
+added them after a crafted image overran build_sit_info(). That check ties
+each length to a segment count; it never compares either against the
+allocation, which is the half this adds.
+
+Mounting over-reads in build_sit_info() and build_node_manager(), and the
+first checkpoint writes the same lengths back through the same pointers,
+so the over-read's contents reach the on-disk checkpoint. An unmount is
+enough; the filesystem does not have to be used.
+
+Bound both ends the way __bitmap_ptr() lays them out. The three branches
+differ, so a single sum of the two lengths would still admit a small
+overflow when cp_payload is non-zero.
+
+Fixes: 39a53e0ce0df ("f2fs: add superblock and major in-memory structure")
+Cc: stable@kernel.org
+Signed-off-by: Kaixuan Li <kaixuanli0131@gmail.com>
+Reviewed-by: Chao Yu <chao@kernel.org>
+Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+[ sashal: replaced both F2FS_BLKSIZE(sbi) uses with the existing F2FS_BLKSIZE constant ]
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[uli: replaced CP_MIN_CHKSUM_OFFSET with offsetof expression, 4.19's
+ `__bitmap_ptr()` for `CP_LARGE_NAT_BITMAP_FLAG` does NOT include `+
+ sizeof(__le32)`, used f2fs_msg]
+Assisted-by: SLTR:qwen-3.8
+Signed-off-by: Ulrich Hecht <uli@kernel.org>
+Reviewed-by: Pavel Machek <pavel@nabladev.com>
+[ 4.19: f2fs_err(); the large bitmap starts 4 bytes later, after the
+checksum ]
+---
+ fs/f2fs/super.c | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
+index d9226aef5..5314edb89 100644
+--- a/fs/f2fs/super.c
++++ b/fs/f2fs/super.c
+@@ -3479,6 +3479,7 @@ int f2fs_sanity_check_ckpt(struct f2fs_sb_info *sbi)
+ 	block_t user_block_count, valid_user_blocks;
+ 	block_t avail_node_count, valid_node_count;
+ 	unsigned int nat_blocks, nat_bits_bytes, nat_bits_blocks;
++	unsigned long long ckpt_size, sit_end, nat_end;
+ 	int i, j;
+ 
+ 	total = le32_to_cpu(raw_super->segment_count);
+@@ -3609,6 +3610,33 @@ int f2fs_sanity_check_ckpt(struct f2fs_sb_info *sbi)
+ 		return 1;
+ 	}
+ 
++	/*
++	 * Nothing above ties the bitmap lengths to sbi->ckpt, which is
++	 * (1 + cp_payload) blocks. Bound both ends the way __bitmap_ptr()
++	 * lays them out.
++	 */
++	ckpt_size = (unsigned long long)(cp_payload + 1) * F2FS_BLKSIZE;
++	if (__is_set_ckpt_flags(ckpt, CP_LARGE_NAT_BITMAP_FLAG)) {
++		nat_end = offsetof(struct f2fs_checkpoint,
++				   sit_nat_version_bitmap) + sizeof(__le32) +
++			  nat_bitmap_size;
++		sit_end = nat_end + sit_bitmap_size;
++	} else if (cp_payload > 0) {
++		nat_end = offsetof(struct f2fs_checkpoint,
++				   sit_nat_version_bitmap) + nat_bitmap_size;
++		sit_end = F2FS_BLKSIZE + sit_bitmap_size;
++	} else {
++		sit_end = offsetof(struct f2fs_checkpoint,
++				   sit_nat_version_bitmap) + sit_bitmap_size;
++		nat_end = sit_end + nat_bitmap_size;
++	}
++
++	if (sit_end > ckpt_size || nat_end > ckpt_size) {
++		f2fs_err(sbi, "Bitmaps do not fit the checkpoint pack: sit ends at %llu, nat at %llu, pack is %llu bytes",
++			 sit_end, nat_end, ckpt_size);
++		return 1;
++	}
++
+ 	nat_blocks = nat_segs << log_blocks_per_seg;
+ 	nat_bits_bytes = nat_blocks / BITS_PER_BYTE;
+ 	nat_bits_blocks = F2FS_BLK_ALIGN((nat_bits_bytes << 1) + 8);

@@ -1,0 +1,85 @@
+From ca8300aba5835da4deae149258336a3677fa3fa2 Mon Sep 17 00:00:00 2001
+From: Sai Krishna Kota <saikota@qti.qualcomm.com>
+Date: Tue, 4 Aug 2026 17:59:57 +0530
+Subject: [PATCH] kgsl: Reject mmap from processes with a different mm
+
+We set VM_DONTCOPY, so lets continue to enforce that on the mmap path.
+
+Change-Id: I4615169faaf84cf8cdef5ae526406f592680a23c
+Signed-off-by: Scott Bauer <sbauer@qti.qualcomm.com>
+Signed-off-by: Sai Krishna Kota <saikota@qti.qualcomm.com>
+(from CodeLinaro msm-5.4 commit 3e8f669ec0c74d4e137feb041c12536ffbc86ca6,
+ CVE-2026-80004)
+[ 4.19: include linux/sched/mm.h, copyright line left out ]
+---
+ drivers/gpu/msm/kgsl.c        | 8 ++++++++
+ drivers/gpu/msm/kgsl_device.h | 2 ++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/drivers/gpu/msm/kgsl.c b/drivers/gpu/msm/kgsl.c
+index 6242852b3..789b40358 100644
+--- a/drivers/gpu/msm/kgsl.c
++++ b/drivers/gpu/msm/kgsl.c
+@@ -17,6 +17,7 @@
+ #include <linux/of.h>
+ #include <linux/of_fdt.h>
+ #include <linux/pm_runtime.h>
++#include <linux/sched/mm.h>
+ #include <linux/security.h>
+ #include <linux/sort.h>
+ #include <asm/cacheflush.h>
+@@ -931,6 +932,7 @@ static void kgsl_destroy_process_private(struct kref *kref)
+ 	mutex_unlock(&kgsl_driver.process_mutex);
+ 
+ 	put_pid(private->pid);
++	mmdrop(private->mm);
+ 	idr_destroy(&private->mem_idr);
+ 	idr_destroy(&private->syncsource_idr);
+ 
+@@ -1003,6 +1005,8 @@ static struct kgsl_process_private *kgsl_process_private_new(
+ 	kref_init(&private->refcount);
+ 
+ 	private->pid = cur_pid;
++	private->mm = current->mm;
++	mmgrab(current->mm);
+ 	get_task_comm(private->comm, current->group_leader);
+ 
+ 	spin_lock_init(&private->mem_lock);
+@@ -1023,6 +1027,7 @@ static struct kgsl_process_private *kgsl_process_private_new(
+ 		idr_destroy(&private->mem_idr);
+ 		idr_destroy(&private->syncsource_idr);
+ 		put_pid(private->pid);
++		mmdrop(private->mm);
+ 
+ 		kfree(private);
+ 		return ERR_PTR(err);
+@@ -5080,6 +5085,9 @@ static int kgsl_mmap(struct file *file, struct vm_area_struct *vma)
+ 	struct kgsl_mem_entry *entry = NULL;
+ 	struct kgsl_device *device = dev_priv->device;
+ 
++	if (vma->vm_mm != private->mm)
++		return -EACCES;
++
+ 	/* Handle leagacy behavior for memstore */
+ 
+ 	if (vma_offset == (unsigned long) device->memstore.gpuaddr)
+diff --git a/drivers/gpu/msm/kgsl_device.h b/drivers/gpu/msm/kgsl_device.h
+index 9137fc613..e9adfbfed 100644
+--- a/drivers/gpu/msm/kgsl_device.h
++++ b/drivers/gpu/msm/kgsl_device.h
+@@ -432,6 +432,7 @@ struct kgsl_context {
+  * @priv: Internal flags, use KGSL_PROCESS_* values
+  * @pid: Identification structure for the task owner of the process
+  * @comm: task name of the process
++ * @mm: mm_struct of the opening process, used to prevent other mm mmap
+  * @mem_lock: Spinlock to protect the process memory lists
+  * @refcount: kref object for reference counting the process
+  * @idr: Iterator for assigning IDs to memory allocations
+@@ -450,6 +451,7 @@ struct kgsl_process_private {
+ 	unsigned long priv;
+ 	struct pid *pid;
+ 	char comm[TASK_COMM_LEN];
++	struct mm_struct *mm;
+ 	spinlock_t mem_lock;
+ 	struct kref refcount;
+ 	struct idr mem_idr;

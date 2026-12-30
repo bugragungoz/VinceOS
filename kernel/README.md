@@ -24,6 +24,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0110 | An attached USB cable stayed dead after USB data was turned off and on |
 | 0111 | More time for the video hardware when several videos run at once |
 | 0112 | With the screen off, Wi-Fi sometimes needed 31 seconds instead of 7 to connect: the first scan missed the network and the next one came 20 seconds later |
+| 0113 | The GPU driver kept a pointer to freed memory |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

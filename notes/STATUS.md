@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince14` (test, see below), a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.2 and the matching dialer, kernel `perf-vince15`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -30,6 +30,10 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
+
+- `vince15` (security fixes and random MAC address) is new since 30 December. Tested: Wi-Fi off and on 10 of 10, reconnect with the screen off, random address seen from another device, 23 apps, camera, no crash. Not tested: router restart, a night of standby, VPN, USB devices.
+- Wi-Fi turned on again with the screen off, right after a hotspot, sometimes connects only when the screen comes on. Seen 3 times in 10, also without the random address.
+- The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect. `rom/build.sh` does not add the overlay yet.
 
 ## Waiting for the owner, at home, last
 

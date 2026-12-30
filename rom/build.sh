@@ -1,6 +1,9 @@
 #!/bin/bash
 # Patches the LineageOS 23.2 zip for vince into one flashable zip.
 # Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk TRANSLATIONS_DIR OUT_DIR
+# Optional variables:
+#   WEBVIEW=webview.apk     a newer WebView from LineageOS, see rom/README.md. Also needs apksigner and aapt2
+#   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
 export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
@@ -8,15 +11,20 @@ export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducibl
 ROM_SHA=55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72
 NAME=lineage-23.2-20260819-UNOFFICIAL-vince-patched.zip
 EPOCH=1230768000    # 2009-01-01, the timestamp of every file in the ROM
+# WebView 159.0.8154.80, from https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64
+WEBVIEW_SHA=${WEBVIEW_SHA:-8085dc8b3504bb739e11637c634d9a7a05e2d74ce8468cee28d73bb21f858e7c}
 
 die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
-[ $# = 6 ] || { sed -n '2,4s/^# //p' "$0"; exit 2; }
+[ $# = 6 ] || { sed -n '2,7s/^# //p' "$0"; exit 2; }
 for t in debugfs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
+webview='' sign_keys=''
+[ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
+[ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 [ ! -e "$out/$NAME" ] || die "$out/$NAME already exists"
@@ -27,6 +35,25 @@ unzip -tqq "$dialer" || die "broken Dialer APK"
 unzip -tqq "$app" || die "broken Vince APK"
 ls "$translations"/*.turkish.apk >/dev/null || die "no translations; see translations/build.sh"
 for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; done
+
+webview_version() { aapt2 dump badging "$1" 2>/dev/null | sed -n "s/^package: name='com.android.webview' versionCode='\([0-9]*\)'.*/\1/p"; }
+if [ -n "$webview" ]; then
+    for t in apksigner aapt2 dumpe2fs; do command -v $t >/dev/null || die "$t is not installed"; done
+    signer=$(apksigner verify --print-certs --min-sdk-version 36 "$webview" 2>/dev/null |
+        sed -n 's/^Signer .*certificate SHA-256 digest: //p') || die "broken WebView APK"
+    case $signer in
+        518325ef7f96c0d1194c2e856b040d636166ffb846717d72fa87f4fae5be7bbb) ;;    # release key of LineageOS
+        32a2fc74d731105859e5a85df16d95f102d85b22099b8064c5d8915c61dad1e0)
+            # Chromium's test key. Everybody has it, so only the hash shows where the file comes from.
+            [ "$(sha "$webview")" = "$WEBVIEW_SHA" ] || die "the WebView APK does not have the SHA-256 in WEBVIEW_SHA" ;;
+        *) die "the WebView APK is not from LineageOS" ;;
+    esac
+    webview_new=$(webview_version "$webview")
+    [ -n "$webview_new" ] || die "not a WebView APK"
+    for abi in arm64-v8a armeabi-v7a; do
+        unzip -l "$webview" "lib/$abi/libwebviewchromium.so" > /dev/null || die "the WebView APK has no $abi library"
+    done
+fi
 
 work=$(mktemp -d "$out/work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -234,7 +261,7 @@ get vendor.img /etc/selinux/plat_pub_versioned.cil se/plat_pub_versioned.cil
 get vendor.img /etc/selinux/vendor_sepolicy.cil se/vendor_sepolicy.cil
 get odm.img /etc/selinux/odm_sepolicy.cil se/odm_sepolicy.cil
 get odm.img /etc/selinux/precompiled_sepolicy se/old
-rm system.img system_ext.img
+[ -n "$sign_keys" ] || rm system.img system_ext.img
 chmod +x se/linker64 se/secilc
 
 # vendor_policy output
@@ -307,12 +334,41 @@ for text in in/*.turkish.apk; do
     check product.img $f $text system_file
 done
 
+# WebView, last because it is the biggest file in product. Its compiled code belongs to the old version.
+if [ -n "$webview" ]; then
+    d=/app/webview
+    f=$d/webview.apk
+    get product.img $f t/old.apk
+    webview_old=$(webview_version t/old.apk)
+    [ -n "$webview_old" ] && ((webview_new > webview_old)) ||
+        die "the WebView APK ($webview_new) is not newer than the one in the ROM ($webview_old)"
+    # The space of the old file counts too. 8 MB stay free for signatures.
+    room=$(($(dumpe2fs -h product.img 2>/dev/null | awk '/^Free blocks:/ {print $3}') * 4096 + $(stat -c %s t/old.apk) - 8388608))
+    (($(stat -c %s "$webview") <= room)) || die "product has room for a WebView of $((room / 1048576)) MB only"
+    rm t/old.apk
+    cp "$webview" in/webview.apk
+    edit product.img \
+        "rm $d/oat/arm64/webview.odex" "rm $d/oat/arm64/webview.vdex" "rmdir $d/oat/arm64" "rmdir $d/oat" \
+        "rm $f" "write in/webview.apk $f" "$(meta system_file $f 0100644)" "set_inode_field $d mtime @$now"
+    check product.img $f in/webview.apk system_file
+fi
+
 for p in vendor product odm; do
     e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }
 done
 
+parts='vendor product odm'
+if [ -n "$sign_keys" ]; then
+    parts="$parts system system_ext"
+    "$here/sign.sh" . "$sign_keys"
+    # signed.txt replaces the hashes of the files that have changed again.
+    awk '$1 == "signed" {print "  /" $3}' signed.txt > t/signed
+    grep -vFf t/signed changed.txt > t/changed
+    mv t/changed changed.txt
+fi
+
 echo "Packing"
-for p in vendor product odm; do pack $p; done
+for p in $parts; do pack $p; done
 cp "$boot" zip/boot.img
 cp "$here/check_data.sh" zip/install/bin/
 s=zip/META-INF/com/google/android/updater-script
@@ -326,10 +382,9 @@ EOF
 {
     echo "$(sha zip/boot.img)  /boot"
     echo "moved    /vendor/overlay/WifiOverlay/$apk -> /vendor/overlay/$apk"
-    echo "removed  /product$d/oat"
-    echo "$(sha vendor.img)  whole vendor partition"
-    echo "$(sha product.img)  whole product partition"
-    echo "$(sha odm.img)  whole odm partition"
+    echo "removed  /product/priv-app/Dialer/oat"
+    [ -z "$webview" ] || echo "removed  /product/app/webview/oat"
+    for p in $parts; do echo "$(sha $p.img)  whole $p partition"; done
 } >> changed.txt
 # The original signature no longer applies; .br files do not compress further.
 rm zip/META-INF/com/android/otacert
@@ -337,6 +392,7 @@ find zip -exec touch -d @$EPOCH {} +
 (cd zip && find . -type f | sed 's|^\./||' | sort | zip -qX -n .br "../$NAME" -@)
 unzip -tqq "$NAME" || die "broken output zip"
 mv "$NAME" changed.txt "$out/"
+[ -z "$sign_keys" ] || mv signed.txt "$out/"
 cd "$out"
 sha256sum "$NAME" | tee "$NAME.sha256"
 cat changed.txt

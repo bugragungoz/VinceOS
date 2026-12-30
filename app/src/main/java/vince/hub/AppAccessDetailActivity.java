@@ -3,6 +3,7 @@ package vince.hub;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -141,18 +142,35 @@ public class AppAccessDetailActivity extends PageActivity {
         new AlertDialog.Builder(this).setTitle(x.label).setSingleChoiceItems(items, state, (d, i) -> {
             d.dismiss();
             if (i == state) return;
-            // Otherwise the fraud guard would undo it.
-            if (SmsRules.READING.contains(x.name)) WatcherClient.allow(this, Guard.SMS, pkg, i == AppAccess.ALLOW);
-            apply(AppAccess.permissionCommand(pkg, x.name, x.op, i, background));
+            String command = AppAccess.permissionCommand(pkg, x.name, x.op, i, background);
+            if (SmsRules.READING.contains(x.name)) applySms(command, i != AppAccess.DENY); else apply(command);
         }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    /** The fraud guard must let the change happen. Afterwards the app stays on its list only if it can still read SMS. */
+    private void applySms(String command, boolean gives) {
+        Context c = getApplicationContext();
+        boolean before = WatcherClient.allowed(c, Guard.SMS).contains(pkg);
+        if (gives) WatcherClient.allow(c, Guard.SMS, pkg, true);
+        Shell.run(command + "cmd appops get " + pkg + "; echo @done", output -> {
+            boolean reads = before;
+            if (output != null) try {
+                PackageInfo p = c.getPackageManager().getPackageInfo(pkg, PackageManager.GET_PERMISSIONS);
+                reads = SmsRules.reads(GuardActivity.granted(p), AppAccess.parse(output));
+            } catch (PackageManager.NameNotFoundException e) { reads = false; }
+            WatcherClient.allow(c, Guard.SMS, pkg, reads);
+            applied(output);
+        });
     }
 
     /** The page shows what the phone reports afterwards. */
     private void apply(String command) {
-        Shell.run(command + "echo @done", output -> {
-            if (output == null) { toast(R.string.shizuku_not_running); return; }
-            if (output.contains("Exception") || output.contains("Error")) toast(R.string.change_failed);
-            refresh();
-        });
+        Shell.run(command + "echo @done", this::applied);
+    }
+
+    private void applied(String output) {
+        if (output == null) { toast(R.string.shizuku_not_running); return; }
+        if (output.contains("Exception") || output.contains("Error")) toast(R.string.change_failed);
+        refresh();
     }
 }

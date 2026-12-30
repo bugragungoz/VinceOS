@@ -65,7 +65,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, guardError;
+    private volatile String swipeError, lockError, listenError, smsError, readerError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -154,7 +154,7 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError == null ? guardError : listenError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -297,7 +297,6 @@ public class Watcher extends IWatcher.Stub {
         if (all == null) return;
         Set<String> sms = all.get(Guard.SMS), seen = new HashSet<>();
         boolean first = smsHandled == null;
-        if (first) smsHandled = new HashSet<>();
         try {
             for (PackageInfo p : c.getPackageManager().getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
                 if (p.applicationInfo == null || (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
@@ -305,15 +304,17 @@ public class Watcher extends IWatcher.Stub {
                 if (asked.isEmpty()) continue;
                 if (sms.contains(p.packageName)) continue;
                 seen.add(p.packageName);
-                boolean granted = !GuardActivity.granted(p).isEmpty();
-                if (!granted && smsHandled.contains(p.packageName)) continue;
+                List<String> granted = GuardActivity.granted(p);
+                boolean reads = !granted.isEmpty() && SmsRules.reads(granted, AppAccess.parse(Shell.exec("cmd", "appops", "get", p.packageName)));
+                // An app that was given empty data in the permission manager keeps it.
+                if (!reads && (!granted.isEmpty() || !first && smsHandled.contains(p.packageName))) continue;
                 Shell.exec("sh", "-c", SmsRules.block(p.packageName, asked));
-                if (granted || !first) tell(Guard.SMS, p.packageName);
+                if (reads || !first) tell(Guard.SMS, p.packageName);
             }
             // An app that was removed or allowed starts anew.
             smsHandled = seen;
-            guardError = null;
-        } catch (Throwable e) { guardError = cause(e); }
+            smsError = null;
+        } catch (Throwable e) { smsError = cause(e); }
     }
 
     /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included. */
@@ -330,7 +331,8 @@ public class Watcher extends IWatcher.Stub {
                 Set<String> told = new HashSet<>();
                 for (String x : refused) if (told.add(Guard.pkg(x))) tell(g, Guard.pkg(x));
             }
-        } catch (Throwable e) { guardError = cause(e); }
+            readerError = null;
+        } catch (Throwable e) { readerError = cause(e); }
     }
 
     private void tell(Guard g, String pkg) {

@@ -1,0 +1,46 @@
+Subject: [PATCH] msm: vidc_3x: increase timeout value for hw response and
+ power collapse
+
+When running concurrent video session, there are some possibilities
+that CPU may take more than a second  to schedule hfi work handler.
+In those cases, one of the threads which is waiting for the response
+is timing-out.
+
+Increase hw response timeout and power collapse timeout will give
+more time for hfi work handler to be scheduled and process the response
+messages.
+
+CRs-Fixed: 1086284
+Change-Id: I768ef6c941c791af5a45d846fa81d810b831efa5
+Signed-off-by: Karthikeyan Periasamy <kperiasa@codeaurora.org>
+---
+ drivers/media/platform/msm/vidc_3x/msm_v4l2_vidc.c  | 2 +-
+ drivers/media/platform/msm/vidc_3x/msm_vidc_debug.c | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/msm/vidc_3x/msm_v4l2_vidc.c b/drivers/media/platform/msm/vidc_3x/msm_v4l2_vidc.c
+index 19cdeb5a7503..872bc26196bd 100644
+--- a/drivers/media/platform/msm/vidc_3x/msm_v4l2_vidc.c
++++ b/drivers/media/platform/msm/vidc_3x/msm_v4l2_vidc.c
+@@ -37,7 +37,7 @@
+ 
+ struct msm_vidc_drv *vidc_driver;
+ 
+-uint32_t msm_vidc_pwr_collapse_delay = 2000;
++uint32_t msm_vidc_pwr_collapse_delay = 3000;
+ 
+ static inline struct msm_vidc_inst *get_vidc_inst(struct file *filp, void *fh)
+ {
+diff --git a/drivers/media/platform/msm/vidc_3x/msm_vidc_debug.c b/drivers/media/platform/msm/vidc_3x/msm_vidc_debug.c
+index 807ed21d788e..52f5c14ea66f 100644
+--- a/drivers/media/platform/msm/vidc_3x/msm_vidc_debug.c
++++ b/drivers/media/platform/msm/vidc_3x/msm_vidc_debug.c
+@@ -23,7 +23,7 @@ int msm_vidc_debug_out = VIDC_OUT_PRINTK;
+ int msm_vidc_fw_debug = 0x18;
+ int msm_vidc_fw_debug_mode = 1;
+ int msm_vidc_fw_low_power_mode = 1;
+-int msm_vidc_hw_rsp_timeout = 1000;
++int msm_vidc_hw_rsp_timeout = 2000;
+ bool msm_vidc_fw_coverage = true;
+ bool msm_vidc_dec_dcvs_mode = true;
+ bool msm_vidc_enc_dcvs_mode = true;

@@ -1,0 +1,56 @@
+Subject: [PATCH] prima: repeat the first background scan early
+
+With the screen off, Android leaves the search for a saved network to the
+Wi-Fi chip. In about 1 of 5 tries the first scan finds nothing, although the
+access point is next to the phone, and the next scan comes 20 seconds later.
+Wi-Fi then needs 31 seconds instead of 7.
+
+Put two scans 5 seconds apart before the plan from Android. They run only when
+a search starts, on the channels Android asks for.
+---
+diff --git a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
+index 3c3f519..364e4ab 100644
+--- a/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
++++ b/drivers/staging/prima/CORE/HDD/src/wlan_hdd_cfg80211.c
+@@ -191,6 +191,10 @@
+  */
+ #define MAX_SCHED_SCAN_PLANS 10
+ 
++/* Seconds between the early background scans, and their number */
++#define HDD_PNO_EARLY_SCAN_INTERVAL 5
++#define HDD_PNO_EARLY_SCAN_REPEAT 2
++
+ static const u32 hdd_cipher_suites[] =
+ {
+     WLAN_CIPHER_SUITE_WEP40,
+@@ -20414,13 +20418,27 @@ static void hdd_config_sched_scan_plan(tpSirPNOScanReq pno_req,
+                                   hdd_context_t *hdd_ctx)
+ {
+     v_U32_t i = 0;
++    v_U32_t first = 0;
++
++    /* The first scan sometimes misses a strong access point, and the next one
++     * is 20 seconds away. Repeat it early.
++     */
++    if (request->n_scan_plans < SIR_PNO_MAX_SCAN_TIMERS &&
++        request->scan_plans[0].interval > HDD_PNO_EARLY_SCAN_INTERVAL)
++    {
++        pno_req->scanTimers.aTimerValues[0].uTimerRepeat =
++            HDD_PNO_EARLY_SCAN_REPEAT;
++        pno_req->scanTimers.aTimerValues[0].uTimerValue =
++            HDD_PNO_EARLY_SCAN_INTERVAL;
++        first = 1;
++    }
+ 
+-    pno_req->scanTimers.ucScanTimersCount = request->n_scan_plans;
++    pno_req->scanTimers.ucScanTimersCount = request->n_scan_plans + first;
+     for (i = 0; i < request->n_scan_plans; i++)
+     {
+-        pno_req->scanTimers.aTimerValues[i].uTimerRepeat =
++        pno_req->scanTimers.aTimerValues[i + first].uTimerRepeat =
+             request->scan_plans[i].iterations;
+-        pno_req->scanTimers.aTimerValues[i].uTimerValue =
++        pno_req->scanTimers.aTimerValues[i + first].uTimerValue =
+             request->scan_plans[i].interval;
+         VOS_TRACE(VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_INFO,
+                   "scan plan - %d, iterations = %d",

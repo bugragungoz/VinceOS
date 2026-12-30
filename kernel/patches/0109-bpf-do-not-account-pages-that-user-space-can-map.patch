@@ -1,0 +1,46 @@
+Subject: [PATCH] bpf: do not account pages that user space can map
+
+In this kernel PageKmemcg is a page type. It is stored in the same field as
+page->_mapcount, so an accounted page must not be mapped to user space. Array
+maps with BPF_F_MMAPABLE and ring buffers are mapped, and they are accounted.
+When such a page is mapped and unmapped, the count is wrong: "Bad page map ...
+mapcount:-511", list corruption, then a reboot.
+
+msm-4.19 fixed this later with bc876e759bcb ("mm: Convert page kmemcg type to a
+page memcg flag") and the memcg series before it. That is a lot of code for a
+stable kernel. Do not account these pages instead. They are few, and only
+privileged processes create them.
+---
+diff --git a/kernel/bpf/ringbuf.c b/kernel/bpf/ringbuf.c
+index ad99a28..93478fa 100644
+--- a/kernel/bpf/ringbuf.c
++++ b/kernel/bpf/ringbuf.c
+@@ -63,7 +63,10 @@ struct bpf_ringbuf_hdr {
+ 
+ static struct bpf_ringbuf *bpf_ringbuf_area_alloc(size_t data_sz, int numa_node)
+ {
+-	const gfp_t flags = GFP_KERNEL_ACCOUNT | __GFP_RETRY_MAYFAIL |
++	/* Not accounted: these pages get mapped to user space, and the kmemcg
++	 * mark shares its bits with page->_mapcount.
++	 */
++	const gfp_t flags = GFP_KERNEL | __GFP_RETRY_MAYFAIL |
+ 			    __GFP_NOWARN | __GFP_ZERO;
+ 	int nr_meta_pages = RINGBUF_PGOFF + RINGBUF_POS_PAGES;
+ 	int nr_data_pages = data_sz >> PAGE_SHIFT;
+diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
+index 2f2b0e1..43a2bd4 100644
+--- a/kernel/bpf/syscall.c
++++ b/kernel/bpf/syscall.c
+@@ -301,7 +301,11 @@ static void *__bpf_map_area_alloc(u64 size, int numa_node, bool mmapable)
+ 	 * __GFP_RETRY_MAYFAIL to avoid such situations.
+ 	 */
+ 
+-	const gfp_t gfp = __GFP_NOWARN | __GFP_ZERO | __GFP_ACCOUNT;
++	/* The kmemcg mark shares its bits with page->_mapcount, so accounted
++	 * pages must never be mapped to user space.
++	 */
++	const gfp_t gfp = __GFP_NOWARN | __GFP_ZERO |
++			  (mmapable ? 0 : __GFP_ACCOUNT);
+ 	unsigned int flags = 0;
+ 	unsigned long align = 1;
+ 	void *area;

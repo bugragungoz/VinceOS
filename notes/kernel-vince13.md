@@ -1,6 +1,6 @@
 # vince13: security fixes, second round
 
-`vince10` plus patches 0069-0107. It does not contain the `vince11` or `vince12` change. Not tested on the phone.
+`vince10` plus patches 0069-0107. It does not contain the `vince11` or `vince12` change. Tested on the phone on 30 December 2026: starts, Wi-Fi off and on 10 of 10, hotspot, 23 apps, no crash. USB devices, VPN and a night of standby are not tested.
 
 ## What was read, up to 30 December 2026
 

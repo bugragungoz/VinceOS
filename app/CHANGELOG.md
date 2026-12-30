@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2
+
+- App lock: a failed attempt on one app no longer leaves the next one open.
+- Fraud guard: a failed first check is repeated, and the "empty data" choice for SMS stays.
+- Dragging a switch works like tapping it.
+- Battery protection keeps the original setting of an app if Shizuqu stops halfway.
+- Text no longer runs under the status bar.
+- Dialer: an error in the lookup button cannot stop the call notification.
+
 ## 3.1
 
 - The fraud guard also covers notifications and the screen (accessibility), parts of the ROM included.

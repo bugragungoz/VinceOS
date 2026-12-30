@@ -43,11 +43,7 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 |---|---|
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | Replaced by the two branches below |
 | `claude/kernel-vince11`, `claude/kernel-vince12` | One sleep change each on top of `vince10`. Built, not flashed: the expected gain is close to none |
-| `claude/kernel-vince13` | 39 security fixes. Tested on the phone on 30 December: starts, Wi-Fi 10 of 10, hotspot, apps, no crash. USB devices, VPN and a night of standby not tested |
-| `claude/tender-cray-krrtst` | `vince14` and an overlay: random MAC address for Wi-Fi. Tested on the phone: connects, another device on the network sees the random address, Wi-Fi 10 of 10, hotspot works. Router restart and a night of standby not tested. The overlay is on `/product`; remove it before going back to `vince10` |
-| `claude/stoic-knuth-98uvr1` | Review of Vince and the dialer. The app is installed as an update, the dialer is not |
 | `claude/cloud-review` | Code review, all findings are fixed |
-| `claude/stoic-knuth-98uvr1` | Second review of Vince and the dialer with fixes, see [the note](app-review-december.md). Not tested on the phone |
 
 ## Working on the phone
 

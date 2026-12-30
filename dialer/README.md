@@ -25,7 +25,6 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 - Vince must be installed and signed with the certificate in `Hub.java`; otherwise the warning and lookup stay off.
 - No warning for contacts, emergency numbers or hidden callers, or if Vince takes longer than 1.5 s. Call log entries wait 0.3 s and are remembered for 10 minutes.
 - Recording follows the ROM's country list. Making Google's phone app the default turns all of this off.
-
 - Two calls in turn give a new file after each change. In a conference the file keeps the number of the call that was recorded first; if that party leaves, a new file starts.
 - When the storage is full, the recording stops or does not start. The Dialer shows a message only if it does not start.
 

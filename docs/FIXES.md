@@ -1,6 +1,6 @@
 # What was broken
 
-Found in the `lineage-23.2-20260819-UNOFFICIAL-vince` build on one phone in December 2026. `rom/build.sh` applies the fixes marked with *.
+Found in the `lineage-23.2-20260819-UNOFFICIAL-vince` build on one phone in December 2026. `rom/build.sh` applies the fixes marked with *; those in the kernel need the patched `boot.img`.
 
 ## /data was not encrypted *
 
@@ -70,7 +70,7 @@ Apps built into `/product/app` were missed at first, because Android reports the
 
 ## Two processes ran for nothing *
 
-The AT command service of Qualcomm (`com.qualcomm.atfwd`) starts at every boot and fails to register, because the ROM does not declare it. Vince turns it off with the other system parts. The helper process of Vince stayed after its first command; it now ends after a minute without work and comes back when needed.
+The AT command service of Qualcomm (`com.qualcomm.atfwd`) starts at every boot and fails to register, because the ROM does not declare it. Vince turns it off with the other [system parts](../app). The helper process of Vince stayed after its first command; it now ends after a minute without work and comes back when needed.
 
 ## VP9 video was decoded by the processor *
 

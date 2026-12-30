@@ -2,6 +2,8 @@
 
 **This wipes the phone.** It needs an unlocked bootloader and [OrangeFox](https://orangefox.download) as recovery.
 
+The finished zip has not been flashed yet. The test phone got the same files one by one, so keep a way back ready.
+
 ## Back up first
 
 - Your files, to a computer.
@@ -36,7 +38,7 @@ adb exec-out "cat /dev/block/by-name/persist" > persist.img
 ```
 adb shell getenforce                              # Enforcing
 adb shell "mount | grep ' /data '"                # has fileencryption=
-adb shell getprop init.svc.vince_shizuku          # running, if Shizuku is installed
+adb shell pidof shizuku_server                    # a number, if Shizuqu is installed
 ```
 
 Set a screen lock. Without one, encryption does not stop anybody who holds the phone.

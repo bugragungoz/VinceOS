@@ -56,7 +56,7 @@ final class Ui {
 
     /** At the end of a row. */
     static LinearLayout.LayoutParams end(Context c) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(WRAP, dp(c, 48));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(WRAP, WRAP);
         p.setMarginStart(dp(c, 12));
         return p;
     }
@@ -66,7 +66,9 @@ final class Ui {
         LinearLayout l = column(c);
         l.setPadding(dp(c, 16), dp(c, 16), dp(c, 16), dp(c, 16));
         l.setBackground(background(c, R.color.card, 20));
-        l.addView(text(c, c.getString(title), 20, R.color.text, true));
+        TextView t = text(c, c.getString(title), 20, R.color.text, true);
+        t.setAccessibilityHeading(true);
+        l.addView(t);
         return add(parent, l);
     }
 

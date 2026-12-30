@@ -34,7 +34,7 @@ import java.util.TreeMap;
 
 /** Which apps have a power that banking trojans use, and a guard that takes it back from any other app. */
 public class GuardActivity extends PageActivity {
-    private static final String PLAY_SERVICES = "com.google.android.gms";
+    private static final String PLAY_SERVICES = "com.google.android.gms", ASK = "ask";
 
     /** on: has the access now. permissions: for SMS only. */
     private static final class App { String pkg, label; boolean system, on, isDefault; List<String> permissions; }
@@ -44,6 +44,7 @@ public class GuardActivity extends PageActivity {
     private TextView problem;
     /** From a notice: the power and the package to ask about. */
     private Uri ask;
+    private AlertDialog question;
     /** Null without shell access. */
     private Map<Guard, List<App>> state;
     private boolean writing;
@@ -57,7 +58,7 @@ public class GuardActivity extends PageActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (b == null) ask = getIntent().getData();
+        ask = b == null ? getIntent().getData() : b.getParcelable(ASK, Uri.class);
         LinearLayout content = page(R.string.guard_title);
         Ui.add(content, Ui.muted(this, R.string.guard_info));
         LinearLayout card = Ui.panel(content);
@@ -88,6 +89,11 @@ public class GuardActivity extends PageActivity {
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
+    /** The question stays when the phone is turned before it was answered. */
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putParcelable(ASK, ask); }
+
+    @Override protected void onDestroy() { if (question != null) question.dismiss(); super.onDestroy(); }
+
     private void refresh() {
         Shell.background(() -> load(this), s -> {
             if (writing || isDestroyed()) return;
@@ -113,18 +119,23 @@ public class GuardActivity extends PageActivity {
                 }
                 if (l.getChildCount() == 0) Ui.add(l, Ui.muted(this, R.string.guard_none));
             }
-            if (s != null && ask != null) { showQuestion(ask); ask = null; }
+            if (s != null && ask != null) showQuestion(ask);
         });
     }
 
     private void showQuestion(Uri u) {
+        if (question != null && question.isShowing()) return;
         for (Guard g : Guard.values()) if (g.name().equals(u.getSchemeSpecificPart()))
-            for (App a : state.get(g)) if (a.pkg.equals(u.getFragment()) && !a.on)
-                new AlertDialog.Builder(this).setTitle(getString(R.string.guard_ask, a.label))
+            for (App a : state.get(g)) if (a.pkg.equals(u.getFragment()) && !a.on) {
+                question = new AlertDialog.Builder(this).setTitle(getString(R.string.guard_ask, a.label))
                         // The card of the power: title, then what it can do.
                         .setMessage(getString(R.string.guard_ask_info, text(g, 0), text(g, 1)))
-                        .setNegativeButton(R.string.guard_keep_off, null)
-                        .setPositiveButton(R.string.pm_allow, (d, i) -> change(g, a, true)).show();
+                        .setNegativeButton(R.string.guard_keep_off, (d, i) -> ask = null)
+                        .setOnCancelListener(d -> ask = null)
+                        .setPositiveButton(R.string.pm_allow, (d, i) -> { ask = null; change(g, a, true); }).show();
+                return;
+            }
+        ask = null; // Allowed or removed meanwhile.
     }
 
     private CharSequence text(Guard g, int i) { return ((TextView) ((LinearLayout) lists.get(g).getParent()).getChildAt(i)).getText(); }
@@ -190,6 +201,8 @@ public class GuardActivity extends PageActivity {
             return keep.remove(a.pkg) ? Shell.runNow(g.off(now.trim(), keep)) : "";
         }, output -> {
             writing = false;
+            // Nothing changed, so the guard must not leave the app a way in.
+            if (output == null && on) WatcherClient.allow(this, g, a.pkg, false);
             if (isDestroyed()) return;
             if (output == null) toast(R.string.shizuku_not_running);
             refresh();
@@ -202,32 +215,63 @@ public class GuardActivity extends PageActivity {
         Collator names = Collator.getInstance();
         for (Guard g : Guard.values()) {
             List<App> l;
+            Set<String> on = new HashSet<>();
             if (g == Guard.SMS) l = smsApps(c, m);
             else if (g.op != null) {
-                String on = Shell.runNow(g.readHolders());
-                if (on == null) return null;
-                l = g.service != null ? readers(c, m, g, Guard.holders(on)) : powerApps(c, m, g, Guard.holders(on));
+                String now = Shell.runNow(g.readHolders(g == Guard.FILES ? asking(c, g) : List.of()));
+                if (now == null) return null;
+                on = Guard.holders(now);
+                l = g.service != null ? readers(c, m, g, on) : powerApps(c, m, g, on);
             } else if (g == Guard.ROLES) {
                 StringBuilder read = new StringBuilder();
                 for (String r : Guard.ROLE_NAMES) read.append("cmd role get-role-holders ").append(r).append("; ");
-                String on = Shell.runNow(read.toString());
-                if (on == null) return null;
-                l = roleApps(c, m, Guard.holders(on.replace(';', '\n')));
+                String now = Shell.runNow(read.toString());
+                if (now == null) return null;
+                l = roleApps(c, m, Guard.holders(now.replace(';', '\n')));
             } else if (g == Guard.ADMIN) {
-                Set<String> on = new HashSet<>();
                 List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
                 if (active != null) for (ComponentName a : active) on.add(a.getPackageName());
                 l = readers(c, m, g, on);
             } else {
                 String now = Shell.runNow("settings get secure " + g.setting);
                 if (now == null) return null;
-                l = readers(c, m, g, Guard.packages(now.trim()));
+                on = Guard.packages(now.trim());
+                l = readers(c, m, g, on);
             }
+            addMissing(c, m, l, on);
             if (!g.watchesSystem()) l.removeIf(a -> a.system);
             l.sort((x, y) -> x.on != y.on ? (x.on ? -1 : 1) : x.system != y.system ? (y.system ? -1 : 1) : names.compare(x.label, y.label));
             s.put(g, l);
         }
         return s;
+    }
+
+    /** Apps of the user that have the permission of this power in their manifest. */
+    static List<String> asking(Context c, Guard g) {
+        List<String> l = new ArrayList<>();
+        for (PackageInfo p : c.getPackageManager().getInstalledPackages(PackageManager.GET_PERMISSIONS))
+            if (p.applicationInfo != null && (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && p.requestedPermissions != null
+                    && Arrays.asList(p.requestedPermissions).contains(g.permission)) l.add(p.packageName);
+        return l;
+    }
+
+    /**
+     * Android does not list the services of a frozen app, but it still has the access. Left out here, the guard would take it
+     * back as soon as it is switched on.
+     */
+    private static void addMissing(Context c, PackageManager m, List<App> l, Set<String> on) {
+        Set<String> missing = new HashSet<>(on);
+        missing.remove(c.getPackageName());
+        for (App a : l) missing.remove(a.pkg);
+        for (String p : missing) try {
+            ApplicationInfo i = m.getApplicationInfo(p, 0);
+            App a = new App();
+            a.pkg = p;
+            a.on = true;
+            a.system = (i.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            a.label = i.loadLabel(m).toString();
+            l.add(a);
+        } catch (PackageManager.NameNotFoundException ignored) { }
     }
 
     /** Every app with such a service, switched on or not. */
@@ -305,7 +349,7 @@ public class GuardActivity extends PageActivity {
         List<App> l = new ArrayList<>();
         for (PackageInfo p : m.getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
             // Below the first app id live the parts that deliver the messages.
-            if (p.applicationInfo == null || p.applicationInfo.uid < Process.FIRST_APPLICATION_UID || !p.applicationInfo.enabled
+            if (p.applicationInfo == null || p.applicationInfo.uid < Process.FIRST_APPLICATION_UID || !p.applicationInfo.enabled && (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0
                     || p.packageName.equals(c.getPackageName())) continue;
             App a = new App();
             a.permissions = SmsRules.requested(p.requestedPermissions);

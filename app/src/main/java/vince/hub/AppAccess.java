@@ -12,6 +12,7 @@ final class AppAccess {
 
     /** Permissions with a separate background permission: "allow" would also give background access. */
     private static final Set<String> FOREGROUND = Set.of("FINE_LOCATION", "COARSE_LOCATION", "CAMERA", "RECORD_AUDIO", "BODY_SENSORS");
+    private static final Set<String> BY_APP_ID = Set.of("MANAGE_EXTERNAL_STORAGE", "USE_FULL_SCREEN_INTENT");
     private static final Pattern LINE = Pattern.compile("(?:Uid mode: )?([A-Z_0-9]+): ([a-z_]+)(.*)");
     private static final Pattern TIME = Pattern.compile("; time=\\+(\\S+) ago"), REJECT = Pattern.compile("; rejectTime=\\+(\\S+) ago");
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_.]+");
@@ -71,8 +72,8 @@ final class AppAccess {
     static String specialCommand(String pkg, String op, boolean allow) {
         check(pkg, op);
         String mode = " " + op + (allow ? " allow; " : " ignore; "), set = "cmd appops set " + pkg + mode;
-        // Android's settings store this one for the app id, which wins over the package's mode.
-        return op.equals("MANAGE_EXTERNAL_STORAGE") ? "cmd appops set --uid " + pkg + mode + set : set;
+        // Android's settings store these for the app id, which wins over the package's mode.
+        return BY_APP_ID.contains(op) ? "cmd appops set --uid " + pkg + mode + set : set;
     }
 
     private static void check(String... names) {

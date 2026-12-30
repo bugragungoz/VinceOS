@@ -42,6 +42,19 @@ public class GuardTest {
         assertEquals(null, Guard.ofOp("WAKE_LOCK"));
     }
 
+    @Test public void readsHolders() {
+        assertEquals("cmd appops query-op GET_USAGE_STATS allow", Guard.USAGE.readHolders(List.of()));
+        String s = Guard.FILES.readHolders(List.of("a.b", "c.d; reboot", "e.f"));
+        assertEquals("for p in a.b e.f; do ", s.substring(0, s.indexOf("case")));
+    }
+
+    /** The loop runs in a real shell, with a stand-in for Android's command. */
+    @Test public void holdersOfAllFiles() throws Exception {
+        String cmd = "cmd() { case $3 in a.b) echo 'Uid mode: MANAGE_EXTERNAL_STORAGE: allow';; *) echo 'MANAGE_EXTERNAL_STORAGE: deny';; esac; }; ";
+        assertEquals(Set.of("a.b"), Guard.holders(RealShell.run(cmd + Guard.FILES.readHolders(List.of("a.b", "c.d")))));
+        assertEquals("", RealShell.run(cmd + Guard.FILES.readHolders(List.of())));
+    }
+
     @Test public void emptySetting() {
         for (String s : new String[]{null, "", "null", ":", "/x"}) assertEquals(Set.of(), Guard.packages(s));
     }

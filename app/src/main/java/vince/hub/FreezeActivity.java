@@ -10,7 +10,9 @@ import android.widget.TextView;
 
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Turns apps off and on again. Hail works on the same state, so an app frozen in one is frozen in the other. */
 public class FreezeActivity extends PageActivity {
@@ -33,35 +35,40 @@ public class FreezeActivity extends PageActivity {
     private void refresh() {
         if (writing) return;
         // The battery page already leaves out apps the phone needs: keyboard, SMS app, VPN, device admins.
-        BatteryGuard.list(this, usable -> {
+        BatteryGuard.list(this, usable -> Shell.background(this::frozenApps, off -> {
             if (isDestroyed() || writing) return;
             note.setText(usable == null ? R.string.battery_unreadable : R.string.fz_info);
             clear(frozen);
             clear(others);
             if (usable == null) return;
-            for (ApplicationInfo a : frozenApps()) {
-                String label = label(a);
+            Set<String> names = new HashSet<>();
+            for (App a : off) {
+                String label = a.label;
+                names.add(a.pkg);
                 LinearLayout row = Ui.row(frozen, label, null);
-                Ui.rowButton(row, label, R.string.fz_thaw, () -> set(a.packageName, label, false, false));
-                Ui.rowButton(row, label, R.string.open, () -> set(a.packageName, label, false, true));
+                Ui.rowButton(row, label, R.string.fz_thaw, () -> set(a.pkg, label, false, false));
+                Ui.rowButton(row, label, R.string.open, () -> set(a.pkg, label, false, true));
             }
             if (frozen.getChildCount() == 1) Ui.add(frozen, Ui.muted(this, R.string.fz_none));
             for (BatteryGuard.App x : usable)
-                if (!x.critical) Ui.rowButton(Ui.row(others, x.label, null), x.label, R.string.fz_freeze, () -> confirm(x));
-        });
+                // The two lists are read one after the other, so an app can be on both.
+                if (!x.critical && !names.contains(x.pkg)) Ui.rowButton(Ui.row(others, x.label, null), x.label, R.string.fz_freeze, () -> confirm(x));
+        }));
     }
 
     /** The title stays. */
     private static void clear(LinearLayout card) { card.removeViews(1, card.getChildCount() - 1); }
 
-    private String label(ApplicationInfo a) { return a.loadLabel(getPackageManager()).toString(); }
+    private record App(String pkg, String label) { }
 
-    private List<ApplicationInfo> frozenApps() {
-        List<ApplicationInfo> l = new ArrayList<>();
+    /** Background thread: labels come from the APKs, which is slow. */
+    private List<App> frozenApps() {
+        List<App> l = new ArrayList<>();
         for (ApplicationInfo a : getPackageManager().getInstalledApplications(0))
-            if (!a.enabled && (a.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && BatteryRules.valid(a.packageName)) l.add(a);
+            if (!a.enabled && (a.flags & ApplicationInfo.FLAG_SYSTEM) == 0 && BatteryRules.valid(a.packageName))
+                l.add(new App(a.packageName, a.loadLabel(getPackageManager()).toString()));
         Collator names = Collator.getInstance();
-        l.sort((a, b) -> names.compare(label(a), label(b)));
+        l.sort((a, b) -> names.compare(a.label, b.label));
         return l;
     }
 

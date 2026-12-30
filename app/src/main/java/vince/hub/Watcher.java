@@ -98,7 +98,8 @@ public class Watcher extends IWatcher.Stub {
     private volatile Map<Guard, Set<String>> allowed;
     /** Vince wants to scan every new app. */
     private volatile boolean newApps;
-    private boolean guardListening;
+    /** How many of the three steps of listening are done, so that a retry does not listen twice. */
+    private int guardListening;
     /** The list of all apps leaves some 14 MB behind, and an idle process does not collect it by itself. */
     private final Runnable tidy = new Check(guardWorker, () -> Runtime.getRuntime().gc());
     /** Worker thread only: apps already limited; null before the first round. */
@@ -300,7 +301,7 @@ public class Watcher extends IWatcher.Stub {
         if (allowed == null) guardWorker.execute(() -> smsHandled = null);
         if (allowed == null && !newApps) return;
         try {
-            if (!guardListening) {
+            if (guardListening == 0) {
                 Class<?> k = Class.forName("android.content.pm.PackageManager$OnPermissionsChangedListener");
                 Object l = Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
                     if (m.getName().equals("hashCode")) return System.identityHashCode(proxy);
@@ -309,6 +310,9 @@ public class Watcher extends IWatcher.Stub {
                     return null;
                 });
                 PackageManager.class.getMethod("addOnPermissionsChangeListener", k).invoke(c.getPackageManager(), l);
+                guardListening = 1;
+            }
+            if (guardListening == 1) {
                 Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "launcherapps");
                 Object apps = Class.forName("android.content.pm.ILauncherApps$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
                 String events = "android.content.pm.IOnAppsChangedListener";
@@ -321,8 +325,11 @@ public class Watcher extends IWatcher.Stub {
                         return true;
                     }
                 }, "com.android.shell");
+                guardListening = 2;
+            }
+            if (guardListening == 2) {
                 listenPowers();
-                guardListening = true;
+                guardListening = 3;
             }
         } catch (Throwable e) { android.util.Log.w("Vince", "guard", e); listenError = cause(e); }
         if (allowed == null) return;
@@ -378,7 +385,7 @@ public class Watcher extends IWatcher.Stub {
         try {
             for (Guard g : all.keySet()) {
                 if (g.op == null) continue;
-                for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders()))) {
+                for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
                     if (all.get(g).contains(p) || system(p)) continue;
                     Shell.exec("sh", "-c", g.set(p, false));
                     tell(g, p);
@@ -688,8 +695,10 @@ public class Watcher extends IWatcher.Stub {
         return null;
     }
 
+    static boolean isCallScreen(String activity) { return CALL_SCREEN.matcher(activity).find(); }
+
     private boolean isInCall(ComponentName a) {
-        if (CALL_SCREEN.matcher(a.getClassName()).find()) return true;
+        if (isCallScreen(a.getClassName())) return true;
         if (inCall.isEmpty()) return false;
         try { return inCall.containsValue(c.getPackageManager().getPackageUid(a.getPackageName(), 0)); }
         catch (Exception e) { return false; }

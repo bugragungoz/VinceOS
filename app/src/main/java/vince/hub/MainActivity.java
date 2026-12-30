@@ -7,6 +7,7 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -52,6 +53,8 @@ public class MainActivity extends PageActivity {
             Button button = Ui.button(this, m.label, () -> setMode(m));
             button.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
             button.setSingleLine(true);
+            // With large text the longest name would be cut off.
+            button.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 9), Math.max(Ui.dp(this, 10), Math.round(button.getTextSize())), 1, TypedValue.COMPLEX_UNIT_PX);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
             if (m.ordinal() > 0) p.setMarginStart(Ui.dp(this, 8));
             row.addView(button, p);

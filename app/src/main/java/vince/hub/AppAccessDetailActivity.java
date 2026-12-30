@@ -112,8 +112,14 @@ public class AppAccessDetailActivity extends PageActivity {
             row(special, getString((int) s[1]), allowed ? AppAccess.ALLOW : AppAccess.DENY, op,
                     () -> {
                         Guard g = Guard.ofOp((String) s[0]);
-                        if (g != null) WatcherClient.allow(getApplicationContext(), g, pkg, !allowed);
-                        apply(AppAccess.specialCommand(pkg, (String) s[0], !allowed));
+                        Context c = getApplicationContext();
+                        boolean before = g != null && WatcherClient.allowed(c, g).contains(pkg);
+                        if (g != null) WatcherClient.allow(c, g, pkg, !allowed);
+                        Shell.run(AppAccess.specialCommand(pkg, (String) s[0], !allowed) + "echo @done", result -> {
+                            // Nothing changed, so the guard must not leave the app a way in.
+                            if (result == null && g != null && !allowed) WatcherClient.allow(c, g, pkg, before);
+                            applied(result);
+                        });
                     });
         }
     }

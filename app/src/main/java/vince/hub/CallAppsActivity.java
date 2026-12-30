@@ -2,6 +2,7 @@ package vince.hub;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -97,16 +98,20 @@ public class CallAppsActivity extends PageActivity {
 
     private void apply(App a, CallNeed[] needs, boolean[] on) {
         StringBuilder s = new StringBuilder();
+        Context c = getApplicationContext();
+        boolean before = WatcherClient.allowed(c, Guard.OVERLAY).contains(a.pkg);
         for (int i = 0; i < needs.length; i++) {
             if (on[i] == a.met.contains(needs[i])) continue;
             // The guard must know the choice before the access changes.
-            if (needs[i] == CallNeed.OVERLAY) WatcherClient.allow(getApplicationContext(), Guard.OVERLAY, a.pkg, on[i]);
+            if (needs[i] == CallNeed.OVERLAY) WatcherClient.allow(c, Guard.OVERLAY, a.pkg, on[i]);
             s.append(needs[i].command(a.pkg, on[i]));
         }
         if (s.length() == 0) return;
         writing = true;
         Shell.run(s + "echo @done", output -> {
             writing = false;
+            // Nothing changed, so the guard must not leave the app a way in.
+            if (output == null && !before) WatcherClient.allow(c, Guard.OVERLAY, a.pkg, false);
             if (isDestroyed()) return;
             if (output == null) toast(R.string.shizuku_not_running);
             else if (output.contains("Exception") || output.contains("Error")) toast(R.string.change_failed);

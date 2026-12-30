@@ -1,0 +1,6 @@
+# The same rules as vendor/sepolicy.cil of the vince-lineage repo.
+# Speaker calibration
+allow hal_audio_default mnt_vendor_file:file { read getattr open };
+# Camera settings
+get_prop(mm-qcamerad, camera_prop)
+typeattribute hal_camera_default hal_graphics_allocator_client;

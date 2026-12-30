@@ -1,0 +1,131 @@
+// apply.sh adds the Turkish overlays at the end.
+
+prebuilt_etc {
+    name: "init.vince.power.rc",
+    src: "init.vince.power.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.vince.rc",
+    src: "init.vince.rc",
+    sub_dir: "init",
+    product_specific: true,
+    required: [
+        "vince-compile.sh",
+        "vince-disable-receiver.sh",
+        "vince-shizuku.sh",
+    ],
+}
+
+prebuilt_etc {
+    name: "vince-compile.sh",
+    src: "compile.sh",
+    filename: "compile.sh",
+    sub_dir: "vince",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "vince-disable-receiver.sh",
+    src: "disable-receiver.sh",
+    filename: "disable-receiver.sh",
+    sub_dir: "vince",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "vince-shizuku.sh",
+    src: "shizuku.sh",
+    filename: "shizuku.sh",
+    sub_dir: "vince",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-vince.hub.xml",
+    src: "privapp-permissions-vince.hub.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "sysconfig-vince.hub.xml",
+    src: "sysconfig-vince.hub.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}
+
+android_app_import {
+    name: "Vince",
+    apk: "apps/Vince/Vince.apk",
+    preprocessed: true,
+    privileged: true,
+    product_specific: true,
+    required: [
+        "privapp-permissions-vince.hub.xml",
+        "sysconfig-vince.hub.xml",
+    ],
+}
+
+android_app_import {
+    name: "GrapheneCamera",
+    apk: "apps/GrapheneCamera/GrapheneCamera.apk",
+    preprocessed: true,
+    product_specific: true,
+}
+
+android_app_import {
+    name: "Hail",
+    apk: "apps/Hail/Hail.apk",
+    preprocessed: true,
+    product_specific: true,
+}
+
+android_app_import {
+    name: "IRBlaster",
+    apk: "apps/IRBlaster/IRBlaster.apk",
+    preprocessed: true,
+    product_specific: true,
+}
+
+android_app_import {
+    name: "SDMaid",
+    apk: "apps/SDMaid/SDMaid.apk",
+    preprocessed: true,
+    product_specific: true,
+}
+
+// The libraries of these two are compressed in the APK; vince.mk installs copies next to it.
+android_app_import {
+    name: "MaterialFiles",
+    apk: "apps/MaterialFiles/MaterialFiles.apk",
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    product_specific: true,
+}
+
+android_app_import {
+    name: "Shizuqu",
+    apk: "apps/Shizuqu/Shizuqu.apk",
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "vince.launcher.hide",
+    manifest: "overlays/vince.launcher.hide/AndroidManifest.xml",
+    resource_dirs: ["overlays/vince.launcher.hide/res"],
+    sdk_version: "current",
+    product_specific: true,
+}
+
+runtime_resource_overlay {
+    name: "vince.wifi.mac",
+    manifest: "overlays/vince.wifi.mac/AndroidManifest.xml",
+    resource_dirs: ["overlays/vince.wifi.mac/res"],
+    sdk_version: "current",
+    product_specific: true,
+}

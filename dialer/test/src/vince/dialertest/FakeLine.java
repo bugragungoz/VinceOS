@@ -43,7 +43,6 @@ public class FakeLine extends ConnectionService {
             @Override public void onDisconnect() {
                 for (Connection party : List.copyOf(getConnections())) end(party);
             }
-            @Override public void onDisconnect(Connection party) { leave(this, party, true); }
             @Override public void onSeparate(Connection party) { leave(this, party, false); }
         };
         conference.setConnectionCapabilities(Connection.CAPABILITY_HOLD | Connection.CAPABILITY_SUPPORT_HOLD

@@ -9,15 +9,117 @@
      :try_end_4c
      .catch Ljava/lang/IllegalStateException; {:try_start_2b .. :try_end_4c} :catch_f0
      .catchall {:try_start_2b .. :try_end_4c} :catchall_9
-@@ -677,7 +679,7 @@
+@@ -648,100 +650,36 @@
+ .end method
  
-     invoke-virtual {v1}, Landroid/media/MediaRecorder;->release()V
-     :try_end_14
+ .method public final declared-synchronized stopRecordingInternal()Lcom/android/dialer/callrecord/CallRecording;
+-    .registers 6
++    .registers 4
+ 
+     monitor-enter p0
+ 
+-    .line 179
+     :try_start_1
+     iget-object v0, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mCurrentRecording:Lcom/android/dialer/callrecord/CallRecording;
+ 
+-    .line 181
+-    iget-object v1, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mMediaRecorder:Landroid/media/MediaRecorder;
+-    :try_end_5
+-    .catchall {:try_start_1 .. :try_end_5} :catchall_15
+-
+-    if-eqz v1, :cond_39
+-
+-    .line 183
+-    :try_start_7
+-    invoke-virtual {v1}, Landroid/media/MediaRecorder;->stop()V
+-
+-    .line 184
+-    iget-object v1, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mMediaRecorder:Landroid/media/MediaRecorder;
+-
+-    invoke-virtual {v1}, Landroid/media/MediaRecorder;->reset()V
+-
+-    .line 185
+     iget-object v1, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mMediaRecorder:Landroid/media/MediaRecorder;
+ 
+-    invoke-virtual {v1}, Landroid/media/MediaRecorder;->release()V
+-    :try_end_14
 -    .catch Ljava/lang/IllegalStateException; {:try_start_7 .. :try_end_14} :catch_17
-+    .catch Ljava/lang/RuntimeException; {:try_start_7 .. :try_end_14} :catch_17
-     .catchall {:try_start_7 .. :try_end_14} :catchall_15
+-    .catchall {:try_start_7 .. :try_end_14} :catchall_15
+-
+-    goto :goto_1f
+-
+-    :catchall_15
+-    move-exception v0
+-
+-    goto :goto_3b
+-
+-    :catch_17
+-    move-exception v1
+-
+-    .line 187
+-    :try_start_18
+-    const-string v2, "CallRecorderService"
+-
+-    const-string v3, "Exception closing media recorder"
++    const/4 v2, 0x0
  
-     goto :goto_1f
+-    invoke-static {v2, v3, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+-
+-    .line 190
+-    :goto_1f
+-    sget-object v1, Landroid/provider/MediaStore$Audio$Media;->EXTERNAL_CONTENT_URI:Landroid/net/Uri;
+-
+-    iget-object v2, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mCurrentRecording:Lcom/android/dialer/callrecord/CallRecording;
+-
+-    iget-wide v2, v2, Lcom/android/dialer/callrecord/CallRecording;->mediaId:J
+-
+-    invoke-static {v1, v2, v3}, Landroid/content/ContentUris;->withAppendedId(Landroid/net/Uri;J)Landroid/net/Uri;
+-
+-    move-result-object v1
+-
+-    .line 192
+-    invoke-virtual {p0}, Landroid/app/Service;->getContentResolver()Landroid/content/ContentResolver;
+-
+-    move-result-object v2
+-
+-    invoke-static {}, Lcom/android/dialer/callrecord/CallRecording;->generateCompletedValues()Landroid/content/ContentValues;
+-
+-    move-result-object v3
+-
+-    const/4 v4, 0x0
++    iput-object v2, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mMediaRecorder:Landroid/media/MediaRecorder;
+ 
+-    invoke-virtual {v2, v1, v3, v4, v4}, Landroid/content/ContentResolver;->update(Landroid/net/Uri;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I
++    iput-object v2, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mCurrentRecording:Lcom/android/dialer/callrecord/CallRecording;
+ 
+-    .line 194
+-    iput-object v4, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mMediaRecorder:Landroid/media/MediaRecorder;
++    if-eqz v1, :cond_39
+ 
+-    .line 195
+-    iput-object v4, p0, Lcom/android/dialer/callrecord/impl/CallRecorderService;->mCurrentRecording:Lcom/android/dialer/callrecord/CallRecording;
++    invoke-static {p0, v1, v0}, Lvince/dialer/AutoRecord;->finish(Landroid/content/Context;Landroid/media/MediaRecorder;Lcom/android/dialer/callrecord/CallRecording;)V
+     :try_end_39
+-    .catchall {:try_start_18 .. :try_end_39} :catchall_15
++    .catchall {:try_start_1 .. :try_end_39} :catchall_15
+ 
+-    .line 197
+     :cond_39
+     monitor-exit p0
+ 
+     return-object v0
+ 
+-    :goto_3b
+-    :try_start_3b
++    :catchall_15
++    move-exception v0
++
+     monitor-exit p0
+-    :try_end_3c
+-    .catchall {:try_start_3b .. :try_end_3c} :catchall_15
+ 
+     throw v0
+ .end method
 --- a/com/android/incallui/CallButtonPresenter.smali
 +++ b/com/android/incallui/CallButtonPresenter.smali
 @@ -212,6 +212,8 @@
@@ -62,7 +164,7 @@
      return-void
  .end method
  
-@@ -800,6 +802,8 @@
+@@ -800,9 +802,13 @@
      if-nez p1, :cond_22
  
      .line 251
@@ -71,3 +173,8 @@
      invoke-virtual {p0}, Lcom/android/incallui/call/CallRecorder;->uninitialize()V
  
      :cond_22
++    invoke-static {p0}, Lvince/dialer/AutoRecord;->tryStart(Lcom/android/incallui/call/CallRecorder;)V
++
+     return-void
+ .end method
+ 

@@ -26,14 +26,19 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 - No warning for contacts, emergency numbers or hidden callers, or if Vince takes longer than 1.5 s. Call log entries wait 0.3 s and are remembered for 10 minutes.
 - Recording follows the ROM's country list. Making Google's phone app the default turns all of this off.
 
+- Two calls in turn give a new file after each change. In a conference the file keeps the number of the call that was recorded first; if that party leaves, a new file starts.
+- When the storage is full, the recording stops or does not start. The Dialer shows a message only if it does not start.
+
 ## Status
 
-Tested on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
+Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. The changes of 30 December for conferences, hidden callers and a full storage are not tested on the phone. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
 
-`test/build.sh OUT.apk` builds the fake call app. Register its line once, then ring:
+`test/recording/run.sh` plays these cases against the recording code on the computer. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
 
 ```
 adb shell telecom register-phone-account vince.dialertest/.FakeLine test 0 Test
 adb shell telecom set-phone-account-enabled vince.dialertest/.FakeLine test 0
 adb shell am start -n vince.dialertest/.CallActivity --es number 02120000000
 ```
+
+Without `--es number` the caller is hidden. A second call while the first is answered shows call waiting, and "Merge" on the call screen makes a conference.

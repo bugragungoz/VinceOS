@@ -523,6 +523,9 @@
     <string name="guard_roles">Phone, SMS and home app</string>
     <string name="guard_roles_info">A fake phone app can send your call to the bank to a fraudster.</string>
     <string name="guard_refused_roles">%1$s wanted to replace your phone, SMS or home app. Tap to allow it if you trust it.</string>
+    <string name="guard_vpn">VPN</string>
+    <string name="guard_vpn_info">All your internet traffic passes through a VPN app. It can block it or lead you to a fake page.</string>
+    <string name="guard_refused_vpn">%1$s wanted to route your internet traffic through itself and was stopped. Tap to allow it if you trust it.</string>
     <string name="guard_none">No app here asks for it.</string>
     <string name="guard_default">Your SMS app. Always on.</string>
     <string name="guard_play">If off, apps cannot fill in codes by themselves</string>

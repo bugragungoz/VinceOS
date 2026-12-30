@@ -20,7 +20,9 @@ enum Guard {
     /** Device administrator: cannot be removed. */
     ADMIN("admin_allowed", null, "android.app.action.DEVICE_ADMIN_ENABLED", "android.permission.BIND_DEVICE_ADMIN", null, null),
     /** Default phone, SMS and home app: gets the calls from and to the bank. */
-    ROLES("roles_allowed", null, null, null, null, null);
+    ROLES("roles_allowed", null, null, null, null, null),
+    /** All traffic passes through such an app. */
+    VPN("vpn_allowed", null, "android.net.VpnService", "android.permission.BIND_VPN_SERVICE", "ACTIVATE_VPN", "ignore");
 
     static final String[] ROLE_NAMES = {"android.app.role.SMS", "android.app.role.DIALER", "android.app.role.HOME", "android.app.role.CALL_REDIRECTION"};
 
@@ -45,7 +47,9 @@ enum Guard {
         return null;
     }
 
-    String set(String pkg, boolean on) { return "cmd appops set " + quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; "; }
+    String set(String pkg, boolean on) { return "cmd appops set " + quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; "
+            // A running VPN stays up without its permission.
+            + (this == VPN && !on ? "am force-stop " + quote(pkg) + "; " : ""); }
 
     String readHolders() { return "cmd appops query-op " + op + " allow"; }
 

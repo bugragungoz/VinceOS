@@ -511,6 +511,9 @@
     <string name="guard_roles">Telefon, SMS ve ana ekran uygulaman</string>
     <string name="guard_roles_info">Sahte telefon uygulaması bankayı aradığında seni dolandırıcıya bağlayabilir.</string>
     <string name="guard_refused_roles">%1$s telefon, SMS ya da ana ekran uygulamanın yerine geçmek istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_vpn">VPN uygulamaları</string>
+    <string name="guard_vpn_info">Bütün internet trafiğin VPN uygulamasından geçer. Trafiği kesebilir ya da seni sahte sayfaya yönlendirebilir.</string>
+    <string name="guard_refused_vpn">%1$s internet trafiğini kendi üzerinden geçirmek istedi, durduruldu. Güveniyorsan dokunup izin ver.</string>
     <string name="guard_none">Burada bunu isteyen uygulama yok.</string>
     <string name="guard_default">SMS uygulaman. Hep açık kalır.</string>
     <string name="guard_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>

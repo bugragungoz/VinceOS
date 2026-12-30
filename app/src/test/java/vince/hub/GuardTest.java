@@ -35,6 +35,8 @@ public class GuardTest {
         assertEquals(Set.of("a.b", "c.d"), Guard.holders("a.b\r\nc.d\nNo operations.\n"));
         assertEquals("cmd appops set 'a.b' SYSTEM_ALERT_WINDOW deny; ", Guard.OVERLAY.set("a.b", false));
         assertEquals("cmd appops set 'a.b' GET_USAGE_STATS allow; ", Guard.USAGE.set("a.b", true));
+        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN ignore; am force-stop 'a.b'; ", Guard.VPN.set("a.b", false));
+        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN allow; ", Guard.VPN.set("a.b", true));
         assertEquals(Guard.INSTALL, Guard.ofOp("REQUEST_INSTALL_PACKAGES"));
         assertEquals(null, Guard.ofOp("WAKE_LOCK"));
     }

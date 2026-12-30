@@ -11,7 +11,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
 | App lock | Fingerprint or screen lock before chosen apps | Shizuku |
 | Antivirus | Compares apps and files with lists of known malware: every app right after it is installed, everything at a time you choose (03:00 every night by default). Asks before it removes anything | Shizuku for files and new apps, internet for the lists |
-| Fraud guard | Shows who has a power that banking trojans use: SMS, notifications, accessibility, drawing over other apps, keyboards, seeing which app is open, installing apps, device administrator, default phone, SMS and home app. Takes it back from any app not chosen and tells you | Shizuku |
+| Fraud guard | Shows who has a power that banking trojans use: SMS, notifications, accessibility, drawing over other apps, keyboards, seeing which app is open, installing apps, device administrator, default phone, SMS and home app, VPN. Takes it back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints from a Turkish complaint site, one request per tap | Internet |

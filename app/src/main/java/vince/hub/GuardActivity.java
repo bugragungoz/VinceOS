@@ -62,6 +62,7 @@ public class GuardActivity extends PageActivity {
         section(content, Guard.INSTALL, R.string.guard_install, R.string.guard_install_info);
         section(content, Guard.ADMIN, R.string.guard_admin, R.string.guard_admin_info);
         section(content, Guard.ROLES, R.string.guard_roles, R.string.guard_roles_info);
+        section(content, Guard.VPN, R.string.guard_vpn, R.string.guard_vpn_info);
     }
 
     private void section(LinearLayout content, Guard g, int title, int info) {
@@ -179,7 +180,7 @@ public class GuardActivity extends PageActivity {
             else if (g.op != null) {
                 String on = Shell.runNow(g.readHolders());
                 if (on == null) return null;
-                l = powerApps(c, m, g, Guard.holders(on));
+                l = g.service != null ? readers(c, m, g, Guard.holders(on)) : powerApps(c, m, g, Guard.holders(on));
             } else if (g == Guard.ROLES) {
                 StringBuilder read = new StringBuilder();
                 for (String r : Guard.ROLE_NAMES) read.append("cmd role get-role-holders ").append(r).append("; ");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4
+
+- The fraud guard stops VPN apps you did not allow.
+
 ## 4.3
 
 - The fraud guard gives the phone, SMS and home role back to the app that had it, unless you allow the new one.

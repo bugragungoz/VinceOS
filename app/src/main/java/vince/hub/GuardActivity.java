@@ -1,9 +1,12 @@
 package vince.hub;
 
 import android.Manifest;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -18,6 +21,7 @@ import android.widget.TextView;
 
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Which apps can read SMS, notifications and the screen, and a guard that takes this back from any other app. */
+/** Which apps have a power that banking trojans use, and a guard that takes it back from any other app. */
 public class GuardActivity extends PageActivity {
     private static final String PLAY_SERVICES = "com.google.android.gms";
 
@@ -46,9 +50,16 @@ public class GuardActivity extends PageActivity {
         LinearLayout card = Ui.panel(content);
         guard = Ui.toggle(Ui.row(card, getString(R.string.guard_switch), getString(R.string.guard_switch_info)), getString(R.string.guard_switch), this::setGuard);
         problem = Ui.add(card, Ui.muted(this, 0));
+        Ui.link(Ui.panel(content), getString(R.string.guard_space), getString(R.string.guard_space_info),
+                () -> open(new Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)));
         section(content, Guard.SMS, R.string.guard_sms, R.string.guard_sms_info);
         section(content, Guard.NOTIFICATIONS, R.string.guard_notifications, R.string.guard_notifications_info);
         section(content, Guard.SCREEN, R.string.guard_screen, R.string.guard_screen_info);
+        section(content, Guard.OVERLAY, R.string.guard_overlay, R.string.guard_overlay_info);
+        section(content, Guard.KEYBOARD, R.string.guard_keyboard, R.string.guard_keyboard_info);
+        section(content, Guard.USAGE, R.string.guard_usage, R.string.guard_usage_info);
+        section(content, Guard.INSTALL, R.string.guard_install, R.string.guard_install_info);
+        section(content, Guard.ADMIN, R.string.guard_admin, R.string.guard_admin_info);
     }
 
     private void section(LinearLayout content, Guard g, int title, int info) {
@@ -118,9 +129,18 @@ public class GuardActivity extends PageActivity {
     private void change(Guard g, App a, boolean on) {
         // The guard must know the choice before the access changes.
         WatcherClient.allow(this, g, a.pkg, on);
-        if (g != Guard.SMS && on) {
-            // Android explains what such an app can do, so the user switches it on there.
-            open(new Intent(g == Guard.SCREEN ? Settings.ACTION_ACCESSIBILITY_SETTINGS : Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        // Android explains what such an app can do, so the user switches it on there. Only the guard can remove an administrator.
+        if (g == Guard.ADMIN && (on || !WatcherClient.guard(this))) {
+            open(new Intent().setClassName("com.android.settings", "com.android.settings.Settings$DeviceAdminSettingsActivity"));
+            return;
+        }
+        if (g == Guard.ADMIN) { guard.postDelayed(this::refresh, 1500); return; }
+        if (g.setting != null && on) {
+            open(new Intent(switch (g) {
+                case SCREEN -> Settings.ACTION_ACCESSIBILITY_SETTINGS;
+                case KEYBOARD -> Settings.ACTION_INPUT_METHOD_SETTINGS;
+                default -> Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS;
+            }));
             return;
         }
         writing = true;
@@ -131,6 +151,7 @@ public class GuardActivity extends PageActivity {
                 if (a.system) l.remove(SmsRules.SEND);
                 return Shell.runNow(on ? SmsRules.allow(a.pkg, l) : SmsRules.block(a.pkg, l));
             }
+            if (g.op != null) return Shell.runNow(g.set(a.pkg, on));
             String now = Shell.runNow("settings get secure " + g.setting);
             if (now == null) return null;
             Set<String> keep = Guard.packages(now.trim());
@@ -150,11 +171,21 @@ public class GuardActivity extends PageActivity {
         for (Guard g : Guard.values()) {
             List<App> l;
             if (g == Guard.SMS) l = smsApps(c, m);
-            else {
+            else if (g.op != null) {
+                String on = Shell.runNow(g.readHolders());
+                if (on == null) return null;
+                l = powerApps(c, m, g, Guard.holders(on));
+            } else if (g == Guard.ADMIN) {
+                Set<String> on = new HashSet<>();
+                List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
+                if (active != null) for (ComponentName a : active) on.add(a.getPackageName());
+                l = readers(c, m, g, on);
+            } else {
                 String now = Shell.runNow("settings get secure " + g.setting);
                 if (now == null) return null;
                 l = readers(c, m, g, Guard.packages(now.trim()));
             }
+            if (!g.watchesSystem()) l.removeIf(a -> a.system);
             l.sort((x, y) -> x.on != y.on ? (x.on ? -1 : 1) : x.system != y.system ? (y.system ? -1 : 1) : names.compare(x.label, y.label));
             s.put(g, l);
         }
@@ -164,17 +195,51 @@ public class GuardActivity extends PageActivity {
     /** Every app with such a service, switched on or not. */
     private static List<App> readers(Context c, PackageManager m, Guard g, Set<String> on) {
         Map<String, App> k = new TreeMap<>();
-        for (ResolveInfo r : m.queryIntentServices(new Intent(g.service), PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE)) {
-            if (r.serviceInfo == null || !g.permission.equals(r.serviceInfo.permission) || r.serviceInfo.packageName.equals(c.getPackageName())) continue;
+        Intent i = new Intent(g.service);
+        int flags = PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE;
+        for (ResolveInfo r : g == Guard.ADMIN ? m.queryBroadcastReceivers(i, flags) : m.queryIntentServices(i, flags)) {
+            ComponentInfo s = r.serviceInfo != null ? r.serviceInfo : r.activityInfo;
+            if (s == null || !g.permission.equals(r.serviceInfo != null ? r.serviceInfo.permission : r.activityInfo.permission)
+                    || s.packageName.equals(c.getPackageName())) continue;
             App a = new App();
-            a.pkg = r.serviceInfo.packageName;
-            a.label = r.serviceInfo.applicationInfo.loadLabel(m).toString();
+            a.pkg = s.packageName;
+            a.label = s.applicationInfo.loadLabel(m).toString();
             if (a.label.equals(a.pkg)) a.label = r.loadLabel(m).toString();
-            a.system = (r.serviceInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            a.system = (s.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
             a.on = on.contains(a.pkg);
             k.put(a.pkg, a);
         }
         return new ArrayList<>(k.values());
+    }
+
+    /** Every app that asks for the power in its manifest. */
+    private static List<App> powerApps(Context c, PackageManager m, Guard g, Set<String> on) {
+        List<App> l = new ArrayList<>();
+        for (PackageInfo p : m.getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
+            if (p.applicationInfo == null || p.requestedPermissions == null || p.packageName.equals(c.getPackageName())
+                    || !Arrays.asList(p.requestedPermissions).contains(g.permission)) continue;
+            App a = new App();
+            a.pkg = p.packageName;
+            a.system = (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+            a.on = on.contains(a.pkg);
+            if (a.system) continue; // Loading a label is slow.
+            a.label = p.applicationInfo.loadLabel(m).toString();
+            l.add(a);
+        }
+        return l;
+    }
+
+    /** Packages that have each power now; null without shell access. Call from a background thread. */
+    static Map<Guard, Set<String>> holders(Context c) {
+        Map<Guard, List<App>> now = load(c);
+        if (now == null) return null;
+        Map<Guard, Set<String>> k = new EnumMap<>(Guard.class);
+        now.forEach((g, l) -> {
+            Set<String> s = new HashSet<>();
+            for (App a : l) if (a.on) s.add(a.pkg);
+            k.put(g, s);
+        });
+        return k;
     }
 
     private static List<App> smsApps(Context c, PackageManager m) {

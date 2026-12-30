@@ -493,8 +493,8 @@
 
     <!-- Fraud guard -->
     <string name="guard_title">Fraud guard</string>
-    <string name="guard_link">Who can read SMS, notifications and the screen</string>
-    <string name="guard_info">Bank codes leak in three ways: SMS, notifications and the screen. Fraudsters talk people into allowing one of them.</string>
+    <string name="guard_link">Which apps can spy on a bank app</string>
+    <string name="guard_info">Banking trojans need the powers below. Fraudsters talk people into allowing one of them.</string>
     <string name="guard_switch">Only the apps I choose</string>
     <string name="guard_switch_info">Any other app loses the access within a second or two, even if someone talks you into allowing it. You get a notification.</string>
     <string name="guard_sms">SMS</string>
@@ -503,6 +503,23 @@
     <string name="guard_notifications_info">Sees every notification, also codes and messages. Watches need it.</string>
     <string name="guard_screen">Screen</string>
     <string name="guard_screen_info">Accessibility: reads the screen and can tap for you. The most dangerous one.</string>
+    <string name="guard_overlay">Drawing over other apps</string>
+    <string name="guard_overlay_info">Can cover a bank with a fake sign-in form.</string>
+    <string name="guard_keyboard">Keyboards you installed</string>
+    <string name="guard_keyboard_info">A keyboard sees everything you type, passwords too.</string>
+    <string name="guard_usage">Seeing which app is open</string>
+    <string name="guard_usage_info">A trojan waits for the moment you open the bank.</string>
+    <string name="guard_install">Installing apps</string>
+    <string name="guard_install_info">Many trojans arrive this way: a harmless app installs the real one.</string>
+    <string name="guard_admin">Device administrators</string>
+    <string name="guard_admin_info">Cannot be uninstalled while this is on. Work and find-my-phone apps use it.</string>
+    <string name="guard_refused_overlay">%1$s wanted to draw over other apps. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_keyboard">%1$s wanted to be your keyboard and see what you type. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_usage">%1$s wanted to see which apps you open. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_install">%1$s wanted to install apps. Tap to allow it if you trust it.</string>
+    <string name="guard_refused_admin">%1$s wanted to become device administrator, so that it cannot be removed. If someone on the phone told you to allow it, hang up.</string>
+    <string name="guard_space">Separate encrypted area for the bank</string>
+    <string name="guard_space_info">Private space: its own key, its own lock. While it is locked nobody can read the apps in it, and other apps never see them. Needs a screen lock. Tap Private space on the page that opens.</string>
     <string name="guard_none">No app here asks for it.</string>
     <string name="guard_default">Your SMS app. Always on.</string>
     <string name="guard_play">If off, apps cannot fill in codes by themselves</string>

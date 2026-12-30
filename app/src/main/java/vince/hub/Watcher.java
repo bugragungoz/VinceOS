@@ -3,6 +3,7 @@ package vince.hub;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.KeyguardManager;
+import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -34,6 +35,7 @@ import java.lang.reflect.Proxy;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -45,7 +47,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /**
- * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe, locked apps and apps that read SMS, notifications or the screen.
+ * Process started by Shizuku with shell access; outlives the app. Watches for the three-finger swipe, locked apps and apps with a power that banking trojans use, see Guard.
  * Runs only on events: no polling, no wake locks.
  */
 public class Watcher extends IWatcher.Stub {
@@ -65,7 +67,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, smsError, readerError;
+    private volatile String swipeError, lockError, listenError, smsError, readerError, powerError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -85,7 +87,8 @@ public class Watcher extends IWatcher.Stub {
 
     // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
     private final ExecutorService guardWorker = Executors.newSingleThreadExecutor();
-    private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders);
+    private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders),
+            powerCheck = () -> guardWorker.execute(this::limitPowers), adminCheck = () -> guardWorker.execute(this::limitAdmins);
     private final Runnable appCheck = () -> guardWorker.execute(this::tellNewApp);
     private volatile Map<Guard, Set<String>> allowed;
     /** Vince wants to scan every new app. */
@@ -140,11 +143,18 @@ public class Watcher extends IWatcher.Stub {
 
     @Override public void destroy() { enforceCaller(true); System.exit(0); }
 
-    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, boolean guard,
-            String[] sms, String[] notifications, String[] screen, boolean newApps) {
+    @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, Bundle guard, boolean newApps) {
         enforceCaller(false);
         configureSwipe(swipe);
-        allowed = guard ? Map.of(Guard.SMS, Set.of(sms), Guard.NOTIFICATIONS, Set.of(notifications), Guard.SCREEN, Set.of(screen)) : null;
+        Map<Guard, Set<String>> lists = null;
+        if (guard != null) {
+            lists = new EnumMap<>(Guard.class);
+            for (Guard g : Guard.values()) {
+                String[] a = guard.getStringArray(g.name());
+                if (a != null) lists.put(g, new HashSet<>(Arrays.asList(a)));
+            }
+        }
+        allowed = lists;
         this.newApps = newApps;
         handler.post(this::configureGuard);
         Set<String> s = new HashSet<>(Arrays.asList(packages));
@@ -157,13 +167,13 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError != null ? readerError : powerError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
         if (a == screenOn) return;
         screenOn = a;
-        if (allowed != null) readerCheck.run();
+        if (allowed != null) { readerCheck.run(); adminCheck.run(); }
         if (!lockOn) return;
         if (!a) state.screenOff(SystemClock.elapsedRealtime());
         state.retry();
@@ -286,12 +296,77 @@ public class Watcher extends IWatcher.Stub {
                         return true;
                     }
                 }, "com.android.shell");
+                listenPowers();
                 guardListening = true;
             }
         } catch (Throwable e) { android.util.Log.w("Vince", "guard", e); listenError = cause(e); }
         if (allowed == null) return;
         smsCheck.run();
         readerCheck.run();
+        powerCheck.run();
+        adminCheck.run();
+    }
+
+    private void listenPowers() throws Exception {
+        Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "appops");
+        Object ops = Class.forName("com.android.internal.app.IAppOpsService$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+        for (Guard g : Guard.values()) if (g.op != null) {
+            int op = (Integer) Class.forName("android.app.AppOpsManager").getMethod("strDebugOpToOp", String.class).invoke(null, g.op);
+            register(ops, "startWatchingMode", "com.android.internal.app.IAppOpsCallback", new Later(powerCheck, 0), op, null);
+        }
+        // Nothing tells when an app becomes administrator, but the user has to leave Android's page for it.
+        register(taskService(), "registerTaskStackListener", "android.app.ITaskStackListener", new Later(adminCheck, 500));
+    }
+
+    /** Runs the check after any event, once for several in a row. */
+    private final class Later extends Binder {
+        private final Runnable check;
+        private final long delay;
+        Later(Runnable check, long delay) { this.check = check; this.delay = delay; }
+        @Override protected boolean onTransact(int code, Parcel v, Parcel y, int f) throws android.os.RemoteException {
+            if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, v, y, f);
+            if (allowed == null) return true;
+            handler.removeCallbacks(check);
+            handler.postDelayed(check, delay);
+            return true;
+        }
+    }
+
+    private boolean system(String pkg) {
+        try { return (c.getPackageManager().getApplicationInfo(pkg, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0; }
+        catch (PackageManager.NameNotFoundException e) { return true; } // Gone: nothing to take back.
+    }
+
+    /** Drawing over other apps, seeing which app is open, installing apps. */
+    private void limitPowers() {
+        Map<Guard, Set<String>> all = allowed;
+        if (all == null) return;
+        try {
+            for (Guard g : all.keySet()) {
+                if (g.op == null) continue;
+                for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders()))) {
+                    if (all.get(g).contains(p) || system(p)) continue;
+                    Shell.exec("sh", "-c", g.set(p, false));
+                    tell(g, p);
+                }
+            }
+            powerError = null;
+        } catch (Throwable e) { powerError = cause(e); }
+    }
+
+    private void limitAdmins() {
+        Map<Guard, Set<String>> all = allowed;
+        Set<String> keep = all == null ? null : all.get(Guard.ADMIN);
+        if (keep == null) return;
+        try {
+            DevicePolicyManager m = c.getSystemService(DevicePolicyManager.class);
+            List<ComponentName> admins = m.getActiveAdmins();
+            if (admins != null) for (ComponentName a : admins) {
+                if (keep.contains(a.getPackageName()) || system(a.getPackageName())) continue;
+                m.removeActiveAdmin(a);
+                tell(Guard.ADMIN, a.getPackageName());
+            }
+        } catch (Throwable e) { powerError = cause(e); }
     }
 
     private void smsChanged() {
@@ -326,17 +401,19 @@ public class Watcher extends IWatcher.Stub {
         } catch (Throwable e) { smsError = cause(e); }
     }
 
-    /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included. */
+    /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included, and foreign keyboards. */
     private void limitReaders() {
         Map<Guard, Set<String>> all = allowed;
         if (all == null) return;
         try {
-            for (Guard g : Guard.values()) {
+            for (Guard g : all.keySet()) {
                 if (g.setting == null) continue;
                 String now = Shell.exec("settings", "get", "secure", g.setting).trim();
-                Set<String> refused = Guard.components(now, all.get(g), false);
+                Set<String> keep = new HashSet<>(all.get(g));
+                if (!g.watchesSystem()) for (String p : Guard.packages(now)) if (system(p)) keep.add(p);
+                Set<String> refused = Guard.components(now, keep, false);
                 if (refused.isEmpty()) continue;
-                Shell.exec("sh", "-c", g.off(now, all.get(g)));
+                Shell.exec("sh", "-c", g.off(now, keep));
                 Set<String> told = new HashSet<>();
                 for (String x : refused) if (told.add(Guard.pkg(x))) tell(g, Guard.pkg(x));
             }

@@ -110,7 +110,11 @@ public class AppAccessDetailActivity extends PageActivity {
             AppAccess.Op op = ops.get((String) s[0]);
             boolean allowed = op == null || op.mode.equals("default") ? !OFF_BY_DEFAULT.contains((String) s[0]) : !op.ignored();
             row(special, getString((int) s[1]), allowed ? AppAccess.ALLOW : AppAccess.DENY, op,
-                    () -> apply(AppAccess.specialCommand(pkg, (String) s[0], !allowed)));
+                    () -> {
+                        Guard g = Guard.ofOp((String) s[0]);
+                        if (g != null) WatcherClient.allow(getApplicationContext(), g, pkg, !allowed);
+                        apply(AppAccess.specialCommand(pkg, (String) s[0], !allowed));
+                    });
         }
     }
 

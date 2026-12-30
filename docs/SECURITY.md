@@ -31,3 +31,25 @@ Eleven banking and payment apps were opened: eight showed their sign-in form wit
 Play Integrity gives no verdict, not even Basic. The Device level needs a locked bootloader, so an app that insists on it will not work here. This project does not bypass the check and does not make the phone look like another model. The ROM itself carries a Pixel 2 build fingerprint; that is the builder's choice and was left as it is.
 
 Why not even Basic: on Android 13 and later Google wants key attestation signed by a key it put in the phone. A test app on this phone got a chain that ends in the public *Android Keystore Software Attestation Root*, with security level "software". The program in the security chip (`keymaster`, TZ.BF.4.0.5) lists its commands by name, and there is none for attestation or for loading such a key. The chip still stores keys in hardware, so encryption and app keys are not affected. No ROM or kernel change can add the missing key. What is left is using someone else's leaked key, which Google revokes and this project does not do.
+
+## Attack test
+
+On 30 December 2026 a harmless app of our own used the methods of current banking trojans on the phone. It had no internet permission and stored nothing. Every permission was given to it, as a tricked user would.
+
+| Method | Vince 4.1 | Vince 4.2 |
+| --- | --- | --- |
+| Read SMS | refused | refused |
+| Read notifications, read the screen through accessibility | cut off after about a second | the same |
+| Draw a fake form over another app | worked | refused |
+| Act as the keyboard | worked | switched back |
+| See which app is open | worked | refused |
+| Install further apps | allowed | refused |
+| Device administrator, so that it cannot be uninstalled | worked, even `adb` could not remove it | taken back, app removed |
+| Record the screen after consent | a banking app stays black, Android stops the recording when the phone is locked | the same |
+| Read the clipboard in the background | nothing returned | the same |
+
+What the guard takes back was open for a moment first, so notifications can still be read once. It covers installed apps, not parts of the ROM, and only while Shizuqu runs. It cannot help against a flaw in Android itself.
+
+## Private space
+
+Android's private space works on this ROM and is the extra encryption layer for a banking app: its own key and lock, and other apps do not see what is installed in it. Tested with an empty space and a test PIN: after locking, the key was gone from memory and the space did not start without the PIN. It uses the same encryption as the rest of the phone. The fraud guard and the antivirus of Vince do not look inside it. The banking app itself was not tried there.

@@ -57,6 +57,8 @@ final class InstallSources {
             new AlertDialog.Builder(a).setTitle(R.string.sources_title)
                     .setMultiChoiceItems(labels, allowed, (d, i, on) -> {
                         String pkg = l.get(i).pkg;
+                        // The fraud guard would take it back.
+                        WatcherClient.allow(a.getApplicationContext(), Guard.INSTALL, pkg, on);
                         Shell.run("appops set " + pkg + " " + OP + (on ? " allow; " : " deny; ") + read(pkg), result -> {
                             if (result != null && result.trim().equals(on ? "1" : "0")) return;
                             allowed[i] = !on;

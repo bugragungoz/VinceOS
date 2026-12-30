@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.1 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.2 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -81,6 +81,8 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 
 ## Closed, do not try again
 
+- Janky notification shade (12 to 15 % of the frames with real swipes): the same at 652 and 1401 MHz minimum, blur is already off. It is SystemUI's own drawing work.
+- `qipcrtr_socket` denials for `kernel` at boot: the modem diagnostics driver. Better left refused.
 - `debug.sf.latch_unsignaled=0`, which other trees use: no difference (5 to 8 % janky frames on the home screen, 2 % in Settings, before and after).
 - The app freezer works (54 processes frozen) and the Java heap already has the 4 GB values.
 - Play Integrity: the security chip cannot attest, see [security](../docs/SECURITY.md).

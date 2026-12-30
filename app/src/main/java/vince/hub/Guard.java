@@ -5,26 +5,56 @@ import java.util.Set;
 
 /** What the fraud guard watches. Logic without Android; SmsRules has the part for SMS. */
 enum Guard {
-    SMS("sms_allowed", null, null, null),
+    SMS("sms_allowed", null, null, null, null, null),
     NOTIFICATIONS("notifications_allowed", "enabled_notification_listeners",
-            "android.service.notification.NotificationListenerService", "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"),
+            "android.service.notification.NotificationListenerService", "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", null, null),
     SCREEN("screen_allowed", "enabled_accessibility_services",
-            "android.accessibilityservice.AccessibilityService", "android.permission.BIND_ACCESSIBILITY_SERVICE");
+            "android.accessibilityservice.AccessibilityService", "android.permission.BIND_ACCESSIBILITY_SERVICE", null, null),
+    /** Draws a fake sign-in form over a bank. */
+    OVERLAY("overlay_allowed", null, null, "android.permission.SYSTEM_ALERT_WINDOW", "SYSTEM_ALERT_WINDOW", "deny"),
+    /** Sees every key, passwords too. */
+    KEYBOARD("keyboard_allowed", "enabled_input_methods", "android.view.InputMethod", "android.permission.BIND_INPUT_METHOD", null, null),
+    /** Knows when a bank is opened. */
+    USAGE("usage_allowed", null, null, "android.permission.PACKAGE_USAGE_STATS", "GET_USAGE_STATS", "ignore"),
+    INSTALL("install_allowed", null, null, "android.permission.REQUEST_INSTALL_PACKAGES", "REQUEST_INSTALL_PACKAGES", "deny"),
+    /** Device administrator: cannot be removed. */
+    ADMIN("admin_allowed", null, "android.app.action.DEVICE_ADMIN_ENABLED", "android.permission.BIND_DEVICE_ADMIN", null, null);
 
     /** Where Vince stores the allowed packages. */
     final String store;
     /** Secure setting with the enabled components, separated by colons. */
     final String setting;
     final String service, permission;
+    /** App op that holds the access, and its mode when refused. */
+    final String op, refused;
 
-    Guard(String store, String setting, String service, String permission) {
-        this.store = store; this.setting = setting; this.service = service; this.permission = permission;
+    Guard(String store, String setting, String service, String permission, String op, String refused) {
+        this.store = store; this.setting = setting; this.service = service; this.permission = permission; this.op = op; this.refused = refused;
+    }
+
+    /** The first three existed before the others and also cover parts of the ROM. */
+    boolean watchesSystem() { return ordinal() <= SCREEN.ordinal(); }
+
+    static Guard ofOp(String op) {
+        for (Guard g : values()) if (op.equals(g.op)) return g;
+        return null;
+    }
+
+    String set(String pkg, boolean on) { return "cmd appops set " + quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; "; }
+
+    String readHolders() { return "cmd appops query-op " + op + " allow"; }
+
+    static Set<String> holders(String output) {
+        Set<String> k = new java.util.LinkedHashSet<>();
+        for (String s : output.split("\n")) if (BatteryRules.valid(s.trim())) k.add(s.trim());
+        return k;
     }
 
     /** Switches off every component whose package is not in keep. */
     String off(String value, Set<String> keep) {
         StringBuilder s = new StringBuilder();
         if (this == NOTIFICATIONS) for (String c : components(value, keep, false)) s.append("cmd notification disallow_listener ").append(quote(c)).append("; ");
+        if (this == KEYBOARD) for (String c : components(value, keep, false)) s.append("ime disable ").append(quote(c)).append("; ");
         if (this == SCREEN) {
             Set<String> k = components(value, keep, true);
             if (k.isEmpty()) s.append("settings delete secure ").append(setting).append("; settings put secure accessibility_enabled 0; ");
@@ -40,7 +70,11 @@ enum Guard {
     static Set<String> components(String value, Set<String> packages, boolean contained) {
         Set<String> k = new java.util.LinkedHashSet<>();
         if (value == null) return k;
-        for (String c : value.split(":")) if (c.indexOf('/') > 0 && packages.contains(pkg(c)) == contained) k.add(c);
+        // A keyboard is followed by its chosen languages: a.b/.Keyboard;123;456
+        for (String x : value.split(":")) {
+            String c = x.replaceAll("(;-?[0-9]+)+$", "");
+            if (c.indexOf('/') > 0 && packages.contains(pkg(c)) == contained) k.add(c);
+        }
         return k;
     }
 

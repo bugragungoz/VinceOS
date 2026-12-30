@@ -11,7 +11,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
 | App lock | Fingerprint or screen lock before chosen apps | Shizuku |
 | Antivirus | Compares apps and files with lists of known malware: every app right after it is installed, everything at a time you choose (03:00 every night by default). Asks before it removes anything | Shizuku for files and new apps, internet for the lists |
-| Fraud guard | Shows who can read SMS, notifications and the screen (accessibility). Takes the access back from any app not chosen and tells you | Shizuku |
+| Fraud guard | Shows who has a power that banking trojans use: SMS, notifications, accessibility, drawing over other apps, keyboards, seeing which app is open, installing apps, device administrator. Takes it back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints from a Turkish complaint site, one request per tap | Internet |
@@ -66,7 +66,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 
 - The security check looks at permissions and settings. It cannot prove that an app is safe.
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
-- The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen sharing and keyboards are not covered.
+- The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen recording is left to Android, see the [attack test](../docs/SECURITY.md#attack-test).
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
 - A lookup sends the number to the complaint site named in the app. The site can change or refuse it; the browser button remains.
 - The community spam list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.

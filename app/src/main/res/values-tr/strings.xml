@@ -481,9 +481,9 @@
 
     <!-- Fraud guard -->
     <string name="guard_title">Dolandırıcılık koruması</string>
-    <string name="guard_link">SMS, bildirim ve ekranı kimler okuyabilir</string>
-    <string name="guard_info">Banka kodu üç yoldan sızar: SMS, bildirim ve ekran. Dolandırıcılar bunlardan birine izin verdirmeye çalışır.</string>
-    <string name="guard_switch">Yalnız seçtiklerim okusun</string>
+    <string name="guard_link">Banka uygulamanı kimler gözetleyebilir</string>
+    <string name="guard_info">Banka zararlıları aşağıdaki yetkilerle çalışır. Dolandırıcılar bunlardan birine izin verdirmeye çalışır.</string>
+    <string name="guard_switch">Yalnız seçtiklerime izin ver</string>
     <string name="guard_switch_info">Diğerlerinin izni bir iki saniyede geri alınır; biri seni kandırıp izin verdirse bile. Sana bildirim gelir.</string>
     <string name="guard_sms">SMS okuyanlar</string>
     <string name="guard_sms_info">Kodu geldiği anda okur.</string>
@@ -491,6 +491,23 @@
     <string name="guard_notifications_info">Bütün bildirimleri görür, kod ve mesajlar dahil. Akıllı saat ve bileklik uygulamaları bunu ister.</string>
     <string name="guard_screen">Ekranı okuyanlar</string>
     <string name="guard_screen_info">Erişilebilirlik izni: ekranı okur, senin yerine dokunabilir. En tehlikelisi bu.</string>
+    <string name="guard_overlay">Başka uygulamaların üstüne çizenler</string>
+    <string name="guard_overlay_info">Bankanın üstünü sahte giriş ekranıyla kapatabilir.</string>
+    <string name="guard_keyboard">Sonradan kurulan klavyeler</string>
+    <string name="guard_keyboard_info">Klavye yazdığın her şeyi görür, şifreler dahil.</string>
+    <string name="guard_usage">Hangi uygulamanın açık olduğunu görenler</string>
+    <string name="guard_usage_info">Zararlı, bankayı açtığın anı bununla bekler.</string>
+    <string name="guard_install">Uygulama yükleyenler</string>
+    <string name="guard_install_info">Çoğu zararlı böyle gelir: masum görünen uygulama asıl zararlıyı kurar.</string>
+    <string name="guard_admin">Cihaz yöneticileri</string>
+    <string name="guard_admin_info">Bu açıkken uygulama silinemez. İş ve telefon bulma uygulamaları kullanır.</string>
+    <string name="guard_refused_overlay">%1$s başka uygulamaların üstüne çizmek istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_keyboard">%1$s klavyen olup yazdıklarını görmek istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_usage">%1$s hangi uygulamaları açtığını görmek istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_install">%1$s uygulama yüklemek istedi. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_refused_admin">%1$s silinemesin diye cihaz yöneticisi olmak istedi. Bunu sana telefonda biri söylediyse görüşmeyi bitir.</string>
+    <string name="guard_space">Banka için ayrı şifreli alan</string>
+    <string name="guard_space_info">Özel alan: kendi anahtarı ve kendi kilidi var. Kilitliyken içindekiler okunamaz, diğer uygulamalar bankayı hiç göremez. Önce ekran kilidi gerekir. Açılan sayfada Özel alan\'a dokun.</string>
     <string name="guard_none">Burada bunu isteyen uygulama yok.</string>
     <string name="guard_default">SMS uygulaman. Hep açık kalır.</string>
     <string name="guard_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>

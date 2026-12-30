@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -23,6 +24,7 @@ final class WatcherClient {
     private static volatile IWatcher watcher;
     private static Context c;
     private static int attempts;
+    private static boolean adopting;
     private static long connectedAt;
 
     private static final ServiceConnection CONNECTION = new ServiceConnection() {
@@ -72,11 +74,12 @@ final class WatcherClient {
     static boolean update(Context context) {
         c = context.getApplicationContext();
         boolean swipe = swipe(c), lock = lock(c), guard = guard(c), scan = MalwareScan.automatic(c), any = swipe || lock || guard || scan, told = false;
+        if (guard) adopt(c);
         try {
             IWatcher w = watcher;
             if (w != null && w.asBinder().pingBinder()) {
                 w.configure(swipe, lock, packages(c).toArray(new String[0]), relockMs(c),
-                        guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN), scan);
+                        guard ? lists(c) : null, scan);
                 told = true;
             }
             if (told && any || !Shell.shizukuGranted()) return told;
@@ -91,7 +94,26 @@ final class WatcherClient {
         return told;
     }
 
-    private static String[] array(Context c, Guard g) { return allowed(c, g).toArray(new String[0]); }
+    private static Bundle lists(Context c) {
+        Bundle b = new Bundle();
+        for (Guard g : Guard.values()) if (prefs(c).contains(g.store)) b.putStringArray(g.name(), allowed(c, g).toArray(new String[0]));
+        return b;
+    }
+
+    /** What an update of Vince added to the guard starts like the switch: whoever has the access now keeps it. */
+    private static void adopt(Context c) {
+        boolean missing = false;
+        for (Guard g : Guard.values()) missing |= !prefs(c).contains(g.store);
+        if (!missing || adopting || !Shell.shizukuGranted()) return;
+        adopting = true;
+        Shell.background(() -> GuardActivity.holders(c), s -> {
+            adopting = false;
+            if (s == null) return;
+            SharedPreferences.Editor e = prefs(c).edit();
+            for (Guard g : Guard.values()) if (!prefs(c).contains(g.store)) e.putStringSet(g.store, s.get(g));
+            save(c, e);
+        });
+    }
 
     /** Problem with the features that are on, or null. Call from a background thread. */
     static String problem(Context c) {

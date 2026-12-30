@@ -24,6 +24,21 @@ public class GuardTest {
         assertEquals("cmd notification disallow_listener 'a.b/x'\\''; reboot'; ", Guard.NOTIFICATIONS.off("a.b/x'; reboot", Set.of()));
     }
 
+    @Test public void keyboardsWithLanguages() {
+        String v = "a.b/.Ime;12;-3:c.d/.K";
+        assertEquals(Set.of("a.b", "c.d"), Guard.packages(v));
+        assertEquals("ime disable 'c.d/.K'; ", Guard.KEYBOARD.off(v, Set.of("a.b")));
+        assertEquals("ime disable 'a.b/.Ime'; ", Guard.KEYBOARD.off(v, Set.of("c.d")));
+    }
+
+    @Test public void powers() {
+        assertEquals(Set.of("a.b", "c.d"), Guard.holders("a.b\r\nc.d\nNo operations.\n"));
+        assertEquals("cmd appops set 'a.b' SYSTEM_ALERT_WINDOW deny; ", Guard.OVERLAY.set("a.b", false));
+        assertEquals("cmd appops set 'a.b' GET_USAGE_STATS allow; ", Guard.USAGE.set("a.b", true));
+        assertEquals(Guard.INSTALL, Guard.ofOp("REQUEST_INSTALL_PACKAGES"));
+        assertEquals(null, Guard.ofOp("WAKE_LOCK"));
+    }
+
     @Test public void emptySetting() {
         for (String s : new String[]{null, "", "null", ":", "/x"}) assertEquals(Set.of(), Guard.packages(s));
     }

@@ -37,7 +37,7 @@ Based on the community LineageOS build for `vince`. It adds working encryption, 
 
 **Security**
 - `/data` is encrypted with AES-256, and app keys are kept in hardware
-- Fraud guard: only the apps you choose can read SMS, notifications or the screen
+- Fraud guard: only the apps you choose can read SMS, notifications or the screen, draw over other apps, act as keyboard or install apps
 - Permission manager: allow, deny, or allow but give empty data
 - Internet switch per app, app lock, camera and microphone block, USB block while locked
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2
+
+- The fraud guard also takes back drawing over other apps, foreign keyboards, seeing which app is open, installing apps and device administrator, unless you allow the app. Its page also leads to Android's private space, a separately encrypted area for a banking app.
+
 ## 4.1
 
 - The helper process ends after a minute without work and frees about 40 MB.

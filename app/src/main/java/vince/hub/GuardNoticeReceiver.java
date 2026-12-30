@@ -20,6 +20,11 @@ public class GuardNoticeReceiver extends BroadcastReceiver {
                 case SMS -> R.string.guard_refused_sms;
                 case NOTIFICATIONS -> R.string.guard_refused_notifications;
                 case SCREEN -> R.string.guard_refused_screen;
+                case OVERLAY -> R.string.guard_refused_overlay;
+                case KEYBOARD -> R.string.guard_refused_keyboard;
+                case USAGE -> R.string.guard_refused_usage;
+                case INSTALL -> R.string.guard_refused_install;
+                case ADMIN -> R.string.guard_refused_admin;
             }, label), GuardActivity.class);
         } catch (PackageManager.NameNotFoundException | IllegalArgumentException ignored) { /* Already removed. */ }
     }

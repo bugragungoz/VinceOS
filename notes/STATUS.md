@@ -81,6 +81,7 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 
 ## Closed, do not try again
 
+- Background apps killed for low memory: only in the first minutes after a start. Of twelve apps opened in a row eleven were still in memory the second time, with 0 to 4 kills. The threshold (`lowmem_min_oom_score`) can only be changed in the ROM and is not worth it.
 - Janky notification shade (12 to 15 % of the frames with real swipes): the same at 652 and 1401 MHz minimum, blur is already off. It is SystemUI's own drawing work.
 - `qipcrtr_socket` denials for `kernel` at boot: the modem diagnostics driver. Better left refused.
 - `debug.sf.latch_unsignaled=0`, which other trees use: no difference (5 to 8 % janky frames on the home screen, 2 % in Settings, before and after).

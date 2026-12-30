@@ -13,7 +13,8 @@ com.android.credentialmanager com.android.externalstorage com.android.photopicke
 com.android.providers.calendar com.android.settings.intelligence com.android.printspooler
 com.android.captiveportallogin com.android.soundpicker com.android.carrierconfig
 org.lineageos.lineageparts org.lineageos.lineagesettings org.lineageos.settings
-org.lineageos.profiles com.android.wallpaper com.android.storagemanager org.codeaurora.ims com.qualcomm.qti.ims com.android.mms.service
+org.lineageos.profiles com.android.wallpaper com.android.storagemanager
+org.lineageos.audiofx com.android.privatespace com.android.vpndialogs org.codeaurora.ims com.qualcomm.qti.ims com.android.mms.service
 $(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER |
     sed -n 's|^ *\([a-zA-Z0-9_.]*\)/.*|\1|p' | sort -u)"
 for p in $raw; do

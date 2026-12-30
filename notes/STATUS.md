@@ -29,6 +29,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
 - Not translated: one text in IR Blaster.
+- Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
 ## Waiting for the owner, at home, last
 
@@ -46,6 +47,8 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 ## Working on the phone
 
 - Vince and the dialer are system copies in `/product`. Write every new release there too, or a data wipe brings the old one back.
+- After `system` or an APEX module changes, Android drops the compiled code of most apps (124 of them on 30 December, Play services too) and they run slower. Compile the often used ones again with `cmd package compile -m speed -f PACKAGE`. Play Store then started in 663 ms instead of 862.
+- Write to a partition from recovery only when nothing on it is mounted; wait about 20 seconds after recovery starts.
 - Android writes setting changes late. Wait about 25 seconds before a restart, otherwise they are lost.
 - `monkey` turns auto-rotate back on, even to start one app. Use `am start`.
 - The empty-data setting needs `cmd appops set --uid PKG OP ignore`; without `--uid` Android 16 ignores it.

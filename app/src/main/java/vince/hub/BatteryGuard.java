@@ -127,13 +127,14 @@ final class BatteryGuard {
         BatteryRules.Saved next = previous != null ? previous.withLevel(level) : new BatteryRules.Saved(level, x.uid, x.state, x.stopped);
         // Write the original state to disk before touching the phone, so an interrupted change can be undone.
         if (!prefs(u).edit().putString(x.pkg, next.encode()).commit()) { result.accept(BatteryRules.NONE); return; }
-        Shell.run(BatteryRules.applyCommand(x.pkg, next) + BatteryRules.readCommand(), output -> {
+        Shell.runTracked(BatteryRules.applyCommand(x.pkg, next) + BatteryRules.readCommand(), output -> {
             if (output == null) { // No access, so nothing changed: restore the entry too.
                 if (previous == null) prefs(u).edit().remove(x.pkg).apply();
                 else prefs(u).edit().putString(x.pkg, previous.encode()).apply();
                 result.accept(BatteryRules.NONE);
                 return;
             }
+            // Without a readable answer the entry stays, or the original state would be lost; the repair job finishes the change.
             BatteryRules.Table t = BatteryRules.parse(output);
             if (t != null) x.state = t.state(x.pkg);
             int s = t == null ? BatteryRules.NONE : BatteryRules.match(next, x.state);
@@ -163,11 +164,11 @@ final class BatteryGuard {
                 else if (match != BatteryRules.FULL) s.append(BatteryRules.applyCommand(e.getKey(), x));
                 else if (stopStrict && x.level == BatteryRules.STRICT) s.append(BatteryRules.stopCommand(e.getKey(), x.uid));
             }
-            if (s.length() == 0) done.accept(t != null); else Shell.run(s.toString(), b -> done.accept(true));
+            if (s.length() == 0) done.accept(t != null); else Shell.run(s.toString(), b -> done.accept(b != null));
         });
     }
 
-    /** Once per boot, when Shizuku is ready. Tried again if the phone's state could not be read. */
+    /** Once per boot, when Shizuku is ready. Tried again if the phone could not be read or changed. */
     static void restore(Context c) {
         int bootCount = Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         SharedPreferences a = c.getSharedPreferences("settings", Context.MODE_PRIVATE);

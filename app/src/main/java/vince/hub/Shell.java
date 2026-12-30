@@ -79,6 +79,18 @@ final class Shell {
         });
     }
 
+    /**
+     * Like run, but tells the two failures apart: null means that nothing was run, "" that access was lost on the way,
+     * so part of the command may have taken effect.
+     */
+    static void runTracked(String command, Consumer<String> result) {
+        background(() -> {
+            if (access() == NONE) return null;
+            String output = runNow(command);
+            return output == null ? "" : output;
+        }, result);
+    }
+
     static String runNow(String command) {
         int d = access();
         if (d == ROOT) return exec("su", "-c", command);

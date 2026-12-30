@@ -81,7 +81,6 @@ public class Watcher extends IWatcher.Stub {
     private final KeyguardManager.KeyguardLockedStateListener keyguardListener = locked -> requestCheck();
     private String lastPackage;
     private long lastShown;
-    private int attempts;
     private final Runnable check = this::check, verify = this::verify;
 
     // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
@@ -151,7 +150,7 @@ public class Watcher extends IWatcher.Stub {
     @Override public void unlocked(String pkg) {
         enforceCaller(false);
         // Must be handled before the lock screen closes; the next check comes right after.
-        handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); attempts = 0; lockError = null; });
+        handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
     @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError}; }
@@ -163,6 +162,7 @@ public class Watcher extends IWatcher.Stub {
         if (allowed != null) readerCheck.run();
         if (!lockOn) return;
         if (!a) state.screenOff(SystemClock.elapsedRealtime());
+        state.retry();
         // When the screen goes off, show the lock under the keyguard once it settles, so the app is hidden when it comes back on.
         handler.removeCallbacks(check);
         handler.postDelayed(check, a ? 0 : 400);
@@ -349,7 +349,7 @@ public class Watcher extends IWatcher.Stub {
             state.configure(on ? packages : new HashSet<>(), relockMs);
             if (on != lockOn) { if (on) listen(); else stopListening(); }
             lockOn = on;
-            attempts = 0;
+            state.retry();
             lockError = null;
             if (on) check();
         } catch (Throwable e) {
@@ -451,9 +451,9 @@ public class Watcher extends IWatcher.Stub {
         if (!lockOn) return;
         try {
             String p = packageToLock();
-            if (p == null) { attempts = 0; return; }
+            if (p == null) { state.retry(); return; }
             long s = SystemClock.elapsedRealtime();
-            if (attempts > 2) return;
+            if (state.givenUp(p)) return;
             // Events caused by the lock opening must not start it again; look once more when the time is up.
             if (p.equals(lastPackage) && s - lastShown < 600) {
                 handler.removeCallbacks(check);
@@ -472,9 +472,10 @@ public class Watcher extends IWatcher.Stub {
         if (!lockOn || !screenOn) return;
         try {
             String p = packageToLock();
-            if (p == null) { attempts = 0; lockError = null; return; }
+            if (p == null) { state.retry(); lockError = null; return; }
             lockError = ERR_UNPROTECTED + p;
-            if (++attempts <= 2) { lastPackage = null; check(); }
+            state.failed(p);
+            if (!state.givenUp(p)) { lastPackage = null; check(); }
         } catch (Throwable e) { lockError = ERR_RUN + cause(e); }
     }
 

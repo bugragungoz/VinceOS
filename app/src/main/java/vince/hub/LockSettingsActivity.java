@@ -24,6 +24,7 @@ public class LockSettingsActivity extends PageActivity {
     private Button relock;
     private CancellationSignal prompt;
     private boolean verified;
+    private AlertDialog dialog;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -73,6 +74,8 @@ public class LockSettingsActivity extends PageActivity {
     @Override protected void onStop() {
         super.onStop();
         verified = false;
+        // It would stay usable over the hidden page.
+        if (dialog != null) dialog.dismiss();
         if (WatcherClient.lock(this)) scroll.setVisibility(View.INVISIBLE);
     }
 
@@ -111,7 +114,7 @@ public class LockSettingsActivity extends PageActivity {
     private void chooseRelock() {
         String[] labels = new String[WatcherClient.RELOCK_LABELS.length];
         for (int i = 0; i < labels.length; i++) labels[i] = getString(WatcherClient.RELOCK_LABELS[i]);
-        new AlertDialog.Builder(this).setTitle(R.string.relock_title)
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.relock_title)
                 .setSingleChoiceItems(labels, relockIndex(), (d, i) -> {
                     WatcherClient.setRelockMs(this, WatcherClient.RELOCK_MS[i]);
                     refresh();

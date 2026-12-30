@@ -58,6 +58,19 @@ public class LockStateTest {
         assertTrue(s.mustAsk("a"));
     }
 
+    @Test public void givesUpPerAppAndTriesAgainLater() {
+        s.failed("a");
+        s.failed("a");
+        assertFalse(s.givenUp("a"));
+        s.failed("a");
+        assertTrue(s.givenUp("a"));
+        assertFalse("another app is still locked", s.givenUp("b"));
+        s.retry();
+        assertFalse(s.givenUp("a"));
+        s.failed("a");
+        assertFalse(s.givenUp("a"));
+    }
+
     @Test public void unlistedAppCannotBeUnlocked() {
         s.configure(Set.of("a"), 60_000);
         s.unlocked("stranger", 0);

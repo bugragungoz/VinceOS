@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Tue, 29 Dec 2026 10:28:00 +0000
+Subject: [PATCH 2/3] Install the 5 GHz Wi-Fi overlay in its own folder
+
+The theme names the folder. Android rejects two packages in one folder,
+so neither overlay was loaded.
+---
+ rro_overlays/WifiOverlay_5GHz/Android.bp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rro_overlays/WifiOverlay_5GHz/Android.bp b/rro_overlays/WifiOverlay_5GHz/Android.bp
+index 2ff7158..5abb814 100644
+--- a/rro_overlays/WifiOverlay_5GHz/Android.bp
++++ b/rro_overlays/WifiOverlay_5GHz/Android.bp
+@@ -1,6 +1,6 @@
+ runtime_resource_overlay {
+     name: "WifiOverlay_5GHz",
+-    theme: "WifiOverlay",
++    theme: "WifiOverlay_5GHz",
+     sdk_version: "current",
+     vendor: true
+ }

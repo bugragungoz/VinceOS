@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Tue, 29 Dec 2026 10:28:01 +0000
+Subject: [PATCH 1/2] Encrypt /data
+
+---
+ rootdir/etc/fstab.qcom | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/rootdir/etc/fstab.qcom b/rootdir/etc/fstab.qcom
+index 01eefbf..7d295fa 100644
+--- a/rootdir/etc/fstab.qcom
++++ b/rootdir/etc/fstab.qcom
+@@ -20,10 +20,8 @@ odm				/odm			erofs	ro								wait,logical,first_stage_mount
+ /dev/block/by-name/cache	/cache			ext4	nosuid,nodev,noatime						wait,formattable,check
+ /dev/block/by-name/misc		/misc			emmc	defaults							defaults
+ /dev/block/by-name/oem				/metadata		ext4	nosuid,nodev,noatime,discard,data=journal,commit=1		wait,check,formattable,first_stage_mount,check,metadata_csum
+-/dev/block/by-name/userdata		/data			f2fs	nosuid,nodev,noatime,discard,fsync_mode=nobarrier		latemount,wait,check,quota,formattable
+-/dev/block/by-name/userdata		/data			ext4	nosuid,nodev,noatime,discard,noauto_da_alloc			latemount,wait,check,quota,formattable
+-# FBE /dev/block/bootdevice/by-name/userdata		/data			f2fs	nosuid,nodev,noatime,discard,fsync_mode=nobarrier		latemount,wait,check,fileencryption=aes-256-xts,quota,formattable
+-# FBE /dev/block/bootdevice/by-name/userdata		/data			ext4	nosuid,nodev,noatime,discard,noauto_da_alloc			latemount,wait,check,fileencryption=aes-256-xts,quota,formattable
++/dev/block/by-name/userdata		/data			f2fs	nosuid,nodev,noatime,discard,fsync_mode=nobarrier		latemount,wait,check,fileencryption=aes-256-xts:aes-256-cts:v2,quota,formattable
++/dev/block/by-name/userdata		/data			ext4	nosuid,nodev,noatime,discard,noauto_da_alloc			latemount,wait,check,fileencryption=aes-256-xts:aes-256-cts:v2,quota,formattable
+ 
+ /dev/block/platform/soc/7824900.sdhci/by-name/persist		/mnt/vendor/persist		ext4	nosuid,nodev,noatime,no_sehash_xattr				wait,check
+ /dev/block/platform/soc/7824900.sdhci/by-name/dsp		/vendor/dsp			ext4	ro,nosuid,nodev							wait

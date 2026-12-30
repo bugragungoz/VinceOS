@@ -23,9 +23,10 @@ Nothing was synced or built. API checks prove only that branches, commits and li
 
 ## Sources
 - Base: https://github.com/Project-Nightcord/manifesto lineage-23.2 c0db5b0b0c
-- mi8953/latest missing from imren0x/msm-4.19; device tree since 2026-08-18 needs vendor/akari.config, absent from Nightcord mi8953/latest and imren0x mi8953/cip137.
+- mi8953/latest missing from imren0x/msm-4.19; device tree since 2026-08-18 needs vendor/akari.config, absent from Nightcord mi8953/latest and imren0x mi8953/cip137. It is present in the pinned commit dd9b202f76c4.
 - Installed ROM kernel: 4.19.325-cip135-st19-perf-gdd9b202f76c4; commit is head of imren0x mika/personal.
 - vince head 003f76ae inherits asterarium/vendor/extra/asterarium.mk; not found among public repos of imren0x or Project-Nightcord.
+- Checked 2026-12-29: no path in vince.xml collides with LineageOS/android lineage-23.2; the build/make patch applies there; the framework matrix for target level 7 accepts Keymaster 3.0.
 - Patch: build/make old-style kernel header patch, shipped in manifesto and as the single extra commit of Project-Nightcord/android_build. Mi-Thorium also ships a vibrator patch under lineage-23.x (need for vince not established).
 - Project-Nightcord/vendor_extra branch 14 publishes releasekey.pk8, platform.pk8 and others. Its releasekey certificate SHA-256 6fc7faad8e39d525...8ab0 equals the otacert in the installed ROM zip. Private keys were not downloaded.
 - LineageOS 23.2 security string bumped to 2026-12-01 on 2026-12-08 (android_vendor_lineage).

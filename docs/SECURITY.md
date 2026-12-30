@@ -49,7 +49,7 @@ On 30 December 2026 a harmless app of our own used the methods of current bankin
 | Record the screen after consent | a banking app stays black, Android stops the recording when the phone is locked | the same |
 | Read the clipboard in the background | nothing returned | the same |
 
-What the guard takes back was open for a moment first, so notifications can still be read once. The default SMS and phone role also brings SMS access with it until the role is taken back, usually one to two seconds, four at worst in our runs. Android asks before it gives a role away: refuse there. It covers installed apps, not parts of the ROM, and only while Shizuqu runs. It cannot help against a flaw in Android itself.
+What the guard takes back was open for a moment first, so notifications can still be read once. The default SMS and phone role also brings SMS access with it until the role is taken back, usually one to two seconds, four at worst in our runs. Android asks before it gives a role away: refuse there. It covers installed apps, not parts of the ROM, and only while Shizuqu runs. After a restart it starts about ten seconds after the home screen and then also takes back what was granted before. It cannot help against a flaw in Android itself.
 
 ## Private space
 

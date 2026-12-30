@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.5
+
+- The fraud guard takes back access to all files from apps you did not allow.
+- If the background helper of Vince dies, it is back within seconds instead of up to 15 minutes. The guard, the app lock and the three-finger screenshot depend on it.
+- The background helper uses about 14 MB less memory.
+- The page of the fraud guard no longer loses an error when another check succeeds.
+
 ## 4.4
 
 - The fraud guard stops VPN apps you did not allow.

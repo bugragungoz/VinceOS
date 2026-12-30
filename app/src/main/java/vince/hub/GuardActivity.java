@@ -63,6 +63,7 @@ public class GuardActivity extends PageActivity {
         section(content, Guard.ADMIN, R.string.guard_admin, R.string.guard_admin_info);
         section(content, Guard.ROLES, R.string.guard_roles, R.string.guard_roles_info);
         section(content, Guard.VPN, R.string.guard_vpn, R.string.guard_vpn_info);
+        section(content, Guard.FILES, R.string.guard_files, R.string.guard_files_info);
     }
 
     private void section(LinearLayout content, Guard g, int title, int info) {

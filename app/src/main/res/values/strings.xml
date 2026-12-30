@@ -526,6 +526,9 @@
     <string name="guard_vpn">VPN</string>
     <string name="guard_vpn_info">All your internet traffic passes through a VPN app. It can block it or lead you to a fake page.</string>
     <string name="guard_refused_vpn">%1$s wanted to route your internet traffic through itself and was stopped. Tap to allow it if you trust it.</string>
+    <string name="guard_files">Access to all files</string>
+    <string name="guard_files_info">Can read, change and delete your photos and documents.</string>
+    <string name="guard_refused_files">%1$s wanted access to all your files. Tap to allow it if you trust it.</string>
     <string name="guard_none">No app here asks for it.</string>
     <string name="guard_default">Your SMS app. Always on.</string>
     <string name="guard_play">If off, apps cannot fill in codes by themselves</string>

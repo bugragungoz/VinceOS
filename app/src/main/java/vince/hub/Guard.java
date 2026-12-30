@@ -22,7 +22,9 @@ enum Guard {
     /** Default phone, SMS and home app: gets the calls from and to the bank. */
     ROLES("roles_allowed", null, null, null, null, null),
     /** All traffic passes through such an app. */
-    VPN("vpn_allowed", null, "android.net.VpnService", "android.permission.BIND_VPN_SERVICE", "ACTIVATE_VPN", "ignore");
+    VPN("vpn_allowed", null, "android.net.VpnService", "android.permission.BIND_VPN_SERVICE", "ACTIVATE_VPN", "ignore"),
+    /** Photos and documents of the user. Last, because reading it takes longest. */
+    FILES("files_allowed", null, null, "android.permission.MANAGE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE", "deny");
 
     static final String[] ROLE_NAMES = {"android.app.role.SMS", "android.app.role.DIALER", "android.app.role.HOME", "android.app.role.CALL_REDIRECTION"};
 
@@ -47,11 +49,19 @@ enum Guard {
         return null;
     }
 
-    String set(String pkg, boolean on) { return "cmd appops set " + quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; "
+    String set(String pkg, boolean on) {
+        String s = quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; ";
+        // The permission manager writes both places.
+        return (this == FILES ? "cmd appops set --uid " + s : "") + "cmd appops set " + s
             // A running VPN stays up without its permission.
-            + (this == VPN && !on ? "am force-stop " + quote(pkg) + "; " : ""); }
+            + (this == VPN && !on ? "am force-stop " + quote(pkg) + "; " : "");
+    }
 
-    String readHolders() { return "cmd appops query-op " + op + " allow"; }
+    String readHolders() {
+        // Android keeps this one per uid, and query-op does not show those.
+        if (this == FILES) return "for p in $(cmd package list packages -3 | cut -d: -f2); do case \"$(cmd appops get $p " + op + ")\" in *\"" + op + ": allow\"*) echo $p;; esac; done";
+        return "cmd appops query-op " + op + " allow";
+    }
 
     static Set<String> holders(String output) {
         Set<String> k = new java.util.LinkedHashSet<>();

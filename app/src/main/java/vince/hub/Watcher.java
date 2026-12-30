@@ -67,7 +67,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, smsError, readerError, powerError;
+    private volatile String swipeError, lockError, listenError, smsError, readerError, powerError, roleError, adminError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -98,6 +98,8 @@ public class Watcher extends IWatcher.Stub {
     /** Vince wants to scan every new app. */
     private volatile boolean newApps;
     private boolean guardListening;
+    /** The list of all apps leaves some 14 MB behind, and an idle process does not collect it by itself. */
+    private final Runnable tidy = () -> guardWorker.execute(() -> Runtime.getRuntime().gc());
     /** Worker thread only: apps already limited; null before the first round. */
     private Set<String> smsHandled;
 
@@ -105,6 +107,7 @@ public class Watcher extends IWatcher.Stub {
         this.c = c;
         owner = c.getApplicationInfo().uid;
         endOlder();
+        startWaiter();
         keyguard = c.getSystemService(KeyguardManager.class);
         DisplayManager d = c.getSystemService(DisplayManager.class);
         display = d.getDisplay(Display.DEFAULT_DISPLAY);
@@ -126,6 +129,22 @@ public class Watcher extends IWatcher.Stub {
         if (all == null || !me.endsWith(":watcher")) return;
         for (String p : all) if (p.matches("[0-9]+") && Integer.parseInt(p) != Process.myPid() && name(Integer.parseInt(p)).equals(me))
             Process.killProcess(Integer.parseInt(p));
+    }
+
+    /** Kept so that the pipe stays open as long as this process lives. */
+    private static java.lang.Process waiter;
+
+    /**
+     * Android freezes Vince in the background, so it would learn of this process's death minutes later. A shell waits on a pipe,
+     * which closes with this process, and then wakes Vince. A watcher that dies in its first minute is left to SecurityJob.
+     */
+    private void startWaiter() {
+        File none = new File("/dev/null");
+        try {
+            waiter = new ProcessBuilder("sh", "-c", "sleep 60; kill -0 " + Process.myPid() + " || exit; read -r x; sleep 1; exec am broadcast -n "
+                    + c.getPackageName() + "/" + GuardNoticeReceiver.class.getName() + " --es " + GuardNoticeReceiver.KIND + " " + GuardNoticeReceiver.ENDED)
+                    .redirectOutput(none).redirectError(none).start();
+        } catch (java.io.IOException e) { android.util.Log.w("Vince", "waiter", e); }
     }
 
     private static String name(int pid) {
@@ -171,7 +190,8 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError != null ? readerError : powerError}; }
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError != null ? readerError
+            : powerError != null ? powerError : roleError != null ? roleError : adminError}; }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -388,7 +408,8 @@ public class Watcher extends IWatcher.Stub {
                 if (now.equals(roleHolder(r))) Shell.exec("cmd", "role", "remove-role-holder", r, now, "0");
                 tell(Guard.ROLES, now);
             }
-        } catch (Throwable e) { powerError = cause(e); }
+            roleError = null;
+        } catch (Throwable e) { roleError = cause(e); }
     }
 
     private String roleHolder(String role) throws Exception {
@@ -408,7 +429,8 @@ public class Watcher extends IWatcher.Stub {
                 m.removeActiveAdmin(a);
                 tell(Guard.ADMIN, a.getPackageName());
             }
-        } catch (Throwable e) { powerError = cause(e); }
+            adminError = null;
+        } catch (Throwable e) { adminError = cause(e); }
     }
 
     private void smsChanged() {
@@ -441,6 +463,8 @@ public class Watcher extends IWatcher.Stub {
             smsHandled = seen;
             smsError = null;
         } catch (Throwable e) { smsError = cause(e); }
+        handler.removeCallbacks(tidy);
+        handler.postDelayed(tidy, 10_000);
     }
 
     /** Switches off every notification listener and accessibility service the user did not allow, parts of the ROM included, and foreign keyboards. */

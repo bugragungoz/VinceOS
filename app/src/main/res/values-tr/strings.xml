@@ -514,6 +514,9 @@
     <string name="guard_vpn">VPN uygulamaları</string>
     <string name="guard_vpn_info">Bütün internet trafiğin VPN uygulamasından geçer. Trafiği kesebilir ya da seni sahte sayfaya yönlendirebilir.</string>
     <string name="guard_refused_vpn">%1$s internet trafiğini kendi üzerinden geçirmek istedi, durduruldu. Güveniyorsan dokunup izin ver.</string>
+    <string name="guard_files">Tüm dosyalara erişenler</string>
+    <string name="guard_files_info">Fotoğraflarını ve belgelerini okuyabilir, değiştirebilir, silebilir.</string>
+    <string name="guard_refused_files">%1$s bütün dosyalarına erişmek istedi. Güveniyorsan dokunup izin ver.</string>
     <string name="guard_none">Burada bunu isteyen uygulama yok.</string>
     <string name="guard_default">SMS uygulaman. Hep açık kalır.</string>
     <string name="guard_play">Kapalıysa uygulamalar kodu kendiliğinden dolduramaz</string>

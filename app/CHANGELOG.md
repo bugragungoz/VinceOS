@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0
+
+- The nightly scan no longer ends when an app is installed or updated while it runs.
+- The page of an incoming call over the lock screen can be allowed again after it was refused in Android's settings.
+- Frozen apps keep their access when the fraud guard is switched on, and its page shows them.
+- Without Shizuqu a refused change no longer leaves the app on the allowed list of the fraud guard.
+- The question behind a notice of the fraud guard stays when the phone is turned.
+- The fraud guard asks Android about fewer apps when it looks for access to all files.
+- Large text: the names of the power modes and long button texts are no longer cut off.
+
 ## 4.9
 
 - New page for apps with calls: shows what voice and video calls miss and gives it in one step.

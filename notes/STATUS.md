@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince10` and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince14` (test, see below), a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -41,7 +41,11 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 
 | Branch | |
 |---|---|
-| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: `vince5` plus one sleep change each. Built, not flashed. Measure one at a time |
+| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | Replaced by the two branches below |
+| `claude/kernel-vince11`, `claude/kernel-vince12` | One sleep change each on top of `vince10`. Built, not flashed: the expected gain is close to none |
+| `claude/kernel-vince13` | 39 security fixes. Tested on the phone on 30 December: starts, Wi-Fi 10 of 10, hotspot, apps, no crash. USB devices, VPN and a night of standby not tested |
+| `claude/tender-cray-krrtst` | `vince14` and an overlay: random MAC address for Wi-Fi. Tested on the phone: connects, another device on the network sees the random address, Wi-Fi 10 of 10, hotspot works. Router restart and a night of standby not tested. The overlay is on `/product`; remove it before going back to `vince10` |
+| `claude/stoic-knuth-98uvr1` | Review of Vince and the dialer. The app is installed as an update, the dialer is not |
 | `claude/cloud-review` | Code review, all findings are fixed |
 
 ## Working on the phone
@@ -71,5 +75,5 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 
 - Play Integrity: the security chip cannot attest, see [security](../docs/SECURITY.md).
 - Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
-- Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, MAC randomization (Wi-Fi did not connect with it), 1000 Hz timer, hardened_malloc.
+- Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, 1000 Hz timer, hardened_malloc.
 - Mi Remote: uses the normal Android IR interface, gets its codes from Xiaomi's server, and Play Protect blocks it for collecting tracking data. IR Blaster stays the default.

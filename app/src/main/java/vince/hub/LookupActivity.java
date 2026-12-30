@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
  */
 public class LookupActivity extends PageActivity {
     private static final String RUN = "run";
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(), LOCAL = Executors.newSingleThreadExecutor();
 
     private String number;
     private TextView known, result;
@@ -57,7 +57,7 @@ public class LookupActivity extends PageActivity {
 
         LinearLayout card = Ui.card(content, R.string.lookup_number);
         Ui.add(card, Ui.text(this, CallRules.display(number), 22, R.color.text, true));
-        known = Ui.add(card, Ui.muted(this, 0));
+        known = Ui.add(card, Ui.muted(this, R.string.reading));
         showKnown();
 
         card = Ui.card(content, R.string.lookup_complaints_title);
@@ -78,9 +78,14 @@ public class LookupActivity extends PageActivity {
         if (CallStore.blocked(this).contains(number)) { block.setText(R.string.blocked); block.setEnabled(false); }
     }
 
+    /** Off the main thread: the first check reads the number lists from storage. */
     private void showKnown() {
-        NumberCheck.Result r = NumberCheck.check(this, number);
-        known.setText(r.level() == NumberCheck.NONE ? getString(R.string.lookup_nothing_known) : r.label());
+        String n = number;
+        TextView view = known;
+        LOCAL.execute(() -> {
+            NumberCheck.Result r = NumberCheck.check(this, n);
+            runOnUiThread(() -> { if (!isDestroyed()) view.setText(r.level() == NumberCheck.NONE ? getString(R.string.lookup_nothing_known) : r.label()); });
+        });
     }
 
     private void runLookup() {

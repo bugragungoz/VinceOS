@@ -19,18 +19,31 @@ final class InstallSources {
 
     private InstallSources() {}
 
+    private record App(String pkg, String label) { }
+
     static void show(Activity a) {
+        // Labels come from the APKs, which is slow.
+        Shell.background(() -> apps(a), l -> { if (!a.isDestroyed()) show(a, l); });
+    }
+
+    private static List<App> apps(Activity a) {
         PackageManager m = a.getPackageManager();
-        List<PackageInfo> l = new ArrayList<>();
+        List<App> l = new ArrayList<>();
         for (PackageInfo p : m.getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
+            if (p.applicationInfo == null) continue;
             boolean system = (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
             if (!system && !p.packageName.equals(a.getPackageName()) && p.requestedPermissions != null
-                    && Arrays.asList(p.requestedPermissions).contains(Manifest.permission.REQUEST_INSTALL_PACKAGES)) l.add(p);
+                    && Arrays.asList(p.requestedPermissions).contains(Manifest.permission.REQUEST_INSTALL_PACKAGES))
+                l.add(new App(p.packageName, p.applicationInfo.loadLabel(m).toString()));
         }
         Collator names = Collator.getInstance();
-        l.sort((x, y) -> names.compare(label(m, x), label(m, y)));
+        l.sort((x, y) -> names.compare(x.label, y.label));
+        return l;
+    }
+
+    private static void show(Activity a, List<App> l) {
         StringBuilder command = new StringBuilder();
-        for (PackageInfo p : l) command.append(read(p.packageName));
+        for (App x : l) command.append(read(x.pkg));
         Shell.run(command.append("true").toString(), output -> {
             if (a.isDestroyed()) return;
             String[] s = output == null ? new String[0] : output.trim().split("\n");
@@ -40,10 +53,10 @@ final class InstallSources {
             }
             boolean[] allowed = new boolean[s.length];
             CharSequence[] labels = new CharSequence[s.length];
-            for (int i = 0; i < s.length; i++) { allowed[i] = s[i].equals("1"); labels[i] = label(m, l.get(i)); }
+            for (int i = 0; i < s.length; i++) { allowed[i] = s[i].equals("1"); labels[i] = l.get(i).label; }
             new AlertDialog.Builder(a).setTitle(R.string.sources_title)
                     .setMultiChoiceItems(labels, allowed, (d, i, on) -> {
-                        String pkg = l.get(i).packageName;
+                        String pkg = l.get(i).pkg;
                         Shell.run("appops set " + pkg + " " + OP + (on ? " allow; " : " deny; ") + read(pkg), result -> {
                             if (result != null && result.trim().equals(on ? "1" : "0")) return;
                             allowed[i] = !on;
@@ -58,6 +71,4 @@ final class InstallSources {
     private static String read(String pkg) {
         return "appops get " + pkg + " " + OP + " | grep -q ': allow' && echo 1 || echo 0; ";
     }
-
-    private static String label(PackageManager m, PackageInfo p) { return p.applicationInfo.loadLabel(m).toString(); }
 }

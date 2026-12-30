@@ -41,6 +41,7 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 | Branch | |
 |---|---|
 | `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | `vince6` and `vince7`: `vince5` plus one sleep change each. Built, not flashed. Measure one at a time |
+| `claude/tender-cray-krrtst` | `vince14`: `vince10` plus random MAC addresses on Wi-Fi. Not tested on the phone, see [the note](mac-randomization.md) |
 | `claude/cloud-review` | Code review, all findings are fixed |
 
 ## Working on the phone

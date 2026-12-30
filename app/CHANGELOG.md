@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.8
+
+- The freeze page says when Hail freezes an app again by itself.
+
 ## 4.7
 
 - Apps can be frozen and unfrozen in Vince. Hail shares the same state and adds groups and automatic freezing.

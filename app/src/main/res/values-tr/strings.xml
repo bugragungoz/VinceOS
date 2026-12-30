@@ -576,5 +576,5 @@
     <string name="fz_confirm">%1$s dondurulsun mu?</string>
     <string name="fz_confirm_info">Hemen durur ve buradan çözene kadar ana ekranda görünmez.</string>
     <string name="fz_hail">Gruplar ve otomatik dondurma</string>
-    <string name="fz_hail_info">Hail\'i açar. Orada donanlar burada da görünür.</string>
+    <string name="fz_hail_info">Hail\'i açar. Ekran kilitlenince uygulamayı yeniden dondurabilir, ama yalnızca uygulamayı Hail\'den açtıysan.</string>
 </resources>

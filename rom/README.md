@@ -57,6 +57,7 @@ rom/sign.sh DIR KEYS_DIR
 - `com.android.apex.cts.shim` stays as it is, because Android checks its hash.
 - Mode, owner, label and date of every file stay. If a bigger signature does not fit, the app is signed with v1 and v3, or with v3 alone. Android 9 and later reads v3.
 - At the end everything is read again and verified. `signed.txt` lists what was signed with which key, what was kept, and which apps have a smaller signature.
+- The test phone was signed by hand, and there every module app with a certificate of its own has its own new key. `sign.sh` gives them the `release` key, so do not use its output on that phone without a data wipe.
 - Not changed: recovery with its own `otacerts.zip`, and `ro.build.version.incremental`. A phone that comes from the public keys needs a new value there, see [status](../notes/STATUS.md#signing-keys).
 
 `avbtool` is not in Ubuntu. It is one file from Android:
@@ -81,7 +82,7 @@ The files of 30 December 2026 on the test phone were made with these steps, but 
 
 ## Tested
 
-On 30 December 2026 on Ubuntu 24.04, with throw-away keys. Our ROM zip was not available, so the official `Mi8937` build of 18 August stood in for it, signed with the published AOSP keys first.
+On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had no access to our ROM zip, so the official `Mi8937` build of 18 August stood in for it, signed with the published AOSP keys first.
 
 | Checked | Result |
 |---|---|
@@ -91,10 +92,11 @@ On 30 December 2026 on Ubuntu 24.04, with throw-away keys. Our ROM zip was not a
 | `/vendor` with 6 free blocks and an APEX with none | fits, with smaller signatures |
 | Foreign app, second run, unsigned app, wrong, published, missing or repeated keys | kept, nothing to do, refused |
 | `december.sh` with and without the phone build, then `sign.sh` on the result | 251 files, only 21 apps differ. "tablet" is gone where a phone build does not have it either |
+| `sign.sh` on `system`, `system_ext`, `product` and `vendor` of our own ROM zip, 2 minutes | 187 apps, 35 APEX modules with 26 apps inside, two `mac_permissions.xml` and `otacerts.zip` signed; only `EuiccGoogle` keeps its own key |
 | WebView 159.0.8154.80 into `/product`; wrong hash, wrong signer, not newer, no room | written, refused |
 | Signing and packing part of `build.sh` | the packed partitions unpack to the same images |
 
-Not tested: anything on the phone, `build.sh` from start to end with the new options, our own ROM zip and our own keys, and whether Android accepts the new APEX modules at startup.
+Not tested: anything on the phone, `build.sh` from start to end with the new options, our own keys, and whether Android accepts the new APEX modules at startup.
 
 ## From source
 

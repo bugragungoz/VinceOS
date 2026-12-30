@@ -25,6 +25,10 @@ trap 'wait; chmod -R u+rwX "${work:?}"; rm -rf "${work:?}"' EXIT
 pem_sha() { openssl x509 -in "$1" -outform DER | sha256sum | cut -d' ' -f1; }
 role_of() { awk -v c="$1" '$1 == c {print $2}' "$certs"; }
 
+# Newer versions of apksigner move the files inside a zip unless told not to.
+keep_alignment=()
+if apksigner sign --help 2>&1 | grep -q -e --alignment-preserved; then keep_alignment=(--alignment-preserved true); fi
+
 echo "Checking keys"
 declare -A ours
 for r in $ROLES; do
@@ -51,14 +55,14 @@ each() {
     while ((running)); do wait -n || exit 1; running=$((running - 1)); done
 }
 
-# file: sha256 of the certificate that Android will see
+# file [any]: sha256 of the certificate that Android will see. "any": an unknown test key is no error
 signer() {
     local out sum
     out=$(apksigner verify --print-certs --min-sdk-version 36 "$1" 2>/dev/null) ||
         out=$(apksigner verify --print-certs "$1" 2>/dev/null) || die "no valid signature: ${1#"$work"/}"
     sum=$(sed -n 's/^Signer .*certificate SHA-256 digest: //p' <<< "$out" | sort -u)
     [ "$(wc -w <<< "$sum")" = 1 ] || die "more than one signer: ${1#"$work"/}"
-    [[ -n $(role_of "$sum") || " ${ours[*]} " = *" $sum "* || $out != *android@android.com* ]] ||
+    [[ ${2:-} = any || -n $(role_of "$sum") || " ${ours[*]} " = *" $sum "* || $out != *android@android.com* ]] ||
         die "signed with an Android test key that is not in certs.txt: ${1#"$work"/}"
     echo "$sum"
 }
@@ -188,7 +192,7 @@ changed() { echo "$2 ${1#"$tree"/}" >> "$log"; }
 
 sign_app() {
     local cert role
-    cert=$(signer "$1")
+    cert=$(signer "$1" ${module:+any})
     role=$(role_of "$cert")
     if [ -n "$role" ]; then
         sign "$1" "$role"
@@ -238,7 +242,7 @@ sign_apex() {
     local f=$1 d name img root cert
     name=${f##*/}; name=${name%.*}
     [ "$name" != $SHIM ] || return 0
-    cert=$(signer "$f")
+    cert=$(signer "$f" any)    # every module has a key of its own, and all are replaced
     [ "$cert" != "${ours[apex]}" ] || return 0
     d=$(mktemp -d "$work/$name.XXXXXX")
     img=$d/apex_payload.img
@@ -294,7 +298,7 @@ container() {
     zip -qd "$1" 'META-INF/*' > /dev/null || true
     zipalign -f "$2" "$1" "$1.aligned"
     apksigner sign --key "$keys/apex.pk8" --cert "$keys/apex.x509.pem" --v4-signing-enabled false \
-        --out "$1" "$1.aligned" 2> "$1.log" || { cat "$1.log" >&2; die "could not sign ${1##*/}"; }
+        "${keep_alignment[@]}" --out "$1" "$1.aligned" 2> "$1.log" || { cat "$1.log" >&2; die "could not sign ${1##*/}"; }
     zipalign -c "$2" "$1" > /dev/null || die "${1##*/} is not aligned"
 }
 

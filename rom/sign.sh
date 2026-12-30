@@ -98,7 +98,7 @@ replace() {
 extract() {
     mkdir "$2"
     debugfs -R 'features' "$1" 2>/dev/null | grep -q extent || die "${1##*/} is not ext4; unpack it first"
-    debugfs -R "rdump / $2" "$1" > /dev/null 2>&1
+    rdump "$1" "$2"
     rm -rf "${2:?}/lost+found"
     [ -n "$(ls "$2")" ] || die "could not extract $1"
 }

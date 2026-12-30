@@ -43,8 +43,17 @@ echo "Checking inputs"
 [ "$(sha "$rom")" = $ROM_SHA ] || die "not the 2026-08-19 ROM zip"
 unzip -tqq "$dialer" || die "broken Dialer APK"
 unzip -tqq "$app" || die "broken Vince APK"
+# file name: how often the manifest has this name
+names() { unzip -p "$1" AndroidManifest.xml | tr -d '\0' | grep -acF "$2" || true; }
+# Only the patched dialer has a second dex file.
+{ [ "$(names "$dialer" com.android.dialer.main.impl.MainActivity)" != 0 ] && unzip -l "$dialer" classes2.dex > /dev/null; } ||
+    die "$3 is not the patched Dialer"
+[ "$(names "$app" vince.hub.MainActivity)" != 0 ] || die "$4 is not Vince"
+# Android ignores a system app without a signature.
+signed() { grep -aqF 'APK Sig Block 42' "$1" || unzip -l "$1" 'META-INF/*.RSA' > /dev/null || die "$1 is not signed"; }
+signed "$app"
 ls "$translations"/*.turkish.apk >/dev/null || die "no translations; see translations/build.sh"
-for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; done
+for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; signed "$apk"; done
 
 if [ -n "$december" ]; then
     [ -n "$sign_keys" ] || die "DECEMBER needs SIGN_KEYS"
@@ -52,8 +61,9 @@ if [ -n "$december" ]; then
 fi
 if [ -n "$wifi_overlay" ]; then
     unzip -tqq "$wifi_overlay" || die "broken Wi-Fi overlay"
+    signed "$wifi_overlay"
     # Without kernel patch 0108 Wi-Fi does not connect with this overlay.
-    kernel=$( (tail -c +2049 "$boot" | gzip -dc 2>/dev/null || true) | grep -aoE '4\.19\.[0-9]+-[a-z0-9-]*-vince[0-9]+' | head -n 1)
+    kernel=$( (tail -c +2049 "$boot" | gzip -dc 2>/dev/null || true) | grep -aoE '4\.19\.[0-9]+-[a-z0-9-]*-vince[0-9]+' | head -n 1 || true)
     [ "${kernel##*-vince}" -ge 14 ] 2>/dev/null ||
         die "the kernel is ${kernel:-unknown}, the Wi-Fi overlay needs vince14 or later"
 fi
@@ -61,13 +71,14 @@ fi
 if [ -n "$apps" ]; then
     [ -n "$launcher_overlay" ] || die "APPS needs LAUNCHER_OVERLAY"
     unzip -tqq "$launcher_overlay" || die "broken launcher overlay"
+    signed "$launcher_overlay"
     for d in "$apps"/*/; do
         n=$(basename "$d")
         unzip -tqq "$d$n.apk" || die "broken $n.apk"
     done
 fi
 
-webview_version() { aapt2 dump badging "$1" 2>/dev/null | sed -n "s/^package: name='com.android.webview' versionCode='\([0-9]*\)'.*/\1/p"; }
+webview_version() { aapt2 dump badging "$1" 2>/dev/null | sed -n "s/^package: name='com.android.webview' versionCode='\([0-9]*\)'.*/\1/p" || true; }
 if [ -n "$webview" ]; then
     for t in apksigner aapt2 dumpe2fs; do command -v $t >/dev/null || die "$t is not installed"; done
     signer=$(apksigner verify --print-certs --min-sdk-version 36 "$webview" 2>/dev/null |
@@ -160,7 +171,12 @@ same_size() {
     check "$1" "$2" "$3" "$4"
 }
 
-get() { rm -f "$3"; debugfs -R "dump $2 $3" "$1" >/dev/null 2>&1; [ -s "$3" ] || die "$2 is missing in $1"; }
+get() {
+    local err
+    rm -f "$3"
+    err=$(debugfs -R "dump $2 $3" "$1" 2>&1 | grep -v '^debugfs [0-9]' || true)
+    { [ -z "$err" ] && [ -s "$3" ]; } || die "could not read $2 from $1: ${err:-empty}"
+}
 
 # label path mode: debugfs commands that set the metadata of a new file or folder
 meta() {
@@ -474,8 +490,7 @@ if [ -n "$sign_keys" ]; then
     parts="$parts system system_ext"
     "$here/sign.sh" . "$sign_keys"
     # signed.txt replaces the hashes of the files that have changed again.
-    awk '$1 == "signed" {print "  /" $3}' signed.txt > t/signed
-    grep -vFf t/signed changed.txt > t/changed
+    awk 'NR == FNR {if ($1 == "signed") signed["/" $3]; next} !($2 in signed)' signed.txt changed.txt > t/changed
     mv t/changed changed.txt
 fi
 

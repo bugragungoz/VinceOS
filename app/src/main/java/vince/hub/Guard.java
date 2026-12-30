@@ -18,7 +18,12 @@ enum Guard {
     USAGE("usage_allowed", null, null, "android.permission.PACKAGE_USAGE_STATS", "GET_USAGE_STATS", "ignore"),
     INSTALL("install_allowed", null, null, "android.permission.REQUEST_INSTALL_PACKAGES", "REQUEST_INSTALL_PACKAGES", "deny"),
     /** Device administrator: cannot be removed. */
-    ADMIN("admin_allowed", null, "android.app.action.DEVICE_ADMIN_ENABLED", "android.permission.BIND_DEVICE_ADMIN", null, null);
+    ADMIN("admin_allowed", null, "android.app.action.DEVICE_ADMIN_ENABLED", "android.permission.BIND_DEVICE_ADMIN", null, null),
+    /** Default phone, SMS and home app: gets the calls from and to the bank. */
+    ROLES("roles_allowed", null, null, null, null, null);
+
+    static final String[] ROLE_NAMES = {"android.app.role.SMS", "android.app.role.DIALER", "android.app.role.HOME", "android.app.role.CALL_REDIRECTION"};
+
 
     /** Where Vince stores the allowed packages. */
     final String store;

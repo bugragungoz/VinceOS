@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Process;
 import android.provider.Settings;
 import android.provider.Telephony;
+import android.telecom.CallRedirectionService;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -60,6 +61,7 @@ public class GuardActivity extends PageActivity {
         section(content, Guard.USAGE, R.string.guard_usage, R.string.guard_usage_info);
         section(content, Guard.INSTALL, R.string.guard_install, R.string.guard_install_info);
         section(content, Guard.ADMIN, R.string.guard_admin, R.string.guard_admin_info);
+        section(content, Guard.ROLES, R.string.guard_roles, R.string.guard_roles_info);
     }
 
     private void section(LinearLayout content, Guard g, int title, int info) {
@@ -127,6 +129,8 @@ public class GuardActivity extends PageActivity {
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) { showProblem(); }
 
     private void change(Guard g, App a, boolean on) {
+        // Only another app can take over, so the user chooses it in Android.
+        if (g == Guard.ROLES && a.on && !on) { open(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); return; }
         // The guard must know the choice before the access changes.
         WatcherClient.allow(this, g, a.pkg, on);
         // Android explains what such an app can do, so the user switches it on there. Only the guard can remove an administrator.
@@ -134,6 +138,7 @@ public class GuardActivity extends PageActivity {
             open(new Intent().setClassName("com.android.settings", "com.android.settings.Settings$DeviceAdminSettingsActivity"));
             return;
         }
+        if (g == Guard.ROLES) { if (on) open(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); else refresh(); return; }
         if (g == Guard.ADMIN) { guard.postDelayed(this::refresh, 1500); return; }
         if (g.setting != null && on) {
             open(new Intent(switch (g) {
@@ -175,6 +180,12 @@ public class GuardActivity extends PageActivity {
                 String on = Shell.runNow(g.readHolders());
                 if (on == null) return null;
                 l = powerApps(c, m, g, Guard.holders(on));
+            } else if (g == Guard.ROLES) {
+                StringBuilder read = new StringBuilder();
+                for (String r : Guard.ROLE_NAMES) read.append("cmd role get-role-holders ").append(r).append("; ");
+                String on = Shell.runNow(read.toString());
+                if (on == null) return null;
+                l = roleApps(c, m, Guard.holders(on.replace(';', '\n')));
             } else if (g == Guard.ADMIN) {
                 Set<String> on = new HashSet<>();
                 List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
@@ -210,6 +221,26 @@ public class GuardActivity extends PageActivity {
             k.put(a.pkg, a);
         }
         return new ArrayList<>(k.values());
+    }
+
+    /** Every app that could become a default app. */
+    private static List<App> roleApps(Context c, PackageManager m, Set<String> on) {
+        Set<String> able = new HashSet<>(on);
+        for (ResolveInfo r : m.queryBroadcastReceivers(new Intent(Telephony.Sms.Intents.SMS_DELIVER_ACTION), 0)) able.add(r.activityInfo.packageName);
+        for (Intent i : new Intent[]{new Intent(Intent.ACTION_DIAL), new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)})
+            for (ResolveInfo r : m.queryIntentActivities(i, PackageManager.MATCH_ALL)) able.add(r.activityInfo.packageName);
+        for (ResolveInfo r : m.queryIntentServices(new Intent(CallRedirectionService.SERVICE_INTERFACE), 0)) able.add(r.serviceInfo.packageName);
+        List<App> l = new ArrayList<>();
+        for (String p : able) try {
+            ApplicationInfo i = m.getApplicationInfo(p, 0);
+            if ((i.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || p.equals(c.getPackageName())) continue;
+            App a = new App();
+            a.pkg = p;
+            a.on = on.contains(p);
+            a.label = i.loadLabel(m).toString();
+            l.add(a);
+        } catch (PackageManager.NameNotFoundException ignored) { }
+        return l;
     }
 
     /** Every app that asks for the power in its manifest. */

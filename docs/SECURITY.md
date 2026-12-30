@@ -36,7 +36,7 @@ Why not even Basic: on Android 13 and later Google wants key attestation signed 
 
 On 30 December 2026 a harmless app of our own used the methods of current banking trojans on the phone. It had no internet permission and stored nothing. Every permission was given to it, as a tricked user would.
 
-| Method | Vince 4.1 | Vince 4.2 |
+| Method | Vince 4.1 | Now (4.3) |
 | --- | --- | --- |
 | Read SMS | refused | refused |
 | Read notifications, read the screen through accessibility | cut off after about a second | the same |
@@ -45,10 +45,11 @@ On 30 December 2026 a harmless app of our own used the methods of current bankin
 | See which app is open | worked | refused |
 | Install further apps | allowed | refused |
 | Device administrator, so that it cannot be uninstalled | worked, even `adb` could not remove it | taken back, app removed |
+| Become the default phone, SMS, home or call redirection app | worked | the old app is put back |
 | Record the screen after consent | a banking app stays black, Android stops the recording when the phone is locked | the same |
 | Read the clipboard in the background | nothing returned | the same |
 
-What the guard takes back was open for a moment first, so notifications can still be read once. It covers installed apps, not parts of the ROM, and only while Shizuqu runs. It cannot help against a flaw in Android itself.
+What the guard takes back was open for a moment first, so notifications can still be read once. The default SMS and phone role also brings SMS access with it until the role is taken back, usually one to two seconds, four at worst in our runs. Android asks before it gives a role away: refuse there. It covers installed apps, not parts of the ROM, and only while Shizuqu runs. It cannot help against a flaw in Android itself.
 
 ## Private space
 

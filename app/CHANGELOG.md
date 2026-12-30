@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3
+
+- The fraud guard gives the phone, SMS and home role back to the app that had it, unless you allow the new one.
+
 ## 4.2
 
 - The fraud guard also takes back drawing over other apps, foreign keyboards, seeing which app is open, installing apps and device administrator, unless you allow the app. Its page also leads to Android's private space, a separately encrypted area for a banking app.

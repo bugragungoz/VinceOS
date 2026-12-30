@@ -520,6 +520,9 @@
     <string name="guard_refused_admin">%1$s wanted to become device administrator, so that it cannot be removed. If someone on the phone told you to allow it, hang up.</string>
     <string name="guard_space">Separate encrypted area for the bank</string>
     <string name="guard_space_info">Private space: its own key, its own lock. While it is locked nobody can read the apps in it, and other apps never see them. Needs a screen lock. Tap Private space on the page that opens.</string>
+    <string name="guard_roles">Phone, SMS and home app</string>
+    <string name="guard_roles_info">A fake phone app can send your call to the bank to a fraudster.</string>
+    <string name="guard_refused_roles">%1$s wanted to replace your phone, SMS or home app. Tap to allow it if you trust it.</string>
     <string name="guard_none">No app here asks for it.</string>
     <string name="guard_default">Your SMS app. Always on.</string>
     <string name="guard_play">If off, apps cannot fill in codes by themselves</string>

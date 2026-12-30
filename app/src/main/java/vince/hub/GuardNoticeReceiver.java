@@ -25,6 +25,7 @@ public class GuardNoticeReceiver extends BroadcastReceiver {
                 case USAGE -> R.string.guard_refused_usage;
                 case INSTALL -> R.string.guard_refused_install;
                 case ADMIN -> R.string.guard_refused_admin;
+                case ROLES -> R.string.guard_refused_roles;
             }, label), GuardActivity.class);
         } catch (PackageManager.NameNotFoundException | IllegalArgumentException ignored) { /* Already removed. */ }
     }

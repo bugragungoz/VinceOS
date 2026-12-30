@@ -86,9 +86,13 @@ public class Watcher extends IWatcher.Stub {
     private final Runnable check = this::check, verify = this::verify;
 
     // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
-    private final ExecutorService guardWorker = Executors.newSingleThreadExecutor();
+    private final ExecutorService guardWorker = Executors.newSingleThreadExecutor(),
+            /** A role brings its permissions with it, so taking it back must not wait for the other checks. */
+            roleWorker = Executors.newSingleThreadExecutor();
     private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders),
-            powerCheck = () -> guardWorker.execute(this::limitPowers), adminCheck = () -> guardWorker.execute(this::limitAdmins);
+            powerCheck = () -> guardWorker.execute(this::limitPowers), adminCheck = () -> guardWorker.execute(this::limitAdmins), roleCheck = () -> roleWorker.execute(this::limitRoles);
+    /** Role worker only: the last default app of each role that was allowed. */
+    private final Map<String, String> lastRole = new HashMap<>();
     private final Runnable appCheck = () -> guardWorker.execute(this::tellNewApp);
     private volatile Map<Guard, Set<String>> allowed;
     /** Vince wants to scan every new app. */
@@ -305,6 +309,7 @@ public class Watcher extends IWatcher.Stub {
         readerCheck.run();
         powerCheck.run();
         adminCheck.run();
+        roleCheck.run();
     }
 
     private void listenPowers() throws Exception {
@@ -314,6 +319,14 @@ public class Watcher extends IWatcher.Stub {
             int op = (Integer) Class.forName("android.app.AppOpsManager").getMethod("strDebugOpToOp", String.class).invoke(null, g.op);
             register(ops, "startWatchingMode", "com.android.internal.app.IAppOpsCallback", new Later(powerCheck, 0), op, null);
         }
+        Class<?> k = Class.forName("android.app.role.OnRoleHoldersChangedListener");
+        call(c.getSystemService(Context.ROLE_SERVICE), "addOnRoleHoldersChangedListenerAsUser", (java.util.concurrent.Executor) handler::post,
+                Proxy.newProxyInstance(Watcher.class.getClassLoader(), new Class<?>[]{k}, (proxy, m, a) -> {
+                    if (m.getName().equals("hashCode")) return System.identityHashCode(proxy);
+                    if (m.getName().equals("equals")) return proxy == a[0];
+                    if (m.getName().equals("onRoleHoldersChanged") && allowed != null) roleCheck.run();
+                    return null;
+                }), Process.myUserHandle());
         // Nothing tells when an app becomes administrator, but the user has to leave Android's page for it.
         register(taskService(), "registerTaskStackListener", "android.app.ITaskStackListener", new Later(adminCheck, 500));
     }
@@ -352,6 +365,35 @@ public class Watcher extends IWatcher.Stub {
             }
             powerError = null;
         } catch (Throwable e) { powerError = cause(e); }
+    }
+
+    /** Gives the role back to the app that had it. */
+    private void limitRoles() {
+        Map<Guard, Set<String>> all = allowed;
+        Set<String> keep = all == null ? null : all.get(Guard.ROLES);
+        if (keep == null) return;
+        try {
+            for (String r : Guard.ROLE_NAMES) {
+                String now = roleHolder(r);
+                if (now == null) continue;
+                if (keep.contains(now) || system(now)) { lastRole.put(r, now); continue; }
+                Set<String> next = new LinkedHashSet<>();
+                if (lastRole.get(r) != null) next.add(lastRole.get(r));
+                next.addAll(keep);
+                // The new holder replaces the old one in a single step. Android refuses apps that cannot do the job.
+                for (String p : next) {
+                    Shell.exec("cmd", "role", "add-role-holder", r, p, "0");
+                    if (p.equals(roleHolder(r))) break;
+                }
+                if (now.equals(roleHolder(r))) Shell.exec("cmd", "role", "remove-role-holder", r, now, "0");
+                tell(Guard.ROLES, now);
+            }
+        } catch (Throwable e) { powerError = cause(e); }
+    }
+
+    private String roleHolder(String role) throws Exception {
+        List<?> l = (List<?>) call(c.getSystemService(Context.ROLE_SERVICE), "getRoleHolders", role);
+        return l.isEmpty() ? null : (String) l.get(0);
     }
 
     private void limitAdmins() {

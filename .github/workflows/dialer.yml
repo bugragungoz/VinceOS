@@ -1,0 +1,52 @@
+name: dialer
+
+# The ROM's Dialer.apk comes from the draft release "rom-boot".
+on:
+  push:
+    paths:
+      - dialer/**
+      - .github/workflows/dialer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write # draft releases are only visible with write access
+
+concurrency:
+  group: dialer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Get the stock Dialer and smali
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/in" && cd "$RUNNER_TEMP/in"
+          gh release download rom-boot -R "$GITHUB_REPOSITORY" -p Dialer-asil.apk
+          for tool in smali baksmali; do
+            curl -fsSL --retry 3 -o $tool.jar https://github.com/baksmali/smali/releases/download/3.0.10/$tool-3.0.10-fat-release.jar
+          done
+          sha256sum -c <<'EOF'
+          0d57547a17a130d475ef985d1cd4212611f697775c38e0b3bb4557d52068dc42  Dialer-asil.apk
+          32fa0e88a6c397b3922201adf5f3e534fbaed5a663c71d0c558c3ddce0af844a  smali.jar
+          37ae4a41a8886e15c20b8362fa4250f96bbdb55e1a608199ad8b5dff068b588f  baksmali.jar
+          EOF
+      - run: dialer/build.sh "$RUNNER_TEMP/in/Dialer-asil.apk" "$RUNNER_TEMP/in" "$RUNNER_TEMP/vince-dialer.apk"
+      - name: Build the test app
+        run: dialer/test/build.sh "$RUNNER_TEMP/dialer-test.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vince-dialer
+          path: ${{ runner.temp }}/vince-dialer.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 /**
@@ -89,17 +90,17 @@ public class Watcher extends IWatcher.Stub {
     private final ExecutorService guardWorker = Executors.newSingleThreadExecutor(),
             /** A role brings its permissions with it, so taking it back must not wait for the other checks. */
             roleWorker = Executors.newSingleThreadExecutor();
-    private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders),
-            powerCheck = () -> guardWorker.execute(this::limitPowers), adminCheck = () -> guardWorker.execute(this::limitAdmins), roleCheck = () -> roleWorker.execute(this::limitRoles);
+    private final Runnable smsCheck = new Check(guardWorker, this::limitSms), readerCheck = new Check(guardWorker, this::limitReaders),
+            powerCheck = new Check(guardWorker, this::limitPowers), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
     /** Role worker only: the last default app of each role that was allowed. */
     private final Map<String, String> lastRole = new HashMap<>();
-    private final Runnable appCheck = () -> guardWorker.execute(this::tellNewApp);
+    private final Runnable appCheck = new Check(guardWorker, this::tellNewApp);
     private volatile Map<Guard, Set<String>> allowed;
     /** Vince wants to scan every new app. */
     private volatile boolean newApps;
     private boolean guardListening;
     /** The list of all apps leaves some 14 MB behind, and an idle process does not collect it by itself. */
-    private final Runnable tidy = () -> guardWorker.execute(() -> Runtime.getRuntime().gc());
+    private final Runnable tidy = new Check(guardWorker, () -> Runtime.getRuntime().gc());
     /** Worker thread only: apps already limited; null before the first round. */
     private Set<String> smsHandled;
 
@@ -410,6 +411,27 @@ public class Watcher extends IWatcher.Stub {
             }
             roleError = null;
         } catch (Throwable e) { roleError = cause(e); }
+    }
+
+    /**
+     * Runs on its worker. One that is already waiting there is not added again: a new private space alone reports over 200 apps,
+     * and each of them had the whole list read while the other checks waited for minutes.
+     */
+    private final class Check implements Runnable {
+        private final ExecutorService worker;
+        private final Runnable check;
+        private final AtomicBoolean waiting = new AtomicBoolean();
+        Check(ExecutorService worker, Runnable check) { this.worker = worker; this.check = check; }
+        @Override public void run() {
+            if (!waiting.compareAndSet(false, true)) return;
+            worker.execute(() -> {
+                waiting.set(false);
+                // Should Android never answer, this process ends and the waiter has a new one started. The handler does not count deep sleep.
+                Runnable stuck = () -> { android.util.Log.e("Vince", "a check hangs, starting over"); Process.killProcess(Process.myPid()); };
+                handler.postDelayed(stuck, 90_000);
+                try { check.run(); } finally { handler.removeCallbacks(stuck); }
+            });
+        }
     }
 
     private String roleHolder(String role) throws Exception {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.6
+
+- The fraud guard was blind for minutes after a private space was set up or many apps were installed at once.
+
 ## 4.5
 
 - The fraud guard takes back access to all files from apps you did not allow.

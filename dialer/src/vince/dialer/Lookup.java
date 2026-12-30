@@ -7,6 +7,7 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.telecom.TelecomManager;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,12 +23,23 @@ import com.android.incallui.call.DialerCall;
 
 /** "Look up" for numbers that are not in contacts; Vince does the search. */
 public final class Lookup {
+    private static final String TAG = "VinceLookup";
     private static final String ROW_TAG = "vince.lookup";
     private static final String ICON = "quantum_ic_search_vd_theme_24";
 
     private Lookup() {}
 
     public static void addNotificationAction(
+            Notification.Builder builder, ContactInfoCache.ContactCacheEntry contact, DialerCall call) {
+        // Runs while the phone rings: a button less is better than no call notification.
+        try {
+            addAction(builder, contact, call);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no lookup button", e);
+        }
+    }
+
+    private static void addAction(
             Notification.Builder builder, ContactInfoCache.ContactCacheEntry contact, DialerCall call) {
         Context context = call.context;
         String number = call.getNumber();
@@ -44,6 +56,17 @@ public final class Lookup {
 
     /** Adds the row above "Call details". Holders are recycled, so visibility is set every time. */
     public static void bindCallLogAction(CallLogListItemViewHolder holder) {
+        try {
+            bindRow(holder);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no lookup row", e);
+            // A reused row would still look up the number it had before.
+            View row = holder.actionsView == null ? null : holder.actionsView.findViewWithTag(ROW_TAG);
+            if (row != null) row.setVisibility(View.GONE);
+        }
+    }
+
+    private static void bindRow(CallLogListItemViewHolder holder) {
         ViewGroup actions = (ViewGroup) holder.actionsView;
         Context context = holder.context;
         String number = holder.number;

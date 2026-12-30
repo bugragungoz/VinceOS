@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -132,6 +133,14 @@ final class Shell {
             for (int u : s.blockedUids()) if (u == uid) return !on;
             return on;
         } catch (Exception e) { return false; }
+    }
+
+    /** The pipe described in StorageHashes, or null without shell access. Call from a background thread. */
+    static ParcelFileDescriptor storageHashes() {
+        try {
+            IShell s = shizukuGranted() ? connect() : null;
+            return s == null ? null : s.storageHashes();
+        } catch (Exception e) { return null; }
     }
 
     private static Shizuku.UserServiceArgs serviceArgs() {

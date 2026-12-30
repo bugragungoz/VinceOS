@@ -41,7 +41,7 @@ adb shell getprop init.svc.vince_shizuku          # running, if Shizuku is insta
 
 Set a screen lock. Without one, encryption does not stop anybody who holds the phone.
 
-Then install [Vince](../app) and [Shizuqu](https://github.com/bugragungoz/shizuqu), and turn off USB debugging when you are done.
+If the zip was built without them, install [Vince](../app) and [Shizuqu](https://github.com/bugragungoz/shizuqu). Then turn off USB debugging when you are done.
 
 ## Update
 

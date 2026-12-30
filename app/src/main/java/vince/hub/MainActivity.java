@@ -62,6 +62,7 @@ public class MainActivity extends PageActivity {
 
         card = Ui.card(content, R.string.security);
         link(card, R.string.sec_title, R.string.sec_title_info, SecurityActivity.class);
+        link(card, R.string.av_title, R.string.av_link, AntivirusActivity.class);
         link(card, R.string.guard_title, R.string.guard_link, GuardActivity.class);
         link(card, R.string.net_title, R.string.net_link, InternetActivity.class);
         link(card, R.string.pm_title, R.string.pm_link, AppAccessActivity.class);
@@ -103,7 +104,6 @@ public class MainActivity extends PageActivity {
         super.onResume();
         Shell.recheckRoot();
         ChargeJob.startNow(this);
-        InstallReceiver.listener = this::refreshAll;
         refreshAll();
         resumed = true;
         clock.removeCallbacks(tick);
@@ -113,7 +113,6 @@ public class MainActivity extends PageActivity {
     @Override protected void onPause() {
         resumed = false;
         clock.removeCallbacks(tick);
-        InstallReceiver.listener = null;
         super.onPause();
     }
 
@@ -148,7 +147,7 @@ public class MainActivity extends PageActivity {
 
     private void requestAccess() {
         if (Shell.shizukuRunning() && !Shizuku.shouldShowRequestPermissionRationale()) Shizuku.requestPermission(1);
-        else ToolsActivity.openApp(this, BundledApp.SHIZUKU, accessButton);
+        else ToolsActivity.openApp(this, BundledApp.SHIZUKU);
     }
 
     /** Android opens this page only for system apps and the shell. */

@@ -86,7 +86,10 @@ public class Watcher extends IWatcher.Stub {
     // Fraud guard. The map is replaced, never changed; commands run on their own thread so the lock does not wait.
     private final ExecutorService guardWorker = Executors.newSingleThreadExecutor();
     private final Runnable smsCheck = () -> guardWorker.execute(this::limitSms), readerCheck = () -> guardWorker.execute(this::limitReaders);
+    private final Runnable appCheck = () -> guardWorker.execute(this::tellNewApp);
     private volatile Map<Guard, Set<String>> allowed;
+    /** Vince wants to scan every new app. */
+    private volatile boolean newApps;
     private boolean guardListening;
     /** Worker thread only: apps already limited; null before the first round. */
     private Set<String> smsHandled;
@@ -138,10 +141,11 @@ public class Watcher extends IWatcher.Stub {
     @Override public void destroy() { enforceCaller(true); System.exit(0); }
 
     @Override public void configure(boolean swipe, boolean lock, String[] packages, long relockMs, boolean guard,
-            String[] sms, String[] notifications, String[] screen) {
+            String[] sms, String[] notifications, String[] screen, boolean newApps) {
         enforceCaller(false);
         configureSwipe(swipe);
         allowed = guard ? Map.of(Guard.SMS, Set.of(sms), Guard.NOTIFICATIONS, Set.of(notifications), Guard.SCREEN, Set.of(screen)) : null;
+        this.newApps = newApps;
         handler.post(this::configureGuard);
         Set<String> s = new HashSet<>(Arrays.asList(packages));
         handler.post(() -> configureLock(lock, s, relockMs));
@@ -258,7 +262,8 @@ public class Watcher extends IWatcher.Stub {
     /** Events only trigger a new look at all apps. Android lets only real apps observe settings, so SecurityJob does that and calls configure. */
     private void configureGuard() {
         listenError = null;
-        if (allowed == null) { guardWorker.execute(() -> smsHandled = null); return; }
+        if (allowed == null) guardWorker.execute(() -> smsHandled = null);
+        if (allowed == null && !newApps) return;
         try {
             if (!guardListening) {
                 Class<?> k = Class.forName("android.content.pm.PackageManager$OnPermissionsChangedListener");
@@ -271,16 +276,20 @@ public class Watcher extends IWatcher.Stub {
                 PackageManager.class.getMethod("addOnPermissionsChangeListener", k).invoke(c.getPackageManager(), l);
                 Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "launcherapps");
                 Object apps = Class.forName("android.content.pm.ILauncherApps$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
-                register(apps, "addOnAppsChangedListener", "android.content.pm.IOnAppsChangedListener", new Binder() {
+                String events = "android.content.pm.IOnAppsChangedListener";
+                int added = transactionCode(events, "onPackageAdded"), changed = transactionCode(events, "onPackageChanged");
+                register(apps, "addOnAppsChangedListener", events, new Binder() {
                     @Override protected boolean onTransact(int code, Parcel v, Parcel y, int f) throws android.os.RemoteException {
                         if (code < FIRST_CALL_TRANSACTION || code > LAST_CALL_TRANSACTION) return super.onTransact(code, v, y, f);
                         smsChanged();
+                        if (newApps && (code == added || code == changed)) { handler.removeCallbacks(appCheck); handler.postDelayed(appCheck, 1000); }
                         return true;
                     }
                 }, "com.android.shell");
                 guardListening = true;
             }
         } catch (Throwable e) { android.util.Log.w("Vince", "guard", e); listenError = cause(e); }
+        if (allowed == null) return;
         smsCheck.run();
         readerCheck.run();
     }
@@ -333,6 +342,11 @@ public class Watcher extends IWatcher.Stub {
             }
             readerError = null;
         } catch (Throwable e) { readerError = cause(e); }
+    }
+
+    private void tellNewApp() {
+        Shell.exec("am", "broadcast", "-n", c.getPackageName() + "/" + GuardNoticeReceiver.class.getName(),
+                "--es", GuardNoticeReceiver.KIND, GuardNoticeReceiver.NEW_APP);
     }
 
     private void tell(Guard g, String pkg) {

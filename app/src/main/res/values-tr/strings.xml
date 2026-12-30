@@ -34,9 +34,9 @@
     <string name="access_shizuku">Shizuqu ile çalışıyor</string>
     <string name="access_denied">Shizuqu çalışıyor, bu uygulamaya izin verilmedi</string>
     <string name="access_not_started">Shizuqu kurulu ama başlatılmadı</string>
-    <string name="access_not_installed">Çoğu özellik için Shizuqu kurulmalı</string>
+    <string name="access_not_installed">Shizuqu bulunamadı; çoğu özellik ona ihtiyaç duyar</string>
     <string name="open_shizuku">Shizuqu\'yu aç</string>
-    <string name="install_shizuku">Shizuqu\'yu kur</string>
+    <string name="install_shizuku">Shizuqu\'yu indir</string>
 
     <!-- Power mode -->
     <string name="power_mode">Güç modu</string>
@@ -71,15 +71,11 @@
 
     <!-- Bundled apps -->
     <string name="version">Sürüm %1$s</string>
-    <string name="install">Kur</string>
-    <string name="installed">%1$s kuruldu</string>
-    <string name="install_failed">%1$s kurulamadı: %2$s</string>
     <string name="app_shizuku_info">Root\'suz yetki verir; güç modları ve hızlı ayarlar bunu kullanır</string>
     <string name="app_sdmaid_info">Gereksiz dosya temizliği</string>
     <string name="app_files_info">Dosya yöneticisi</string>
     <string name="app_camera">Kamera</string>
     <string name="app_camera_info">GrapheneOS Kamera: hızlı açılır, sade arayüz</string>
-    <string name="app_hypatia_info">Açık kaynaklı antivirüs: dosya ve uygulama tarar</string>
     <string name="app_ir_info">Kızılötesi kumanda: TV, klima ve başka cihazlar</string>
 
     <!-- Screen and privacy -->
@@ -462,7 +458,7 @@
     <!-- Home and the page for internet access -->
     <string name="phone">Telefon</string>
     <string name="tools">Uygulamalar ve bakım</string>
-    <string name="tools_info">Dosya yöneticisi, temizlik, kamera, antivirüs, hızlandırma</string>
+    <string name="tools_info">Dosya yöneticisi, temizlik, kamera, kumanda, hızlandırma</string>
     <string name="sec_title">Telefon denetimi</string>
     <string name="sec_title_info">Sorunlar, kamera, mikrofon ve USB engeli, riskli uygulamalar</string>
     <string name="sec_permissions_info">Son 24 saatte olanlar</string>
@@ -504,4 +500,42 @@
     <string name="guard_refused_notifications">%1$s bildirimlerini okumak istedi. Güveniyorsan dokunup izin ver.</string>
     <string name="guard_refused_screen">%1$s ekranını okumak ve yönetmek istedi. Bunu sana telefonda biri söylediyse görüşmeyi bitir.</string>
     <string name="guard_error">Dolandırıcılık koruması: %1$s</string>
+
+    <!-- Antivirus -->
+    <string name="av_title">Antivirüs</string>
+    <string name="av_link">Uygulama ve dosyalarda bilinen zararlıları arar</string>
+    <string name="av_scan">Tarama</string>
+    <string name="av_start">Şimdi tara</string>
+    <string name="av_stop">Durdur</string>
+    <string name="av_never">Henüz taranmadı. İlk tarama zararlı listelerini indirir, yaklaşık 30 MB.</string>
+    <string name="av_fetching">Yeni zararlı listesi aranıyor</string>
+    <string name="av_checking">Bakılıyor: %1$s</string>
+    <string name="av_clean">%1$s taramasında bir şey bulunmadı, %2$d dosyaya bakıldı</string>
+    <string name="av_found">Son tarama %1$s, %2$d dosyaya bakıldı. Bulunanlar:</string>
+    <string name="av_no_lists">Zararlı listeleri indirilemedi. İnternet bağlantısını kontrol edip yeniden dene.</string>
+    <string name="av_stopped">Bitmeden durduruldu</string>
+    <string name="av_no_storage">Yalnızca uygulamalara bakıldı. Dosyalar için Shizuqu çalışıyor ve izin vermiş olmalı.</string>
+    <string name="av_auto">Otomatik koruma</string>
+    <string name="av_auto_info">Yeni uygulamaya kurulur kurulmaz, her şeye aşağıdaki saatte bakar</string>
+    <string name="av_family">Listedeki adı: %1$s</string>
+    <string name="av_often">Sıklık</string>
+    <string name="av_at">Saat</string>
+    <string name="av_daily">Her gün</string>
+    <string name="av_every_days">%1$d günde bir</string>
+    <string name="av_next">Sonraki tarama: %1$s</string>
+    <string name="av_auto_off">Yalnızca Şimdi tara\'ya dokununca</string>
+    <string name="av_about">Listeler hakkında</string>
+    <string name="av_lists">Zararlı listelerinin tarihi: %1$s</string>
+    <string name="av_lists_missing">Zararlı listeleri henüz indirilmedi</string>
+    <string name="av_limits">Dosya listeleri Hypatia projesinden gelir ve onun imzasını taşır. Casus uygulamaların ad ve sertifikaları Echap ve android-sigma-rules listelerindendir (CC BY 4.0). Bu telefona dair hiçbir bilgi gönderilmez.\n\nYalnızca listelerde olan zararlılar bulunur, bu yüzden \"bir şey bulunmadı\" kesin kanıt değildir. Fotoğraf, müzik ve videolara bakılmaz. Play Protect de açık kalsın.</string>
+    <string name="av_warning">Zararlı yazılım bulundu</string>
+    <string name="av_warning_app">%1$s bilinen bir zararlıyla eşleşiyor. Ayrıntı için dokun.</string>
+    <string name="av_warning_file">Bir dosya bilinen bir zararlıyla eşleşiyor: %1$s</string>
+    <string name="av_ask_app">%1$s bilinen bir zararlıyla eşleşiyor. İçine şifre yazma. Kaldırınca verileri de silinir.\n\nÇok nadiren yanlış alarm olabilir.</string>
+    <string name="av_ask_file">Bu dosya bilinen bir zararlıyla eşleşiyor:\n%1$s\n\nSilme geri alınamaz. Çok nadiren yanlış alarm olabilir.</string>
+    <string name="av_ignore">Yanlış alarm</string>
+    <string name="av_remove">Uygulamayı kaldır</string>
+    <string name="av_delete">Sil</string>
+    <string name="av_delete_failed">Dosya silinemedi. Shizuqu çalışıyor mu?</string>
+    <string name="download">İndir</string>
 </resources>

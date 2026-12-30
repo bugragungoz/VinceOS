@@ -1,31 +1,27 @@
 package vince.hub;
 
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-
-/** Original apps carried unmodified inside the APK. */
+/** Apps the ROM carries; see rom/apps.sh. Some have no icon on the home screen and are opened from here. */
 enum BundledApp {
-    SHIZUKU(R.string.app_shizuku, R.string.app_shizuku_info, "moe.shizuku.privileged.api", "shizuqu.apk"),
-    SD_MAID(R.string.app_sdmaid, R.string.app_sdmaid_info, "eu.darken.sdmse", "sdmaid.apk"),
-    MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "materialfiles.apk"),
-    CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "camera.apk"),
-    HYPATIA(R.string.app_hypatia, R.string.app_hypatia_info, "org.maintainteam.hypatia", "hypatia.apk"),
-    HAIL(R.string.app_hail, R.string.app_hail_info, "com.aistra.hail", "hail.apk"),
-    IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "irblaster.apk");
+    SHIZUKU(R.string.app_shizuku, R.string.app_shizuku_info, "moe.shizuku.privileged.api", "bugragungoz/shizuqu"),
+    SD_MAID(R.string.app_sdmaid, R.string.app_sdmaid_info, "eu.darken.sdmse", "d4rken-org/sdmaid-se"),
+    MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "zhanghai/MaterialFiles"),
+    CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "GrapheneOS/Camera"),
+    HAIL(R.string.app_hail, R.string.app_hail_info, "com.aistra.hail", "aistra0528/Hail"),
+    IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "iodn/android-ir-blaster");
 
     final int label, info;
-    final String pkg, asset;
+    final String pkg;
+    private final String project;
 
-    BundledApp(int label, int info, String pkg, String asset) {
-        this.label = label; this.info = info; this.pkg = pkg; this.asset = asset;
+    BundledApp(int label, int info, String pkg, String project) {
+        this.label = label; this.info = info; this.pkg = pkg; this.project = project;
     }
 
     PackageInfo installed(Context c) {
@@ -33,25 +29,11 @@ enum BundledApp {
         catch (PackageManager.NameNotFoundException e) { return null; }
     }
 
-    /** Keeps the original signature; Android asks the user to confirm. */
-    void install(Context c) throws IOException {
-        PackageInstaller installer = c.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams p =
-                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        p.setAppPackageName(pkg);
-        int id = installer.createSession(p);
-        try (PackageInstaller.Session s = installer.openSession(id)) {
-            try (InputStream in = c.getAssets().open(asset); OutputStream out = s.openWrite(asset, 0, -1)) {
-                byte[] b = new byte[65536];
-                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                s.fsync(out);
-            }
-            Intent i = new Intent(c, InstallReceiver.class).putExtra(InstallReceiver.NAME, c.getString(label));
-            s.commit(PendingIntent.getBroadcast(c, id, i,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
-        } catch (IOException | RuntimeException e) {
-            installer.abandonSession(id);
-            throw e;
-        }
+    /** Opens the app; the settings page if it was turned off, the download page if it is missing. */
+    boolean open(Context c) {
+        Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (i == null) i = installed(c) != null ? new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
+                : new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + project + "/releases"));
+        return HiddenFeature.open(c, i);
     }
 }

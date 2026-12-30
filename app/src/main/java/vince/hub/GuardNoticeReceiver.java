@@ -5,11 +5,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 
-/** The watcher took a permission from an app; tells the user. Only the shell may call this, see the manifest. */
+/** The watcher took a permission from an app or saw a new app; tells the user or has it scanned. Only the shell may call this, see the manifest. */
 public class GuardNoticeReceiver extends BroadcastReceiver {
-    static final String PACKAGE = "package", KIND = "kind";
+    static final String PACKAGE = "package", KIND = "kind", NEW_APP = "NEW_APP";
 
     @Override public void onReceive(Context c, Intent i) {
+        if (NEW_APP.equals(i.getStringExtra(KIND))) { AntivirusJob.newApps(c); return; }
         String pkg = i.getStringExtra(PACKAGE);
         try {
             Guard g = Guard.valueOf(String.valueOf(i.getStringExtra(KIND)));

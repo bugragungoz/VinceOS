@@ -71,12 +71,12 @@ final class WatcherClient {
      */
     static boolean update(Context context) {
         c = context.getApplicationContext();
-        boolean swipe = swipe(c), lock = lock(c), guard = guard(c), any = swipe || lock || guard, told = false;
+        boolean swipe = swipe(c), lock = lock(c), guard = guard(c), scan = MalwareScan.automatic(c), any = swipe || lock || guard || scan, told = false;
         try {
             IWatcher w = watcher;
             if (w != null && w.asBinder().pingBinder()) {
                 w.configure(swipe, lock, packages(c).toArray(new String[0]), relockMs(c),
-                        guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN));
+                        guard, array(c, Guard.SMS), array(c, Guard.NOTIFICATIONS), array(c, Guard.SCREEN), scan);
                 told = true;
             }
             if (told && any || !Shell.shizukuGranted()) return told;
@@ -95,7 +95,7 @@ final class WatcherClient {
 
     /** Problem with the features that are on, or null. Call from a background thread. */
     static String problem(Context c) {
-        if (!swipe(c) && !lock(c) && !guard(c)) return null;
+        if (!swipe(c) && !lock(c) && !guard(c) && !MalwareScan.automatic(c)) return null;
         if (!Shell.shizukuGranted()) return c.getString(R.string.watcher_no_shizuku);
         IWatcher w = watcher;
         if (w == null) return c.getString(R.string.watcher_starting);

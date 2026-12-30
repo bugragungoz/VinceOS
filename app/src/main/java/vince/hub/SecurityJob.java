@@ -38,7 +38,7 @@ public class SecurityJob extends JobService {
         SharedPreferences p = prefs(c);
         plan(c, WATCH_ID, p.getBoolean(WATCH, false), 6 * 60 * 60 * 1000L);
         plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
-        plan(c, WATCHER_ID, WatcherClient.lock(c) || WatcherClient.guard(c), JobInfo.getMinPeriodMillis());
+        plan(c, WATCHER_ID, WatcherClient.lock(c) || WatcherClient.guard(c) || MalwareScan.automatic(c), JobInfo.getMinPeriodMillis());
         if (!WatcherClient.guard(c)) for (int i = 0; i < 2; i++) c.getSystemService(JobScheduler.class).cancel(READERS_ID + i);
         else if (c.getSystemService(JobScheduler.class).getPendingJob(READERS_ID) == null
                 && c.getSystemService(JobScheduler.class).getPendingJob(READERS_ID + 1) == null) observeReaders(c, READERS_ID);

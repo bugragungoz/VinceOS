@@ -1,8 +1,6 @@
 package vince.hub;
 
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.os.Handler;
@@ -10,7 +8,6 @@ import android.os.Looper;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 /** The bundled apps and the compile button. */
 public class ToolsActivity extends PageActivity {
@@ -32,7 +29,7 @@ public class ToolsActivity extends PageActivity {
         for (BundledApp a : BundledApp.values()) {
             LinearLayout r = Ui.row(card, getString(a.label), "");
             info[a.ordinal()] = (TextView) ((LinearLayout) r.getChildAt(0)).getChildAt(1);
-            r.addView(buttons[a.ordinal()] = Ui.button(this, 0, () -> openApp(this, a, buttons[a.ordinal()])), Ui.end(this));
+            r.addView(buttons[a.ordinal()] = Ui.button(this, 0, () -> openApp(this, a)), Ui.end(this));
         }
         card = Ui.card(content, R.string.maintenance);
         compileStatus = Ui.add(card, Ui.muted(this, compiling ? R.string.compile_running : R.string.compile_info));
@@ -43,11 +40,8 @@ public class ToolsActivity extends PageActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        InstallReceiver.listener = this::refresh;
         refresh();
     }
-
-    @Override protected void onPause() { InstallReceiver.listener = null; super.onPause(); }
 
     @Override protected void onDestroy() { clock.removeCallbacks(poll); super.onDestroy(); }
 
@@ -55,27 +49,13 @@ public class ToolsActivity extends PageActivity {
         for (BundledApp a : BundledApp.values()) {
             PackageInfo p = a.installed(this);
             info[a.ordinal()].setText(p == null ? getString(a.info) : getString(R.string.version, p.versionName));
-            buttons[a.ordinal()].setText(p == null ? R.string.install : R.string.open);
+            buttons[a.ordinal()].setText(p == null ? R.string.download : R.string.open);
             buttons[a.ordinal()].setContentDescription(getString(a.label) + ", " + buttons[a.ordinal()].getText());
         }
         Shell.background(Shell::access, level -> compileButton.setEnabled(level != Shell.NONE && !compiling));
     }
 
-    /** Opens the app, or installs it if it is missing. */
-    static void openApp(Activity c, BundledApp a, Button b) {
-        if (a.installed(c) != null) {
-            Intent i = c.getPackageManager().getLaunchIntentForPackage(a.pkg);
-            if (i != null) c.startActivity(i); else Toast.makeText(c, c.getString(R.string.open_failed, c.getString(a.label)), Toast.LENGTH_LONG).show();
-            return;
-        }
-        b.setEnabled(false);
-        Shell.background(() -> {
-            try { a.install(c); return null; } catch (Exception e) { return String.valueOf(e.getMessage()); }
-        }, error -> {
-            b.setEnabled(true);
-            if (error != null) Toast.makeText(c, c.getString(R.string.install_failed, c.getString(a.label), error), Toast.LENGTH_LONG).show();
-        });
-    }
+    static void openApp(PageActivity c, BundledApp a) { if (!a.open(c)) c.toast(R.string.open_failed, c.getString(a.label)); }
 
     private void confirmCompile() {
         new AlertDialog.Builder(this).setTitle(R.string.compile_confirm).setMessage(R.string.compile_confirm_info)

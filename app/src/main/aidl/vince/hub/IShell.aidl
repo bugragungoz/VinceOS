@@ -5,4 +5,6 @@ interface IShell {
     String run(String command) = 1;
     int[] blockedUids() = 2;
     void setInternet(int uid, boolean on) = 3;
+    /** Path and hashes of the files in the shared storage, see StorageHashes. */
+    ParcelFileDescriptor storageHashes() = 4;
 }

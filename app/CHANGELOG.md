@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0
+
+- Antivirus inside Vince, in place of the Hypatia app: checks new apps at once and everything at a time and interval you choose.
+- It also knows spyware and banking trojans by name and signing certificate, not only by hash.
+- Shizuqu, SD Maid and the other apps are part of the ROM. Vince opens them and no longer installs anything, so the APK shrank from 87 MB to 0.5 MB.
+
 ## 3.2
 
 - App lock: a failed attempt on one app no longer leaves the next one open.

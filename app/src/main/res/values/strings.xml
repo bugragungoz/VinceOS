@@ -35,9 +35,9 @@
     <string name="access_shizuku">Working through Shizuqu</string>
     <string name="access_denied">Shizuqu is running, but this app has no permission</string>
     <string name="access_not_started">Shizuqu is installed but not started</string>
-    <string name="access_not_installed">Install Shizuqu to use most features</string>
+    <string name="access_not_installed">Shizuqu is missing; most features need it</string>
     <string name="open_shizuku">Open Shizuqu</string>
-    <string name="install_shizuku">Install Shizuqu</string>
+    <string name="install_shizuku">Download Shizuqu</string>
 
     <!-- Power mode -->
     <string name="power_mode">Power mode</string>
@@ -72,9 +72,6 @@
 
     <!-- Bundled apps -->
     <string name="version">Version %1$s</string>
-    <string name="install">Install</string>
-    <string name="installed">%1$s installed</string>
-    <string name="install_failed">Could not install %1$s: %2$s</string>
     <string name="app_shizuku" translatable="false">Shizuqu</string>
     <string name="app_shizuku_info">Gives access without root; power modes and quick settings use it</string>
     <string name="app_sdmaid" translatable="false">SD Maid SE</string>
@@ -83,8 +80,6 @@
     <string name="app_files_info">File manager</string>
     <string name="app_camera">Camera</string>
     <string name="app_camera_info">GrapheneOS Camera: opens fast, simple interface</string>
-    <string name="app_hypatia" translatable="false">Hypatia</string>
-    <string name="app_hypatia_info">Open source antivirus: scans files and apps</string>
     <string name="app_ir" translatable="false">IR Blaster</string>
     <string name="app_ir_info">Infrared remote for TVs, air conditioners and other devices</string>
 
@@ -475,7 +470,7 @@
     <!-- Home and the page for internet access -->
     <string name="phone">Phone</string>
     <string name="tools">Apps and maintenance</string>
-    <string name="tools_info">File manager, cleaner, camera, antivirus, faster starts</string>
+    <string name="tools_info">File manager, cleaner, camera, remote, faster starts</string>
     <string name="sec_title">Phone check</string>
     <string name="sec_title_info">Problems, camera, microphone and USB blocks, risky apps</string>
     <string name="sec_permissions_info">What happened in the last 24 hours</string>
@@ -517,4 +512,42 @@
     <string name="guard_refused_notifications">%1$s wanted to read your notifications. Tap to allow it if you trust it.</string>
     <string name="guard_refused_screen">%1$s wanted to read and control your screen. If someone on the phone told you to allow it, hang up.</string>
     <string name="guard_error">Fraud guard: %1$s</string>
+
+    <!-- Antivirus -->
+    <string name="av_title">Antivirus</string>
+    <string name="av_link">Scans apps and files for known malware</string>
+    <string name="av_scan">Scan</string>
+    <string name="av_start">Scan now</string>
+    <string name="av_stop">Stop</string>
+    <string name="av_never">Not scanned yet. The first scan downloads the malware lists, about 30 MB.</string>
+    <string name="av_fetching">Checking for new malware lists</string>
+    <string name="av_checking">Checking: %1$s</string>
+    <string name="av_clean">Nothing found on %1$s, %2$d files checked</string>
+    <string name="av_found">Last scan %1$s, %2$d files checked. Found:</string>
+    <string name="av_no_lists">Could not download the malware lists. Check the internet connection and try again.</string>
+    <string name="av_stopped">Stopped before the end</string>
+    <string name="av_no_storage">Only apps were checked. Files need Shizuqu to be running and allowed.</string>
+    <string name="av_auto">Automatic protection</string>
+    <string name="av_auto_info">Checks new apps right after they are installed, and everything at the time below</string>
+    <string name="av_family">Name on the list: %1$s</string>
+    <string name="av_often">How often</string>
+    <string name="av_at">Time</string>
+    <string name="av_daily">Every day</string>
+    <string name="av_every_days">Every %1$d days</string>
+    <string name="av_next">Next scan: %1$s</string>
+    <string name="av_auto_off">Only when you tap Scan now</string>
+    <string name="av_about">About the lists</string>
+    <string name="av_lists">Malware lists of %1$s</string>
+    <string name="av_lists_missing">Malware lists are not downloaded yet</string>
+    <string name="av_limits">The file lists come from the Hypatia project and carry its signature. Names and certificates of spyware come from Echap and android-sigma-rules (CC BY 4.0). Nothing about this phone is sent.\n\nOnly malware that is already on the lists is found, so \"nothing found\" is not proof. Photos, music and videos are skipped. Keep Play Protect on as well.</string>
+    <string name="av_warning">Malware found</string>
+    <string name="av_warning_app">%1$s matches known malware. Tap for details.</string>
+    <string name="av_warning_file">A file matches known malware: %1$s</string>
+    <string name="av_ask_app">%1$s matches known malware. Do not enter passwords in it. Removing it also deletes its data.\n\nVery rarely this is a false alarm.</string>
+    <string name="av_ask_file">This file matches known malware:\n%1$s\n\nDeleting it cannot be undone. Very rarely this is a false alarm.</string>
+    <string name="av_ignore">False alarm</string>
+    <string name="av_remove">Remove app</string>
+    <string name="av_delete">Delete</string>
+    <string name="av_delete_failed">Could not delete the file. Is Shizuqu running?</string>
+    <string name="download">Download</string>
 </resources>

@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.2 and the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.0 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -32,7 +32,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
-- `vince16` is new since 30 December. Tested: 14 of 14 reconnects with the screen off, all apps opened, camera, no crash. Hotspot, random MAC address, router restart, VPN and USB devices were not tested again after `vince15`.
+- `vince16` is new since 30 December. Tested: 14 of 14 reconnects with the screen off, all apps opened, camera, hotspot, random MAC address, Bluetooth on/off, no crash. Router restart, VPN and USB devices were not tested again after `vince15`.
 - With the screen off, the first network search of the Wi-Fi chip often finds nothing, although the access point is close. `vince16` repeats it after 5 seconds, so Wi-Fi is back in 5 to 16 seconds; once, right after a restart, it took 37. Earlier tests waited 14 to 25 seconds and called this a failure. The cause is in the chip firmware.
 - The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect.
 
@@ -44,7 +44,7 @@ Also: USB tethering and file transfer, headset microphone in an internet call, a
 
 Not planned on this phone: standby drain (worn battery), calls and recording over the mobile network (no service), fingerprint.
 
-Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
+Not tested either: idle Wi-Fi and Bluetooth off, freezing apps with Hail, the first start of the embedded apps after a data wipe, empty location data, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 
 ## Branches, not merged
 
@@ -56,6 +56,8 @@ Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dial
 
 ## Working on the phone
 
+- Android lets a program started from the shell load libraries only from `/data`. The Shizuqu server therefore did not start from `/product/app`; [`shizuku.sh`](../system/shizuku.sh) keeps a copy of its libraries in `/data/local/tmp/vince-shizuku`.
+- Play Protect asks before `adb install` of an unknown app and the command waits for the answer.
 - Vince and the dialer are system copies in `/product`. Write every new release there too, or a data wipe brings the old one back.
 - After `system` or an APEX module changes, Android drops the compiled code of most apps (124 of them on 30 December, Play services too) and they run slower. Compile the often used ones again with `cmd package compile -m speed -f PACKAGE`. Play Store then started in 663 ms instead of 862.
 - Write to a partition from recovery only when nothing on it is mounted; wait about 20 seconds after recovery starts.
@@ -79,6 +81,8 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 
 ## Closed, do not try again
 
+- `debug.sf.latch_unsignaled=0`, which other trees use: no difference (5 to 8 % janky frames on the home screen, 2 % in Settings, before and after).
+- The app freezer works (54 processes frozen) and the Java heap already has the 4 GB values.
 - Play Integrity: the security chip cannot attest, see [security](../docs/SECURITY.md).
 - Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
 - Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, 1000 Hz timer, hardened_malloc.

@@ -6,6 +6,8 @@
 #   DECEMBER=folder         the output of rom/december.sh. Needs SIGN_KEYS, because the ROM and these files have
 #                           different platform keys
 #   WIFI_OVERLAY=vince.wifi.mac.apk  random MAC address for Wi-Fi, signed, see vendor/wifi-overlay. Needs kernel vince14
+#   APPS=folder             the output of rom/apps.sh; needs LAUNCHER_OVERLAY
+#   LAUNCHER_OVERLAY=vince.launcher.hide.apk  hides the apps that are opened from Vince, signed, see vendor/launcher-overlay
 #   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
@@ -20,16 +22,18 @@ WEBVIEW_SHA=${WEBVIEW_SHA:-8085dc8b3504bb739e11637c634d9a7a05e2d74ce8468cee28d73
 die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
-[ $# = 6 ] || { sed -n '2,10s/^# //p' "$0"; exit 2; }
+[ $# = 6 ] || { sed -n '2,/^# Needs/s/^# //p' "$0"; exit 2; }
 for t in debugfs dumpe2fs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
-webview='' sign_keys='' december='' wifi_overlay=''
+webview='' sign_keys='' december='' wifi_overlay='' apps='' launcher_overlay=''
 [ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
 [ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
 [ -z "${DECEMBER:-}" ] || december=$(realpath "$DECEMBER")
 [ -z "${WIFI_OVERLAY:-}" ] || wifi_overlay=$(realpath "$WIFI_OVERLAY")
+[ -z "${APPS:-}" ] || apps=$(realpath "$APPS")
+[ -z "${LAUNCHER_OVERLAY:-}" ] || launcher_overlay=$(realpath "$LAUNCHER_OVERLAY")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/ext4.sh"
@@ -52,6 +56,15 @@ if [ -n "$wifi_overlay" ]; then
     kernel=$( (tail -c +2049 "$boot" | gzip -dc 2>/dev/null || true) | grep -aoE '4\.19\.[0-9]+-[a-z0-9-]*-vince[0-9]+' | head -n 1)
     [ "${kernel##*-vince}" -ge 14 ] 2>/dev/null ||
         die "the kernel is ${kernel:-unknown}, the Wi-Fi overlay needs vince14 or later"
+fi
+
+if [ -n "$apps" ]; then
+    [ -n "$launcher_overlay" ] || die "APPS needs LAUNCHER_OVERLAY"
+    unzip -tqq "$launcher_overlay" || die "broken launcher overlay"
+    for d in "$apps"/*/; do
+        n=$(basename "$d")
+        unzip -tqq "$d$n.apk" || die "broken $n.apk"
+    done
 fi
 
 webview_version() { aapt2 dump badging "$1" 2>/dev/null | sed -n "s/^package: name='com.android.webview' versionCode='\([0-9]*\)'.*/\1/p"; }
@@ -410,6 +423,27 @@ if [ -n "$wifi_overlay" ]; then
     f=/overlay/vince.wifi.mac.apk
     edit product.img "write in/vince.wifi.mac.apk $f" "$(meta system_file $f 0100644)"
     check product.img $f in/vince.wifi.mac.apk system_file
+fi
+
+# Apps from their authors, unchanged. Android reads the libraries of a system app from its folder or from the APK.
+if [ -n "$apps" ]; then
+    cp "$launcher_overlay" in/vince.launcher.hide.apk
+    chmod 644 in/vince.launcher.hide.apk
+    f=/overlay/vince.launcher.hide.apk
+    edit product.img "write in/vince.launcher.hide.apk $f" "$(meta system_file $f 0100644)"
+    check product.img $f in/vince.launcher.hide.apk system_file
+    while read -r src; do
+        f=/app/$src
+        if [ -d "$apps/$src" ]; then
+            edit product.img "mkdir $f" "$(meta system_file $f 040755)"
+        else
+            mode=0100644
+            # Shizuqu starts one of its libraries as a program.
+            [[ $src != *.so ]] || mode=0100755
+            edit product.img "write $apps/$src $f" "$(meta system_file $f $mode)"
+            check product.img $f "$apps/$src" system_file ${mode#010}
+        fi
+    done < <(cd "$apps" && find ./* \( -type d -o -name '*.apk' -o -name '*.so' \) | cut -c3- | sort)
 fi
 
 # WebView, last because it is the biggest file in product. Its compiled code belongs to the old version.

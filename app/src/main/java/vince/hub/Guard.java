@@ -34,7 +34,7 @@ enum Guard {
     }
 
     /** The class name comes from the app, so it must never reach the shell as a command. */
-    private static String quote(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
+    static String quote(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
 
     /** Enabled components of the packages for which allowed is or is not true, in their order. */
     static Set<String> components(String value, Set<String> packages, boolean contained) {

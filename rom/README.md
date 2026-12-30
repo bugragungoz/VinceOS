@@ -12,7 +12,7 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.ap
 | Partition | Change |
 |---|---|
 | vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, GPS assistance, hardware VP9, data roaming off, [faster labelling at boot](../vendor/ueventd.rc), [power modes and vibration](../vendor/init.vince.power.rc), [three SELinux rules](../vendor/sepolicy.cil) |
-| product | Dialer, Vince as a system app, [Turkish texts](../translations), boot animation that ends when the phone is ready, [Shizuku at boot and link protection](../system/init.vince.rc) |
+| product | Dialer, Vince as a system app, the [apps](#apps) it opens, [Turkish texts](../translations), boot animation that ends when the phone is ready, [Shizuku at boot and link protection](../system/init.vince.rc) |
 | odm | The compiled SELinux policy with the same three rules |
 | boot | Kernel |
 
@@ -88,6 +88,19 @@ DECEMBER=out SIGN_KEYS=KEYS_DIR rom/build.sh ...
 
 The files of 30 December 2026 on the test phone were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/gta4xl-december.md), what was kept and checked: [status](../notes/STATUS.md).
 
+## Apps
+
+`apps.sh` downloads the apps that Vince opens (Shizuqu, SD Maid, a file manager, a camera, Hail and an infrared remote) from their authors and checks the SHA-256:
+
+```
+rom/apps.sh apps
+APPS=apps LAUNCHER_OVERLAY=vince.launcher.hide.apk rom/build.sh ...
+```
+
+They go to `/product/app` unchanged, about 85 MB. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and Hail off the home screen; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
+
+These are ordinary system apps without extra rights. Shizuqu gets its shell rights from the [start script](../system/shizuku.sh).
+
 ## Random MAC address
 
 `WIFI_OVERLAY=vince.wifi.mac.apk` adds the [overlay](../vendor/wifi-overlay) that gives every Wi-Fi network its own random MAC address. The file must be signed. The script refuses it with a kernel older than `vince14`, because Wi-Fi would not connect.
@@ -107,6 +120,7 @@ On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had n
 | `sign.sh` on `system`, `system_ext`, `product` and `vendor` of our own ROM zip, 2 minutes | 187 apps, 35 APEX modules with 26 apps inside, two `mac_permissions.xml` and `otacerts.zip` signed; only `EuiccGoogle` keeps its own key |
 | WebView 159.0.8154.80 into `/product`; wrong hash, wrong signer, not newer, no room | written, refused |
 | `build.sh` from start to end with `DECEMBER`, `WIFI_OVERLAY` and `SIGN_KEYS`, 3 minutes | 1.14 GB zip. Unpacked and compared with the images of the test phone: no unexpected file, mode, owner or label |
+| `build.sh` with `APPS`, `LAUNCHER_OVERLAY`, `WIFI_OVERLAY` and `SIGN_KEYS`, without the December files | built; every app is the same as the download, mode and label right |
 
 Not tested: flashing the zip, our own keys, and whether Android accepts the new APEX modules at startup.
 

@@ -10,6 +10,7 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Charging info | Current, power, temperature, time left; level and heat alerts | Shizuku to turn on |
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
 | App lock | Fingerprint or screen lock before chosen apps | Shizuku |
+| Antivirus | Compares apps and files with lists of known malware: every app right after it is installed, everything at a time you choose (03:00 every night by default). Asks before it removes anything | Shizuku for files and new apps, internet for the lists |
 | Fraud guard | Shows who can read SMS, notifications and the screen (accessibility). Takes the access back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
@@ -20,9 +21,20 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Hidden features | Shortcuts to settings that are hard to find | - |
 | System parts | Switches for parts of the ROM few people need. Vince turns them off once after a fresh setup | Shizuku |
 
+## Malware lists
+
+The scanner is our own code. It downloads the lists and sends nothing about the phone.
+
+| List | Finds | Protected by |
+| --- | --- | --- |
+| [Hypatia databases](https://github.com/MaintainTeam/HypatiaDatabases) | APKs and other files, by hash | the project's signature |
+| [Stalkerware indicators](https://github.com/AssoEchap/stalkerware-indicators) by Echap, CC BY 4.0 | spyware, by package name and signing certificate | HTTPS |
+| [android-sigma-rules](https://github.com/android-sigma-rules/rules), CC BY 4.0 | banking trojans and spyware, by name, certificate and hash | HTTPS |
+
 ## Bundled apps
 
-Downloaded at build time from their official releases, checked by SHA-256 and shipped unmodified.
+Part of the ROM and opened from Vince. [`rom/apps.sh`](../rom/apps.sh) downloads the official releases and checks their
+SHA-256; they are shipped unmodified. Shizuqu, SD Maid and Hail have no icon on the home screen.
 
 | App | Version | Licence |
 | --- | --- | --- |
@@ -30,7 +42,6 @@ Downloaded at build time from their official releases, checked by SHA-256 and sh
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) (FOSS) | 2.3.0-rc0 | GPL-3.0 |
 | [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
 | [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
-| [Hypatia](https://github.com/MaintainTeam/Hypatia) | 3.18 | AGPL-3.0 |
 | [Hail](https://github.com/aistra0528/Hail) | 1.11.0 | GPL-3.0 |
 | [IR Blaster](https://github.com/iodn/android-ir-blaster) | 3.5.0 | GPL-3.0 |
 
@@ -59,4 +70,5 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
 - A lookup sends the number to the complaint site named in the app. The site can change or refuse it; the browser button remains.
 - The community spam list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.
-- Ad-blocking DNS sends address lookups to an outside provider, named in the app. Hypatia does not replace Play Protect.
+- Ad-blocking DNS sends address lookups to an outside provider, named in the app. 
+- The antivirus finds only what is on its lists and does not replace Play Protect. Photos, music, videos and files over 500 MB are skipped.

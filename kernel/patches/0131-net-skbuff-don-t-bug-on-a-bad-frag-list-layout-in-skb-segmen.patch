@@ -1,0 +1,79 @@
+From 7b32bee7db821e6b4d92d29708c24539e2b5464f Mon Sep 17 00:00:00 2001
+From: Josef Bacik <josef@toxicpanda.com>
+Date: Wed, 7 Oct 2026 17:36:01 +0000
+Subject: [PATCH] net: skbuff: don't BUG() on a bad frag_list layout in
+ skb_segment()
+
+skb_segment()'s frag_list walk assumes the GRO-shaped layout it expects
+and BUG()s when the layout doesn't match.  Anybody who can get a
+malformed GSO skb to a segmentation point gets to crash the box.  Most
+recently commit d5dc1e69fd72 ("inet: frags: strip GSO state from
+fragments before reassembly") fixed one that an unprivileged user could
+trigger with two writes to a tap device in their own user namespace.
+commit 3382a1ed7f77 ("net: fix udp gso skb_segment after pull from
+frag_list") fixed another.
+
+skb_segment() already has an error path for a bad layout: the
+too-many-frags check sets -EINVAL and frees the partial segment list.
+Take that path for the four layout checks, with a
+DEBUG_NET_WARN_ON_ONCE() for debug kernels.  The packet gets dropped,
+which is what should happen to a packet we can't segment.
+
+The one check that runs after skb_clone() and before the clone is
+linked into the segment list frees the clone itself.
+
+Signed-off-by: Josef Bacik <josef@toxicpanda.com>
+Link: https://patch.msgid.link/20261007-b4-skbuff-bug-on-v2-2-b9a5f732895b@toxicpanda.com
+Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+[ 4.19: no DEBUG_NET_WARN_ON_ONCE() ]
+---
+ net/core/skbuff.c | 21 +++++++++++++++++----
+ 1 file changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/net/core/skbuff.c b/net/core/skbuff.c
+index 77cdfee04..d3aca364d 100644
+--- a/net/core/skbuff.c
++++ b/net/core/skbuff.c
+@@ -3694,7 +3694,10 @@ struct sk_buff *skb_segment(struct sk_buff *head_skb,
+ 
+ 		if (!hsize && i >= nfrags && skb_headlen(list_skb) &&
+ 		    (skb_headlen(list_skb) == len || sg)) {
+-			BUG_ON(skb_headlen(list_skb) > len);
++			if (unlikely(skb_headlen(list_skb) > len)) {
++				err = -EINVAL;
++				goto err;
++			}
+ 
+ 			nskb = skb_clone(list_skb, GFP_ATOMIC);
+ 			if (unlikely(!nskb))
+@@ -3707,7 +3710,11 @@ struct sk_buff *skb_segment(struct sk_buff *head_skb,
+ 			pos += skb_headlen(list_skb);
+ 
+ 			while (pos < offset + len) {
+-				BUG_ON(i >= nfrags);
++				if (unlikely(i >= nfrags)) {
++					kfree_skb(nskb);
++					err = -EINVAL;
++					goto err;
++				}
+ 
+ 				size = skb_frag_size(frag);
+ 				if (pos + size > offset + len)
+@@ -3803,9 +3810,15 @@ struct sk_buff *skb_segment(struct sk_buff *head_skb,
+ 				skb_shinfo(nskb)->tx_flags |= skb_shinfo(frag_skb)->tx_flags & SKBTX_SHARED_FRAG;
+ 
+ 				if (!skb_headlen(list_skb)) {
+-					BUG_ON(!nfrags);
++					if (unlikely(!nfrags)) {
++						err = -EINVAL;
++						goto err;
++					}
+ 				} else {
+-					BUG_ON(!list_skb->head_frag);
++					if (unlikely(!list_skb->head_frag)) {
++						err = -EINVAL;
++						goto err;
++					}
+ 
+ 					/* to make room for head_frag. */
+ 					i--;

@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince10` and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.1 and the matching dialer, kernel `perf-vince10` and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -17,14 +17,15 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
-- **Security patches.** The phone has August 2026, LineageOS 23.2 is at December 2026. This needs a build from source (`claude/cloud-rom-source`, on hold) or a newer build from the maintainer.
-  The owner's computer (16 GB memory, 229 GB free) is too small for a build from source. Another way is in progress: take the system files from an official LineageOS 23.2 build of 23 December 2026 (patch level 2026-12-01) and keep our vendor, kernel, Qualcomm files, SELinux policy and `init`.
-  - First try, 30 December, with the `violet` build: the phone went back to recovery within seconds. That build is made for a newer processor (`armv8-2a`), so even `init` stops with "Illegal instruction" on the Cortex-A53. `/data` was never mounted. The old system was written back, compared byte for byte, and the phone starts normally.
-  - Next try: the `gta4xl` build. It is the only current 23.2 target with the same setting (`armv8-a`, `cortex-a53`, 64 and 32 bit). It is an Exynos device, so first compare what it lacks against `violet`: boot class path, Qualcomm classes, libraries.
-  - Before writing anything: run core programs of the merged system with `qemu-aarch64-static -cpu cortex-a53` in a chroot. This test shows the `violet` error on the computer, and our current system passes it.
-  - Keep `ro.build.version.security_patch` at 2026-08-01 for the first start. Raising it upgrades the encryption keys, and the old system could then no longer open `/data`.
+- **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
+  - How it was made: branch `claude/sweet-euler-roi5tt` has `rom/december.sh`, which compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone. The result was signed with our keys on the owner's computer.
+  - 392 files replaced, 6 root certificates added, 36 removed. SELinux policy, `init`, `libui`, vendor and kernel are ours. Also ours: `vold`, `libfs_mgr`, `libsnapshot`, `gsid` and `abb`, because their source did not change.
+  - `gta4xl` is a tablet, so its texts say "tablet". 30 apps with the same code were taken from the `violet` build of the same day, which is a phone. `rom/december.sh` does not do this.
+  - The new files come from a `userdebug` build. `ro.debuggable` is 0 and `adb root` is refused.
+  - Checked before writing: content, mode, owner, label and certificate of every file, missing symbols, new app permissions, core programs on an emulated Cortex-A53. This last test is needed: a first try with the `violet` build ended in recovery, because that build is for a newer processor.
+  - Checked on the phone: several starts, SELinux enforcing, encryption, 25 apps opened without a crash, photo, H.264, VP9 and AV1 video, Bluetooth on/off, Wi-Fi after sleep, hotspot. Not checked again: SIM calls, sound by ear, GPS, fingerprint.
   - The boot image has `androidboot.init_fatal_reboot_target=recovery`: a return to recovery right after the start means that `init` failed.
-  - Backup images, scripts and signing keys are on the owner's computer. Merging, signing and flashing can only be done there.
+  - The same steps work for later months as long as `gta4xl` gets 23.2 builds. Images, backups and keys are on the owner's computer.
 - The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` still ships 151.
 - Not translated: one text in IR Blaster.

@@ -143,6 +143,14 @@ final class Ui {
         return b;
     }
 
+    /** At the end of a row in a list, where several buttons share one text: a screen reader also says what it belongs to. */
+    static Button rowButton(LinearLayout row, CharSequence label, int text, Runnable action) {
+        Button b = button(row.getContext(), text, action);
+        b.setContentDescription(label + ", " + b.getText());
+        row.addView(b, end(row.getContext()));
+        return b;
+    }
+
     static void select(Button b, boolean selected) {
         Context c = b.getContext();
         b.setSelected(selected);

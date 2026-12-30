@@ -65,7 +65,7 @@ final class ChargeDialog {
             @Override public void onStopTrackingTouch(SeekBar b) { }
         });
         content.addView(t);
-        content.addView(bar);
+        content.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(a, 48)));
     }
 
     private static void change(Activity a, Switch s, boolean on) {

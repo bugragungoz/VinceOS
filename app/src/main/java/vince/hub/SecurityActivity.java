@@ -122,7 +122,7 @@ public class SecurityActivity extends PageActivity {
     private void problem(int title, String info, int button, Intent target) {
         problems++;
         LinearLayout row = Ui.row(checks, getString(title), info);
-        if (button != 0) row.addView(Ui.button(this, button, () -> open(target)), Ui.end(this));
+        if (button != 0) Ui.rowButton(row, getString(title), button, () -> open(target));
     }
 
     private void showApps(SecurityScan s) {
@@ -136,7 +136,7 @@ public class SecurityActivity extends PageActivity {
             int risk = a.risk();
             String title = risk == SecurityRules.DANGER ? getString(R.string.sec_danger, a.label)
                     : risk == SecurityRules.CHECK ? getString(R.string.sec_look, a.label) : a.label;
-            Ui.row(apps, title, powers).addView(Ui.button(this, R.string.details, () -> details(a)), Ui.end(this));
+            Ui.rowButton(Ui.row(apps, title, powers), a.label, R.string.details, () -> details(a));
         }
     }
 

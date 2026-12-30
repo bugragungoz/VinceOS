@@ -56,6 +56,7 @@ public class ToolsActivity extends PageActivity {
             PackageInfo p = a.installed(this);
             info[a.ordinal()].setText(p == null ? getString(a.info) : getString(R.string.version, p.versionName));
             buttons[a.ordinal()].setText(p == null ? R.string.install : R.string.open);
+            buttons[a.ordinal()].setContentDescription(getString(a.label) + ", " + buttons[a.ordinal()].getText());
         }
         Shell.background(Shell::access, level -> compileButton.setEnabled(level != Shell.NONE && !compiling));
     }

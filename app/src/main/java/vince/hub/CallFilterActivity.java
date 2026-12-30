@@ -129,6 +129,7 @@ public class CallFilterActivity extends PageActivity {
         };
         b[0] = Ui.button(this, R.string.silence, () -> { CallStore.action(this, r, CallRules.Action.SILENCE); paint.run(); });
         b[1] = Ui.button(this, R.string.reject, () -> { CallStore.action(this, r, CallRules.Action.REJECT); paint.run(); });
+        for (Button x : b) x.setContentDescription(getString(r.label) + ", " + x.getText());
         paint.run();
         choice.addView(b[0], Ui.stretch());
         LinearLayout.LayoutParams p = Ui.stretch();
@@ -156,7 +157,7 @@ public class CallFilterActivity extends PageActivity {
         l.removeAllViews();
         if (patterns.isEmpty()) l.addView(Ui.muted(this, R.string.list_empty));
         for (String p : patterns)
-            Ui.row(l, display(p), null).addView(Ui.button(this, R.string.remove, () -> { CallStore.remove(this, p, inAllowed); refresh(); }), Ui.end(this));
+            Ui.rowButton(Ui.row(l, display(p), null), display(p), R.string.remove, () -> { CallStore.remove(this, p, inAllowed); refresh(); });
     }
 
     private void showRecent(Set<String> allow) {
@@ -169,7 +170,7 @@ public class CallFilterActivity extends PageActivity {
             LinearLayout row = Ui.row(recent, display(e.number()),
                     format.format(new Date(e.time())) + "\n" + getString(what) + ": " + getString(e.reason().label));
             if (!e.number().isEmpty() && e.action() != CallRules.Action.ALLOW && !allow.contains(e.number()))
-                row.addView(Ui.button(this, R.string.allow, () -> { CallStore.add(this, e.number(), true); refresh(); }), Ui.end(this));
+                Ui.rowButton(row, display(e.number()), R.string.allow, () -> { CallStore.add(this, e.number(), true); refresh(); });
         }
         Ui.add(recent, Ui.button(this, R.string.clear_log, () -> { CallStore.clearLog(this); refresh(); }));
     }

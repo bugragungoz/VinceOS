@@ -12,7 +12,6 @@ import android.content.pm.PermissionInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.widget.Button;
 import android.widget.LinearLayout;
 
 import java.util.ArrayList;
@@ -120,9 +119,7 @@ public class AppAccessDetailActivity extends PageActivity {
                 : state == AppAccess.EMPTY ? R.string.pm_empty : R.string.pm_denied));
         if (op != null && op.used != null) info.append("\n").append(getString(R.string.pm_used, age(op.used)));
         if (op != null && op.blocked != null) info.append("\n").append(getString(R.string.pm_blocked, age(op.blocked)));
-        Button b = Ui.button(this, R.string.change, action);
-        b.setContentDescription(label + ", " + getString(R.string.change));
-        Ui.row(card, label, info).addView(b, Ui.end(this));
+        Ui.rowButton(Ui.row(card, label, info), label, R.string.change, action);
     }
 
     /** "3h" in the phone's language. */

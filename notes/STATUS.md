@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.2 and the matching dialer, kernel `perf-vince15`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 3.2 and the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -11,6 +11,7 @@ Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, 
 - First: 484 screens opened one after another. The crashes left are in [fixes](../docs/FIXES.md#still-open).
 - Second: all Settings sections and the main apps tapped through, kernel log read, 8761 ROM files checked for missing libraries, symbols and broken XML, apps and cameras opened in a row. No crash. What was found is fixed and listed in [fixes](../docs/FIXES.md): Wi-Fi with the screen off, speaker calibration, camera settings, VP9, data roaming.
 - Third: logs of a normal start. The phone now starts 7 seconds faster, see [fixes](../docs/FIXES.md).
+- Fifth: bugs reported for vince ROMs, for LineageOS 23.2 until 30 December, and fixes in the source trees of related phones. About 35 candidates checked in the source or on the phone. Fixed: BPF memory corruption (0109), Wi-Fi delay (0112), random seed service, camera and graphics memory, the Goodix driver. Not present here: bad frames from the VP8 encoder (180 frames compared), restarts, blocked apps, missing swap.
 - Fourth: known flaws and reported bugs of LineageOS 23.2, this kernel and other vince ROMs, checked on this phone. Found and fixed: CVE-2026-143204, open audio DSP, double tap to wake, stale WebView data. Not present here: navigation gesture freeze, files shortcut crash, time zone, notification light, vibration, double photos, silence with reverb and virtualizer together, hotspot.
 
 While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the setting says; the radio cannot do both.
@@ -26,18 +27,22 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
   - Checked on the phone: several starts, SELinux enforcing, encryption, 25 apps opened without a crash, photo, H.264, VP9 and AV1 video, Bluetooth on/off, Wi-Fi after sleep, hotspot. Not checked again: SIM calls, sound by ear, GPS, fingerprint.
   - The boot image has `androidboot.init_fatal_reboot_target=recovery`: a return to recovery right after the start means that `init` failed.
   - The same steps work for later months as long as `gta4xl` gets 23.2 builds. Images, backups and keys are on the owner's computer.
-- The zip from `rom/build.sh` was never flashed. It was built and checked on 29 December on a plain Ubuntu 24.04, in 90 seconds: only the intended files differ from the original ROM, with the right mode, owner and label, and they match the phone apart from comments and signatures. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
+- The zip from `rom/build.sh` was never flashed. On 30 December it was built from start to end with the December files, the random MAC address and throw-away signing keys, and every file was compared with the images of the phone. What differs is explained: Google apps, signatures, WebView version, and apps taken from the tablet build because `PHONE.zip` was not given. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
-- `vince15` (security fixes and random MAC address) is new since 30 December. Tested: Wi-Fi off and on 10 of 10, reconnect with the screen off, random address seen from another device, 23 apps, camera, no crash. Not tested: router restart, a night of standby, VPN, USB devices.
-- Wi-Fi turned on again with the screen off, right after a hotspot, sometimes connects only when the screen comes on. Seen 3 times in 10, also without the random address.
-- The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect. `rom/build.sh` does not add the overlay yet.
+- `vince16` is new since 30 December. Tested: 14 of 14 reconnects with the screen off, all apps opened, camera, no crash. Hotspot, random MAC address, router restart, VPN and USB devices were not tested again after `vince15`.
+- With the screen off, the first network search of the Wi-Fi chip often finds nothing, although the access point is close. `vince16` repeats it after 5 seconds, so Wi-Fi is back in 5 to 16 seconds; once, right after a restart, it took 37. Earlier tests waited 14 to 25 seconds and called this a failure. The cause is in the chip firmware.
+- The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect.
 
 ## Waiting for the owner, at home, last
 
-Standby drain unplugged (since `vince4` the kernel uses a sleep level that was never used before; if the phone does not wake, go back to `vince3`), USB tethering and file transfer, SIM call and recording, headset microphone in an internet call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, fingerprint, GPS, touch after waking with double tap to wake turned off (if it does not react, press the power button twice and turn the setting on again).
+GPS under open sky: indoors the engine starts and asks for help data, but the modem reports no satellite at all, not even an empty list, in 7 minutes. The files are the right set and an empty `gps.conf` changes nothing, so only a test at a window or outside can tell whether it works.
+
+Also: USB tethering and file transfer, headset microphone in an internet call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, touch after waking with double tap to wake turned off (if it does not react, press the power button twice and turn the setting on again). Sign-in to a banking app comes last.
+
+Not planned on this phone: standby drain (worn battery), calls and recording over the mobile network (no service), fingerprint.
 
 Not tested either: idle Wi-Fi and Bluetooth off, Hail, empty location data, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 

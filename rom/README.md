@@ -11,9 +11,9 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.ap
 
 | Partition | Change |
 |---|---|
-| vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, GPS assistance, hardware VP9, data roaming off, [faster labelling at boot](../vendor/ueventd.rc), [power modes and vibration](../vendor/init.vince.power.rc), [two SELinux rules](../vendor/sepolicy.cil) |
+| vendor | `/data` encryption, Keymaster 3.0, Wi-Fi overlays, headset microphone in internet calls, GPS assistance, hardware VP9, data roaming off, [faster labelling at boot](../vendor/ueventd.rc), [power modes and vibration](../vendor/init.vince.power.rc), [three SELinux rules](../vendor/sepolicy.cil) |
 | product | Dialer, Vince as a system app, [Turkish texts](../translations), boot animation that ends when the phone is ready, [Shizuku at boot and link protection](../system/init.vince.rc) |
-| odm | The compiled SELinux policy with the same two rules |
+| odm | The compiled SELinux policy with the same three rules |
 | boot | Kernel |
 
 System, system_ext and recovery are not touched, unless the build is signed (below). `out/changed.txt` lists the hash of every changed file.
@@ -53,7 +53,7 @@ rom/sign.sh DIR KEYS_DIR
 | APEX modules | the apps inside, the file system and the module itself. Apps with a certificate of their own get the `release` key |
 | `*mac_permissions.xml`, `otacerts.zip` | the old certificates are replaced |
 
-- Apps signed by anybody else stay as they are, for example Vince and the dialer. Unsigned apps are an error, so sign Vince, the dialer and the [translations](../translations) first.
+- Apps signed by anybody else stay as they are, for example Vince. The patched dialer still has the signing block of the stock one, so its content does not match; it gets the `shared` key like the stock dialer. Unsigned apps are an error, so sign Vince and the [translations](../translations) first.
 - `com.android.apex.cts.shim` stays as it is, because Android checks its hash.
 - Mode, owner, label and date of every file stay. If a bigger signature does not fit, the app is signed with v1 and v3, or with v3 alone. Android 9 and later reads v3.
 - At the end everything is read again and verified. `signed.txt` lists what was signed with which key, what was kept, and which apps have a smaller signature.
@@ -76,9 +76,21 @@ sudo rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip PHONE.zip out
 sudo rom/sign.sh out/files KEYS_DIR
 ```
 
-It writes files, not a zip. They still have to be copied into the images. `PHONE.zip` is optional: the December build is for a tablet and says so in its texts. Apps whose code is the same in the phone build are taken from there, `out/phone.txt` lists them. Nothing else comes from it, because it is made for a newer processor.
+Give the folder to `build.sh` and it puts the files into the zip:
+
+```
+DECEMBER=out SIGN_KEYS=KEYS_DIR rom/build.sh ...
+```
+
+`SIGN_KEYS` is required, because the ROM and the December files are signed with different platform keys. Every file keeps the mode, owner and label it has in the ROM. The security patch date still says August, see [status](../notes/STATUS.md#open).
+
+`PHONE.zip` is optional: the December build is for a tablet and says so in its texts. Apps whose code is the same in the phone build are taken from there, `out/phone.txt` lists them. Nothing else comes from it, because it is made for a newer processor.
 
 The files of 30 December 2026 on the test phone were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/gta4xl-december.md), what was kept and checked: [status](../notes/STATUS.md).
+
+## Random MAC address
+
+`WIFI_OVERLAY=vince.wifi.mac.apk` adds the [overlay](../vendor/wifi-overlay) that gives every Wi-Fi network its own random MAC address. The file must be signed. The script refuses it with a kernel older than `vince14`, because Wi-Fi would not connect.
 
 ## Tested
 
@@ -94,9 +106,9 @@ On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had n
 | `december.sh` with and without the phone build, then `sign.sh` on the result | 251 files, only 21 apps differ. "tablet" is gone where a phone build does not have it either |
 | `sign.sh` on `system`, `system_ext`, `product` and `vendor` of our own ROM zip, 2 minutes | 187 apps, 35 APEX modules with 26 apps inside, two `mac_permissions.xml` and `otacerts.zip` signed; only `EuiccGoogle` keeps its own key |
 | WebView 159.0.8154.80 into `/product`; wrong hash, wrong signer, not newer, no room | written, refused |
-| Signing and packing part of `build.sh` | the packed partitions unpack to the same images |
+| `build.sh` from start to end with `DECEMBER`, `WIFI_OVERLAY` and `SIGN_KEYS`, 3 minutes | 1.14 GB zip. Unpacked and compared with the images of the test phone: no unexpected file, mode, owner or label |
 
-Not tested: anything on the phone, `build.sh` from start to end with the new options, our own keys, and whether Android accepts the new APEX modules at startup.
+Not tested: flashing the zip, our own keys, and whether Android accepts the new APEX modules at startup.
 
 ## From source
 

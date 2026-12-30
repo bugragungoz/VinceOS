@@ -125,9 +125,10 @@ same() {
     esac
 }
 
-# Stays ours: device settings, SELinux, init, what the phone already replaces, and libui, whose source
-# did not change but which was built without a Qualcomm setting. Compiled code is rebuilt below.
-KEEP='\.(odex|vdex|art|oat|prop|png|gz|pb|sha256)$|/selinux/|/vintf/|/build[-_]|/bootanimation\.zip$|/fs_config|^system/system_dlkm/|^system/bin/init$|/libui\.so$|/overlay/|/(webview|Dialer|CarrierConfig|framework-res)\.apk$'
+# Stays ours: device settings, SELinux, init, what the phone already replaces, and programs whose source did
+# not change but which are built with settings of the device: libui, vold and what belongs to it. Compiled
+# code is rebuilt below.
+KEEP='\.(odex|vdex|art|oat|prop|png|gz|pb|sha256)$|/selinux/|/vintf/|/build[-_]|/bootanimation\.zip$|/fs_config|^system/system_dlkm/|^system/bin/(abb|gsid|init|vold)$|/(libfs_mgr|libfs_mgr_binder|libsnapshot|libui)\.so$|/overlay/|/(webview|Dialer|CarrierConfig|framework-res)\.apk$'
 
 echo "Comparing"
 mkdir files

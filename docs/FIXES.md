@@ -38,6 +38,8 @@ With the screen off, the Wi-Fi chip searches for known networks by itself. The d
 
 Fixed in the [kernel](../kernel), patch 0041 (`vince9`). Before, the phone stayed offline for the 75 seconds of the test. Now it is back in 6 to 9 seconds, in three tries.
 
+In 1 of 5 tries it still took 31 seconds: the first scan missed the network, and the next one came 20 seconds later. Patch 0112 (`vince16`) repeats the scan after 5 seconds. In 14 tries the phone was back in 5 to 8 seconds 8 times, in 14 to 16 seconds 5 times, and once, right after a restart, in 37. With the screen on it takes 3 to 5 seconds.
+
 ## Memory and writeback limits
 
 The ROM lets 99 % of memory fill with unwritten data and keeps it for up to 10 minutes. The [kernel](../kernel) refuses these values.
@@ -90,6 +92,18 @@ From kernel start to the lock screen: 38.3 seconds before, 30.7 and 31.3 after.
 
 CVE-2026-143204: the kernel could use a network socket after it was freed. An exploit is public. Fixed in the [kernel](../kernel), patch 0042 (`vince10`), with 25 more fixes from the 4.19 stable trees. These flaws were already closed in the ROM's kernel: CVE-2026-43499, CVE-2026-53256, CVE-2026-21385, CVE-2025-38352, CVE-2024-53104, CVE-2024-53197, CVE-2024-50302, CVE-2024-43047, CVE-2023-33107. This was read in the source, no exploit was run.
 
+## Memory corruption from BPF buffers
+
+The kernel counted some BPF buffers as kernel memory and mapped them into programs as well. The mark for the first and the use count for the second share one field, so the count went wrong. On other phones with this kernel version it ended in random restarts. It was not seen here, but the same code was there. Fixed in the [kernel](../kernel), patch 0109 (`vince16`).
+
+## Random seed service was locked out *
+
+Android 16 has a service that seeds the random numbers of apps from the hardware generator. A line in the ROM's `ueventd.rc` gave the device to root only, so the service hung without a message. The line is gone.
+
+## Camera could not find the graphics allocator *
+
+SELinux refused the lookup at every camera start. Photos worked anyway. The rule is in [`vendor/sepolicy.cil`](../vendor/sepolicy.cil).
+
 ## Every app could open the audio DSP *
 
 `/dev/adsprpc-smd` was readable for everyone. Now only system services and the camera can open it. Camera, sensors and sound still work.
@@ -115,4 +129,5 @@ Mobile data abroad could cost money without asking. The default is now off.
 - Play Integrity does not pass, see [security](SECURITY.md).
 - `Failed to perform launch boost` in the log: the performance service wants libraries that the ROM does not have. A higher processor speed while an app starts was measured by hand: calculator 609 to 548 ms, calendar 635 to 604, Settings 733 to 757. Not worth fixing.
 - Missing vendor libraries: Miracast over Wi-Fi Display, low-light camera processing, ANT+. Nothing on the phone uses them.
-- The builder reports that Goodix fingerprint readers do not work. The test phone has an FPC reader.
+- The builder reports that Goodix fingerprint readers do not work. A likely cause is fixed in `vince16`: the driver of another phone took the same device number. Not tested, the test phone has an FPC reader.
+- A large SD card (about 256 GB and more) can be shown as damaged, because Android stops the check after 45 seconds. **Do not format it**, the data is fine. LineageOS fixed this only in 22.2 and 24.0.

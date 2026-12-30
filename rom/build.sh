@@ -3,6 +3,9 @@
 # Usage: rom/build.sh ROM.zip boot-vince.img Dialer.apk Vince.apk TRANSLATIONS_DIR OUT_DIR
 # Optional variables:
 #   WEBVIEW=webview.apk     a newer WebView from LineageOS, see rom/README.md. Also needs apksigner and aapt2
+#   DECEMBER=folder         the output of rom/december.sh. Needs SIGN_KEYS, because the ROM and these files have
+#                           different platform keys
+#   WIFI_OVERLAY=vince.wifi.mac.apk  random MAC address for Wi-Fi, signed, see vendor/wifi-overlay. Needs kernel vince14
 #   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
@@ -17,16 +20,19 @@ WEBVIEW_SHA=${WEBVIEW_SHA:-8085dc8b3504bb739e11637c634d9a7a05e2d74ce8468cee28d73
 die() { echo "error: $*" >&2; exit 1; }
 sha() { sha256sum < "$1" | cut -d' ' -f1; }
 
-[ $# = 6 ] || { sed -n '2,7s/^# //p' "$0"; exit 2; }
-for t in debugfs e2fsck brotli unzip zip qemu-aarch64-static; do
+[ $# = 6 ] || { sed -n '2,10s/^# //p' "$0"; exit 2; }
+for t in debugfs dumpe2fs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
-webview='' sign_keys=''
+webview='' sign_keys='' december='' wifi_overlay=''
 [ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
 [ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
+[ -z "${DECEMBER:-}" ] || december=$(realpath "$DECEMBER")
+[ -z "${WIFI_OVERLAY:-}" ] || wifi_overlay=$(realpath "$WIFI_OVERLAY")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/ext4.sh"
 [ ! -e "$out/$NAME" ] || die "$out/$NAME already exists"
 
 echo "Checking inputs"
@@ -35,6 +41,18 @@ unzip -tqq "$dialer" || die "broken Dialer APK"
 unzip -tqq "$app" || die "broken Vince APK"
 ls "$translations"/*.turkish.apk >/dev/null || die "no translations; see translations/build.sh"
 for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; done
+
+if [ -n "$december" ]; then
+    [ -n "$sign_keys" ] || die "DECEMBER needs SIGN_KEYS"
+    (cd "$december/files" && sha256sum --quiet -c ../changed.txt) || die "the December files are damaged"
+fi
+if [ -n "$wifi_overlay" ]; then
+    unzip -tqq "$wifi_overlay" || die "broken Wi-Fi overlay"
+    # Without kernel patch 0108 Wi-Fi does not connect with this overlay.
+    kernel=$( (tail -c +2049 "$boot" | gzip -dc 2>/dev/null || true) | grep -aoE '4\.19\.[0-9]+-[a-z0-9-]*-vince[0-9]+' | head -n 1)
+    [ "${kernel##*-vince}" -ge 14 ] 2>/dev/null ||
+        die "the kernel is ${kernel:-unknown}, the Wi-Fi overlay needs vince14 or later"
+fi
 
 webview_version() { aapt2 dump badging "$1" 2>/dev/null | sed -n "s/^package: name='com.android.webview' versionCode='\([0-9]*\)'.*/\1/p"; }
 if [ -n "$webview" ]; then
@@ -64,6 +82,7 @@ cp "$here"/../vendor/init.vince.power.rc "$here"/../system/{init.vince.rc,shizuk
 cp "$dialer" in/Dialer.apk
 cp "$app" in/Vince.apk
 cp "$translations"/*.turkish.apk in/
+[ -z "$wifi_overlay" ] || cp "$wifi_overlay" in/vince.wifi.mac.apk
 chmod 644 in/*
 ! grep -q $'\r' in/*.rc in/*.sh || die "CRLF line endings in an init file"
 
@@ -145,7 +164,8 @@ check() {
     debugfs -R "stat $2" "$1" > t/stat 2>/dev/null
     grep -q "Type: regular    Mode:  ${5:-0644}" t/stat || die "$2 has a wrong mode"
     grep -qE 'User: +0 +Group: +0 ' t/stat || die "$2 has a wrong owner"
-    grep -qF "= \"u:object_r:$4:s0\\000\"" t/stat || die "$2 has a wrong label"
+    # "stat" does not show long labels.
+    debugfs -R "ea_get $2 security.selinux" "$1" 2>/dev/null | grep -qF "= \"u:object_r:$4:s0\\000\"" || die "$2 has a wrong label"
     echo "$(sha "$3")  /${1%.img}$2" >> changed.txt
 }
 
@@ -240,7 +260,9 @@ check vendor.img $f t/new vendor_configs_file
 f=/etc/ueventd.rc
 get vendor.img $f t/old
 ! grep -q parallel_restorecon t/old || die "unexpected ueventd.rc"
-cat t/old "$here/../vendor/ueventd.rc" > t/new
+# This line overrides the one in /system, and Android's random seed service (prng_seeder) cannot open the device.
+[ "$(grep -cE '^/dev/hw_random +0600 +root +root$' t/old)" = 1 ] || die "unexpected ueventd.rc"
+grep -vE '^/dev/hw_random ' t/old | cat - "$here/../vendor/ueventd.rc" > t/new
 edit vendor.img "rm $f" "write t/new $f" "$(meta vendor_configs_file $f 0100644)"
 check vendor.img $f t/new vendor_configs_file
 
@@ -261,7 +283,6 @@ get vendor.img /etc/selinux/plat_pub_versioned.cil se/plat_pub_versioned.cil
 get vendor.img /etc/selinux/vendor_sepolicy.cil se/vendor_sepolicy.cil
 get odm.img /etc/selinux/odm_sepolicy.cil se/odm_sepolicy.cil
 get odm.img /etc/selinux/precompiled_sepolicy se/old
-[ -n "$sign_keys" ] || rm system.img system_ext.img
 chmod +x se/linker64 se/secilc
 
 # vendor_policy output
@@ -283,6 +304,56 @@ check vendor.img $f se/vendor_new.cil vendor_configs_file
 f=/etc/selinux/precompiled_sepolicy
 edit odm.img "rm $f" "write se/new $f" "$(meta sepolicy_file $f 0100644)"
 check odm.img $f se/new sepolicy_file
+
+if [ -n "$december" ]; then
+    echo "Adding the December files"
+    # The policy was compiled above with the tools of the original system.
+    mkdir dec
+    # file: sets img and path. The root of system.img holds the folder "system".
+    place() {
+        case $1 in
+            system/*) img=system.img path=/$1 ;;
+            system_ext/*) img=system_ext.img path=/${1#system_ext/} ;;
+            product/*) img=product.img path=/${1#product/} ;;
+            *) die "unexpected file $1" ;;
+        esac
+    }
+    # image path: mode, owner and extended attributes, as text
+    metadata() {
+        debugfs -R "stat $2" "$1" 2>/dev/null | grep -E '^Inode:|^User:|^  [a-z]+\.[a-z_]+ \(' |
+            sed 's/^Inode: [0-9]*//; s/Generation.*//; s/Size:.*//' || true
+    }
+    while read -r f; do
+        place "$f"
+        edit $img "rm $path"
+        echo "removed  /${f#system/}" >> changed.txt
+    done < "$december/remove.txt"
+    # Files that get smaller go first and make room.
+    while read -r _ f; do
+        place "$f"
+        old=$(debugfs -R "stat $path" $img 2>/dev/null | sed -n 's/.*Size: \([0-9]*\).*/\1/p' | head -n 1)
+        echo "$(($(stat -c %s "$december/files/$f") - ${old:-0})) $f"
+    done < "$december/changed.txt" | sort -n > dec/list
+    while read -r _ f; do
+        place "$f"
+        new=$december/files/$f
+        metadata $img $path > dec/before
+        if [ ! -s dec/before ] && [[ $f = system/etc/security/cacerts/* ]]; then
+            edit $img "write $new $path" "$(meta system_security_cacerts_file $path 0100644)"
+            check $img $path "$new" system_security_cacerts_file
+            continue
+        fi
+        grep -q 'Type: regular' dec/before || die "$path is not a file in $img"
+        [ "$(debugfs -R "stat $path" $img 2>/dev/null | grep -oE 'Links: [0-9]+')" = 'Links: 1' ] || die "$path has more than one name"
+        put "$PWD/$img" "$path" "$new" grow || die "no room for $f in $img"
+        metadata $img $path > dec/after
+        cmp -s dec/before dec/after || die "$path has other metadata"
+        get $img $path t/back
+        cmp -s t/back "$new" || die "$path is wrong after writing"
+        echo "$(sha "$new")  /${img%.img}$path" >> changed.txt
+    done < dec/list
+fi
+[ -n "$sign_keys" ] || rm system.img system_ext.img
 
 echo "Patching product"
 d=/priv-app/Dialer
@@ -334,6 +405,13 @@ for text in in/*.turkish.apk; do
     check product.img $f $text system_file
 done
 
+# Wi-Fi: random MAC address.
+if [ -n "$wifi_overlay" ]; then
+    f=/overlay/vince.wifi.mac.apk
+    edit product.img "write in/vince.wifi.mac.apk $f" "$(meta system_file $f 0100644)"
+    check product.img $f in/vince.wifi.mac.apk system_file
+fi
+
 # WebView, last because it is the biggest file in product. Its compiled code belongs to the old version.
 if [ -n "$webview" ]; then
     d=/app/webview
@@ -353,7 +431,7 @@ if [ -n "$webview" ]; then
     check product.img $f in/webview.apk system_file
 fi
 
-for p in vendor product odm; do
+for p in vendor product odm ${sign_keys:+system system_ext}; do
     e2fsck -fn $p.img > t/fsck 2>&1 || { cat t/fsck; die "$p.img is damaged"; }
 done
 

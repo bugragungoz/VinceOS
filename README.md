@@ -27,6 +27,21 @@ An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. I
 > [!WARNING]
 > Installing wipes the phone and needs an unlocked bootloader. So far everything was tested on one 4 GB phone, which got the files one by one. A zip made with the ROM scripts has never been flashed. Use it at your own risk.
 
+## The idea
+
+VinceOS is a personal ROM. It is built around the open source apps and features its owner has used for years and found useful, made part of the system instead of installed one by one.
+
+There are two ways in:
+
+- **Bundled.** A good app comes with the ROM as its authors released it and opens from Vince, like SD Maid SE for cleaning or Material Files.
+- **Built in.** A good idea becomes a feature of Vince. Giving an app empty data instead of refusing a permission comes from App Ops, and the nightly scan uses the malware lists of Hypatia.
+
+What gets in has to be open source, light enough for this phone, and not a copy of something Android already does. The apps are listed with their licences [here](app/README.md#bundled-apps).
+
+### Root
+
+VinceOS has no root, on purpose: security comes first, and Vince does its work without it. The kernel source is open, so anyone who wants root can add KernelSU and build their own. This is not prepared or tested here, and KernelSU itself no longer supports kernels of this age, see the [questions](docs/FAQ.md).
+
 ## Device
 
 | | |

@@ -15,6 +15,9 @@ Not honestly. The security chip of this phone cannot sign the proof Google wants
 **Is it rooted?**
 No. Vince works through [Shizuqu](https://github.com/bugragungoz/shizuqu), which starts with the phone and has the rights of `adb`, not of root.
 
+**Can I root it?**
+Not with what is in this repo. The kernel has no KernelSU, `KPROBES` is off and [`kernel/build.sh`](../kernel) stops if root code is turned on. You can change that in your own copy. KernelSU supports kernels like this 4.19 only up to version 0.9.5, so plan for manual work. It has not been tried on VinceOS, and with root the protections described in [security](SECURITY.md) no longer hold.
+
 **Are Google apps included?**
 No. Flash them right after the ROM, before the first start, see [install](INSTALL.md#flash).
 

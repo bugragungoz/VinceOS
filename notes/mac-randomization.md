@@ -97,4 +97,4 @@ At the end: `adb shell cmd wifi set-verbose-logging disabled`.
 
 Quick, without flashing: "device MAC" for the network. Complete: delete `/product/overlay/vince.wifi.mac.apk` in recovery, start Android, and flash `vince10`. Remove the overlay first or together with the kernel, because Wi-Fi does not connect with the overlay and `vince10`.
 
-After a good test, add the overlay to `rom/build.sh` and correct [FIXES](../docs/FIXES.md) and [STATUS](STATUS.md).
+`rom/build.sh` adds the overlay with `WIFI_OVERLAY`, see [the ROM scripts](../rom/README.md#random-mac-address).

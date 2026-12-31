@@ -32,9 +32,9 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 
 ## Status
 
-Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. With a very small limit a recording ended properly and the message appeared; the storage itself was not filled. The recordings tab was tested the same day: play, cut, rename, delete and the share sheet, in light and dark. "Who is it?" was tested while ringing, in a call, with the answer fetched before, and offline with a second try; not with a contact as the caller. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
+Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. With a very small limit a recording ended properly and the message appeared; the storage itself was not filled. The recordings tab was tested the same day: play, cut, rename, delete and the share sheet, in light and dark. Its fixes of 1 January 2027 were not tested on the phone. "Who is it?" was tested while ringing, in a call, with the answer fetched before, and offline with a second try; not with a contact as the caller. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
 
-`test/recording/run.sh` plays these cases against the recording code on the computer. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
+`test/recording/run.sh` plays these cases against the recording code on the computer; with `android.jar` as argument it also tests the recordings tab. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
 
 ```
 adb shell telecom register-phone-account vince.dialertest/.FakeLine test 0 Test

@@ -30,7 +30,7 @@ Keys that protect `/data` come from this service, so this change also needs a da
 
 `WifiOverlay.apk` and `WifiOverlay_5GHz.apk` were in the same folder. Android refused both and 13 settings were lost, 5 GHz and hotspot among them. They are now in separate folders.
 
-Wi-Fi did not connect with a random MAC address, so the ROM had it turned off. The driver told Android the new address but the Wi-Fi chip kept the old one. Fixed in the [kernel](../kernel), patch 0108 (`vince15`); an [overlay](../vendor/wifi-overlay) turns the feature on. See [the note](../notes/mac-randomization.md).
+Wi-Fi did not connect with a random MAC address, so the ROM had it turned off. The driver told Android the new address but the Wi-Fi chip kept the old one. Fixed in the [kernel](../kernel), patch 0108 (`vince14`); an [overlay](../vendor/wifi-overlay) turns the feature on. See [the note](../notes/mac-randomization.md).
 
 ## Wi-Fi did not reconnect while the screen was off
 

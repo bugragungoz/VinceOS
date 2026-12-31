@@ -17,7 +17,7 @@ body:
     attributes:
       label: Kernel
       description: Output of `adb shell uname -r`
-      placeholder: 4.19.325-...-vince17
+      placeholder: 4.19.325-...-vince18
     validations:
       required: true
   - type: input

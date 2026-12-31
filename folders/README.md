@@ -21,4 +21,4 @@ The APK comes out unsigned. It needs the permission `MANAGE_DOCUMENTS`, which An
 
 On the phone, 31 December 2026: choosing, refusing and cancelling; names with spaces, `%`, `#`, Turkish letters and emoji; writing and reading in the folder; a folder outside it stays closed; the right is still there after a restart; a change to the light theme while the question is open; the switch in Vince; a request of Material Files itself. `FolderIdTest` runs with every build and covers paths with `..` and other volumes.
 
-Not tested: SD cards and USB sticks.
+Not tested: SD cards and USB sticks, and the start folder for a whole volume or a file (1 January 2027).

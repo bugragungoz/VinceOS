@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 
 /** Reads the settings of Vince for a backup and puts them back. Logs, scan results and the PhoneBlock key stay out. */
 final class BackupStore {
+    private static final int AT_ONCE = 40;
+
     private BackupStore() {}
 
     /**
@@ -94,9 +96,15 @@ final class BackupStore {
         for (Guard g : Guard.values()) for (String pkg : WatcherClient.allowed(c, g)) if (apps.containsKey(pkg)) apps.get(pkg).guards.add(g.name());
 
         if (own.isEmpty()) return apps;
-        String output = Shell.runNow("for p in " + String.join(" ", own.keySet()) + "; do echo \"@$p\"; cmd appops get $p; done; echo @end");
-        if (output == null || !output.trim().endsWith("@end")) return null;
-        for (String part : output.split("(?m)^@")) {
+        // Not all at once: one answer from the shell may hold about 500,000 characters and take a minute.
+        List<String> names = new ArrayList<>(own.keySet()), parts = new ArrayList<>();
+        for (int i = 0; i < names.size(); i += AT_ONCE) {
+            String output = Shell.runNow("for p in " + String.join(" ", names.subList(i, Math.min(i + AT_ONCE, names.size())))
+                    + "; do echo \"@$p\"; cmd appops get $p; done; echo @end");
+            if (output == null || !output.trim().endsWith("@end")) return null;
+            parts.addAll(List.of(output.split("(?m)^@")));
+        }
+        for (String part : parts) {
             int line = part.indexOf('\n');
             PackageInfo p = line < 0 ? null : own.get(part.substring(0, line).trim());
             if (p == null) continue;

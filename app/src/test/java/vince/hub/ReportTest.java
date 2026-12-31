@@ -45,12 +45,19 @@ public class ReportTest {
         clean("from <ip> and <ip>", "from 192.168.1.20 and fe80:0:0:0:1a2b:3cff:fe4d:5e6f");
         clean("ap <mac>", "ap a4:50:46:01:02:03");
         clean("number <number>, <number>", "number 05551112233, +90 555 111 22 33");
+        clean("call <number>, <number>, <number>", "call 0532 123 45 67, 0 (532) 123-45-67, 532 123 4567");
+        clean("card <number>", "card 4543 1234 5678 9012");
+        clean("from <ip>, <ip>", "from fe80::a1b2, 2001:db8::1");
+        clean("Authorization: … …", "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc_-");
+        clean("sent Bearer …", "sent Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc_-");
         clean("SSID: …", "SSID: MyHome");
         clean("For input string: \"…\"", "For input string: \"şifrem 123\"");
     }
 
     @Test public void keepsWhatExplainsTheCrash() {
         for (String s : new String[]{"2026-12-31 17:41:29.233", "at a.B.c(B.java:4496)", "WebView 159.0.8154.80", "\"com.example.app\"",
-                "#00 pc 0000000000069050  /apex/libc.so", "Theme.AppCompat theme (or descendant)", "4.19.325-cip135-st19"}) clean(s, s);
+                "#00 pc 0000000000069050  /apex/libc.so", "Theme.AppCompat theme (or descendant)", "4.19.325-cip135-st19",
+                "android::base::LogMessage", "Attempt to invoke virtual method 'void a.B.c(int)' on a null object",
+                "Timestamp: 2026-12-31 22:40:23.553630630+0300", "code -6 (SI_TKILL), pid: 6034, tid: 6034"}) clean(s, s);
     }
 }

@@ -607,6 +607,7 @@
     <string name="bk_lock_skipped">App lock stays off because the phone has no screen lock. Set one, then restore again.</string>
     <string name="bk_missing">Not installed yet: %1$s. Restore again after installing them.</string>
     <string name="bk_changed">Skipped because they are signed by someone else than before: %1$s.</string>
+    <string name="bk_refused">The fraud guard is on and keeps its own choice, so these get no access: %1$s. Allow them there if you want.</string>
     <string name="bk_apps">Apps and files</string>
     <string name="bk_seedvault">Back up apps</string>
     <string name="bk_seedvault_info">Opens the backup of the ROM. It saves apps and their data, encrypted, to a USB stick or your own cloud. Some apps, such as banking apps, do not allow it.</string>

@@ -18,9 +18,10 @@ public class SetupActivity extends PageActivity {
     enum Step {
         SHIZUKU(R.string.st_shizuku, R.string.st_shizuku_info, R.drawable.ic_speed),
         LOCK(R.string.st_lock, R.string.st_lock_info, R.drawable.ic_lock),
+        // Before the guard: a guard that is on keeps its own lists.
+        BACKUP(R.string.bk_title, R.string.st_backup_info, R.drawable.ic_backup),
         GUARD(R.string.guard_title, R.string.st_guard_info, R.drawable.ic_guard),
-        SCAN(R.string.av_title, R.string.st_scan_info, R.drawable.ic_antivirus),
-        BACKUP(R.string.bk_title, R.string.st_backup_info, R.drawable.ic_backup);
+        SCAN(R.string.av_title, R.string.st_scan_info, R.drawable.ic_antivirus);
 
         final int label, info, symbol;
         Step(int label, int info, int symbol) { this.label = label; this.info = info; this.symbol = symbol; }

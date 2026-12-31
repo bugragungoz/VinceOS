@@ -232,6 +232,7 @@ public class BackupActivity extends PageActivity {
             if (r.lockSkipped) t.append("\n\n").append(getString(R.string.bk_lock_skipped));
             if (!r.missing.isEmpty()) t.append("\n\n").append(getString(R.string.bk_missing, BackupStore.names(r.missing)));
             if (!r.changed.isEmpty()) t.append("\n\n").append(getString(R.string.bk_changed, BackupStore.names(r.changed)));
+            if (!r.refused.isEmpty()) t.append("\n\n").append(getString(R.string.bk_refused, BackupStore.names(r.refused)));
             say(t);
         });
     }

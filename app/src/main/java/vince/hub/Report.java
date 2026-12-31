@@ -73,9 +73,13 @@ final class Report {
             {"(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b", "<mac>"},
             {"(?<![\\w.])(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?![\\w.])", "<ip>"},
             {"(?i)(?<![\\w:.])(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{1,4}(?![\\w:])", "<ip>"},
+            {"(?i)(?<![\\w:.])(?=[0-9a-f:]*\\d)[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?(?![\\w:])", "<ip>"},
             // Phone, card and device numbers. A hexadecimal address of a native crash starts with zeros.
             {"(?<![\\w.])(?!0000)\\+?\\d{9,19}(?![\\w.])", "<number>"},
             {"(?<![\\w.])\\+\\d[\\d ()-]{7,}\\d", "<number>"},
+            {"(?<![\\w.:-])(?:\\d{4}[ -]){3}\\d{4}(?![\\w.-])", "<number>"},
+            {"(?<![\\w.:-])(?:0 ?)?(?:\\(\\d{3}\\)|\\d{3})[ -]?\\d{3}[ -]\\d{2}[ -]?\\d{2}(?![\\w.-])", "<number>"},
+            {"(?i)\\b(bearer|basic)\\s+[\\w.+/=~-]{8,}", "$1 …"},
             {"(?i)\\b(ssid|bssid|serial|imei|imsi|iccid|token|password|passwd|secret|cookie|authorization)(\\s*[=:]\\s*)\\S+", "$1$2…"},
             // Quoted text that is not the name of something in the code.
             {"\"(?![\\w.$/<>:…-]{1,80}\")[^\"\\n]+\"", "\"…\""},

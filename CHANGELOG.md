@@ -2,6 +2,10 @@
 
 Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and measurements are in [fixes](docs/FIXES.md).
 
+## 1 January 2027
+
+- Vince 6.7.1: fixes for the backup, the file check and the problem report after a review
+
 ## 31 December 2026
 
 - Vince 6.7 compares the system files with a signed list in the ROM every week, see [the list](rom/README.md#list-of-system-files)

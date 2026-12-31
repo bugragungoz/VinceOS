@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.7.1
+
+- A restore no longer gives an app a permission when the backup says "empty data" but the phone had refused it.
+- A fraud guard that is on keeps its own lists during a restore. The result names the apps the backup would have allowed.
+- The check of the system files also sees files that are closed to it, by name.
+- A problem report also leaves out local numbers with spaces, card numbers, tokens and short IPv6 addresses.
+
 ## 6.7
 
 - The phone check compares every system file with the signed list in the ROM: once a week, or when you tap "Check". It names the files that were changed, added or removed.

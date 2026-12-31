@@ -23,11 +23,14 @@ import java.util.stream.Collectors;
 final class BackupStore {
     private BackupStore() {}
 
-    /** missing: packages with rules that are not installed. changed: installed with another signature. */
+    /**
+     * missing: packages with rules that are not installed. changed: installed with another signature.
+     * refused: allowed by the guard in the backup, but not on this phone, where the guard is on already.
+     */
     static final class Result {
         int apps;
         boolean lockSkipped, failed;
-        final List<String> missing = new ArrayList<>(), changed = new ArrayList<>();
+        final List<String> missing = new ArrayList<>(), changed = new ArrayList<>(), refused = new ArrayList<>();
     }
 
     /** Null without shell access. Call from a background thread. */
@@ -144,10 +147,9 @@ final class BackupStore {
         if (Shell.access() == Shell.NONE || holders == null) return null;
         Result r = new Result();
         Map<Guard, Set<String>> lists = new EnumMap<>(Guard.class);
-        if (guard) for (Guard g : Guard.values()) {
-            Set<String> known = WatcherClient.guard(c) ? WatcherClient.allowed(c, g) : Set.of();
-            lists.put(g, new HashSet<>(known.isEmpty() ? holders.getOrDefault(g, Set.of()) : known));
-        }
+        // A guard that is on keeps its own lists, also empty ones: an old backup must not allow what the user took back.
+        boolean keep = WatcherClient.guard(c);
+        if (guard) for (Guard g : Guard.values()) lists.put(g, new HashSet<>(keep ? WatcherClient.allowed(c, g) : holders.getOrDefault(g, Set.of())));
         Set<String> locked = new HashSet<>();
         Map<String, Integer> battery = new HashMap<>();
         StringBuilder command = new StringBuilder();
@@ -161,13 +163,18 @@ final class BackupStore {
             if (p.applicationInfo == null) continue;
             if (!sameApp(m, pkg, p.applicationInfo, a.certificate)) { r.changed.add(p.applicationInfo.loadLabel(m).toString()); continue; }
             r.apps++;
-            for (String g : a.guards) if (guard) lists.get(Guard.valueOf(g)).add(pkg);
+            boolean more = false;
+            if (guard) for (String g : a.guards) if (!lists.get(Guard.valueOf(g)).contains(pkg)) {
+                if (keep) more = true; else lists.get(Guard.valueOf(g)).add(pkg);
+            }
+            if (more) r.refused.add(p.applicationInfo.loadLabel(m).toString());
             if (a.locked) locked.add(pkg);
             if (a.battery != 0) battery.put(pkg, a.battery);
             if (a.offline && p.applicationInfo.uid >= android.os.Process.FIRST_APPLICATION_UID && !Shell.setInternet(p.applicationInfo.uid, false)) r.failed = true;
             for (String o : a.refused) command.append(AppAccess.specialCommand(pkg, o, false));
             for (AppAccessDetailActivity.Permission x : AppAccessDetailActivity.permissions(m, p))
-                if (a.empty.contains(x.name + " " + x.op)) command.append(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
+                // This command also grants the permission, so only for one the app has already.
+                if (x.granted && a.empty.contains(x.name + " " + x.op)) command.append(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
         }
         for (SystemPart p : SystemPart.values()) if (s.containsKey("part/" + p) && p.installed(m)) {
             // The phone may not have another browser or SMS app yet; Vince looks again at the next start.

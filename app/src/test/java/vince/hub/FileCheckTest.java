@@ -18,10 +18,10 @@ public class FileCheckTest {
 
     @Test public void readsTheDifferences() {
         Map<String, FileCheck.Kind> m = FileCheck.parse(A + "  /system/app/My App.apk\n\t" + B + "  /system/app/My App.apk\n" + A + "  /product/gone\n\t"
-                + B + "  /system/bin/su\nlink  /system/x -> /old\n\tlink  /system/x -> /new\n\tsetuid  /system/bin/sh\n\tsetuid  /system/bin/su\nnot a line\n@end 10 3\n", 13);
-        assertEquals(List.of("/system/app/My App.apk", "/system/bin/sh", "/system/x"), FileCheck.paths(m, FileCheck.Kind.CHANGED));
+                + B + "  /system/bin/su\nlink  /system/x -> /old\n\tlink  /system/x -> /new\n\tsetuid  /system/bin/sh\n\tsetuid  /system/bin/su\n\tclosed  /product/etc/hidden\n\tclosed  /product/gone2\n" + A + "  /product/gone2\nnot a line\n@end 10 3\n", 13);
+        assertEquals(List.of("/product/gone2", "/system/app/My App.apk", "/system/bin/sh", "/system/x"), FileCheck.paths(m, FileCheck.Kind.CHANGED));
         assertEquals(List.of("/product/gone"), FileCheck.paths(m, FileCheck.Kind.MISSING));
-        assertEquals(List.of("/system/bin/su"), FileCheck.paths(m, FileCheck.Kind.ADDED));
+        assertEquals(List.of("/product/etc/hidden", "/system/bin/su"), FileCheck.paths(m, FileCheck.Kind.ADDED));
         assertTrue(FileCheck.parse("@end 13 0\n", 13).isEmpty());
         assertNull(FileCheck.parse(A + "  /system/x\n", 13));
         assertNull(FileCheck.parse(null, 13));

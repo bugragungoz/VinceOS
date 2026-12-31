@@ -33,7 +33,8 @@ What it cannot do:
 
 - It reports, it does not prevent.
 - Someone who controls the whole system can also change what the check sees, or Vince itself.
-- About 110 programs and settings files are closed to the shell user and are not compared. `/vendor`, the kernel, the recovery and the firmware are not compared either.
+- About 110 programs and settings files are closed to the shell user. Vince sees when one is added or removed, but not when its content changes. `/vendor`, the kernel, the recovery and the firmware are not compared either.
+- The list was made from the running phone, not from an independent build. That comes with the first full build from source.
 
 ## Apps that check the device
 

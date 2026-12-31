@@ -15,20 +15,23 @@ final class FileCheck {
     static final String LIST = "/product/etc/vince/system.sum", SIGNATURE = "/product/etc/vince/system.sig";
 
     /**
-     * One sorted line for every file the shell user can read, every link and every program that runs with other rights.
+     * One sorted line for every file the shell user can read, every link and every program that runs with other rights. Files
+     * that are closed to it are listed by name, so a new one cannot hide.
      * rom/filelist.sh reads this text too. One process only: several would mix their lines.
      */
     static final String READ = """
 {
-find /system /system_ext /product -xdev -type f ! -path "/product/etc/vince/system.*" -print0 2>/dev/null | xargs -0 sha256sum 2>/dev/null
+find /system /system_ext /product -xdev -type f ! -path "/product/etc/vince/system.sum" ! -path "/product/etc/vince/system.sig" -print0 2>/dev/null | xargs -0 sha256sum 2>/dev/null
 find /system /system_ext /product -xdev -type l -printf "link  %p -> %l\\n" 2>/dev/null
 find /system /system_ext /product -xdev -type f -perm /6000 -printf "setuid  %p\\n" 2>/dev/null
-} | sort
+find /system /system_ext /product -xdev -type f ! -readable 2>/dev/null | sed "s/^/closed  /"
+find /system /system_ext /product -xdev 2>&1 >/dev/null | grep "Permission denied$" | sed "s/^find: '*//; s/'*: Permission denied$//; s/^/closed  /"
+} | LC_ALL=C sort
 """;
 
     private static final int MOST = 400;
     private static final Pattern END = Pattern.compile("(?s).*@end (\\d+) (\\d+)\\s*");
-    private static final Pattern LINE = Pattern.compile("(\t?)([0-9a-f]{64}|link|setuid)  (/.+)");
+    private static final Pattern LINE = Pattern.compile("(\t?)([0-9a-f]{64}|link|setuid|closed)  (/.+)");
 
     private FileCheck() {}
 
@@ -36,7 +39,7 @@ find /system /system_ext /product -xdev -type f -perm /6000 -printf "setuid  %p\
 
     /** Prints only the differences, then how many lines of the list were found on the phone and how many were not. */
     static String command() {
-        return READ.stripTrailing() + " | comm " + LIST + " - | awk '/^\t\t/ { same++; next } /^[^\t]/ { gone++ } shown++ < " + MOST
+        return READ.stripTrailing() + " | LC_ALL=C comm " + LIST + " - | awk '/^\t\t/ { same++; next } /^[^\t]/ { gone++ } shown++ < " + MOST
                 + " { print } END { print \"@end\", same + 0, gone + 0 }'";
     }
 

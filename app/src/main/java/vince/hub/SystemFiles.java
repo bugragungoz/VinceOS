@@ -90,10 +90,10 @@ final class SystemFiles {
 
     /** For the weekly job. */
     static void checkAndNotify(Context c, Runnable done) {
-        String before = SecurityJob.prefs(c).getString(FOUND, "");
-        // The same finding is reported once; a missing or unsigned list every week.
+        String list = SecurityJob.prefs(c).getString(LIST, ""), before = SecurityJob.prefs(c).getString(FOUND, "");
+        // The same finding with the same list is reported once; a missing or unsigned list every week.
         if (!check(c, now -> {
-            if (now != null && now.bad() && !(now.signed && now.found.equals(before))) report(c, now);
+            if (now != null && now.bad() && !(now.signed && now.id.equals(list) && now.found.equals(before))) report(c, now);
             done.run();
         })) done.run();
     }

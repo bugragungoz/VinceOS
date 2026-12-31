@@ -595,6 +595,7 @@
     <string name="bk_lock_skipped">Telefonda ekran kilidi olmadığı için uygulama kilidi kapalı kaldı. Kilidi kurup yeniden geri yükle.</string>
     <string name="bk_missing">Henüz yüklü değil: %1$s. Yükledikten sonra yeniden geri yükle.</string>
     <string name="bk_changed">Eskisinden farklı biri imzaladığı için atlandı: %1$s.</string>
+    <string name="bk_refused">Dolandırıcılık koruması açık olduğu için kendi seçimini korudu, şunlara erişim verilmedi: %1$s. İstersen oradan izin ver.</string>
     <string name="bk_apps">Uygulamalar ve dosyalar</string>
     <string name="bk_seedvault">Uygulamaları yedekle</string>
     <string name="bk_seedvault_info">ROM\'un kendi yedeklemesini açar. Uygulamaları ve verilerini şifreleyip USB belleğe ya da kendi bulutuna koyar. Banka uygulamaları gibi bazıları buna izin vermez.</string>

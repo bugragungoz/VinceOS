@@ -69,8 +69,10 @@ final class Backup {
         PBEKeySpec spec = new PBEKeySpec(password, salt, b.getInt(MAGIC.length), 256);
         byte[] key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
         spec.clearPassword();
+        SecretKeySpec secret = new SecretKeySpec(key, "AES");
+        Arrays.fill(key, (byte) 0);
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-        c.init(mode, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, nonce));
+        c.init(mode, secret, new GCMParameterSpec(128, nonce));
         c.updateAAD(header);
         return c;
     }

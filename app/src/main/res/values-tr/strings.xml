@@ -81,7 +81,7 @@
     <string name="lock_apps">Uygulamaları kilitle</string>
     <string name="lock_apps_info">Nereden açılırsa açılsın parmak izi ya da ekran kilidi sorar</string>
     <string name="lock_notes_title">Bilmen gerekenler</string>
-    <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuqu kapanırsa kilit çalışmaz. Shizuqu\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama arama yaparken ya da mikrofonu arka planda kullanırken kilit sorulmaz; bazı uygulamalar yanıtlamadan önce yine de sorabilir.</string>
+    <string name="lock_notes">Bu bir gizlilik perdesidir, şifreleme değildir. Uygulamanın verisi olduğu gibi durur.\n\nBildirimlerin içeriği görünmeye devam eder. Uygulama, perde gelmeden önce kısa bir an görünebilir. Son uygulamalar ekranındaki küçük resim de gizlenmez.\n\nShizuqu kapanırsa kilit çalışmaz. Shizuqu\'yu ya da Vince\'i durdurabilen biri kilidi de aşar.\n\nTelefon uygulaması kilitlenemez. Kilitli bir uygulama, arama sırasında ya da mikrofonu arka planda kullanırken perdeyle örtülmez. Bazı uygulamalarda aramayı yanıtlamadan önce kilit yine de sorulabilir.</string>
     <string name="lock_settings">Kilit ayarları</string>
     <string name="lock_turn_on">Uygulama kilidini etkinleştir</string>
     <string name="lock_needs_credential">Önce Ayarlar\'dan ekran kilidi (PIN, desen ya da şifre) kurmalısın</string>

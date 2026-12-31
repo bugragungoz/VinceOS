@@ -48,7 +48,7 @@ Why not even Basic: on Android 13 and later Google wants key attestation signed 
 
 On 30 December 2026 a harmless app of our own used the methods of current banking trojans on the phone. It had no internet permission and stored nothing. Every permission was given to it, as a tricked user would.
 
-| Method | Vince 4.1 | Now (4.5) |
+| Method | Vince 4.1 | Vince 4.5 |
 | --- | --- | --- |
 | Read SMS | refused | refused |
 | Read notifications, read the screen through accessibility | cut off after about a second | the same |

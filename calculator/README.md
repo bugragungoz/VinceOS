@@ -6,4 +6,4 @@ A patch for the ROM's own calculator (`com.android.calculator2`). It opens with 
 calculator/build.sh ExactCalculator.apk SMALI_DIR out.apk
 ```
 
-Needs the same tools as the [dialer](../dialer/README.md#build). The input is the ROM's `/product/app/ExactCalculator/ExactCalculator.apk`; `patches/` holds the smali diff, `src/` the added code. The APK comes out aligned and unsigned. Sign it with the `releasekey` of your build, or Android refuses it as an update of the installed one.
+Needs the same tools as the [dialer](../dialer/README.md#build), and `ANDROID_HOME` with the folder of the Android SDK. The input is the ROM's `/product/app/ExactCalculator/ExactCalculator.apk`; `patches/` holds the smali diff, `src/` the added code. The APK comes out aligned and unsigned. Sign it with the `releasekey` of your build, or Android refuses it as an update of the installed one.

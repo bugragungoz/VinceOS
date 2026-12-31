@@ -3,7 +3,7 @@
 # Usage: translations/build.sh android.jar OUT_DIR
 # Needs aapt2 in PATH. The APKs come out unsigned.
 set -euo pipefail
-jar=$1; mkdir -p "$2"; out=$(cd "$2" && pwd); cd "$(dirname "$0")"
+jar=$(realpath "$1"); mkdir -p "$2"; out=$(cd "$2" && pwd); cd "$(dirname "$0")"
 work=$(mktemp -d "$out/work.XXXXXX"); trap 'rm -rf "$work"' EXIT
 
 build() {
@@ -27,5 +27,7 @@ EOF
         { echo "$pkg: texts are missing from the APK" >&2; return 1; }
 }
 
-for f in *.xml; do build "${f%.xml}" & done
-for job in $(jobs -p); do wait "$job"; done
+# By process id: "jobs -p" leaves out a build that already failed.
+builds=()
+for f in *.xml; do build "${f%.xml}" & builds+=($!); done
+for b in "${builds[@]}"; do wait "$b"; done

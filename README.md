@@ -112,7 +112,7 @@ The [install guide](docs/INSTALL.md) has every step, and also how to [go back](d
 
 ## Build
 
-You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the kernel, the app and the texts into it; their README has the commands in order, and the README in each folder explains its own step.
+You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the kernel, the app and the texts into it. Build those first; the README in each folder has its commands.
 
 | Folder | |
 |---|---|

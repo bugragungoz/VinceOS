@@ -1,6 +1,6 @@
 # ROM from source
 
-A recipe for a complete LineageOS 23.2 for `vince` with everything from this repo. **Nobody has built it yet**, and nothing here is tested on the phone. What was checked is [below](#checked).
+A recipe for a complete LineageOS 23.2 for `vince` with nearly everything from this repo. **Nobody has built it yet**, and nothing here is tested on the phone. What was checked is [below](#checked). The steps for the first build, from the server to the way back, are in [build day](../../notes/build-day.md).
 
 There are two reasons to do this. The current ROM is signed with keys that anyone can download, and its security patches are from August 2026; this one has those of December (level 2026-12-01). The build machine never needs our keys: it builds with test keys, and the result is signed at home.
 
@@ -8,13 +8,13 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 |---|---|
 | [`vince.xml`](../../notes/source/vince.xml) | Device tree, kernel and vendor files, each at a fixed commit |
 | `pins.xml` | Every LineageOS project at the commit of the official builds of 30 December 2026. `pins.sh` makes it |
-| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications |
+| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications, SELinux policy of a `user` build |
 | `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, the [folder picker](../../folders), power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
 | `check.sh` | Checks that the patches fit the pinned commits |
 | `sign-build.sh` | Signs the result with your keys |
 
-The patched [Dialer](../../dialer) is made from the finished APK, so it comes in at the signing step.
+The patched [Dialer](../../dialer) is made from the finished APK, so it comes in at the signing step. The patched [calculator](../../calculator) and [calendar](../../calendar) are not in the recipe yet.
 
 ## Machine
 
@@ -50,11 +50,17 @@ m target-files-package otatools-package
 
 Every step can be repeated. After a stop, `repo sync`, `apply.sh` and `m` go on where they were; run `source` and `breakfast` again in a new shell. If the machine runs out of memory, use `m -j8`. If only the boot animation changed, delete `out/soong/.intermediates/vendor/lineage/bootanimation` first: the build does not notice it.
 
-Download `lineage_vince-target_files*.zip` and `otatools.zip` from `out/`, then delete the machine. Do not flash this state: test keys are public too.
+Download two files and check them before you delete the machine:
+
+```
+find out -name 'lineage_vince-target_files*.zip' -o -name otatools.zip
+```
+
+Do not flash this state: test keys are public too.
 
 ## At home
 
-`KEYS_DIR` is the folder of [`rom/sign.sh`](../README.md#signing). About 20 GB of free space is needed.
+`KEYS_DIR` is the folder of [`rom/sign.sh`](../README.md#signing). About 25 GB of free space is needed next to `vince.zip`, also for temporary files.
 
 ```
 unzip -q otatools.zip -d otatools
@@ -68,7 +74,7 @@ The dialer patches were made for the ROM of 19 August 2026 and may need new line
 ## On the phone
 
 - Back up first. New keys and encryption both need **Format Data**.
-- Use `vince-recovery.img`, which `sign-build.sh` writes next to `vince.zip`. It accepts zips with your key and formats `/data` with encryption. The one from `out/` accepts only the public key.
+- Keep OrangeFox and leave "update recovery" in the system update settings off. `sign-build.sh` also writes `vince-recovery.img`, a recovery that accepts zips with your key; it was never tried and is not needed.
 - Then check `mount | grep ' /data '`, the hardware keystore, calls, camera, Wi-Fi at 5 GHz and Shizuku at boot, and turn on fs-verity as in [FIXES](../../docs/FIXES.md).
 
 ## Newer patches
@@ -93,9 +99,19 @@ On 30 December 2026:
 | `Android.bp` | accepted by Soong's own test setup with all files in place |
 | `config.fs` | accepted by Android's generator |
 | SELinux rules | macros expand; the same rules compile against the ROM's policy in `build.sh` |
-| `sign-build.sh` | with a small fake build and stand-ins for the two Android tools: right keys for every app and module |
 
-Not checked: a full sync, any build, signing with the real Android tools. Neither are the folder picker, the smaller reserve in `product` and the signed recovery, which were added on 31 December.
+On 31 December 2026, with the build files of all 1183 projects:
+
+| | |
+|---|---|
+| All 859 AOSP projects | can be fetched at the tag |
+| `breakfast vince user` | passes |
+| Packages and copied files of the product | all exist |
+| SELinux policy of a `user` build, with neverallow rules | compiles |
+| HAL versions | allowed by the framework matrix |
+| `sign-build.sh` | with Android's own signing code and a small fake build: right keys for every app, module and `mac_permissions.xml` |
+
+Not checked: a full sync, any compiling, the size of the images, signing a real build. More in [build day](../../notes/build-day.md#is-it-ready).
 
 ## Open
 

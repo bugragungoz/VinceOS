@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Thu, 31 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Fix the SELinux policy of a user build
+
+The type vendor_sensors_dbg_prop is in a test folder that only userdebug
+and eng builds read.
+
+---
+ sepolicy/vendor/vendor_init.te | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sepolicy/vendor/vendor_init.te b/sepolicy/vendor/vendor_init.te
+index 879162f..a357b4b 100644
+--- a/sepolicy/vendor/vendor_init.te
++++ b/sepolicy/vendor/vendor_init.te
+@@ -36,5 +36,5 @@ set_prop(vendor_init, vendor_bservice_prop);
+ set_prop(vendor_init, vendor_dataqdp_prop);
+ set_prop(vendor_init, vendor_fm_prop);
+ set_prop(vendor_init, vendor_qcom_ims_prop);
+-set_prop(vendor_init, vendor_sensors_dbg_prop);
++userdebug_or_eng(`set_prop(vendor_init, vendor_sensors_dbg_prop)')
+ set_prop(vendor_init, vendor_video_prop);
+-- 
+2.43.0
+

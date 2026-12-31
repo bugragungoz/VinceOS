@@ -15,6 +15,7 @@ out=$(realpath "$4") dialer=${DIALER:+$(realpath "$DIALER")}
 recovery=${out%.zip}-recovery.img
 for f in "$out" "$recovery"; do [ ! -e "$f" ] || die "$f exists already"; done
 for t in sign_target_files_apks ota_from_target_files; do [ -x "$tools/bin/$t" ] || die "$t is missing in $2/bin"; done
+[ -f "$tools/build/make/target/product/security/platform.x509.pem" ] || die "the old certificates are missing in $2/build"
 roles='release platform media shared networkstack bluetooth sdk_sandbox nfc apex'
 for r in $roles; do
     for f in "$keys/$r.pk8" "$keys/$r.x509.pem"; do [ -s "$f" ] || die "$f is missing"; done
@@ -26,19 +27,28 @@ umask 077
 work=$(mktemp -d "$(dirname "$out")/work.XXXXXX")
 trap 'rm -rf "${work:?}"' EXIT
 cd "$work"
-export PATH="$tools/bin:$PATH"
+# TMPDIR: the Android tools unpack the whole build, which can be too much for /tmp.
+mkdir tmp
+export PATH="$tools/bin:$PATH" TMPDIR="$work/tmp"
 
 # The tools want the key inside APEX modules as PEM and take the name of the others without an ending.
 openssl pkcs8 -inform DER -nocrypt -in "$keys/apex.pk8" -out apex.pem
 openssl rsa -in apex.pem -noout -text 2> /dev/null | grep '(4096 bit' > /dev/null || die "the apex key is not RSA 4096"
 
-files=$in
+cp "$in" files.zip
+files=$work/files.zip
+# The build names avbtool only for phones with verified boot, but the signing tool needs it for every module.
+mkdir META
+unzip -p "$in" META/misc_info.txt > META/misc_info.txt || die "no META/misc_info.txt in $1"
+if ! grep -q '^avb_avbtool=' META/misc_info.txt; then
+    echo 'avb_avbtool=avbtool' >> META/misc_info.txt
+    zip -q files.zip META/misc_info.txt
+fi
 if [ -n "$dialer" ]; then
     d=PRODUCT/priv-app/Dialer
     unzip -tqq "$dialer" && unzip -l "$dialer" classes2.dex > /dev/null || die "$DIALER is not the patched dialer"
     unzip -l "$in" $d/Dialer.apk > /dev/null || die "the build has no $d/Dialer.apk"
     echo "Replacing the dialer"
-    cp "$in" files.zip
     mkdir -p $d
     cp "$dialer" $d/Dialer.apk
     # The compiled code belongs to the old one.
@@ -46,7 +56,6 @@ if [ -n "$dialer" ]; then
         if unzip -l files.zip "$old" > /dev/null; then zip -q -d files.zip "$old"; fi
     done
     zip -q files.zip $d/Dialer.apk
-    files=$work/files.zip
 fi
 
 unzip -p "$files" META/apkcerts.txt > apkcerts.txt || die "no META/apkcerts.txt in $1"
@@ -72,7 +81,9 @@ done < <(grep -v 'private_key="PRESIGNED"' apexkeys.txt | sed -n 's/^name="\([^"
 [ $n != 0 ] || die "META/apexkeys.txt has no modules"
 
 echo "Signing: $count certificates, $n modules"
-sign_target_files_apks -o "${args[@]}" "$files" signed.zip
+# It looks for the old certificates in build/make/target/product/security of the current folder. Without them
+# mac_permissions.xml would keep the public ones.
+(cd "$tools" && sign_target_files_apks -o "${args[@]}" "$files" "$work/signed.zip")
 echo "Making the flashable zip"
 ota_from_target_files -k "$keys/release" --block signed.zip ota.zip
 

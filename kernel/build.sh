@@ -100,5 +100,5 @@ cp "$out/obj/arch/arm64/boot/Image.gz-dtb" "$out/rom/kernel"
 xargs -0 python3 "$mkbootimg/mkbootimg.py" --output "$out/boot-vince.img" <"$out/mkbootimg.args"
 size=$(stat -c %s "$out/boot-vince.img")
 [ "$size" -le "$BOOT_LIMIT" ] || die "boot-vince.img does not fit ($size bytes)"
-sha256sum "$out/boot-vince.img"
 cat "$out/config.diff"
+sha256sum "$out/boot-vince.img"

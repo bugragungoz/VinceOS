@@ -61,6 +61,20 @@ public class GuardTest {
         assertEquals("", RealShell.run(cmd + Guard.FILES.readHolders(List.of())));
     }
 
+    /** Android takes any text as the name of a service, and only the exact one switches it off. */
+    @Test public void oddServiceNames() {
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S;1'; ", Guard.NOTIFICATIONS.off("a.b/a.b.S;1\n", Set.of()));
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S '; ", Guard.NOTIFICATIONS.off("a.b/a.b.S \n", Set.of()));
+    }
+
+    @Test public void serviceNamesWithTheSeparator() {
+        String now = "a.b/a.b.S:c.d/x:c.d/.T\n";
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S'; cmd notification disallow_listener 'a.b/a.b.S:c.d/x'; ",
+                Guard.NOTIFICATIONS.off(now, Set.of("c.d"), List.of("a.b/a.b.S:c.d/x", "a.b/a.b.Other", "c.d/.T")));
+        assertEquals("cmd notification disallow_listener 'a.b/x'; cmd notification disallow_listener 'a.b/x:'; ",
+                Guard.NOTIFICATIONS.off("a.b/x:\n", Set.of(), List.of("a.b/x:")));
+    }
+
     @Test public void emptySetting() {
         for (String s : new String[]{null, "", "null", ":", "/x"}) assertEquals(Set.of(), Guard.packages(s));
     }

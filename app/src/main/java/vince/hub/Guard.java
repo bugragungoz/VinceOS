@@ -73,11 +73,18 @@ enum Guard {
         return k;
     }
 
-    /** Switches off every component whose package is not in keep. */
-    String off(String value, Set<String> keep) {
+    String off(String value, Set<String> keep) { return off(value, keep, Set.of()); }
+
+    /** Switches off every component whose package is not in keep. installed: such components; a colon in a name makes the value ambiguous. */
+    String off(String value, Set<String> keep, Collection<String> installed) {
         StringBuilder s = new StringBuilder();
-        if (this == NOTIFICATIONS) for (String c : components(value, keep, false)) s.append("cmd notification disallow_listener ").append(quote(c)).append("; ");
-        if (this == KEYBOARD) for (String c : components(value, keep, false)) s.append("ime disable ").append(quote(c)).append("; ");
+        Set<String> refused = components(value, keep, false);
+        if (this == NOTIFICATIONS) for (String c : installed)
+            if (!keep.contains(pkg(c)) && (":" + line(value) + ":").contains(":" + c + ":")) refused.add(c);
+        if (this == NOTIFICATIONS) for (String c : refused) s.append("cmd notification disallow_listener ").append(quote(c)).append("; ");
+        if (this == KEYBOARD) for (String c : refused) s.append("ime disable ")
+                // A keyboard is followed by its chosen languages: a.b/.Keyboard;123;456
+                .append(quote(c.replaceAll("(;-?[0-9]+)+$", ""))).append("; ");
         if (this == SCREEN) {
             Set<String> k = components(value, keep, true);
             if (k.isEmpty()) s.append("settings delete secure ").append(setting).append("; settings put secure accessibility_enabled 0; ");
@@ -93,13 +100,12 @@ enum Guard {
     static Set<String> components(String value, Set<String> packages, boolean contained) {
         Set<String> k = new java.util.LinkedHashSet<>();
         if (value == null) return k;
-        // A keyboard is followed by its chosen languages: a.b/.Keyboard;123;456
-        for (String x : value.split(":")) {
-            String c = x.replaceAll("(;-?[0-9]+)+$", "");
-            if (c.indexOf('/') > 0 && packages.contains(pkg(c)) == contained) k.add(c);
-        }
+        for (String c : line(value).split(":")) if (c.indexOf('/') > 0 && packages.contains(pkg(c)) == contained) k.add(c);
         return k;
     }
+
+    /** Output of "settings get" without its line end. Not trimmed: a class name may end in a space. */
+    private static String line(String s) { return s.endsWith("\n") ? s.substring(0, s.length() - 1) : s; }
 
     static Set<String> packages(String value) {
         Set<String> k = new HashSet<>();

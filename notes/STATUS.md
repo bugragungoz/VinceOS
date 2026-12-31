@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.6 with its [apps](../rom/README.md#apps) in the system, its own green wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.7 with its [apps](../rom/README.md#apps) in the system, its own green wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -31,6 +31,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
 - Not translated: one text in IR Blaster.
 - **Decided by the owner on 31 December:** the full build is made on a rented server. The change to the signing layout of `rom/sign.sh`, the data wipe and the first flash of the zip happen on the same day, after a backup.
+- Vince 6.7 was tested on the phone with a right list, a list that did not match one file, an altered list and no list. The comparison takes 12 seconds, 28 right after a start. The first list trusts the phone as it was on 31 December; compare with an independent build when there is one.
 - Vince 6.6 was tested on the phone: backup, wrong password, damaged file, an app with another signature, an app that is not installed, app lock without a screen lock, and a backup before and after with no difference. Not tested: a restore after a data wipe, and backup with the app lock on, which asks for the screen lock.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
@@ -77,6 +78,8 @@ The owner made it public on 28 December and keeps it so. No keys, passwords or n
 - Shizuqu has the package name of Shizuku but another signature: uninstall the old one first. Its own "Start on boot" stays off because it turns on wireless debugging.
 - After a restart the fraud guard is ready about 10 seconds after the home screen. What an app got before that is taken back then.
 - The fraud guard is on. Allowed for SMS: Messages, Play services, Play Store, Phone. Allowed for notifications and the screen: none.
+
+- After every write to `/system`, `/system_ext` or `/product`: start the phone, run `rom/filelist.sh`, read the differences and write the new list. Otherwise Vince reports the files you changed yourself.
 
 ## Signing keys
 

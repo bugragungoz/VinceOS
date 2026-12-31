@@ -8,11 +8,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.format.DateFormat;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -23,6 +25,8 @@ public class SecurityActivity extends PageActivity {
     private TextView summary;
     private int problems;
     private boolean writing;
+    /** Null without a signed list in the ROM. */
+    private SystemFiles.State files;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -51,7 +55,9 @@ public class SecurityActivity extends PageActivity {
     }
 
     private void refresh() {
-        Shell.background(() -> SecurityScan.run(this), s -> {
+        Shell.background(() -> new Object[]{SecurityScan.run(this), SystemFiles.state(this)}, read -> {
+            SecurityScan s = (SecurityScan) read[0];
+            files = (SystemFiles.State) read[1];
             if (writing || isDestroyed()) return;
             if (s != null) SecurityJob.seen(this, s);
             toggles.forEach((t, v) -> { v.setEnabled(s != null); v.setChecked(s != null && s.table.on.contains(t)); });
@@ -91,7 +97,20 @@ public class SecurityActivity extends PageActivity {
         if (s.table.adbWifi) problem(R.string.sec_adb_wifi, getString(R.string.sec_adb_wifi_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         if (s.table.adb) problem(R.string.sec_adb, getString(R.string.sec_adb_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         for (SecurityScan.App a : s.apps) if (a.risk() == SecurityRules.DANGER) danger(a);
+        if (files != null && files.bad() && !SystemFiles.running()) {
+            problems++;
+            Ui.rowButton(Ui.row(checks, getString(R.string.sf_bad), SystemFiles.summary(this, files)), getString(R.string.sf_title), R.string.details, this::showFiles);
+        }
         summary.setText(problems == 0 ? getString(R.string.sec_fine) : getResources().getQuantityString(R.plurals.sec_problems, problems, problems));
+        boolean busy = SystemFiles.running();
+        if (files != null && (busy || !files.bad())) {
+            String info = busy ? getString(R.string.sf_running) : files.time() == 0 ? getString(R.string.sf_never)
+                    : getString(R.string.sf_fine, files.count(), DateFormat.getMediumDateFormat(this).format(new Date(files.time())));
+            LinearLayout row = Ui.row(checks, getString(R.string.sf_title), info);
+            if (!busy) Ui.rowButton(row, getString(R.string.sf_title), R.string.sf_check, this::checkFiles);
+            // The weekly check may have started it, so ask again instead of waiting for a result.
+            else summary.postDelayed(() -> { if (!isDestroyed()) refresh(); }, 3000);
+        }
         Ui.row(checks, getString(R.string.sec_bootloader), getString(R.string.sec_bootloader_info));
     }
 
@@ -99,6 +118,17 @@ public class SecurityActivity extends PageActivity {
         problems++;
         LinearLayout row = Ui.row(checks, getString(title), info);
         if (button != 0) Ui.rowButton(row, getString(title), button, () -> open(target));
+    }
+
+    private void showFiles() {
+        new AlertDialog.Builder(this).setTitle(R.string.sf_title).setMessage(getString(R.string.sf_info) + (files.found().isEmpty() ? "" : "\n\n" + files.found()))
+                .setNegativeButton(R.string.sf_check, (d, w) -> checkFiles()).setPositiveButton(R.string.ok, null).show();
+    }
+
+    private void checkFiles() {
+        toast(R.string.sf_running);
+        SystemFiles.check(getApplicationContext(), s -> { if (s == null && !isDestroyed()) toast(R.string.sf_failed); });
+        refresh();
     }
 
     /** The fraud guard and the permission manager list what every app may do; here only what looks like malware. */

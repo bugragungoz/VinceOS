@@ -19,10 +19,10 @@ import android.provider.Settings;
 
 import java.util.Set;
 
-/** Periodic checks: apps with the system key and new root certificates while the fraud guard is on, radios left on without a connection, and the watcher process. */
+/** Periodic checks: system files, apps with the system key and new root certificates while the fraud guard is on, radios left on without a connection, and the watcher process. */
 public class SecurityJob extends JobService {
     static final String WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
-    private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, READERS_ID = 78, NOTIFICATION = 73;
+    private static final int FILES_ID = 74, WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, READERS_ID = 78, NOTIFICATION = 73;
     private static final String CHANNEL = "security", KNOWN = "known";
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("security", MODE_PRIVATE); }
@@ -36,6 +36,7 @@ public class SecurityJob extends JobService {
 
     static void schedule(Context c) {
         SharedPreferences p = prefs(c);
+        plan(c, FILES_ID, true, 7 * 24 * 60 * 60 * 1000L);
         plan(c, WATCH_ID, WatcherClient.guard(c), 6 * 60 * 60 * 1000L);
         plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
         plan(c, WATCHER_ID, WatcherClient.swipe(c) || WatcherClient.lock(c) || WatcherClient.guard(c) || MalwareScan.automatic(c), JobInfo.getMinPeriodMillis());
@@ -61,7 +62,8 @@ public class SecurityJob extends JobService {
     @Override public boolean onStartJob(JobParameters p) {
         if (p.getJobId() >= READERS_ID && WatcherClient.guard(this)) observeReaders(this, 2 * READERS_ID + 1 - p.getJobId());
         BatteryJob.awaitShizuku(20, () -> {
-            if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
+            if (p.getJobId() == FILES_ID) SystemFiles.checkAndNotify(getApplicationContext(), () -> jobFinished(p, false));
+            else if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
             else if (p.getJobId() >= WATCHER_ID) {
                 // The watcher almost always runs; only a new start needs the phone to stay awake a little longer.
                 if (WatcherClient.update(this)) jobFinished(p, false);

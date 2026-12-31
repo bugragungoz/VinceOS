@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.7
+
+- The phone check compares every system file with the signed list in the ROM: once a week, or when you tap "Check". It names the files that were changed, added or removed.
+
 ## 6.6
 
 - Backup: the settings go into one file, encrypted with your password. A restore never gives an app a permission, never turns off the fraud guard, the app lock or the nightly scan, and skips apps signed by someone else than before.

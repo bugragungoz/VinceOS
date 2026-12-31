@@ -61,6 +61,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Fraud guard: only the apps you choose can read SMS, notifications or the screen, draw over other apps, act as keyboard or install apps
 - Permission manager: allow, deny, or allow but give empty data
 - Antivirus that scans apps and files every night, with no data sent from the phone
+- Weekly check of the system files against a signed list
 - Internet switch per app, app lock, camera and microphone block, USB block while locked
 
 **Phone**

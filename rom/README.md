@@ -131,6 +131,14 @@ It needs `SIGN_KEYS`, and the apps must be signed with these keys. `sign.sh` kee
 
 `WIFI_OVERLAY=vince.wifi.mac.apk` adds the [overlay](../vendor/wifi-overlay) that gives every Wi-Fi network its own random MAC address. The file must be signed. The script refuses it with a kernel older than `vince14`, because Wi-Fi would not connect.
 
+## List of system files
+
+Vince compares the phone with `/product/etc/vince/system.sum`, a list signed with its own key (`system.sig`). Make it on the started phone after every change of the ROM, and only when you know that the phone is clean:
+
+    rom/filelist.sh OUT_DIR KEY.p12 PASSWORD_FILE
+
+If `OUT_DIR` has the list of the last write, the script shows everything that changed since then. Only the files you wrote yourself may appear. Then write both files to `/product/etc/vince` from recovery, mode 644, label `system_file`. Without them Vince leaves the check out. `rom/build.sh` does not make the list, because the shell user cannot read every file and only the phone shows which ones.
+
 ## Tested
 
 On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had no access to our ROM zip, so the official `Mi8937` build of 18 August stood in for it, signed with the published AOSP keys first.

@@ -14,7 +14,7 @@ Companion app of the ROM (`vince.hub`, Android 14+). Java only, no root needed. 
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Asks a website you choose about a number and counts its complaints: when you tap, or by itself while an unknown caller rings if you turn that on | Internet |
-| Security | Phone check, camera, microphone and USB block, apps that look like malware, warning for new root certificates, idle Wi-Fi and Bluetooth off | Shizuku |
+| Security | Phone check, system files compared with the signed list of the ROM, camera, microphone and USB block, apps that look like malware, warning for new root certificates, idle Wi-Fi and Bluetooth off | Shizuku |
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
 | More settings | One-handed mode, extra dim, network speed, ad-blocking DNS, faster animations and other settings that are hard to find | Shizuku |
@@ -62,6 +62,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 ## Limits
 
 - The security check looks at permissions and settings. It cannot prove that an app is safe.
+- The check of the system files reports a change and cannot prevent it, see [security](../docs/SECURITY.md#system-files).
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
 - The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen recording is left to Android, see the [attack test](../docs/SECURITY.md#attack-test).
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.

@@ -640,4 +640,23 @@
     <string name="st_guard_info">Choose who may read SMS, notifications and the screen.</string>
     <string name="st_scan_info">Turn on the nightly scan.</string>
     <string name="st_backup_info">Restore an old backup, or make the first one.</string>
+
+    <!-- System files -->
+    <string name="sf_title">System files</string>
+    <string name="sf_bad">System files do not match</string>
+    <string name="sf_info">The ROM has a signed list of its files. A difference without a ROM update means that a file is damaged or that someone changed it. Without a reason you know, back up your data and install the ROM again.</string>
+    <string name="sf_never">Not checked yet. Compares every file with the signed list of the ROM.</string>
+    <string name="sf_fine">%1$d entries match the signed list of the ROM. Checked: %2$s, again every week.</string>
+    <string name="sf_running">Comparing the files, up to half a minute…</string>
+    <string name="sf_failed">The files could not be compared. Shizuqu must run and allow Vince.</string>
+    <string name="sf_check">Check</string>
+    <string name="sf_no_list">The signed list of the ROM is gone.</string>
+    <string name="sf_not_signed">The list in the ROM is not signed by the maker of Vince.</string>
+    <plurals name="sf_found">
+        <item quantity="one">%1$d file differs from the signed list of the ROM.</item>
+        <item quantity="other">%1$d files differ from the signed list of the ROM.</item>
+    </plurals>
+    <string name="sf_changed">Changed:</string>
+    <string name="sf_missing">Missing or no longer readable:</string>
+    <string name="sf_added">Added:</string>
 </resources>

@@ -30,6 +30,8 @@ jobs:
         with:
           persist-credentials: false
       - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh
+      - run: shellcheck -S warning rom/test/*.sh
+      - run: for f in rom/test/*.sh; do echo "$f"; "$f"; done
       # These run on the phone.
       - run: shellcheck -s ksh -S warning system/*.sh
 

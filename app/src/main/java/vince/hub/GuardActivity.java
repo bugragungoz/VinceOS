@@ -184,8 +184,15 @@ public class GuardActivity extends PageActivity {
         if (g == Guard.ADMIN) { guard.postDelayed(this::refresh, 1500); return; }
         // Shizuqu asks the user itself. The guard takes the access back and starts the server anew, about half a minute without shell access.
         if (g == Guard.SHELL && on) { BundledApp.SHIZUKU.open(this); return; }
-        if (g == Guard.SHELL) toast(R.string.guard_shell_restart);
-        if (g == Guard.SHELL && !a.system && WatcherClient.guard(this)) { for (int s : new int[]{2, 35}) guard.postDelayed(this::refresh, s * 1000L); return; }
+        if (g == Guard.SHELL) {
+            // Only on the list, not allowed in Shizuqu.
+            if (!a.on) { refresh(); return; }
+            toast(R.string.guard_shell_restart);
+            // The shell process ends with the server, so no answer comes back and the page has to look again later.
+            if (a.system || !WatcherClient.guard(this)) Shell.run(Guard.revokeShell(a.pkg), output -> { });
+            for (int s : new int[]{2, 35}) guard.postDelayed(this::refresh, s * 1000L);
+            return;
+        }
         // Only the guard can end a VPN that Android runs for the app.
         if (g == Guard.VPN && !on && !a.system && WatcherClient.guard(this)) { guard.postDelayed(this::refresh, 2500); return; }
         if (g.setting != null && on) {
@@ -204,7 +211,6 @@ public class GuardActivity extends PageActivity {
                 if (a.system) l.remove(SmsRules.SEND);
                 return Shell.runNow(on ? SmsRules.allow(a.pkg, l) : SmsRules.block(a.pkg, l));
             }
-            if (g == Guard.SHELL) return Shell.runNow(Guard.revokeShell(a.pkg));
             if (g.op != null) return Shell.runNow(g.set(a.pkg, on));
             String now = Shell.runNow("settings get secure " + g.setting);
             if (now == null) return null;

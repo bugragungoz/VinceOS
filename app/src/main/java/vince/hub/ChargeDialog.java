@@ -38,7 +38,7 @@ final class ChargeDialog {
         content.addView(info);
         slider(a, content, prefs, "target", R.string.charge_target, 60, 100, 80);
         slider(a, content, prefs, "heat", R.string.charge_heat, 38, 55, 45);
-        new AlertDialog.Builder(a).setTitle(R.string.charge_info).setView(content).setPositiveButton(R.string.ok, null)
+        new AlertDialog.Builder(a).setTitle(R.string.charge_info).setView(Ui.scrolling(content)).setPositiveButton(R.string.ok, null)
                 .setNeutralButton(R.string.charge_limit, (d, i) -> {
                     try { a.startActivity(new Intent("org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS")); }
                     catch (ActivityNotFoundException | SecurityException e) { toast(a, R.string.charge_limit_missing); }

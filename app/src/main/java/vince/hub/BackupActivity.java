@@ -112,7 +112,7 @@ public class BackupActivity extends PageActivity {
         box.setPadding(p, 0, p, 0);
         TextView info = Ui.add(box, Ui.muted(this, message));
         EditText first = field(box, R.string.bk_password), second = twice ? field(box, R.string.bk_password_again) : null;
-        dialog = new AlertDialog.Builder(this).setTitle(title).setView(box)
+        dialog = new AlertDialog.Builder(this).setTitle(title).setView(Ui.scrolling(box))
                 .setPositiveButton(R.string.ok, null).setNegativeButton(R.string.cancel, null).create();
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);

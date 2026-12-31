@@ -20,6 +20,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -287,6 +288,13 @@ final class Ui {
         b.setPadding(start, dp(c, 8), end, dp(c, 8));
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
                 new int[]{c.getColor(R.color.muted), c.getColor(selected ? R.color.on_accent : R.color.on_button)}));
+    }
+
+    /** For the content of a dialog: with the largest text it is higher than the screen, and Android cuts the rest off. */
+    static View scrolling(View content) {
+        ScrollView s = new ScrollView(content.getContext());
+        s.addView(content);
+        return s;
     }
 
     /** A filled text field. */

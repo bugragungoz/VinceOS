@@ -100,8 +100,6 @@ public class SecurityRulesTest {
         // They could not be read the last time, or now.
         assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|-1"), Set.of("certificates|1")));
         assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|1"), Set.of("certificates|-1")));
-        assertEquals(Set.of("smsapp|a.b"), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|a.b")));
-        assertEquals(Set.of(), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|null")));
     }
 
     @Test public void idleRadios() {

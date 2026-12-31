@@ -1,7 +1,10 @@
 package vince.hub;
 
+import android.content.Context;
+import android.os.Binder;
 import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
+import android.os.Process;
 
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
@@ -15,11 +18,22 @@ import java.util.List;
 
 /** Runs in the process Shizuku starts with shell (or root) access. */
 public class ShellService extends IShell.Stub {
-    @Override public void destroy() { System.exit(0); }
+    private final int owner;
 
-    @Override public String run(String command) { return Shell.exec("timeout", "60", "sh", "-c", command); }
+    public ShellService(Context c) { owner = c.getApplicationInfo().uid; }
+
+    /** Stops another app that got hold of the binder. Shizuku itself may end a service. */
+    static void enforceCaller(int owner, boolean allowShell) {
+        int u = Binder.getCallingUid();
+        if (u != owner && !(allowShell && (u == Process.myUid() || u == 0))) throw new SecurityException("uid " + u);
+    }
+
+    @Override public void destroy() { enforceCaller(owner, true); System.exit(0); }
+
+    @Override public String run(String command) { enforceCaller(owner, false); return Shell.exec("timeout", "60", "sh", "-c", command); }
 
     @Override public ParcelFileDescriptor storageHashes(String after) {
+        enforceCaller(owner, false);
         try {
             ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
             List<Path> roots = new ArrayList<>(List.of(new File("/storage/emulated/0").toPath()));
@@ -36,9 +50,9 @@ public class ShellService extends IShell.Stub {
     }
 
     /** User ids without any internet access. */
-    @Override public int[] blockedUids() { return (int[]) policy("getUidsWithPolicy", rejectAll()); }
+    @Override public int[] blockedUids() { enforceCaller(owner, false); return (int[]) policy("getUidsWithPolicy", rejectAll()); }
 
-    @Override public void setInternet(int uid, boolean on) { policy(on ? "removeUidPolicy" : "addUidPolicy", uid, rejectAll()); }
+    @Override public void setInternet(int uid, boolean on) { enforceCaller(owner, false); policy(on ? "removeUidPolicy" : "addUidPolicy", uid, rejectAll()); }
 
     /** LineageOS' own policy behind "Allow network access"; Android has none. */
     private static int rejectAll() {

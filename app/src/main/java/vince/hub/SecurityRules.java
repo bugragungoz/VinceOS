@@ -119,13 +119,12 @@ final class SecurityRules {
     }
 
     /**
-     * Entries of a scan that are worth a warning, compared with the last one. Fewer root certificates than before is good news,
-     * and a phone without an SMS app has none that could read codes. -1 certificates: they could not be read, so there is nothing to compare.
+     * Entries of a scan that are worth a warning, compared with the last one. Fewer root certificates than before is good news.
+     * -1 certificates: they could not be read, so there is nothing to compare.
      */
     static Set<String> added(Set<String> known, Set<String> now) {
         Set<String> k = new HashSet<>(now);
         k.removeAll(known);
-        k.remove("smsapp|null");
         k.removeIf(x -> x.startsWith("certificates|") && (certificates(known) < 0 || certificates(now) <= certificates(known)));
         return k;
     }

@@ -1,10 +1,10 @@
 # Starts Shizuku at boot with adb's shell privileges. Does not grant root.
+# Not oneshot: if the script is killed, init ends Shizuku with it and starts both again.
 service vince_shizuku /system/bin/sh /product/etc/vince/shizuku.sh
     user shell
     group shell input log adb sdcard_rw sdcard_r ext_data_rw ext_obb_rw net_bt_admin net_bt inet net_bw_stats readproc uhid readtracefs
     seclabel u:r:shell:s0
     disabled
-    oneshot
 
 # Shizuku's own boot receiver turns on USB and wireless debugging, so it is disabled.
 # The shell user may not disable components; system may.

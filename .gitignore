@@ -6,6 +6,10 @@
 *.apk
 *.jks
 *.p12
+*.pk8
+*.pem
+*.key
+*.keystore
 keystore.properties
 local.properties
 .gradle/

@@ -165,8 +165,7 @@ public class Watcher extends IWatcher.Stub {
 
     /** Stops another app that got hold of the binder from unlocking or changing settings. */
     private void enforceCaller(boolean allowShell) {
-        int u = Binder.getCallingUid();
-        if (u != owner && !(allowShell && (u == Process.myUid() || u == 0))) throw new SecurityException("uid " + u);
+        ShellService.enforceCaller(owner, allowShell);
     }
 
     @Override public void destroy() { enforceCaller(true); System.exit(0); }

@@ -25,7 +25,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 **High: can stop the build or the first start**
 
 1. No C, C++, Java or Rust code was compiled. The device code is from August, LineageOS from December. An error there appears after minutes or hours. Keep the machine until the zip is checked.
-2. The Soong analysis did not finish: it needs about 40 GB of memory and the test machine has 16. On the complete tree it passed the stage where every module finds the modules it needs, and stopped in the next one without an error. The `Android.mk` files, among them camera, sound and display, were not read. `m nothing` below does all of it in the first half hour.
+2. The Soong analysis did not finish: it needs 25 to 40 GB of memory and the test machine has 16. On the complete tree it passed the stage where every module finds the modules it needs, and stopped in the next one without an error. The `Android.mk` files, among them camera, sound and display, were not read. `m nothing` below does all of it in the first half hour.
 3. The first start with encryption, Keymaster 3.0 and new keys from a build was never seen. On the phone the same settings were made by hand.
 4. The old state can come back only from the raw images made before the wipe. Restoring them was never tried.
 
@@ -79,7 +79,7 @@ Order the day so that the phone is wiped only after the zip is checked. With 16 
 | Set up the server | 15 min | 5 GB | guess |
 | `repo sync` | 0.5 to 2 h | 150 to 200 GB | one 23.2 builder: 200 GB. Time depends on the line, guess |
 | `apps.sh`, `apply.sh` | 5 min | 1 GB | measured here: under 2 min |
-| `m nothing` | 10 to 30 min | 5 GB | guess. Needs about 40 GB of memory |
+| `m nothing` | 10 to 30 min | 5 GB | guess. Needs 25 to 40 GB of memory |
 | `m` | 16 threads: 3 h. 32 threads: 1.5 to 2 h. 6 cores: 6 h | 120 GB, and up to 50 GB ccache | 3 h and 120 GB: that builder. 6 h: Google. 32 threads: calculated from both |
 | Download to home | 4 to 6 GB; 15 min at 50 Mbit/s | 6 GB | guess from similar builds |
 | `sign-build.sh` | 20 to 60 min | 20 GB | guess. Only signing small images was measured |

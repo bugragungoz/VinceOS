@@ -15,7 +15,7 @@
   <a href="docs/FAQ.md">FAQ</a> ·
   <a href="docs/FIXES.md">Fixes</a> ·
   <a href="docs/SECURITY.md">Security</a> ·
-  <a href="../../issues/new/choose">Report a bug</a>
+  <a href="https://github.com/bugragungoz/vince-lineage/issues/new/choose">Report a bug</a>
 </p>
 
 # vince-lineage
@@ -119,7 +119,7 @@ Sign `vince.apk` and the files in `translations-out` first; Android ignores unsi
 - The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
 - [smali](https://github.com/baksmali/smali), which the dialer build uses
 
-This project is not affiliated with any of them or with Xiaomi. Please [report problems](../../issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
+This project is not affiliated with any of them or with Xiaomi. Please [report problems](https://github.com/bugragungoz/vince-lineage/issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 
 ## License
 

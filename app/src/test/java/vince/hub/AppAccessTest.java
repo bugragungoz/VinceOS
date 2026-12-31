@@ -40,6 +40,13 @@ public class AppAccessTest {
         assertTrue(AppAccess.permissionCommand("a.b", "p.C", "READ_CONTACTS", AppAccess.ALLOW, false).endsWith("READ_CONTACTS allow; "));
     }
 
+    @Test public void ageOfTheLastUse() {
+        assertEquals("1d", AppAccess.largestUnit("1d2h3m4s567ms"));
+        assertEquals("4s", AppAccess.largestUnit("4s567ms"));
+        assertEquals("1s", AppAccess.largestUnit("567ms"));
+        assertEquals("READ_CONTACTS", AppAccess.opName("android:read_contacts"));
+    }
+
     @Test(expected = IllegalArgumentException.class) public void refusesShellCharacters() {
         AppAccess.specialCommand("a.b;reboot", "READ_CLIPBOARD", false);
     }

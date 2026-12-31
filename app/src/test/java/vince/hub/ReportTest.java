@@ -34,6 +34,14 @@ public class ReportTest {
         assertNull(Report.parse(null, ""));
     }
 
+    /** Android ends an app that keeps or shares too much text at once. */
+    @Test public void reportStaysShort() {
+        List<Report.Crash> l = java.util.Collections.nCopies(30, new Report.Crash("2026-12-31 22:40:23", "data_app_crash", "a.b", "", "x".repeat(25_000)));
+        String s = Report.text("head\n", l);
+        assertTrue(s.startsWith("head\n\n===== 2026-12-31 22:40:23 data_app_crash =====\n"));
+        assertTrue(s.length() < 120_000 && s.endsWith("…\n"));
+    }
+
     private static void clean(String expected, String s) { assertEquals(expected, Report.clean(s)); }
 
     @Test public void takesPersonalDataOut() {

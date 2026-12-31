@@ -206,15 +206,25 @@ unzip -p vince.zip META-INF/com/android/otacert | openssl x509 -noout -subject |
 
 In OrangeFox, without a wipe before. Nothing is written to the phone here. On the computer, in a private folder that never goes into the repo:
 
+First unmount Data, so that it does not change while it is read. The second command must print nothing; if it prints a line, unmount Data in the menu of OrangeFox or restart it.
+
+```
+adb shell "umount /sdcard; umount /data; umount /metadata"
+adb shell "mount | grep -E 'userdata|mmcblk0p50|mmcblk0p30| /data | /metadata '"
+echo ok | adb shell -T cat
+```
+
+The last one must print `ok`. [Go back](#go-back) writes the images the same way.
+
 ```
 for p in persist modemst1 modemst2 fsg boot recovery cust system oem userdata; do adb exec-out "cat /dev/block/by-name/$p" > $p.img; done
-for p in persist modemst1 modemst2 fsg boot recovery cust system oem; do adb shell "sha256sum /dev/block/by-name/$p"; done
+for p in persist modemst1 modemst2 fsg boot recovery cust system oem userdata; do adb shell "blockdev --getsize64 /dev/block/by-name/$p; sha256sum /dev/block/by-name/$p"; done
+ls -l *.img
 sha256sum *.img
 ```
 
-- [ ] The sums are the same. An image with 0 bytes means that the command failed.
+- [ ] Sizes and sums are the same, `userdata` too. A shorter image means that the copy broke off; make it again.
 - [ ] `system.img` has 3221225472 and `cust.img` 536870912 bytes.
-- [ ] Unmount Data in OrangeFox before `userdata`, so that it does not change while it is read.
 - [ ] Files, photos, the ROM's own backup and the Vince backup are copied as normal files too. An image of encrypted data opens only on this phone and only with the old system.
 - [ ] Codes of two-step sign-in apps are moved or their recovery codes are written down.
 
@@ -224,7 +234,7 @@ sha256sum *.img
 
 **Never tried** with a zip of our own. Until step 3 nothing is lost.
 
-1. In OrangeFox: `adb push vince.zip /tmp/`, and the NikGapps Core zip (Android 16, arm64) if Google apps are wanted. `/tmp` is in memory; if they do not fit, use an SD card.
+1. In OrangeFox, put `vince.zip` on an SD card, and the NikGapps Core zip (Android 16, arm64) if Google apps are wanted. Without a card use "ADB sideload" for one after the other. `/tmp` is in memory: use it only if `adb shell df -h /tmp` shows clearly more free space than both files need. Compare `sha256sum` on the phone with the computer.
 2. Turn off everything in the settings of OrangeFox that changes the boot image or itself after a flash (Magisk, "disable verity", "disable forced encryption", reinstalling OrangeFox).
 3. Flash `vince.zip`. If it ends with an error, do not restart; read `/tmp/recovery.log`, then see [Go back](#go-back).
 4. Flash NikGapps right after it. It cannot be added after the first start. An "out of space" error leaves the ROM intact; use a smaller package.
@@ -232,8 +242,16 @@ sha256sum *.img
 6. Old key records and the encryption features, still in OrangeFox:
 
 ```
-adb shell "umount /sdcard; umount /data; tune2fs -O encrypt,verity /dev/block/by-name/userdata; e2fsck -fy /dev/block/by-name/userdata"
-adb shell "umount /metadata; mke2fs -t ext4 -b 4096 -O metadata_csum,64bit -F /dev/block/by-name/oem"
+adb shell "umount /sdcard; umount /data; umount /metadata"
+adb shell "mount | grep -E 'userdata|mmcblk0p50|mmcblk0p30| /data | /metadata '"
+```
+
+The second command must print nothing. If it prints a line, stop here: the next commands would damage a mounted file system.
+
+```
+adb shell "tune2fs -O encrypt,verity /dev/block/by-name/userdata && e2fsck -fy /dev/block/by-name/userdata"
+adb shell "tune2fs -l /dev/block/by-name/userdata | grep features"   # has encrypt and verity
+adb shell "mke2fs -t ext4 -b 4096 -O metadata_csum,64bit -F /dev/block/by-name/oem"
 ```
 
 7. Restart to system.
@@ -253,7 +271,9 @@ A `user` build has no `adb` until USB debugging is turned on. After the setup:
 
 ```
 adb shell getenforce                              # Enforcing
-adb shell "mount | grep ' /data '"                # has fileencryption=
+adb shell getprop ro.crypto.state                 # encrypted
+adb shell getprop ro.crypto.type                  # file
+adb shell getprop ro.build.tags                   # release-keys
 adb shell getprop ro.build.version.security_patch # 2026-12-01
 adb shell getprop ro.build.type                   # user
 adb shell pidof shizuku_server                    # a number
@@ -287,7 +307,8 @@ OrangeFox is untouched, so it starts with volume up and power. **Never tried**, 
 Always write `cust` and `system` together; they are two halves of `super`. In OrangeFox, unmount everything first and wait 20 seconds:
 
 ```
-adb shell "umount /data /metadata /system_root /vendor /product /system_ext"
+adb shell "umount /sdcard /data /metadata /system_root /vendor /product /system_ext"
+adb shell "mount | grep -E '/dev/block/(dm-|by-name|mmcblk0)'"   # nothing you are going to write
 for p in cust system boot; do adb shell -T "dd of=/dev/block/by-name/$p bs=1M conv=notrunc" < $p.img; done
 adb shell "sync; sha256sum /dev/block/by-name/cust /dev/block/by-name/system /dev/block/by-name/boot"
 ```

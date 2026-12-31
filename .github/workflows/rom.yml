@@ -31,6 +31,10 @@ jobs:
           persist-credentials: false
       - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh
       - run: shellcheck -S warning rom/test/*.sh
+      - name: Test the names of folders
+        run: |
+          javac --release 17 -d "$RUNNER_TEMP/folders" folders/src/vince/folders/FolderId.java folders/test/FolderIdTest.java
+          java -cp "$RUNNER_TEMP/folders" vince.folders.FolderIdTest
       - run: for f in rom/test/*.sh; do echo "$f"; "$f"; done
       # These run on the phone.
       - run: shellcheck -s ksh -S warning system/*.sh

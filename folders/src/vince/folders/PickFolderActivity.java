@@ -97,15 +97,24 @@ public class PickFolderActivity extends Activity {
         Uri u = first();
         if (u == null || !STORAGE.equals(u.getAuthority())) return null;
         try {
-            String id = DocumentsContract.isDocumentUri(this, u) ? DocumentsContract.getDocumentId(u) : DocumentsContract.getTreeDocumentId(u);
-            for (Map.Entry<String, String> v : volumes().entrySet()) {
-                if (!id.startsWith(v.getValue() + ":")) continue;
-                // Material Files crashes if a letter outside ASCII is not encoded.
-                String address = new File(v.getKey(), id.substring(v.getValue().length() + 1)).toURI().toASCIIString();
-                String clean = FolderId.of("/" + address, volumes());
-                if (clean != null && flags(clean) >= 0) return address;
-            }
-        } catch (RuntimeException e) { /* not an address of a folder */ }
+            String id = FolderId.wanted(u.getPathSegments());
+            if (id == null) return null;
+            String address = address(id);
+            // For a file, begin in its folder.
+            if (address == null && (id = FolderId.parent(id)) != null) address = address(id);
+            return address;
+        } catch (RuntimeException e) { return null; /* not an address of a folder */ }
+    }
+
+    /** Address of a folder for Material Files, or null if it is none. */
+    private String address(String id) {
+        for (Map.Entry<String, String> v : volumes().entrySet()) {
+            if (!id.startsWith(v.getValue() + ":")) continue;
+            // Material Files crashes if a letter outside ASCII is not encoded.
+            String address = new File(v.getKey(), id.substring(v.getValue().length() + 1)).toURI().toASCIIString();
+            String clean = FolderId.of("/" + address, volumes());
+            if (clean != null && flags(clean) >= 0) return address;
+        }
         return null;
     }
 

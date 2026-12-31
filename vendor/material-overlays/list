@@ -1,0 +1,8 @@
+# folders with the resources, package of the app, extra attributes of <overlay>
+contacts,appcompat,buttons com.android.contacts android:resourcesMap="@xml/overlays"
+emergency,appcompat,buttons com.android.emergency
+calendar,buttons org.lineageos.etar
+dialer,buttons com.android.dialer
+fmradio com.android.fmradio
+updater org.lineageos.updater
+files com.android.documentsui android:targetName="DocumentsUICustomization"

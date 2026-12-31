@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Named like those in the app, so the layout and the style can use them. -->
+    <attr name="arrowHeadLength" format="dimension" />
+    <attr name="arrowShaftLength" format="dimension" />
+    <attr name="barLength" format="dimension" />
+    <attr name="color" format="color" />
+    <attr name="drawableSize" format="dimension" />
+    <attr name="gapBetweenBars" format="dimension" />
+    <attr name="navigationIcon" format="reference" />
+    <attr name="spinBars" format="boolean" />
+    <attr name="thickness" format="dimension" />
+</resources>

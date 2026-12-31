@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind white text in both themes, so it is the same dark tone in both. -->
+    <color name="brand_primary">@android:color/system_accent1_600</color>
+</resources>

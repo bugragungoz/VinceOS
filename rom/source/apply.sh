@@ -92,6 +92,26 @@ overlay vince.wallpaper 36 'android:targetPackage="android"' \
     "$repo/vendor/wallpaper-overlay/default_wallpaper.jpg" drawable-xxhdpi default_wallpaper.jpg
 overlay vince.wifi.mac 36 'android:targetPackage="com.android.wifi.resources" android:targetName="WifiCustomization"' \
     "$repo/vendor/wifi-overlay/config.xml" values config.xml
+while read -r dirs pkg extra; do
+    n=vince.material.${dirs%%,*}
+    for d in ${dirs//,/ }; do
+        [ ! -d "$repo/vendor/material-overlays/$d" ] || (cd "$repo/vendor/material-overlays/$d" && find . -name '*.xml') |
+            while read -r f; do
+                overlay "$n" 36 "android:targetPackage=\"$pkg\" $extra" \
+                    "$repo/vendor/material-overlays/$d/$f" "$(dirname "$f")" "$(basename "$f")"
+            done
+    done
+    cat >> "$new/Android.bp" <<EOF
+
+runtime_resource_overlay {
+    name: "$n",
+    manifest: "overlays/$n/AndroidManifest.xml",
+    resource_dirs: ["overlays/$n/res"],
+    sdk_version: "current",
+    product_specific: true,
+}
+EOF
+done < <(grep -v '^#' "$repo/vendor/material-overlays/list")
 for f in "$repo"/translations/*.xml; do
     pkg=$(basename "$f" .xml)
     # Below target 29 Android lets a preinstalled overlay replace any text, not only those the app marked.

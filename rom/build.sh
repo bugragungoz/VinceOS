@@ -9,6 +9,7 @@
 #   APPS=folder             the output of rom/apps.sh; needs LAUNCHER_OVERLAY
 #   LAUNCHER_OVERLAY=vince.launcher.hide.apk  home screen without the apps that are opened from Vince, signed, see vendor/launcher-overlay
 #   WALLPAPER_OVERLAY=vince.wallpaper.apk  default wallpaper, signed, see vendor/wallpaper-overlay
+#   MATERIAL_OVERLAYS=folder  Material 3 colours for older system apps, signed, see vendor/material-overlays
 #   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
@@ -28,7 +29,7 @@ for t in debugfs dumpe2fs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
-webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay=''
+webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay='' material=''
 [ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
 [ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
 [ -z "${DECEMBER:-}" ] || december=$(realpath "$DECEMBER")
@@ -36,6 +37,7 @@ webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launche
 [ -z "${APPS:-}" ] || apps=$(realpath "$APPS")
 [ -z "${WALLPAPER_OVERLAY:-}" ] || wallpaper=$(realpath "$WALLPAPER_OVERLAY")
 [ -z "${LAUNCHER_OVERLAY:-}" ] || launcher_overlay=$(realpath "$LAUNCHER_OVERLAY")
+[ -z "${MATERIAL_OVERLAYS:-}" ] || material=$(realpath "$MATERIAL_OVERLAYS")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/ext4.sh"
@@ -73,6 +75,10 @@ fi
 if [ -n "$wallpaper" ]; then
     unzip -tqq "$wallpaper" || die "broken wallpaper overlay"
     signed "$wallpaper"
+fi
+if [ -n "$material" ]; then
+    ls "$material"/vince.material.*.apk >/dev/null || die "no overlays in $material"
+    for apk in "$material"/vince.material.*.apk; do unzip -tqq "$apk" || die "broken $apk"; signed "$apk"; done
 fi
 if [ -n "$apps" ]; then
     [ -n "$launcher_overlay" ] || die "APPS needs LAUNCHER_OVERLAY"
@@ -114,6 +120,7 @@ cp "$app" in/Vince.apk
 cp "$translations"/*.turkish.apk in/
 [ -z "$wifi_overlay" ] || cp "$wifi_overlay" in/vince.wifi.mac.apk
 [ -z "$wallpaper" ] || cp "$wallpaper" in/vince.wallpaper.apk
+[ -z "$material" ] || cp "$material"/vince.material.*.apk in/
 chmod 644 in/*
 ! grep -q $'\r' in/*.rc in/*.sh || die "CRLF line endings in an init file"
 
@@ -449,6 +456,14 @@ if [ -n "$wallpaper" ]; then
     f=/overlay/vince.wallpaper.apk
     edit product.img "write in/vince.wallpaper.apk $f" "$(meta system_file $f 0100644)"
     check product.img $f in/vince.wallpaper.apk system_file
+fi
+
+if [ -n "$material" ]; then
+    for text in in/vince.material.*.apk; do
+        f=/overlay/${text##*/}
+        edit product.img "write $text $f" "$(meta system_file $f 0100644)"
+        check product.img $f $text system_file
+    done
 fi
 
 # Apps from their authors, unchanged. Android reads the libraries of a system app from its folder or from the APK.

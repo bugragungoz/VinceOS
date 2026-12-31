@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="emergency_primary">@android:color/system_error_container_dark</color>
+    <color name="emergency_primary_dark">@android:color/system_error_container_dark</color>
+    <color name="emergency_accent">@android:color/system_on_error_container_dark</color>
+    <color name="emergency_owner_text_color">@android:color/system_on_error_container_dark</color>
+    <color name="tab_text_color">@android:color/system_on_error_container_dark</color>
+    <color name="emergency_contacts_text_color">@android:color/system_error_dark</color>
+    <color name="emergency_action_accent">@android:color/system_error_dark</color>
+</resources>

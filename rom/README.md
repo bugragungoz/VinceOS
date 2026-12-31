@@ -107,6 +107,10 @@ These are ordinary system apps without extra rights. Shizuqu gets its shell righ
 
 `WALLPAPER_OVERLAY=vince.wallpaper.apk` replaces the default wallpaper with the one in the [overlay](../vendor/wallpaper-overlay). It was made for this ROM. The file must be signed.
 
+## Material 3 colours
+
+`MATERIAL_OVERLAYS=folder` adds the [overlays](../vendor/material-overlays) that give older system apps the wallpaper colours. Their APKs must be signed.
+
 ## Random MAC address
 
 `WIFI_OVERLAY=vince.wifi.mac.apk` adds the [overlay](../vendor/wifi-overlay) that gives every Wi-Fi network its own random MAC address. The file must be signed. The script refuses it with a kernel older than `vince14`, because Wi-Fi would not connect.

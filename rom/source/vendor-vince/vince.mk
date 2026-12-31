@@ -19,11 +19,12 @@ PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*.so,vendor/vince/apps/Shizuqu/lib/arm64,$(TARGET_COPY_OUT_PRODUCT)/app/Shizuqu/lib/arm64) \
     $(call find-copy-subdir-files,*.so,vendor/vince/apps/MaterialFiles/lib/arm64,$(TARGET_COPY_OUT_PRODUCT)/app/MaterialFiles/lib/arm64)
 
-# Overlays: hidden icons, random Wi-Fi MAC address, Turkish texts
+# Overlays: hidden icons, random Wi-Fi MAC address, Material 3 colours, Turkish texts
 PRODUCT_PACKAGES += \
     vince.launcher.hide \
     vince.wallpaper \
     vince.wifi.mac \
+    $(foreach f,$(wildcard vendor/vince/overlays/vince.material.*),$(notdir $(f))) \
     $(foreach f,$(wildcard vendor/vince/overlays/*.turkish),$(notdir $(f)))
 
 # vendor/lineage takes this file instead of its own.

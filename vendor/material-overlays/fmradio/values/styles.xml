@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LightTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:textColorPrimary">@color/theme_title_color</item>
+        <item name="android:windowBackground">@color/white_color</item>
+        <item name="android:colorPrimary">@color/theme_primary_color</item>
+        <item name="android:colorPrimaryDark">@color/theme_primarydark_color</item>
+        <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
+    </style>
+</resources>

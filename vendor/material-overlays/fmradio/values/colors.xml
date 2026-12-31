@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black_color">@android:color/system_on_surface_light</color>
+    <color name="white_color">@android:color/system_surface_light</color>
+    <color name="theme_windowBackground">@android:color/system_primary_light</color>
+    <color name="theme_primary_color">@android:color/system_surface_light</color>
+    <color name="theme_primarydark_color">@android:color/system_surface_light</color>
+    <color name="theme_title_color">@android:color/system_on_surface_light</color>
+    <color name="text_fm_color">@android:color/system_surface_container_highest_light</color>
+    <color name="fm_main_color">@android:color/system_primary_light</color>
+    <color name="actionbar_overflow_title_color">@android:color/system_on_surface_light</color>
+    <color name="actionbar_overflow_title_disabled_color">@android:color/system_outline_light</color>
+    <bool name="light_status_bar">true</bool>
+</resources>

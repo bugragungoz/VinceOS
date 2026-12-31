@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app has a Material 3 design of its own, off by default. -->
+    <bool name="force_material3">true</bool>
+</resources>

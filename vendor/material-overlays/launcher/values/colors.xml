@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the recent apps: a surface colour instead of plain grey. -->
+    <color name="overview_scrim">@android:color/system_surface_container_highest_light</color>
+    <color name="overview_scrim_dark">@android:color/system_surface_container_dark</color>
+</resources>

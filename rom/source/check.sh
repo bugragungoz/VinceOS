@@ -43,3 +43,4 @@ get vince-manifesto
 try build/make "$work"/vince-manifesto/build/make/*.patch
 try device/xiaomi/mithorium-common "$here"/patches/mithorium-common/*.patch
 try device/xiaomi/vince "$here"/patches/vince/*.patch
+try packages/apps/Launcher3 "$here"/patches/launcher3/*.patch

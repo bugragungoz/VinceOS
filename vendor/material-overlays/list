@@ -2,6 +2,8 @@
 contacts,appcompat,buttons com.android.contacts android:resourcesMap="@xml/overlays"
 emergency,appcompat,buttons com.android.emergency
 calendar,buttons org.lineageos.etar
+launcher com.android.launcher3
+systemui com.android.systemui
 dialer,buttons com.android.dialer
 fmradio com.android.fmradio
 updater org.lineageos.updater

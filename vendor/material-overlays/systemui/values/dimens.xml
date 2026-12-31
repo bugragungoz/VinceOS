@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Power menu: wide enough for "Yeniden başlat" and "Ekran görüntüsü". -->
+    <dimen name="global_actions_button_size">120dp</dimen>
+    <dimen name="global_actions_button_padding">49dp</dimen>
+</resources>

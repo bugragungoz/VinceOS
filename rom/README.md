@@ -99,7 +99,7 @@ rom/apps.sh apps
 APPS=apps LAUNCHER_OVERLAY=vince.launcher.hide.apk rom/build.sh ...
 ```
 
-They go to `/product/app` unchanged, about 80 MB. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu and SD Maid off the home screen and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
+They go to `/product/app` unchanged, about 80 MB. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and the old file manager off the home screen (Material Files replaces it; the system file picker stays) and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
 
 These are ordinary system apps without extra rights. Shizuqu gets its shell rights from the [start script](../system/shizuku.sh).
 

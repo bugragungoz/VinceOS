@@ -54,6 +54,7 @@ p=$here/patches
 apply build/make "$top"/vince-manifesto/build/make/*.patch
 apply device/xiaomi/mithorium-common "$p"/mithorium-common/*.patch
 apply device/xiaomi/vince "$p"/vince/*.patch
+apply packages/apps/Launcher3 "$p"/launcher3/*.patch
 apply kernel/xiaomi/msm8953 "$repo"/kernel/patches/*.patch
 
 # vendor/vince is made new every time.

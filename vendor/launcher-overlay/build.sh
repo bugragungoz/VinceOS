@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the overlay for the home screen: its first layout, and no icons for apps opened from Vince.
+# Builds the overlay for the home screen: its first layout, and no icons for the hidden apps.
 # Usage: vendor/launcher-overlay/build.sh android.jar OUT_DIR
 # Needs aapt2 in PATH. The APK comes out unsigned.
 set -euo pipefail

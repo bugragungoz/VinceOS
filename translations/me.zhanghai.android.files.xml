@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Dosyalar</string>
     <string name="file_action_archive_password_error_empty">Şifre boş olamaz</string>
     <string name="file_action_archive_password_message_format">“%1$s” şifreyle korunuyor.</string>
     <string name="file_action_archive_password_title">Şifre gerekli</string>

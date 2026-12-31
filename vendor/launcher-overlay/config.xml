@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Apps without an icon on the home screen; they are opened from Vince. -->
+<!-- Apps without an icon on the home screen. The first two are opened from Vince.
+     The system file picker stays, but Material Files is the file manager. -->
 <resources>
     <string-array name="filtered_components">
         <item>eu.darken.sdmse/eu.darken.sdmse.main.ui.MainActivity</item>
         <item>moe.shizuku.privileged.api/moe.shizuku.manager.MainActivity</item>
+        <item>com.android.documentsui/com.android.documentsui.LauncherActivity</item>
     </string-array>
 </resources>

@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Thu, 31 Dec 2026 18:30:00 +0300
+Subject: [PATCH] Themed icons and long names in the app drawer
+
+Themed icons are on in the drawer as on the home screen; the switch stays in
+the home screen settings. Names may take two lines in every language, not only
+in English.
+---
+diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
+index c5a1420..00add5a 100644
+--- a/res/xml/launcher_preferences.xml
++++ b/res/xml/launcher_preferences.xml
+@@ -95,7 +95,7 @@
+         android:key="pref_allapps_themed_icons"
+         android:title="@string/pref_themed_icons_title"
+         android:summary="@string/pref_themed_icons_summary"
+-        android:defaultValue="false"
++        android:defaultValue="true"
+         android:persistent="true" />
+ 
+     <SwitchPreferenceCompat
+diff --git a/src/com/android/launcher3/InvariantDeviceProfile.java b/src/com/android/launcher3/InvariantDeviceProfile.java
+index b1e32f4..16d4e86 100644
+--- a/src/com/android/launcher3/InvariantDeviceProfile.java
++++ b/src/com/android/launcher3/InvariantDeviceProfile.java
+@@ -391,7 +391,6 @@ public class InvariantDeviceProfile {
+     private void initGridForDisplayOption(Info displayInfo, DisplayOption displayOption) {
+         Context context = displayInfo.context;
+         enableTwoLinesInAllApps = Flags.enableTwolineToggle()
+-                && Utilities.isEnglishLanguage(context)
+                 && mPrefs.get(ENABLE_TWOLINE_ALLAPPS_TOGGLE);
+         mLocale = context.getResources().getConfiguration().locale.toString();
+ 
+diff --git a/src/com/android/launcher3/LauncherPrefs.kt b/src/com/android/launcher3/LauncherPrefs.kt
+index 0295ae7..069e8b5 100644
+--- a/src/com/android/launcher3/LauncherPrefs.kt
++++ b/src/com/android/launcher3/LauncherPrefs.kt
+@@ -247,9 +247,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
+         const val TASKBAR_PINNING_DESKTOP_MODE_KEY = "TASKBAR_PINNING_DESKTOP_MODE_KEY"
+ 
+         @JvmField
+-        val ENABLE_TWOLINE_ALLAPPS_TOGGLE = backedUpItem("pref_enable_two_line_toggle", false)
++        val ENABLE_TWOLINE_ALLAPPS_TOGGLE = backedUpItem("pref_enable_two_line_toggle", true)
+         @JvmField val WORKSPACE_LOCK = backedUpItem("pref_workspace_lock", false)
+-        @JvmField val ALLAPPS_THEMED_ICONS = backedUpItem("pref_allapps_themed_icons", false)
++        @JvmField val ALLAPPS_THEMED_ICONS = backedUpItem("pref_allapps_themed_icons", true)
+         @JvmField val DRAWER_OPEN_KEYBOARD = backedUpItem("pref_drawer_open_keyboard", false)
+         @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
+         @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)

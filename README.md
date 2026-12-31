@@ -70,7 +70,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 **System**
 - Kernel fixes for security, memory, display, USB, camera and deep sleep
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
-- Material 3 throughout: Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
+- Material 3 throughout: the app drawer has themed icons, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
 - Unused system parts can be turned off
 - English and Turkish
 

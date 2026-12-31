@@ -62,11 +62,11 @@ public final class RecordingsTab {
         });
     }
 
-    /** From MainActivity.onBackPressed: true if the page used it. */
+    /** From MainActivity.onBackPressed: true if the page used it. The search and the dialpad lie over it and hide the bar. */
     public static boolean back(Activity activity) {
         View bar = activity.findViewById(BAR);
         RecordingsView view = bar == null ? null : view(bar);
-        return view != null && view.isShown() && view.back();
+        return view != null && bar.isShown() && view.back();
     }
 
     private static void open(BottomNavBar bar) {

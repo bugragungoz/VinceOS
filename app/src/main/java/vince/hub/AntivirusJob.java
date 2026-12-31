@@ -12,6 +12,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 
 import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.Map;
 
 /** The full scan at the time the user chose, and a look at apps right after they are installed. */
 public class AntivirusJob extends JobService {
@@ -58,18 +60,24 @@ public class AntivirusJob extends JobService {
                 new JobInfo.Builder(NEW_APPS_ID, new ComponentName(c, AntivirusJob.class)).setExpedited(true).build());
     }
 
+    /** Main thread: the running job of each id. */
+    private final Map<Integer, MalwareScan.Stop> stops = new HashMap<>();
+
     @Override public boolean onStartJob(JobParameters p) {
+        MalwareScan.Stop stop = new MalwareScan.Stop();
+        stops.put(p.getJobId(), stop);
         BatteryJob.awaitShizuku(20, () -> new Thread(() -> {
-            try { if (p.getJobId() == FULL_ID) MalwareScan.allNow(this); else MalwareScan.newAppsNow(this); }
+            try { if (p.getJobId() == FULL_ID) MalwareScan.allNow(this, stop); else MalwareScan.newAppsNow(this, stop); }
             catch (Exception e) { android.util.Log.w("Vince", "antivirus", e); }
             jobFinished(p, false);
         }, "antivirus").start());
         return true;
     }
 
-    /** Android starts it again later. */
+    /** Android starts it again later. A scan that takes longer than Android allows would only start over each time. */
     @Override public boolean onStopJob(JobParameters p) {
-        MalwareScan.stop();
-        return true;
+        MalwareScan.Stop stop = stops.get(p.getJobId());
+        if (stop != null) stop.now = true;
+        return p.getJobId() != FULL_ID || p.getStopReason() != JobParameters.STOP_REASON_TIMEOUT;
     }
 }

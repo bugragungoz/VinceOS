@@ -102,7 +102,7 @@ final class SecurityScan {
                     || p == SecurityRules.Power.SMS && !a.fromStore)
                 k.add(a.pkg + "|" + p.name());
         k.add("smsapp|" + smsApp);
-        if (userCertificates > 0) k.add("certificates|" + userCertificates);
+        if (userCertificates != 0) k.add("certificates|" + userCertificates);
         return k;
     }
 

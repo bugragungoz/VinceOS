@@ -62,6 +62,8 @@ final class InstallSources {
                         Shell.run("appops set " + pkg + " " + OP + (on ? " allow; " : " deny; ") + read(pkg), result -> {
                             if (result != null && result.trim().equals(on ? "1" : "0")) return;
                             allowed[i] = !on;
+                            // Nothing changed, so the guard must not leave the app a way in.
+                            if (on) WatcherClient.allow(a.getApplicationContext(), Guard.INSTALL, pkg, false);
                             ((AlertDialog) d).getListView().setItemChecked(i, !on);
                             Toast.makeText(a, R.string.change_failed, Toast.LENGTH_LONG).show();
                         });

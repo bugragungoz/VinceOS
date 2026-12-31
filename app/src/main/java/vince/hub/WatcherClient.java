@@ -56,6 +56,8 @@ final class WatcherClient {
     static void setGuard(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("sms", on)); }
     static void setAllowed(Context c, Guard g, Set<String> p) { save(c, prefs(c).edit().putStringSet(g.store, new HashSet<>(p))); }
     static void allow(Context c, Guard g, String pkg, boolean on) {
+        // No list yet: adopt() or setGuard() will write all who have the access. One with only this app would shut out the others.
+        if (!prefs(c).contains(g.store)) return;
         Set<String> s = allowed(c, g);
         if (on ? s.add(pkg) : s.remove(pkg)) setAllowed(c, g, s);
     }

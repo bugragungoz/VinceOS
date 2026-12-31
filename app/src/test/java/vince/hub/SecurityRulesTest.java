@@ -58,6 +58,13 @@ public class SecurityRulesTest {
         assertTrue(t.notifications.isEmpty());
     }
 
+    @Test public void everySectionIsRead() {
+        for (String s : OUTPUT.split("\n")) if (s.startsWith("@")) assertTrue(s, SecurityRules.READ.contains(s.split(" ")[0]));
+        assertEquals("cmd sensor_privacy disable 0 microphone; ", Toggle.MICROPHONE.writeCommand(false));
+        // Hiding is the "off" of Android's setting.
+        assertEquals("settings put secure lock_screen_allow_private_notifications 0; ", Toggle.LOCK_SCREEN.writeCommand(true));
+    }
+
     @Test public void partialOutputIsNotTrusted() {
         assertNull(SecurityRules.parse(null));
         assertNull(SecurityRules.parse(OUTPUT.replace("@end", "")));
@@ -90,6 +97,9 @@ public class SecurityRulesTest {
         assertEquals(Set.of("certificates|1"), SecurityRules.added(Set.of(), Set.of("certificates|1")));
         assertEquals(Set.of("certificates|10"), SecurityRules.added(Set.of("certificates|9"), Set.of("certificates|10")));
         assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|2"), Set.of("certificates|1")));
+        // They could not be read the last time, or now.
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|-1"), Set.of("certificates|1")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|1"), Set.of("certificates|-1")));
         assertEquals(Set.of("smsapp|a.b"), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|a.b")));
         assertEquals(Set.of(), SecurityRules.added(Set.of("smsapp|c.d"), Set.of("smsapp|null")));
     }

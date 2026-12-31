@@ -371,7 +371,7 @@
     <string name="sec_watch_info">Birkaç saatte bir bakar: ekranı veya bildirimleri okuyabilen ya da telefonu yönetebilen, veya Play Store dışından gelip SMS okuyan yeni uygulama var mı</string>
     <string name="sec_new_title">Yeni riskli izin</string>
     <string name="sec_new_power">%1$s: %2$s</string>
-    <string name="sec_permissions">Kamera, mikrofon, konumu kim kullandı</string>
+    <string name="sec_permissions">Kamerayı, mikrofonu ve konumu kim kullandı</string>
     <string name="sec_not_store">Play Store\'dan yüklenmemiş</string>
     <string name="sec_danger">Tehlikeli: %1$s</string>
     <string name="sec_look">Kontrol et: %1$s</string>
@@ -430,7 +430,7 @@
     <string name="part_remote_sim">Uzaktan SIM erişimi</string>
     <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar.</string>
     <string name="part_at">AT komut iletimi</string>
-    <string name="part_at_info">Modemin telefona komut göndermesi içindir. Bu ROM\'da çalışmaz</string>
+    <string name="part_at_info">Modemin telefona komut göndermesi içindir. Bu ROM\'da çalışmaz.</string>
     <string name="part_embms">Mobil TV yayını</string>
     <string name="part_embms_info">LTE yayını (eMBMS). Çok az operatör sundu.</string>
     <string name="part_old_network">Eski mobil ağ sayfası</string>

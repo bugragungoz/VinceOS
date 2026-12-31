@@ -27,6 +27,6 @@ public class CallNeedTest {
     @Test public void commands() {
         assertEquals("pm grant a.b android.permission.CAMERA; cmd appops set --uid a.b CAMERA foreground; ", CallNeed.CAMERA.command("a.b", true));
         assertEquals("pm revoke a.b android.permission.POST_NOTIFICATIONS; ", CallNeed.NOTIFICATIONS.command("a.b", false));
-        assertEquals("cmd appops set a.b USE_FULL_SCREEN_INTENT allow; ", CallNeed.FULL_SCREEN.command("a.b", true));
+        assertEquals("cmd appops set --uid a.b USE_FULL_SCREEN_INTENT allow; cmd appops set a.b USE_FULL_SCREEN_INTENT allow; ", CallNeed.FULL_SCREEN.command("a.b", true));
     }
 }

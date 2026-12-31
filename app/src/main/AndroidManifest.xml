@@ -67,7 +67,8 @@
         <provider android:name=".CallCheckProvider" android:authorities="vince.hub.calls" android:exported="true"
             tools:ignore="ExportedContentProvider" />
         <service android:name=".PhoneBlockJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
-        <receiver android:name=".BootReceiver" android:exported="true">
+        <!-- Only the system sends these. -->
+        <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.TIME_SET" /></intent-filter>
@@ -80,7 +81,7 @@
         <activity android:name=".AppAccessActivity" android:exported="false" android:label="@string/pm_title" />
         <activity android:name=".AppAccessDetailActivity" android:exported="false" android:label="@string/pm_title" />
         <service android:name=".SecurityJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
-        <activity android:name=".BatteryActivity" android:exported="false" />
+        <activity android:name=".BatteryActivity" android:exported="false" android:label="@string/battery_protection" />
         <service android:name=".BatteryJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".ChargeJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <service android:name=".ChargeService" android:exported="false" android:foregroundServiceType="specialUse">

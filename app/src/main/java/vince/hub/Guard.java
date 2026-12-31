@@ -1,7 +1,9 @@
 package vince.hub;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** What the fraud guard watches. Logic without Android; SmsRules has the part for SMS. */
 enum Guard {
@@ -57,9 +59,11 @@ enum Guard {
             + (this == VPN && !on ? "am force-stop " + quote(pkg) + "; " : "");
     }
 
-    String readHolders() {
+    /** asking: the installed apps that have the permission in their manifest; others cannot have the access. */
+    String readHolders(Collection<String> asking) {
         // Android keeps this one per uid, and query-op does not show those.
-        if (this == FILES) return "for p in $(cmd package list packages -3 | cut -d: -f2); do case \"$(cmd appops get $p " + op + ")\" in *\"" + op + ": allow\"*) echo $p;; esac; done";
+        if (this == FILES) return "for p in " + asking.stream().filter(BatteryRules::valid).collect(Collectors.joining(" "))
+                + "; do case \"$(cmd appops get $p " + op + ")\" in *\"" + op + ": allow\"*) echo $p;; esac; done";
         return "cmd appops query-op " + op + " allow";
     }
 

@@ -54,7 +54,11 @@ A permissive start to look for policy errors is no longer possible with this ker
 
 ## What was built
 
-The `kernel` workflow, [run 53044372169](https://github.com/bugragungoz/VinceOS/actions/runs/53044372169), was started from commit `46111be`. Still running when this was written; no result yet.
+The `kernel` workflow finished without an error on 31 December 2026: [run 53044372169](https://github.com/bugragungoz/VinceOS/actions/runs/53044372169), commit `46111be`. Later commits change only text. `boot-vince.img` is in the artifact `boot-vince`, which GitHub deletes on 30 January 2027.
+
+SHA-256: `23464d27c602bb15f0ecb5c002d487da08eca274cd892b3847ce84760a71dc46`
+
+The final config was also made on another machine with the same clang and compared with `vince17`: every line of `vince.config` took effect, and nothing else changed except options that depend on them. Nobody has started this image yet.
 
 ## How to test
 

@@ -10,6 +10,7 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 import vince.hub.SecurityRules.Power;
@@ -100,6 +101,17 @@ public class SecurityRulesTest {
         // They could not be read the last time, or now.
         assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|-1"), Set.of("certificates|1")));
         assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|1"), Set.of("certificates|-1")));
+    }
+
+    /** A new root certificate must not slip in behind a scan that could not read them. */
+    @Test public void failedReadIsNotRemembered() {
+        for (Set<String> known : List.of(Set.<String>of(), Set.of("certificates|1"))) {
+            Set<String> kept = SecurityRules.remember(known, Set.of("certificates|-1", "a.b|SYSTEM_KEY"));
+            assertEquals(Set.of("certificates|2"), SecurityRules.added(kept, Set.of("certificates|2", "a.b|SYSTEM_KEY")));
+        }
+        // The first scan of all is only remembered.
+        assertEquals(Set.of("certificates|-1"), SecurityRules.remember(null, Set.of("certificates|-1")));
+        assertEquals(Set.of(), SecurityRules.remember(Set.of("certificates|1"), Set.of()));
     }
 
     @Test public void idleRadios() {

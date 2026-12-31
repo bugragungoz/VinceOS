@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="aspectFree_effect">Boş</string>
+    <string name="aspectFree_effect">Serbest</string>
     <string name="back_to_original">Özgün haline dön</string>
     <string name="background">Arka plan</string>
     <string name="blackboard">Karatahta</string>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the overlay that hides apps opened from Vince on the home screen.
+# Builds the overlay for the home screen: its first layout, and no icons for apps opened from Vince.
 # Usage: vendor/launcher-overlay/build.sh android.jar OUT_DIR
 # Needs aapt2 in PATH. The APK comes out unsigned.
 set -euo pipefail
@@ -9,11 +9,12 @@ jar=$1
 mkdir -p "$2"; out=$(cd "$2" && pwd)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
-mkdir -p "$work/res/values"
+mkdir -p "$work/res/values" "$work/res/xml"
 cp "$here/config.xml" "$work/res/values/"
+cp "$here/home.xml" "$work/res/xml/default_workspace_5x5.xml"
 cat > "$work/AndroidManifest.xml" <<EOF
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vince.launcher.hide"
-    android:versionCode="1" android:versionName="1">
+    android:versionCode="2" android:versionName="2">
     <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
     <application android:hasCode="false" />
     <overlay android:targetPackage="com.android.launcher3"

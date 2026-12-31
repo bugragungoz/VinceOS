@@ -12,7 +12,6 @@ PRODUCT_PACKAGES += \
     SDMaid \
     MaterialFiles \
     GrapheneCamera \
-    Hail \
     IRBlaster
 
 # Android unpacks compressed libraries only for apps outside the system.
@@ -23,5 +22,6 @@ PRODUCT_COPY_FILES += \
 # Overlays: hidden icons, random Wi-Fi MAC address, Turkish texts
 PRODUCT_PACKAGES += \
     vince.launcher.hide \
+    vince.wallpaper \
     vince.wifi.mac \
     $(foreach f,$(wildcard vendor/vince/overlays/*.turkish),$(notdir $(f)))

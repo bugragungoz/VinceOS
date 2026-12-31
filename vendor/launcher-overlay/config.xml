@@ -4,6 +4,5 @@
     <string-array name="filtered_components">
         <item>eu.darken.sdmse/eu.darken.sdmse.main.ui.MainActivity</item>
         <item>moe.shizuku.privileged.api/moe.shizuku.manager.MainActivity</item>
-        <item>com.aistra.hail/com.aistra.hail.ui.main.MainActivity</item>
     </string-array>
 </resources>

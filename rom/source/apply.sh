@@ -14,7 +14,7 @@ apps=$(cd "$2" && pwd)
 [ -f "$3" ] || die "no such file: $3"
 vince=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
 
-for a in Shizuqu SDMaid MaterialFiles GrapheneCamera Hail IRBlaster; do
+for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster; do
     [ -s "$apps/$a/$a.apk" ] || die "$a is missing in $2, run rom/apps.sh"
 done
 for a in Shizuqu MaterialFiles; do
@@ -62,7 +62,7 @@ rm -rf "$new"
 cp -r "$here/vendor-vince" "$new"
 cp "$repo/kernel/vince.config" "$repo/vendor/init.vince.power.rc" "$repo"/system/* "$new/"
 mkdir -p "$new/apps/Vince"
-for a in Shizuqu SDMaid MaterialFiles GrapheneCamera Hail IRBlaster; do cp -r "$apps/$a" "$new/apps/"; done
+for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster; do cp -r "$apps/$a" "$new/apps/"; done
 cp "$vince" "$new/apps/Vince/Vince.apk"
 
 # package, minimum and target SDK, attributes of <overlay>, resource file, folder and name for it
@@ -81,6 +81,10 @@ EOF
 }
 overlay vince.launcher.hide 36 'android:targetPackage="com.android.launcher3"' \
     "$repo/vendor/launcher-overlay/config.xml" values config.xml
+mkdir -p "$new/overlays/vince.launcher.hide/res/xml"
+cp "$repo/vendor/launcher-overlay/home.xml" "$new/overlays/vince.launcher.hide/res/xml/default_workspace_5x5.xml"
+overlay vince.wallpaper 36 'android:targetPackage="android"' \
+    "$repo/vendor/wallpaper-overlay/default_wallpaper.jpg" drawable-xxhdpi default_wallpaper.jpg
 overlay vince.wifi.mac 36 'android:targetPackage="com.android.wifi.resources" android:targetName="WifiCustomization"' \
     "$repo/vendor/wifi-overlay/config.xml" values config.xml
 for f in "$repo"/translations/*.xml; do

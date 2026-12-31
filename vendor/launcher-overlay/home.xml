@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First home screen, 5 x 5. The one of the ROM leaves gaps where it finds no app or more than one.
+     Attributes have no namespace: Launcher3 accepts that, and an overlay cannot name the ones of its target. -->
+<favorites>
+    <favorite container="-101" screen="0" x="0" y="0" packageName="com.android.dialer" className="com.android.dialer.main.impl.MainActivity" />
+    <resolve container="-101" screen="1" x="1" y="0">
+        <favorite uri="#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MESSAGING;end" />
+        <favorite uri="smsto:" />
+    </resolve>
+    <resolve container="-101" screen="2" x="2" y="0">
+        <favorite uri="http://www.example.com/" />
+        <favorite uri="#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_BROWSER;end" />
+    </resolve>
+    <favorite container="-101" screen="3" x="3" y="0" packageName="org.lineageos.glimpse" className="org.lineageos.glimpse.MainActivity" />
+    <favorite container="-101" screen="4" x="4" y="0" packageName="app.grapheneos.camera" className="app.grapheneos.camera.ui.activities.MainActivity" />
+
+    <appwidget screen="0" x="0" y="1" spanX="5" spanY="1" packageName="com.android.deskclock" className="com.android.alarmclock.DigitalAppWidgetProvider" />
+    <favorite screen="0" x="0" y="4" packageName="com.android.contacts" className="com.android.contacts.activities.PeopleActivity" />
+    <favorite screen="0" x="1" y="4" packageName="me.zhanghai.android.files" className="me.zhanghai.android.files.filelist.FileListActivity" />
+    <favorite screen="0" x="2" y="4" packageName="vince.hub" className="vince.hub.MainActivity" />
+    <favorite screen="0" x="3" y="4" packageName="com.android.settings" className="com.android.settings.Settings" />
+    <favorite screen="0" x="4" y="4" packageName="com.android.vending" className="com.android.vending.AssetBrowserActivity" />
+</favorites>

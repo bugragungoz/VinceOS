@@ -116,7 +116,14 @@ The packages are the list of the [LineageOS wiki](https://wiki.lineageos.org/dev
 
 ## 3. Sources
 
-As `build`, inside `tmux`. **Never tried** as a whole; `repo init` and a sync of 7 projects were.
+The build does not run as root. Change to the new user and start `tmux`; after a lost connection, `su - build` and `tmux attach` bring everything back:
+
+```
+su - build
+tmux
+```
+
+All commands up to step 5 run there. **Never tried** as a whole; `repo init` and a sync of 7 projects were.
 
 ```
 mkdir -p ~/bin && curl -fsS https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod +x ~/bin/repo
@@ -131,7 +138,7 @@ cp ~/VinceOS/notes/source/vince.xml ~/VinceOS/rom/source/pins.xml .repo/local_ma
 repo sync -c -j8 --no-tags
 ```
 
-If `build-readiness` is not merged yet, add `-b build-readiness` to `git clone`. If `repo sync` stops with errors, run it again; for "429" or "rate limit" use `-j4`.
+If `repo sync` stops with errors, run it again; for "429" or "rate limit" use `-j4`.
 
 The browser component comes through git-lfs. This must show a file of many megabytes, not of 130 bytes:
 
@@ -141,7 +148,13 @@ ls -lL external/chromium-webview/prebuilt/arm64/*.apk
 
 ## 4. Build
 
-Copy the signed `Vince.apk` to the home folder of `build`. Then, still in `~/lineage`:
+Copy the signed `Vince.apk` over, from the computer at home. `SERVER` is the address of the server:
+
+```
+scp Vince.apk root@SERVER:/home/build/
+```
+
+Then, on the server, still in `~/lineage`:
 
 ```
 ~/VinceOS/rom/apps.sh ~/apps
@@ -165,20 +178,38 @@ The first two take a few minutes and fail early where the device code is most li
 - Read the first line with `FAILED:` in `~/build.log`, and `out/error.log`.
 - "Killed" or no message at all: memory. Use `m -j8 ...`.
 - A new shell needs `source`, `breakfast` and the ccache line again. `m` goes on where it stopped.
-- Put a fix into `rom/source/patches`, not only on the server.
+- Put a fix into `rom/source/patches`, not only on the server. After a change there or in `kernel/patches`, `apply.sh` stops at each changed project and prints the `reset` command for it. Run that and `apply.sh` again.
 
 ## 5. Take it home
 
 ```
-find out -name 'lineage_vince-target_files*.zip' -o -name otatools.zip | xargs ls -l
-sha256sum FILE...
+mkdir ~/result
+find out \( -name 'lineage_vince-target_files*.zip' -o -name otatools.zip \) -exec ls -l {} +
 ```
 
-Download both and `~/build.log`, and compare the sums. Keep the server until step 7 is done, then delete it: it costs money until then.
+There should be one of each. If there are more, take the newest. Then:
+
+```
+cp TARGET_FILES ~/result/lineage_vince-target_files.zip
+cp OTATOOLS ~/result/otatools.zip
+cp ~/build.log ~/result/
+cd ~/result && sha256sum *
+```
+
+At home:
+
+```
+scp -r root@SERVER:/home/build/result .
+cd result && sha256sum *
+```
+
+The sums must be the same. Keep the server until step 7 is done, then delete it: it costs money until then.
 
 ## 6. Sign
 
 At home, on Linux or WSL, in a folder on the Linux disk with 25 GB free. Needs a JDK 17 or newer, `openssl`, `unzip`, `zip`, `patch`, and for the patched apps the Android SDK in `ANDROID_HOME` and the smali files of [dialer](../dialer/README.md#build) in `SMALI_DIR`. **Never tried** with a real build or the real keys.
+
+Copy the two zips into a clone of this repo and run it there. Do not commit in that clone: `otatools` holds files that do not belong in the repo. `SMALI_DIR` and `KEYS_DIR` are your folders:
 
 ```
 unzip -q otatools.zip -d otatools

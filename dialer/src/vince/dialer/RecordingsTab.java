@@ -2,6 +2,7 @@ package vince.dialer;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -48,6 +49,16 @@ public final class RecordingsTab {
         ((ViewGroup) view.getParent()).removeView(view);
         bar.getRootView().findViewById(PAGES).setVisibility(View.VISIBLE);
         bar.findViewWithTag(TAG).setSelected(false);
+        remember(bar, false);
+    }
+
+    /** Android starts the screen again after a rotation or a change to dark, with the same intent. Then the tab opens again. */
+    private static void remember(BottomNavBar bar, boolean open) {
+        Context context = bar.getContext();
+        while (!(context instanceof Activity) && context instanceof ContextWrapper wrapper) context = wrapper.getBaseContext();
+        if (!(context instanceof Activity activity) || activity.getIntent() == null) return;
+        if (open) activity.getIntent().putExtra(OPEN, true);
+        else activity.getIntent().removeExtra(OPEN);
     }
 
     /** From MainActivity.onCreate and onNewIntent. Runs after the app has picked its own tab. */
@@ -78,6 +89,7 @@ public final class RecordingsTab {
         pages.setVisibility(View.INVISIBLE);
         bar.setSelected(null);
         bar.findViewWithTag(TAG).setSelected(true);
+        remember(bar, true);
     }
 
     private static RecordingsView view(View bar) { return bar.getRootView().findViewWithTag(RecordingsView.TAG); }

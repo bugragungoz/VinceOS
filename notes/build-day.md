@@ -1,0 +1,299 @@
+# Build day
+
+Steps for the first full build from [`rom/source`](../rom/source), signing at home, data wipe and first flash. Written on 31 December 2026.
+
+**Never tried** marks a step nobody has done with this recipe. Nothing here was tested on the phone.
+
+These steps write only to `boot`, `system` and `cust` (the two parts of `super`), `oem` (used as `/metadata`) and `userdata`. They never write to recovery, bootloader, modem or `persist`, never need EDL mode and never lock the bootloader.
+
+## Is it ready?
+
+Ready to try. Two errors that would have stopped every build and three in the signing script are fixed. What is left can only be found by compiling.
+
+### Fixed on this branch
+
+| Error | When it would have shown |
+|---|---|
+| Two `BoardConfig.mk` for `vince`; ours is now `BoardConfigVince.mk` | `breakfast`, after the download |
+| The device tree uses the SELinux type `vendor_sensors_dbg_prop`, which only `userdebug` and `eng` builds have; ours is `user` | during `m`, at the vendor policy |
+| `sign-build.sh` and `pins.sh` were not executable | at home |
+| `sign-build.sh` stopped because the build does not name `avbtool` | at home |
+| `sign-build.sh` left the public platform key in `mac_permissions.xml` | at home; its own check stops there |
+
+### Open, by severity
+
+**High: can stop the build or the first start**
+
+1. No C, C++, Java or Rust code was compiled. The device code is from August, LineageOS from December. An error there appears after minutes or hours. Keep the machine until the zip is checked.
+2. The full Soong and Kati analysis did not finish on the 16 GB test machine. Every package of the product was found by name instead, which does not check what these packages depend on. `m nothing` below does it in the first half hour.
+3. The first start with encryption, Keymaster 3.0 and new keys from a build was never seen. On the phone the same settings were made by hand.
+4. The old state can come back only from the raw images made before the wipe. Restoring them was never tried.
+
+**Medium: something may not work**
+
+5. Bluetooth. The maintainer of the sister device had a 23.2 build in January 2026 whose [Bluetooth failed because of signing](https://t.me/mi_msm8937/1152). The cause was not published. `sign-build.sh` gives Bluetooth its own key everywhere; test it first.
+6. The patched calculator and calendar are not in the source recipe. The build has the stock ones.
+7. The dialer patches were made for the August dialer. `dialer/build.sh` stops if one does not fit; then sign without `DIALER`.
+8. A restore of a Vince backup after a data wipe was never tried.
+9. The list of system files (`system.sum`) does not match a new build. Vince leaves the check out until there is a new list.
+
+**Low**
+
+10. The size of `product` is an estimate. The device tree itself keeps 900 MB free there, we keep 600 MB and add about 80 MB of apps, so there should be about 220 MB more room than in the original build. If it does not fit, the build stops with a clear message.
+11. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open).
+
+### Checked without a build
+
+| | |
+|---|---|
+| 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
+| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits, the 137 kernel patches too |
+| `breakfast vince user` with the build files of all 1183 projects | passes |
+| 1926 packages of the product | all have a module |
+| 776 files that the product copies | all exist |
+| SELinux: platform, `system_ext` and the whole policy with neverallow rules, as a `user` build | compiles, no permissive domain, no unknown type in the label files |
+| HAL versions of the device against the framework matrix of its level (7) | all allowed, Keymaster 3.0 too |
+| The 5 downloaded apps against Android's check for signed APKs | pass |
+| `sign.sh`, and `sign-build.sh` with Android's own signing code, small synthetic images and throw-away keys | every app, module and `mac_permissions.xml` gets the right key |
+
+Not covered by the signing test: building the images again, `ota_from_target_files` and the real keys.
+
+## Time and disk
+
+Order the day so that the phone is wiped only after the zip is checked. With 16 cores or more, signing and flashing can follow in the evening; with a slow line at home, plan two days.
+
+| Step | Time | Disk | Basis |
+|---|---|---|---|
+| Set up the server | 15 min | 5 GB | guess |
+| `repo sync` | 0.5 to 2 h | 150 to 200 GB | one 23.2 builder: 200 GB. Time depends on the line, guess |
+| `apps.sh`, `apply.sh` | 5 min | 1 GB | measured here: under 2 min |
+| `m nothing` | 10 to 30 min | 5 GB | guess. Here the analysis needed about 25 GB of memory |
+| `m` | 16 threads: 3 h. 32 threads: 1.5 to 2 h. 6 cores: 6 h | 120 GB, and up to 50 GB ccache | 3 h and 120 GB: that builder. 6 h: Google. 32 threads: calculated from both |
+| Download to home | 4 to 6 GB; 15 min at 50 Mbit/s | 6 GB | guess from similar builds |
+| `sign-build.sh` | 20 to 60 min | 20 GB | guess. Only signing small images was measured |
+| Backup of the phone | 1 to 2 h | size of `userdata` (up to 64 GB) and 4 GB | guess, about 15 MB/s over USB 2 |
+| Flash, format, first start | 30 min | | guess; the present ROM took 85 s for its first start |
+| Setting up again | 1 to 3 h | | guess |
+
+Sources: [Google](https://source.android.com/docs/setup/start/requirements), [builder](https://github.com/ishwarchandra-dev/lineage-23-amogus_doha), more in [source/notes.md](source/notes.md).
+
+## 1. Before the day
+
+- [ ] Decide about the fingerprint (point 11).
+- [ ] Build and sign `Vince.apk` with your key. The key stays at home.
+- [ ] Check that the key folder is complete and that there is a second copy of it on another disk. Without these keys the phone can never be updated without a wipe.
+- [ ] Have the ROM zip that runs now, its NikGapps zip and an OrangeFox image on the computer.
+- [ ] Make a Vince backup and one of the ROM's own backup, write down the passwords, copy both to the computer.
+- [ ] Charge the phone to at least 80 %.
+- [ ] Run `rom/source/check.sh` once more in an empty folder. It takes a minute.
+
+## 2. Server
+
+Ubuntu 24.04 x86-64, 16 cores or more, 64 GB RAM, 400 GB of free disk on one SSD. 32 GB RAM is the lowest that has worked elsewhere, with 32 GB of swap. The owner rents and pays; [`rom/source`](../rom/source#machine) has an example with price and date.
+
+As root:
+
+```
+apt update
+apt install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick kmod protobuf-compiler python3-protobuf lib32readline-dev lib32z1-dev libdw-dev libelf-dev libgnutls28-dev lz4 libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools erofs-utils xsltproc xxd zip unzip zlib1g-dev tmux
+sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+adduser --disabled-password --gecos "" build
+```
+
+The packages are the list of the [LineageOS wiki](https://wiki.lineageos.org/devices/FP5/build/) plus `unzip` and `tmux`. The `sysctl` line lets the build use its sandbox on Ubuntu 24.04.
+
+## 3. Sources
+
+As `build`, inside `tmux`. **Never tried** as a whole; `repo init` and a sync of 7 projects were.
+
+```
+mkdir -p ~/bin && curl -fsS https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod +x ~/bin/repo
+export PATH=~/bin:$PATH
+git config --global user.name build && git config --global user.email build@localhost
+git lfs install
+git clone https://github.com/bugragungoz/VinceOS ~/VinceOS
+mkdir ~/lineage && cd ~/lineage
+repo init -u https://github.com/LineageOS/android.git -b 34807ee765957d43e81407d7f8cf03fdf77f7009 --git-lfs --depth=1
+mkdir -p .repo/local_manifests
+cp ~/VinceOS/notes/source/vince.xml ~/VinceOS/rom/source/pins.xml .repo/local_manifests/
+repo sync -c -j8 --no-tags
+```
+
+If `build-readiness` is not merged yet, add `-b build-readiness` to `git clone`. If `repo sync` stops with errors, run it again; for "429" or "rate limit" use `-j4`.
+
+The browser component comes through git-lfs. This must show a file of many megabytes, not of 130 bytes:
+
+```
+ls -lL external/chromium-webview/prebuilt/arm64/*.apk
+```
+
+## 4. Build
+
+Copy the signed `Vince.apk` to the home folder of `build`. Then, still in `~/lineage`:
+
+```
+~/VinceOS/rom/apps.sh ~/apps
+~/VinceOS/rom/source/apply.sh . ~/apps ~/Vince.apk
+export USE_CCACHE=1 CCACHE_EXEC=$(command -v ccache); ccache -M 50G
+source build/envsetup.sh
+breakfast vince user
+m nothing
+```
+
+**Never tried from here on.** `m nothing` finds missing modules without compiling. When it passes:
+
+```
+m selinux_policy
+m bootimage
+m target-files-package otatools-package 2>&1 | tee ~/build.log
+```
+
+The first two take a few minutes and fail early where the device code is most likely to. If something stops:
+
+- Read the first line with `FAILED:` in `~/build.log`, and `out/error.log`.
+- "Killed" or no message at all: memory. Use `m -j8 ...`.
+- A new shell needs `source`, `breakfast` and the ccache line again. `m` goes on where it stopped.
+- Put a fix into `rom/source/patches`, not only on the server.
+
+## 5. Take it home
+
+```
+find out -name 'lineage_vince-target_files*.zip' -o -name otatools.zip | xargs ls -l
+sha256sum FILE...
+```
+
+Download both and `~/build.log`, and compare the sums. Keep the server until step 7 is done, then delete it: it costs money until then.
+
+## 6. Sign
+
+At home, on Linux or WSL, in a folder on the Linux disk with 25 GB free. Needs Java 17 or newer, `openssl`, `unzip`, `zip`. **Never tried** with a real build or the real keys.
+
+```
+unzip -q otatools.zip -d otatools
+unzip -p lineage_vince-target_files.zip PRODUCT/priv-app/Dialer/Dialer.apk > stock.apk
+dialer/build.sh stock.apk SMALI_DIR Dialer.apk
+DIALER=Dialer.apk rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
+```
+
+It also writes `vince-recovery.img`. **Do not flash that one**; OrangeFox stays.
+
+## 7. Check the zip before anything is wiped
+
+```
+unzip -l vince.zip
+```
+
+- [ ] There are `boot.img`, `dynamic_partitions_op_list` and `system`, `system_ext`, `product`, `vendor` (and `odm`) as `.new.dat.br`. There is **no** `recovery`, `modem`, `persist`, `aboot`, `sbl1`, `tz` or `rpm` file. If there is, stop.
+- [ ] The script writes only to `boot` and the dynamic partitions. The first command lists the others it names; anything but `boot` is a reason to stop and read:
+
+```
+unzip -p vince.zip META-INF/com/google/android/updater-script | grep -oE '"/dev/block/[^"]*"' | sort -u
+unzip -p vince.zip META-INF/com/google/android/updater-script | grep assert | head -3
+```
+
+- [ ] `assert` names `vince`.
+- [ ] `boot.img` is smaller than 64 MB.
+- [ ] It fits: the sizes after `resize` in `dynamic_partitions_op_list` add up to at most 3753902080 bytes.
+- [ ] `unzip -p vince.zip META-INF/com/android/metadata` shows `post-security-patch-level=2026-12-01` and `vince` in `pre-device`.
+- [ ] `sign-build.sh` ended with two SHA-256 sums and no `error:`. It compares the certificate and `mac_permissions.xml` itself.
+- [ ] The public keys are gone. Nothing may be printed:
+
+```
+unzip -p vince.zip META-INF/com/android/otacert | openssl x509 -noout -subject | grep -i android@android.com
+```
+
+## 8. Back up the phone
+
+In OrangeFox, without a wipe before. Nothing is written to the phone here. On the computer, in a private folder that never goes into the repo:
+
+```
+for p in persist modemst1 modemst2 fsg boot recovery cust system oem userdata; do adb exec-out "cat /dev/block/by-name/$p" > $p.img; done
+for p in persist modemst1 modemst2 fsg boot recovery cust system oem; do adb shell "sha256sum /dev/block/by-name/$p"; done
+sha256sum *.img
+```
+
+- [ ] The sums are the same. An image with 0 bytes means that the command failed.
+- [ ] `system.img` has 3221225472 and `cust.img` 536870912 bytes.
+- [ ] Unmount Data in OrangeFox before `userdata`, so that it does not change while it is read.
+- [ ] Files, photos, the ROM's own backup and the Vince backup are copied as normal files too. An image of encrypted data opens only on this phone and only with the old system.
+- [ ] Codes of two-step sign-in apps are moved or their recovery codes are written down.
+
+`persist`, `modemst1`, `modemst2` and `fsg` belong to this phone only. They are a safety copy; nothing below writes them back.
+
+## 9. Wipe and flash
+
+**Never tried** with a zip of our own. Until step 3 nothing is lost.
+
+1. In OrangeFox: `adb push vince.zip /tmp/`, and the NikGapps Core zip (Android 16, arm64) if Google apps are wanted. `/tmp` is in memory; if they do not fit, use an SD card.
+2. Turn off everything in the settings of OrangeFox that changes the boot image or itself after a flash (Magisk, "disable verity", "disable forced encryption", reinstalling OrangeFox).
+3. Flash `vince.zip`. If it ends with an error, do not restart; read `/tmp/recovery.log`, then see [Go back](#go-back).
+4. Flash NikGapps right after it. It cannot be added after the first start. An "out of space" error leaves the ROM intact; use a smaller package.
+5. Wipe, Format Data, type `yes`.
+6. Old key records and the encryption features, still in OrangeFox:
+
+```
+adb shell "umount /sdcard; umount /data; tune2fs -O encrypt,verity /dev/block/by-name/userdata; e2fsck -fy /dev/block/by-name/userdata"
+adb shell "umount /metadata; mke2fs -t ext4 -b 4096 -O metadata_csum,64bit -F /dev/block/by-name/oem"
+```
+
+7. Restart to system.
+
+`tune2fs` must work on ext4. If it says "Bad magic number", OrangeFox made f2fs: change the file system of Data to ext4 there and repeat 5 and 6.
+
+## 10. First start
+
+The first start may take up to 10 minutes. The present ROM took 85 seconds. If it is still on the animation after 15 minutes, or returns to OrangeFox, collect the reason before trying anything:
+
+```
+adb shell "cat /sys/fs/pstore/*" > pstore.txt
+adb pull /tmp/recovery.log
+```
+
+A `user` build has no `adb` until USB debugging is turned on. After the setup:
+
+```
+adb shell getenforce                              # Enforcing
+adb shell "mount | grep ' /data '"                # has fileencryption=
+adb shell getprop ro.build.version.security_patch # 2026-12-01
+adb shell getprop ro.build.type                   # user
+adb shell pidof shizuku_server                    # a number
+```
+
+By hand, the likeliest problems first: Bluetooth on, off and with a device; setting a screen lock, restarting and unlocking; Wi-Fi on 5 GHz and after sleep; sound and microphone; photo and video; fingerprint; signal and SIM; a second restart. Then set up fs-verity as in [FIXES](../docs/FIXES.md).
+
+In the system update settings leave "update recovery" off. It would replace OrangeFox.
+
+## 11. Restore Vince
+
+**Never tried after a data wipe.**
+
+1. Set a screen lock first, then open Vince and follow First steps until Shizuku runs.
+2. Copy the backup file to the phone, open Backup in Vince and restore it with its password. It carries the settings of Vince, not apps or files.
+3. Compare: app lock, call filter, fraud guard, internet access, battery protection. Permissions of apps that are not installed yet cannot come back; install the apps first or restore again later.
+4. Restore apps and files with the ROM's own backup.
+5. When all is right, make the new list of system files, see [`rom/README.md`](../rom/README.md#list-of-system-files).
+
+## Go back
+
+OrangeFox is untouched, so it starts with volume up and power. **Never tried**, all of it.
+
+| Situation | Way back |
+|---|---|
+| The zip did not flash, data not formatted yet | Write back `boot`, `cust` and `system` as below. The data was not touched |
+| Only the kernel is bad | Write a known kernel for this ROM to `boot`, see [kernel](../kernel#flash) |
+| The new ROM does not start, start over with the old one | Flash the old ROM zip and its Google apps, then steps 5 to 7 of the flash. Files come from the normal copies |
+| Everything as it was | Write back `boot`, `cust`, `system`, `oem` and `userdata`, all five from the same backup |
+
+Always write `cust` and `system` together; they are two halves of `super`. In OrangeFox, unmount everything first and wait 20 seconds:
+
+```
+adb shell "umount /data /metadata /system_root /vendor /product /system_ext"
+for p in cust system boot; do adb shell -T "dd of=/dev/block/by-name/$p bs=1M conv=notrunc" < $p.img; done
+adb shell "sync; sha256sum /dev/block/by-name/cust /dev/block/by-name/system /dev/block/by-name/boot"
+```
+
+If the sums do not match the backup, a partition was still in use: restart OrangeFox and write it again. Add `oem` and `userdata` in the same way for the last row.
+
+The old data opens only with the old system. The new one has the newer patch date, and keys it has touched do not work on the old one; that is why `userdata` has to come from the image.
+
+Never run `flash_all_lock.bat`. Never write `persist`, `modemst1`, `modemst2` or `fsg` of another phone.

@@ -50,6 +50,12 @@ public class GuardTest {
         assertEquals("done", RealShell.run("sleep() { :; }; kill() { :; }; " + s.substring(s.indexOf("sleep")) + "echo done").trim());
     }
 
+    /** Android installs apps with empty parts in the name. */
+    @Test public void oddPackageNames() {
+        assertEquals(Set.of("com.evil.", "com..evil"), Guard.holders("com.evil.\ncom..evil\n"));
+        assertEquals("for p in com.evil.; do ", Guard.FILES.readHolders(List.of("com.evil.")).split("case")[0]);
+    }
+
     @Test public void readsHolders() {
         assertEquals("cmd appops query-op GET_USAGE_STATS allow", Guard.USAGE.readHolders(List.of()));
         String s = Guard.FILES.readHolders(List.of("a.b", "c.d; reboot", "e.f"));
@@ -61,6 +67,20 @@ public class GuardTest {
         String cmd = "cmd() { case $3 in a.b) echo 'Uid mode: MANAGE_EXTERNAL_STORAGE: allow';; *) echo 'MANAGE_EXTERNAL_STORAGE: deny';; esac; }; ";
         assertEquals(Set.of("a.b"), Guard.holders(RealShell.run(cmd + Guard.FILES.readHolders(List.of("a.b", "c.d")))));
         assertEquals("", RealShell.run(cmd + Guard.FILES.readHolders(List.of())));
+    }
+
+    /** Android takes any text as the name of a service, and only the exact one switches it off. */
+    @Test public void oddServiceNames() {
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S;1'; ", Guard.NOTIFICATIONS.off("a.b/a.b.S;1\n", Set.of()));
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S '; ", Guard.NOTIFICATIONS.off("a.b/a.b.S \n", Set.of()));
+    }
+
+    @Test public void serviceNamesWithTheSeparator() {
+        String now = "a.b/a.b.S:c.d/x:c.d/.T\n";
+        assertEquals("cmd notification disallow_listener 'a.b/a.b.S'; cmd notification disallow_listener 'a.b/a.b.S:c.d/x'; ",
+                Guard.NOTIFICATIONS.off(now, Set.of("c.d"), List.of("a.b/a.b.S:c.d/x", "a.b/a.b.Other", "c.d/.T")));
+        assertEquals("cmd notification disallow_listener 'a.b/x'; cmd notification disallow_listener 'a.b/x:'; ",
+                Guard.NOTIFICATIONS.off("a.b/x:\n", Set.of(), List.of("a.b/x:")));
     }
 
     @Test public void emptySetting() {

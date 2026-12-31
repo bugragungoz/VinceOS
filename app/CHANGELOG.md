@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.8.1
+
+- The fraud guard sees apps with unusual package names ("com.a.") and switches off notification listeners with unusual class names. Both slipped past it before.
+- Antivirus: a file with a broken name no longer ends the scan, the size limit holds for a file that grows while it is read, and new apps are also checked after the clock was set back.
+- Number lookup: a badly built page no longer keeps the processor busy, and a very long company name is cut.
+
 ## 6.8
 
 - The fraud guard also covers Shizuqu: an app you did not choose loses the access as soon as it is allowed there, and you get a notification. The page shows every app that has it, parts of the ROM included.

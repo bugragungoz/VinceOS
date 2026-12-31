@@ -6,6 +6,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+import java.io.File;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -51,5 +52,34 @@ public class StorageHashesTest {
         all.remove(1);
         assertEquals(all, send(roots, "/storage/ABCD-1234/a.apk"));
         assertEquals(all, send(List.of(roots.get(0), folder.getRoot().toPath().resolve("none"), roots.get(1)), null));
+    }
+
+    /** A folder whose list holds what f makes of each file. */
+    private static Path listing(File dir, java.util.function.UnaryOperator<File> f) {
+        File d = new File(dir.getPath()) {
+            @Override public File[] listFiles() { return java.util.Arrays.stream(super.listFiles()).map(f).toArray(File[]::new); }
+        };
+        return (Path) java.lang.reflect.Proxy.newProxyInstance(StorageHashesTest.class.getClassLoader(), new Class<?>[]{Path.class},
+                (proxy, m, a) -> { if (m.getName().equals("toFile")) return d; throw new UnsupportedOperationException(m.getName()); });
+    }
+
+    /** Android's file system takes names that Java cannot turn back into a path. */
+    @Test public void brokenNameDoesNotEndTheScan() throws IOException {
+        file("a.apk");
+        String last = file("b.apk").toString();
+        assertEquals(List.of(last), send(List.of(listing(folder.getRoot(), f -> f.getName().equals("a.apk") ? new File(f.getParentFile(), "a\ud800.apk") : f)), null));
+    }
+
+    /** An app can make its file grow as soon as the scan opens it; without a limit the scan would never get past it. */
+    @Test public void growingFileIsLeftOut() throws IOException {
+        file("a.apk");
+        assertEquals(List.of(), send(List.of(listing(folder.getRoot(), f -> new File(f.getPath()) {
+            // Asked for after the size was read and before the file is opened.
+            @Override public String getName() {
+                try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(this, "rw")) { r.setLength(600L << 20); }
+                catch (IOException e) { throw new AssertionError(e); }
+                return super.getName();
+            }
+        })), null));
     }
 }

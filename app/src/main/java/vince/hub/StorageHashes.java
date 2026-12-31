@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -48,7 +49,9 @@ final class StorageHashes {
         for (File e : all) {
             int order = after == null ? 1 : e.getName().compareTo(after.getName(0).toString());
             if (order < 0) continue;
-            Path f = e.toPath();
+            Path f;
+            try { f = e.toPath(); }
+            catch (InvalidPathException x) { continue; } // Android's file system takes names that Java cannot open
             BasicFileAttributes a;
             try { a = Files.readAttributes(f, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS); }
             catch (IOException x) { continue; }
@@ -59,7 +62,7 @@ final class StorageHashes {
 
     private static void send(Path f, DataOutputStream out) throws IOException {
         FileHash h;
-        try (InputStream in = Files.newInputStream(f)) { h = FileHash.of(in); }
+        try (InputStream in = Files.newInputStream(f)) { h = FileHash.of(in, MAX_BYTES); }
         catch (IOException e) { return; }
         out.writeUTF(f.toString());
         out.writeUTF(h.md5);

@@ -24,8 +24,8 @@ public class BatteryRulesTest {
     private static final Saved STRICT = new Saved(BatteryRules.STRICT, 10102, new State(20, false, true), false);
 
     @Test public void packageNames() {
-        for (String p : new String[]{"com.a", "com.a_b.C9"}) assertTrue(p, BatteryRules.valid(p));
-        for (String p : new String[]{"", null, "a", "com.a;reboot", "com.a b", "com..a", "com.a\nx", "com.a\n", "-r.a", "com.$(id)", "com.9a"})
+        for (String p : new String[]{"com.a", "com.a_b.C9", "com.a.", "com..a", ".com.a"}) assertTrue(p, BatteryRules.valid(p));
+        for (String p : new String[]{"", null, "a", "com.a;reboot", "com.a b", "com.a\nx", "com.a\n", "-r.a", "com.$(id)", "com.9a"})
             assertFalse(p, BatteryRules.valid(p));
         assertThrows(IllegalArgumentException.class, () -> BatteryRules.applyCommand("a;b", STRICT));
     }

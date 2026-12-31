@@ -63,6 +63,17 @@ public class ComplaintLookupTest {
         assertEquals(LocalDate.of(2026, 5, 28), ComplaintLookup.parse(SITE, NUMBER, html.replace("deliveryTime", "x")).newest());
     }
 
+    /** The answer is dropped after three seconds, but the thread that reads the page would go on for hours. */
+    @Test(timeout = 10_000) public void unclosedLinksDoNotKeepItBusy() {
+        String page = "<link rel=\"canonical\" href=\"https://www.example.com/" + NUMBER + "\"" + "<a ".repeat(200_000);
+        assertEquals(Status.OPEN_IN_BROWSER, ComplaintLookup.parse(SITE, NUMBER, page).status());
+    }
+
+    @Test public void longCompanyNameIsCut() {
+        String page = html.replace("href=\"/" + NUMBER + "/", "href=\"/" + "x".repeat(100_000) + "/");
+        assertEquals("x".repeat(80), ComplaintLookup.parse(SITE, NUMBER, page).brand());
+    }
+
     @Test public void redirects() {
         assertEquals("some-bank", ComplaintLookup.interpret(SITE, "4440333", 308, "/some-bank", "").brand());
         assertEquals("some-bank", ComplaintLookup.interpret(SITE, "4440333", 301, "https://www.example.com/some-bank", "").brand());

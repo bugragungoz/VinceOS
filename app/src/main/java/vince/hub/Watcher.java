@@ -525,14 +525,15 @@ public class Watcher extends IWatcher.Stub {
         try {
             for (Guard g : all.keySet()) {
                 if (g.setting == null) continue;
-                String now = Shell.exec("settings", "get", "secure", g.setting).trim();
+                String now = Shell.exec("settings", "get", "secure", g.setting);
                 Set<String> keep = new HashSet<>(all.get(g));
                 if (!g.watchesSystem()) for (String p : Guard.packages(now)) if (system(p)) keep.add(p);
                 Set<String> refused = Guard.components(now, keep, false);
                 if (refused.isEmpty()) continue;
-                Shell.exec("sh", "-c", g.off(now, keep));
-                Set<String> told = new HashSet<>();
-                for (String x : refused) if (told.add(Guard.pkg(x))) tell(g, Guard.pkg(x));
+                Set<String> told = new LinkedHashSet<>();
+                for (String x : refused) told.add(Guard.pkg(x));
+                Shell.exec("sh", "-c", g.off(now, keep, GuardActivity.components(c, g, told)));
+                for (String p : told) tell(g, p);
             }
             readerError = null;
         } catch (Throwable e) { readerError = cause(e); }

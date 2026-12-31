@@ -15,8 +15,8 @@ android {
         applicationId = 'vince.hub'
         minSdk = 34
         targetSdk = 36
-        versionCode = 41
-        versionName = '6.8'
+        versionCode = 42
+        versionName = '6.8.1'
     }
     signingConfigs {
         if (keystore) release {

@@ -206,8 +206,8 @@ public class GuardActivity extends PageActivity {
             if (g.op != null) return Shell.runNow(g.set(a.pkg, on));
             String now = Shell.runNow("settings get secure " + g.setting);
             if (now == null) return null;
-            Set<String> keep = Guard.packages(now.trim());
-            return keep.remove(a.pkg) ? Shell.runNow(g.off(now.trim(), keep)) : "";
+            Set<String> keep = Guard.packages(now);
+            return keep.remove(a.pkg) ? Shell.runNow(g.off(now, keep, components(this, g, Set.of(a.pkg)))) : "";
         }, output -> {
             writing = false;
             // Nothing changed, so the guard must not leave the app a way in.
@@ -247,7 +247,7 @@ public class GuardActivity extends PageActivity {
             } else {
                 String now = Shell.runNow("settings get secure " + g.setting);
                 if (now == null) return null;
-                on = Guard.packages(now.trim());
+                on = Guard.packages(now);
                 l = readers(c, m, g, on);
             }
             addMissing(c, m, l, on);
@@ -293,6 +293,19 @@ public class GuardActivity extends PageActivity {
             a.label = i.loadLabel(m).toString();
             l.add(a);
         } catch (PackageManager.NameNotFoundException ignored) { }
+    }
+
+    /** Exact names of the notification listeners of these packages, as the setting has them. */
+    static List<String> components(Context c, Guard g, Set<String> packages) {
+        List<String> l = new ArrayList<>();
+        if (g != Guard.NOTIFICATIONS) return l;
+        for (String p : packages) for (ResolveInfo r : c.getPackageManager().queryIntentServices(new Intent(g.service).setPackage(p),
+                PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE)) {
+            ComponentName n = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
+            l.add(n.flattenToString());
+            l.add(n.flattenToShortString());
+        }
+        return l;
     }
 
     /** Every app with such a service, switched on or not. */

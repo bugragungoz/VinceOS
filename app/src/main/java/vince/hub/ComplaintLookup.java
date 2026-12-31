@@ -32,7 +32,6 @@ final class ComplaintLookup {
     static final String USER_AGENT = "VinceHub (Android)";
     static final long TIMEOUT_MS = 3000;
     private static final int MAX_BYTES = 2 << 20, MAX_TITLES = 3;
-    private static final Pattern CARD = Pattern.compile("<a [^>]*Complaint_Card_Title[^>]*>");
     private static final Pattern TITLE = Pattern.compile("title=\"([^\"]+)\"");
     private static final Pattern OWNER = Pattern.compile("href=\"/([^/\"]+)/");
     private static final Pattern HEADLINE = Pattern.compile("\"headline\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*+)\"");
@@ -125,8 +124,12 @@ final class ComplaintLookup {
         String brand = "";
         boolean own = false;
         int cards = 0;
-        for (Matcher a = CARD.matcher(html); a.find(); cards++) {
-            String title = first(TITLE, a.group()), owner = first(OWNER, a.group());
+        // Not one pattern: on a page full of "<a " without an end it would run for hours.
+        for (int start = html.indexOf("<a "), end; start >= 0 && (end = html.indexOf('>', start)) >= 0; start = html.indexOf("<a ", end)) {
+            String card = html.substring(start, end + 1);
+            if (!card.contains("Complaint_Card_Title")) continue;
+            cards++;
+            String title = first(TITLE, card), owner = first(OWNER, card);
             if (title != null) titles.add(entities(title));
             if (slug.equals(owner)) own = true; else if (owner != null && brand.isEmpty()) brand = owner;
         }

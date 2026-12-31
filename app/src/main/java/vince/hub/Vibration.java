@@ -39,6 +39,9 @@ enum Vibration {
                 }).setPositiveButton(R.string.ok, null).show();
     }
 
+    /** After a backup was put back. */
+    static void apply(Context c) { Shell.run("setprop " + PROPERTY + " " + saved(c).code, output -> { }); }
+
     /** A reboot returns to the kernel's value. */
     static void restore(Context c) {
         Vibration v = saved(c);

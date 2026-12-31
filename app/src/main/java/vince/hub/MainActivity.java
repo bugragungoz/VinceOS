@@ -40,6 +40,8 @@ public class MainActivity extends PageActivity {
     private final Button[] modes = new Button[PowerMode.values().length];
     private Switch swipe;
     private boolean resumed;
+    /** Shown until the first steps are done. */
+    private LinearLayout setup;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -47,6 +49,9 @@ public class MainActivity extends PageActivity {
         access = Ui.add(content, Ui.muted(this, 0));
         accessButton = Ui.add(content, Ui.button(this, 0, this::requestAccess));
         accessButton.setVisibility(View.GONE);
+
+        setup = Ui.panel(content);
+        link(setup, R.drawable.ic_checklist, 1, R.string.st_title, R.string.st_info, SetupActivity.class);
 
         LinearLayout card = Ui.card(content, R.string.power_mode), row = new LinearLayout(this);
         // Otherwise a button with smaller text hangs lower than the others.
@@ -91,6 +96,8 @@ public class MainActivity extends PageActivity {
         link(card, R.drawable.ic_tune, 2, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);
         link(card, R.drawable.ic_parts, 2, R.string.parts, R.string.parts_link, SystemPartsActivity.class);
         link(card, R.drawable.ic_apps, 2, R.string.tools, R.string.tools_info, ToolsActivity.class);
+        link(card, R.drawable.ic_backup, 2, R.string.bk_title, R.string.bk_link, BackupActivity.class);
+        link(card, R.drawable.ic_bug_report, 2, R.string.rp_title, R.string.rp_link, ReportActivity.class);
         watcherStatus = Ui.add(card, Ui.muted(this, 0));
 
         Shizuku.addRequestPermissionResultListener(onPermission);
@@ -136,9 +143,18 @@ public class MainActivity extends PageActivity {
                     : installed ? R.string.access_not_started : R.string.access_not_installed);
             accessButton.setText(running ? R.string.allow : installed ? R.string.open_shizuku : R.string.install_shizuku);
             accessButton.setVisibility(granted ? View.GONE : View.VISIBLE);
+            showSetup();
             for (Button m : modes) m.setEnabled(granted);
             refreshWatcher();
         }));
+    }
+
+    private void showSetup() {
+        int done = SetupActivity.progress(this);
+        setup.setVisibility(done < 0 ? View.GONE : View.VISIBLE);
+        // The row holds the symbol and the two texts.
+        if (done >= 0) ((TextView) ((LinearLayout) ((LinearLayout) setup.getChildAt(1)).getChildAt(1)).getChildAt(1))
+                .setText(getString(R.string.st_progress, done, SetupActivity.Step.values().length));
     }
 
     private void refreshWatcher() {

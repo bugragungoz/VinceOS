@@ -73,6 +73,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Clock and status widgets on the home screen: next alarm, power mode, antivirus, free space
 - Material 3 throughout: themed icons on the home screen and in the app drawer, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
 - Apps choose files and folders with Material Files
+- Encrypted backup of the settings of Vince, a guide for the first steps, and a problem report that leaves personal data out and is sent only by you
 - Unused system parts can be turned off
 - English and Turkish
 

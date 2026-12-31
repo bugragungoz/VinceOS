@@ -121,6 +121,9 @@
         <activity android:name=".FreezeActivity" android:exported="false" android:label="@string/fz_title" />
         <activity android:name=".SystemPartsActivity" android:exported="false" android:label="@string/parts" />
         <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />
+        <activity android:name=".BackupActivity" android:exported="false" android:label="@string/bk_title" />
+        <activity android:name=".ReportActivity" android:exported="false" android:label="@string/rp_title" />
+        <activity android:name=".SetupActivity" android:exported="false" android:label="@string/st_title" />
         <activity android:name=".ToolsActivity" android:exported="false" android:label="@string/tools" />
         <activity android:name=".InternetActivity" android:exported="false" android:label="@string/net_title" />
         <activity android:name=".GuardActivity" android:exported="false" android:label="@string/guard_title" />

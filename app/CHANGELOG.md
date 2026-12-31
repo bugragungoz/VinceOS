@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.6
+
+- Backup: the settings go into one file, encrypted with your password. A restore never gives an app a permission, never turns off the fraud guard, the app lock or the nightly scan, and skips apps signed by someone else than before.
+- First steps: five things to do on a new phone, on the main page until they are done or hidden.
+- Problem report: the crashes of the last 14 days, and a file to report them without numbers, addresses, e-mail and file names. Vince sends nothing by itself.
+
 ## 6.5
 
 - The switch for Material Files covers folders too.

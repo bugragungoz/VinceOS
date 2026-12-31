@@ -4,6 +4,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 31 December 2026
 
+- Vince 6.6: encrypted backup of its settings, first steps for a new phone, and a problem report
 - Apps choose folders with Material Files too, so the phone has one file manager. Android's picker opens only for places of other apps, such as a cloud
 - Green look: new wallpaper, icon and boot animation, and a home screen with a clock and a status widget. A new phone starts with the vivid palette and themed icons; the style can be changed in the settings as before
 - "Who is it?" on the call screen shows what a website you choose says about an unknown number. Optional: the lookup starts by itself while the phone rings

@@ -566,4 +566,65 @@
         <item quantity="one">%1$d uyarı</item>
         <item quantity="other">%1$d uyarı</item>
     </plurals>
+
+    <!-- Yedekleme -->
+    <string name="bk_title">Yedekleme</string>
+    <string name="bk_link">Vince ayarlarını sakla ve geri yükle</string>
+    <string name="bk_settings">Vince ayarları</string>
+    <string name="bk_settings_info">Koruma, uygulama kilidi, arama kuralları, uygulama izinleri, internet ve pil kısıtlamaları ile sistem parçaları tek dosyaya konur. Dosya senin parolanla şifrelenir. Arama geçmişi ve tarama sonuçları dosyaya girmez.</string>
+    <string name="bk_never">Henüz yedek yok</string>
+    <string name="bk_last">Son: %1$s</string>
+    <string name="bk_save">Yedekle</string>
+    <string name="bk_restore">Geri yükle</string>
+    <string name="bk_password">Parola</string>
+    <string name="bk_password_again">Parola tekrar</string>
+    <string name="bk_password_info">Dosya için bir parola seç. Parola olmadan yedeği kimse açamaz, unutursan kurtarılamaz.</string>
+    <string name="bk_password_file">Bu yedeğin parolasını yaz.</string>
+    <string name="bk_password_short">En az %1$d karakter kullan.</string>
+    <string name="bk_password_differs">Parolalar aynı değil.</string>
+    <string name="bk_saving">Yedek hazırlanıyor…</string>
+    <string name="bk_working">Bir saniye…</string>
+    <string name="bk_restoring">Geri yükleniyor…</string>
+    <string name="bk_saved">Yedek kaydedildi. Bir kopyasını telefonun dışında, örneğin bilgisayarda sakla.</string>
+    <string name="bk_save_failed">Dosya kaydedilemedi.</string>
+    <string name="bk_not_backup">Bu bir Vince yedeği değil ya da dosya bozuk.</string>
+    <string name="bk_wrong_password">Parola yanlış ya da dosya değiştirilmiş.</string>
+    <string name="bk_confirm">Yedekteki ayarlar telefondakilerin yerine geçer. Dolandırıcılık koruması, uygulama kilidi ve gece taraması açıksa açık kalır. Hiçbir uygulama yeni izin almaz. Kendi kuralı olan uygulama: %1$d.</string>
+    <string name="bk_restored">Ayarlar geri yüklendi. Kuralları uygulanan uygulama: %1$d.</string>
+    <string name="bk_restored_partly">Bazıları geri yüklenemedi. Kuralları uygulanan uygulama: %1$d. Yeniden dene.</string>
+    <string name="bk_lock_skipped">Telefonda ekran kilidi olmadığı için uygulama kilidi kapalı kaldı. Kilidi kurup yeniden geri yükle.</string>
+    <string name="bk_missing">Henüz yüklü değil: %1$s. Yükledikten sonra yeniden geri yükle.</string>
+    <string name="bk_changed">Eskisinden farklı biri imzaladığı için atlandı: %1$s.</string>
+    <string name="bk_apps">Uygulamalar ve dosyalar</string>
+    <string name="bk_seedvault">Uygulamaları yedekle</string>
+    <string name="bk_seedvault_info">ROM\'un kendi yedeklemesini açar. Uygulamaları ve verilerini şifreleyip USB belleğe ya da kendi bulutuna koyar. Banka uygulamaları gibi bazıları buna izin vermez.</string>
+
+    <!-- Sorun raporu -->
+    <string name="rp_title">Sorun raporu</string>
+    <string name="rp_link">Son çökmeler ve bildirmek için dosya</string>
+    <string name="rp_report">Rapor</string>
+    <string name="rp_info">ROM sürümleri ile aşağıdaki çökmeleri içerir. Numara, adres, e-posta ve dosya adları çıkarılır, ama çöken uygulamaların adı görünür. Paylaşmadan önce oku. Vince kendiliğinden hiçbir şey göndermez.</string>
+    <string name="rp_read">Oku</string>
+    <string name="rp_share">Paylaş</string>
+    <string name="rp_saved">Rapor kaydedildi</string>
+    <string name="rp_crashes">Son 14 gün</string>
+    <string name="rp_none">Çökme yok.</string>
+    <plurals name="rp_found">
+        <item quantity="one">%1$d çökme, ayrıntı için dokun</item>
+        <item quantity="other">%1$d çökme, ayrıntı için dokun</item>
+    </plurals>
+    <string name="rp_system">Sistem</string>
+
+    <!-- İlk adımlar -->
+    <string name="st_title">İlk adımlar</string>
+    <string name="st_info">Güvenli bir telefon için beş adım. İstediğini atlayabilirsin.</string>
+    <string name="st_progress">%2$d adımdan %1$d tamam</string>
+    <string name="st_done">Tamam</string>
+    <string name="st_hide">Bir daha gösterme</string>
+    <string name="st_shizuku_info">Vince neredeyse her iş için buna ihtiyaç duyar. Telefonla birlikte başlar; Vince\'e izin ver.</string>
+    <string name="st_lock">Ekran kilidi</string>
+    <string name="st_lock_info">PIN ya da parola olmadan şifreleme verini korumaz.</string>
+    <string name="st_guard_info">SMS, bildirim ve ekranı kimin okuyabileceğini seç.</string>
+    <string name="st_scan_info">Her geceki taramayı aç.</string>
+    <string name="st_backup_info">Eski yedeğini geri yükle ya da ilkini oluştur.</string>
 </resources>

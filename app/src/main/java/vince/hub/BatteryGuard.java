@@ -150,6 +150,26 @@ final class BatteryGuard {
         });
     }
 
+    /** For a restored backup: package to level. False if the phone could not be read or changed. Call from a background thread. */
+    static boolean applyAll(Context c, Map<String, Integer> levels) {
+        if (levels.isEmpty()) return true;
+        BatteryRules.Table t = BatteryRules.parse(Shell.runNow(BatteryRules.readCommand()));
+        if (t == null) return false;
+        Set<String> critical = critical(c, t);
+        Map<String, BatteryRules.Saved> k = savedApps(c);
+        boolean done = true;
+        for (Map.Entry<String, Integer> e : levels.entrySet()) {
+            if (critical.contains(e.getKey())) continue;
+            ApplicationInfo a;
+            try { a = c.getPackageManager().getApplicationInfo(e.getKey(), 0); } catch (PackageManager.NameNotFoundException x) { continue; }
+            BatteryRules.Saved before = k.get(e.getKey()), next = before != null ? before.withLevel(e.getValue())
+                    : new BatteryRules.Saved(e.getValue(), a.uid, t.state(e.getKey()), (a.flags & ApplicationInfo.FLAG_STOPPED) != 0);
+            done &= prefs(c).edit().putString(e.getKey(), next.encode()).commit() && Shell.runNow(BatteryRules.applyCommand(e.getKey(), next)) != null;
+        }
+        schedule(c);
+        return done;
+    }
+
     /** Using an app raises its bucket; only apps that drifted are set again. stopStrict: also stop strict apps left in the background. */
     static void repair(Context c, boolean stopStrict, Consumer<Boolean> done) {
         Context u = c.getApplicationContext();

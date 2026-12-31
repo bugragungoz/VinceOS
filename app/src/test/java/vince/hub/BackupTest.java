@@ -1,0 +1,64 @@
+package vince.hub;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+public class BackupTest {
+    private static final char[] PASSWORD = "doğru at pil zımba".toCharArray();
+
+    private static Map<String, Object> sample() {
+        return new TreeMap<>(Map.of("guard/on", true, "scan/days", 7L, "power/mode", PowerMode.values()[0].name(),
+                "calls/blocked", Set.of("+902124440333", "+90850*"), "app/com.example.app", Set.of("certificate none", "offline")));
+    }
+
+    @Test public void comesBackWithThePassword() throws IOException {
+        byte[] file = Backup.encrypt(sample(), PASSWORD);
+        assertTrue(Backup.isBackup(file));
+        assertEquals(sample(), Backup.decrypt(file, PASSWORD));
+        assertFalse(new String(file, java.nio.charset.StandardCharsets.ISO_8859_1).contains("4440333"));
+        assertThrows(Backup.WrongPassword.class, () -> Backup.decrypt(file, "wrong password".toCharArray()));
+    }
+
+    @Test public void aChangedFileIsRefused() throws IOException {
+        byte[] file = Backup.encrypt(sample(), PASSWORD);
+        for (int i : new int[]{15, 30, file.length - 1}) {
+            byte[] b = file.clone();
+            b[i] ^= 1;
+            assertThrows(IOException.class, () -> Backup.decrypt(b, PASSWORD));
+        }
+        byte[] slow = file.clone();
+        slow[8] = 0x7f;
+        assertFalse(Backup.isBackup(slow));
+        assertFalse(Backup.isBackup(new byte[0]));
+        assertFalse(Backup.isBackup("VINCEBK1".getBytes()));
+    }
+
+    @Test public void dropsWhatVinceWouldNotWrite() throws IOException {
+        Map<String, Object> m = new TreeMap<>(Map.of("scan/days", 0L, "scan/minute", 5000L, "guard/on", "yes", "unknown/key", true,
+                "calls/blocked", Set.of("1; reboot"), "lookup/site", "http://example.org/%s", "quick/USB_DEBUGGING", true,
+                "secure/CAMERA", true, "app/a b", Set.of("offline"), "rule/NOTHING", true));
+        assertEquals(Map.of(), Backup.decode(Backup.encode(m)));
+        assertThrows(IOException.class, () -> Backup.decode(new byte[]{0, 0, 0, 9, 1}));
+    }
+
+    @Test public void appRulesOnlyLimit() {
+        Backup.AppRules a = Backup.AppRules.decode(Set.of("certificate ab", "battery 2", "offline", "locked", "guard SMS", "guard X",
+                "refused READ_CLIPBOARD", "refused SYSTEM_ALERT_WINDOW", "empty android.permission.READ_CONTACTS READ_CONTACTS",
+                "empty android.permission.X;reboot X", "granted android.permission.CAMERA"));
+        assertEquals(BatteryRules.STRICT, a.battery);
+        assertEquals(Set.of("SMS"), a.guards);
+        assertEquals(Set.of("READ_CLIPBOARD"), a.refused);
+        assertEquals(Set.of("android.permission.READ_CONTACTS READ_CONTACTS"), a.empty);
+        assertEquals(a.encode(), Backup.AppRules.decode(a.encode()).encode());
+        assertTrue(Backup.AppRules.decode(Set.of("certificate ab")).isEmpty());
+    }
+}

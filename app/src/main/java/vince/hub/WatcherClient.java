@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import rikka.shizuku.Shizuku;
@@ -66,6 +67,26 @@ final class WatcherClient {
     static void setLock(Context c, boolean on) { save(c, prefs(c).edit().putBoolean("lock", on)); }
     static void setPackages(Context c, Set<String> p) { save(c, prefs(c).edit().putStringSet("packages", new HashSet<>(p))); }
     static void setRelockMs(Context c, long ms) { save(c, prefs(c).edit().putLong("relock_ms", ms)); }
+
+    /** From a backup. Only switches on, and only adds apps; lists is null without the guard. The caller starts the watcher. */
+    static void restore(Context c, boolean swipe, boolean lock, Set<String> locked, Long relock, Map<Guard, Set<String>> lists) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        // Whoever holds the phone must not get a longer pause for a lock that is on.
+        if (relock != null && !lock(c)) e.putLong("relock_ms", relock);
+        if (swipe) e.putBoolean("swipe", true);
+        if (lock) e.putBoolean("lock", true);
+        Set<String> all = packages(c);
+        all.addAll(locked);
+        e.putStringSet("packages", all);
+        if (lists != null) {
+            lists.forEach((g, p) -> e.putStringSet(g.store, new HashSet<>(p)));
+            e.putBoolean("sms", true);
+        }
+        e.apply();
+    }
+
+    /** Main thread only. */
+    static void restored(Context c) { attempts = 0; SecurityJob.schedule(c); update(c); }
 
     private static void save(Context c, SharedPreferences.Editor e) { e.apply(); attempts = 0; SecurityJob.schedule(c); update(c); }
 

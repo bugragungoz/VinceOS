@@ -578,4 +578,66 @@
         <item quantity="one">%1$d warning</item>
         <item quantity="other">%1$d warnings</item>
     </plurals>
+
+    <!-- Backup -->
+    <string name="bk_title">Backup</string>
+    <string name="bk_link">Save the settings of Vince and put them back</string>
+    <string name="bk_settings">Vince settings</string>
+    <string name="bk_settings_info">Guard, app lock, call rules, app permissions, internet and battery limits, and system parts go into one file. It is encrypted with your password. Call history and scan results stay out.</string>
+    <string name="bk_never">No backup yet</string>
+    <string name="bk_last">Last: %1$s</string>
+    <string name="bk_save">Back up</string>
+    <string name="bk_restore">Restore</string>
+    <string name="bk_password">Password</string>
+    <string name="bk_password_again">Password again</string>
+    <string name="bk_password_info">Choose a password for the file. Nobody can open the backup without it, and it cannot be recovered.</string>
+    <string name="bk_password_file">Enter the password of this backup.</string>
+    <string name="bk_password_short">Use at least %1$d characters.</string>
+    <string name="bk_password_differs">The passwords are not the same.</string>
+    <string name="bk_saving">Preparing the backup…</string>
+    <string name="bk_working">One moment…</string>
+    <string name="bk_restoring">Restoring…</string>
+    <string name="bk_saved">Backup saved. Keep a copy outside the phone, for example on a computer.</string>
+    <string name="bk_save_failed">The file could not be saved.</string>
+    <string name="bk_not_backup">This is not a backup of Vince, or it is damaged.</string>
+    <string name="bk_wrong_password">Wrong password, or the file was changed.</string>
+    <string name="bk_confirm">The settings of this backup replace the ones on the phone. The guard, the app lock and the nightly scan stay on if they are on. No app gets a new permission. Apps with own rules: %1$d.</string>
+    <string name="bk_restored">Settings restored, with rules for apps: %1$d.</string>
+    <string name="bk_restored_partly">Not everything could be restored. Rules for apps: %1$d. Try again.</string>
+    <string name="bk_lock_skipped">App lock stays off because the phone has no screen lock. Set one, then restore again.</string>
+    <string name="bk_missing">Not installed yet: %1$s. Restore again after installing them.</string>
+    <string name="bk_changed">Skipped because they are signed by someone else than before: %1$s.</string>
+    <string name="bk_apps">Apps and files</string>
+    <string name="bk_seedvault">Back up apps</string>
+    <string name="bk_seedvault_info">Opens the backup of the ROM. It saves apps and their data, encrypted, to a USB stick or your own cloud. Some apps, such as banking apps, do not allow it.</string>
+
+    <!-- Problem report -->
+    <string name="rp_title">Problem report</string>
+    <string name="rp_link">Recent crashes, and a file to report them</string>
+    <string name="rp_report">Report</string>
+    <string name="rp_info">Contains the versions of the ROM and the crashes below. Numbers, addresses, e-mail and file names are taken out, but the names of crashed apps are visible. Read it before you share it. Vince sends nothing by itself.</string>
+    <string name="rp_read">Read</string>
+    <string name="rp_share">Share</string>
+    <string name="rp_saved">Report saved</string>
+    <string name="rp_crashes">Last 14 days</string>
+    <string name="rp_none">No crashes.</string>
+    <plurals name="rp_found">
+        <item quantity="one">%1$d crash, tap for details</item>
+        <item quantity="other">%1$d crashes, tap for details</item>
+    </plurals>
+    <string name="rp_system">System</string>
+
+    <!-- First steps -->
+    <string name="st_title">First steps</string>
+    <string name="st_info">Five steps for a safe phone. You can skip any of them.</string>
+    <string name="st_progress">%1$d of %2$d done</string>
+    <string name="st_done">Done</string>
+    <string name="st_hide">Do not show again</string>
+    <string name="st_shizuku" translatable="false">Shizuqu</string>
+    <string name="st_shizuku_info">Vince needs it for almost everything. It starts with the phone; allow Vince to use it.</string>
+    <string name="st_lock">Screen lock</string>
+    <string name="st_lock_info">Without a PIN or password the encryption does not protect your data.</string>
+    <string name="st_guard_info">Choose who may read SMS, notifications and the screen.</string>
+    <string name="st_scan_info">Turn on the nightly scan.</string>
+    <string name="st_backup_info">Restore an old backup, or make the first one.</string>
 </resources>

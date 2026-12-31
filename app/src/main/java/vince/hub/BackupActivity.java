@@ -1,0 +1,238 @@
+package vince.hub;
+
+import android.app.AlertDialog;
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.InputType;
+import android.text.format.DateFormat;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Saves the settings of Vince to an encrypted file and puts them back. Apps and files are left to the ROM's backup app. */
+public class BackupActivity extends PageActivity {
+    private static final int SAVE = 1, OPEN = 2;
+    private static final String FILE = "file", LAST = "last_backup";
+
+    private TextView last, status;
+    private Button save, restore;
+    /** Encrypted, waiting for the place where the user wants it. */
+    private byte[] file;
+    private AlertDialog dialog;
+
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", MODE_PRIVATE); }
+    /** Time of the last backup or restore; 0 for none. */
+    static long last(Context c) { return prefs(c).getLong(LAST, 0); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (b != null) file = b.getByteArray(FILE);
+        LinearLayout content = page(R.string.bk_title), card = Ui.card(content, R.string.bk_settings);
+        Ui.add(card, Ui.muted(this, R.string.bk_settings_info));
+        last = Ui.add(card, Ui.muted(this, 0));
+        LinearLayout row = new LinearLayout(this);
+        row.setBaselineAligned(false);
+        row.addView(save = Ui.button(this, R.string.bk_save, () -> verify(R.string.bk_save, this::askNewPassword)), new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
+        p.setMarginStart(Ui.dp(this, 2));
+        row.addView(restore = Ui.button(this, R.string.bk_restore, () -> verify(R.string.bk_restore, this::choose)), p);
+        Ui.connect(save, restore);
+        Ui.add(card, row);
+        status = Ui.add(card, Ui.muted(this, 0));
+        status.setVisibility(android.view.View.GONE);
+
+        card = Ui.card(content, R.string.bk_apps);
+        Ui.link(card, getString(R.string.bk_seedvault), getString(R.string.bk_seedvault_info),
+                () -> open(new Intent("com.android.settings.BACKUP_SETTINGS").setPackage("com.android.settings")));
+        showLast();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putByteArray(FILE, file); }
+
+    @Override protected void onDestroy() { if (dialog != null) dialog.dismiss(); super.onDestroy(); }
+
+    private void showLast() {
+        long t = last(this);
+        last.setText(t == 0 ? getString(R.string.bk_never) : getString(R.string.bk_last, DateFormat.getMediumDateFormat(this).format(new Date(t))));
+    }
+
+    private void busy(int text) {
+        save.setEnabled(text == 0);
+        restore.setEnabled(text == 0);
+        say(text == 0 ? null : getString(text));
+    }
+
+    private void say(CharSequence text) {
+        status.setText(text);
+        status.setVisibility(text == null ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
+
+    /** The list of locked apps is only shown to the owner, so a file with it is too. */
+    private void verify(int title, Runnable then) {
+        if (!WatcherClient.lock(this) || !DeviceAuth.available(this)) { then.run(); return; }
+        DeviceAuth.ask(this, getString(title), () -> { if (!isDestroyed()) then.run(); }, () -> { });
+    }
+
+    private EditText field(LinearLayout parent, int hint) {
+        EditText e = new EditText(this);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        e.setHint(hint);
+        e.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO);
+        Ui.field(e);
+        return Ui.add(parent, e);
+    }
+
+    /** ok returns a text to show if the dialog must stay open. */
+    private void ask(int title, int message, boolean twice, java.util.function.Function<char[], String> ok) {
+        LinearLayout box = Ui.column(this);
+        int p = Ui.dp(this, 24);
+        box.setPadding(p, 0, p, 0);
+        TextView info = Ui.add(box, Ui.muted(this, message));
+        EditText first = field(box, R.string.bk_password), second = twice ? field(box, R.string.bk_password_again) : null;
+        dialog = new AlertDialog.Builder(this).setTitle(title).setView(box)
+                .setPositiveButton(R.string.ok, null).setNegativeButton(R.string.cancel, null).create();
+        dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String problem = second != null && !first.getText().toString().contentEquals(second.getText()) ? getString(R.string.bk_password_differs) : null;
+            if (problem == null) problem = ok.apply(chars(first));
+            if (problem == null) dialog.dismiss(); else info.setText(problem);
+        });
+    }
+
+    private static char[] chars(EditText e) {
+        char[] c = new char[e.length()];
+        e.getText().getChars(0, c.length, c, 0);
+        return c;
+    }
+
+    private void askNewPassword() {
+        ask(R.string.bk_save, R.string.bk_password_info, true, password -> {
+            if (password.length < Backup.MIN_PASSWORD) return getString(R.string.bk_password_short, Backup.MIN_PASSWORD);
+            create(password);
+            return null;
+        });
+    }
+
+    private void create(char[] password) {
+        busy(R.string.bk_saving);
+        Context c = getApplicationContext();
+        Shell.background(() -> {
+            try {
+                Map<String, Object> s = BackupStore.read(c);
+                return s == null ? new byte[0] : Backup.encrypt(s, password);
+            } catch (IOException | RuntimeException e) {
+                android.util.Log.w("Vince", "backup", e);
+                return null;
+            } finally { Arrays.fill(password, '\0'); }
+        }, b -> {
+            if (isDestroyed()) return;
+            busy(0);
+            if (b == null || b.length == 0) { say(getString(b == null ? R.string.bk_save_failed : R.string.shizuku_no_access)); return; }
+            file = b;
+            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).putExtra(Intent.EXTRA_TITLE, "vince-" + LocalDate.now() + ".vincebackup"), SAVE);
+        });
+    }
+
+    private void choose() { pick(new Intent(Intent.ACTION_OPEN_DOCUMENT), OPEN); }
+
+    private void pick(Intent i, int request) {
+        try { startActivityForResult(i.addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream"), request); }
+        catch (android.content.ActivityNotFoundException e) { toast(R.string.page_failed); }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        byte[] b = file;
+        if (request == SAVE) file = null;
+        if (u == null) return;
+        if (request == SAVE && b != null) in(() -> store(u, b), done -> {
+            if (done) { finished(); say(getString(R.string.bk_saved)); } else say(getString(R.string.bk_save_failed));
+        });
+        if (request == OPEN) in(() -> load(u), read -> {
+            if (read == null || !Backup.isBackup(read)) say(getString(R.string.bk_not_backup)); else askPassword(read);
+        });
+    }
+
+    private <T> void in(java.util.function.Supplier<T> task, Consumer<T> then) {
+        busy(R.string.bk_working);
+        Shell.background(task, x -> { if (!isDestroyed()) { busy(0); then.accept(x); } });
+    }
+
+    private void finished() { prefs(this).edit().putLong(LAST, System.currentTimeMillis()).apply(); showLast(); }
+
+    /** Reads the file again: a backup that cannot be read is found out now and not after the phone was wiped. */
+    private boolean store(Uri u, byte[] b) {
+        try (OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
+            if (out == null) return false;
+            out.write(b);
+        } catch (IOException | RuntimeException e) { return false; }
+        return Arrays.equals(b, load(u));
+    }
+
+    private byte[] load(Uri u) {
+        try (InputStream in = getContentResolver().openInputStream(u)) { return in == null ? null : in.readNBytes(Backup.MAX_SIZE + 1); }
+        catch (IOException | RuntimeException e) { return null; }
+    }
+
+    private void askPassword(byte[] b) {
+        ask(R.string.bk_restore, R.string.bk_password_file, false, password -> {
+            in(() -> {
+                try { return Backup.decrypt(b, password); }
+                catch (Backup.WrongPassword e) { return Map.<String, Object>of(); }
+                catch (IOException | RuntimeException e) { return null; }
+                finally { Arrays.fill(password, '\0'); }
+            }, s -> {
+                if (s == null) say(getString(R.string.bk_not_backup));
+                else if (s.isEmpty()) say(getString(R.string.bk_wrong_password));
+                else confirm(s);
+            });
+            return null;
+        });
+    }
+
+    private void confirm(Map<String, Object> s) {
+        long apps = s.keySet().stream().filter(k -> k.startsWith(Backup.APP)).count();
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.bk_restore).setMessage(getString(R.string.bk_confirm, apps))
+                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.bk_restore, (d, w) -> apply(s)).show();
+    }
+
+    private void apply(Map<String, Object> s) {
+        Context c = getApplicationContext();
+        boolean secure = getSystemService(KeyguardManager.class).isDeviceSecure();
+        busy(R.string.bk_restoring);
+        Shell.background(() -> BackupStore.write(c, s, secure), r -> {
+            // Also when the page was closed meanwhile.
+            if (r != null) {
+                PowerMode.saved(c).apply(c, done -> { });
+                Vibration.apply(c);
+                WatcherClient.restored(c);
+            }
+            if (isDestroyed()) return;
+            busy(0);
+            if (r == null) { say(getString(R.string.shizuku_no_access)); return; }
+            finished();
+            StringBuilder t = new StringBuilder(getString(r.failed ? R.string.bk_restored_partly : R.string.bk_restored, r.apps));
+            if (r.lockSkipped) t.append("\n\n").append(getString(R.string.bk_lock_skipped));
+            if (!r.missing.isEmpty()) t.append("\n\n").append(getString(R.string.bk_missing, BackupStore.names(r.missing)));
+            if (!r.changed.isEmpty()) t.append("\n\n").append(getString(R.string.bk_changed, BackupStore.names(r.changed)));
+            say(t);
+        });
+    }
+}

@@ -42,6 +42,12 @@ public class GuardTest {
         assertEquals(null, Guard.ofOp("WAKE_LOCK"));
     }
 
+    /** Android installs apps with empty parts in the name. */
+    @Test public void oddPackageNames() {
+        assertEquals(Set.of("com.evil.", "com..evil"), Guard.holders("com.evil.\ncom..evil\n"));
+        assertEquals("for p in com.evil.; do ", Guard.FILES.readHolders(List.of("com.evil.")).split("case")[0]);
+    }
+
     @Test public void readsHolders() {
         assertEquals("cmd appops query-op GET_USAGE_STATS allow", Guard.USAGE.readHolders(List.of()));
         String s = Guard.FILES.readHolders(List.of("a.b", "c.d; reboot", "e.f"));

@@ -15,7 +15,8 @@ final class BatteryRules {
     static final int EXEMPT = 5, ACTIVE = 10, RARE = 40, RESTRICTED = 45;
 
     private static final String OP = "RUN_ANY_IN_BACKGROUND";
-    private static final Pattern PACKAGE = Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+");
+    /** What Android accepts, empty parts as in "com.a." included: an app left out here would slip past the fraud guard. */
+    private static final Pattern PACKAGE = Pattern.compile("([a-zA-Z][a-zA-Z0-9_]*)?(\\.([a-zA-Z][a-zA-Z0-9_]*)?)+");
 
     private BatteryRules() {}
 
@@ -98,6 +99,7 @@ final class BatteryRules {
     }
 
     private static void components(String s, Set<String> k) {
+        if (s.equals("No operations.")) return; // the last word would pass as a name
         for (String b : s.split("[:;,\\s]+")) {
             String p = b.split("/")[0];
             if (valid(p)) k.add(p);

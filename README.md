@@ -29,7 +29,7 @@ An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. I
 
 ## The idea
 
-VinceOS is a personal ROM. It is built around the open source apps and features its owner has used for years and found useful, made part of the system instead of installed one by one.
+VinceOS is a personal ROM. It is built around the open source apps and features its owner uses and likes, made part of the system instead of installed one by one.
 
 There are two ways in:
 

@@ -62,7 +62,7 @@ final class StorageHashes {
 
     private static void send(Path f, DataOutputStream out) throws IOException {
         FileHash h;
-        try (InputStream in = Files.newInputStream(f)) { h = FileHash.of(in); }
+        try (InputStream in = Files.newInputStream(f)) { h = FileHash.of(in, MAX_BYTES); }
         catch (IOException e) { return; }
         out.writeUTF(f.toString());
         out.writeUTF(h.md5);

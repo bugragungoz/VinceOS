@@ -69,4 +69,17 @@ public class StorageHashesTest {
         String last = file("b.apk").toString();
         assertEquals(List.of(last), send(List.of(listing(folder.getRoot(), f -> f.getName().equals("a.apk") ? new File(f.getParentFile(), "a\ud800.apk") : f)), null));
     }
+
+    /** An app can make its file grow as soon as the scan opens it; without a limit the scan would never get past it. */
+    @Test public void growingFileIsLeftOut() throws IOException {
+        file("a.apk");
+        assertEquals(List.of(), send(List.of(listing(folder.getRoot(), f -> new File(f.getPath()) {
+            // Asked for after the size was read and before the file is opened.
+            @Override public String getName() {
+                try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(this, "rw")) { r.setLength(600L << 20); }
+                catch (IOException e) { throw new AssertionError(e); }
+                return super.getName();
+            }
+        })), null));
+    }
 }

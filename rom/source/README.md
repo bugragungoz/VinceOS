@@ -29,19 +29,19 @@ A rented server with 16 cores, 64 GB and enough disk works, for example a [Hetzn
 Install the [LineageOS build packages](https://wiki.lineageos.org/devices/FP5/build/) and `repo`. Work inside `tmux`, so that a lost connection does not stop anything; `tmux attach` brings it back.
 
 ```
-git clone <this repo> ~/vince-lineage
+git clone <this repo> ~/VinceOS
 mkdir ~/lineage && cd ~/lineage
 repo init -u https://github.com/LineageOS/android.git -b 34807ee765957d43e81407d7f8cf03fdf77f7009 --git-lfs --depth=1
 mkdir -p .repo/local_manifests
-cp ~/vince-lineage/notes/source/vince.xml ~/vince-lineage/rom/source/pins.xml .repo/local_manifests/
+cp ~/VinceOS/notes/source/vince.xml ~/VinceOS/rom/source/pins.xml .repo/local_manifests/
 repo sync -c -j8 --no-tags
 ```
 
 Copy the signed `Vince.apk` to the machine; it needs no key for that. Then:
 
 ```
-~/vince-lineage/rom/apps.sh ~/apps
-~/vince-lineage/rom/source/apply.sh . ~/apps ~/Vince.apk
+~/VinceOS/rom/apps.sh ~/apps
+~/VinceOS/rom/source/apply.sh . ~/apps ~/Vince.apk
 export USE_CCACHE=1 CCACHE_EXEC=$(command -v ccache); ccache -M 50G
 source build/envsetup.sh
 breakfast vince user

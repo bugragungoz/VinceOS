@@ -28,4 +28,4 @@ Because that is the date of the original build. The December system files can be
 The phone app plays no tone and no message. This was not checked on a real SIM call yet. In many countries you have to tell the other person, so check the law first.
 
 **Something does not work.**
-Look at [what is still open](FIXES.md#still-open), then [report it](https://github.com/bugragungoz/vince-lineage/issues/new/choose).
+Look at [what is still open](FIXES.md#still-open), then [report it](https://github.com/bugragungoz/VinceOS/issues/new/choose).

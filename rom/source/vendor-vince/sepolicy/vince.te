@@ -1,4 +1,4 @@
-# The same rules as vendor/sepolicy.cil of the vince-lineage repo.
+# The same rules as vendor/sepolicy.cil of the VinceOS repo.
 # Speaker calibration
 allow hal_audio_default mnt_vendor_file:file { read getattr open };
 # Camera settings

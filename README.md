@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml/badge.svg" alt="ROM scripts"></a>
-  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml/badge.svg" alt="App"></a>
-  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml/badge.svg" alt="Kernel"></a>
+  <a href="https://github.com/bugragungoz/VinceOS/actions/workflows/rom.yml"><img src="https://github.com/bugragungoz/VinceOS/actions/workflows/rom.yml/badge.svg" alt="ROM scripts"></a>
+  <a href="https://github.com/bugragungoz/VinceOS/actions/workflows/app.yml"><img src="https://github.com/bugragungoz/VinceOS/actions/workflows/app.yml/badge.svg" alt="App"></a>
+  <a href="https://github.com/bugragungoz/VinceOS/actions/workflows/kernel.yml"><img src="https://github.com/bugragungoz/VinceOS/actions/workflows/kernel.yml/badge.svg" alt="Kernel"></a>
 </p>
 
 <p align="center">
@@ -14,12 +14,12 @@
   <a href="docs/FAQ.md">FAQ</a> ·
   <a href="docs/FIXES.md">Fixes</a> ·
   <a href="docs/SECURITY.md">Security</a> ·
-  <a href="https://github.com/bugragungoz/vince-lineage/issues/new/choose">Report a bug</a>
+  <a href="https://github.com/bugragungoz/VinceOS/issues/new/choose">Report a bug</a>
 </p>
 
-# vince-lineage
+# VinceOS
 
-A patched version of the community LineageOS build for `vince`. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
+An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 
 > [!WARNING]
 > Installing wipes the phone and needs an unlocked bootloader. Everything was tested on one 4 GB phone, and the finished zip itself has not been flashed yet: that phone got the same files one by one. Use it at your own risk.
@@ -109,7 +109,7 @@ You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the 
 - [CIP](https://www.cip-project.org) and the stable kernel maintainers: long-term kernel fixes. Every patch names its author
 - The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
 
-This project is not affiliated with any of them or with Xiaomi. Please [report problems](https://github.com/bugragungoz/vince-lineage/issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
+This project is not affiliated with any of them or with Xiaomi. Please [report problems](https://github.com/bugragungoz/VinceOS/issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 
 ## License
 

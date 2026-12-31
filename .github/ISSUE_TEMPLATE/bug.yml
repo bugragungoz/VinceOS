@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Please look at [known problems](https://github.com/bugragungoz/vince-lineage/blob/HEAD/docs/FIXES.md#still-open) first. Remove phone numbers, names and network names from logs.
+      value: Please look at [known problems](https://github.com/bugragungoz/VinceOS/blob/HEAD/docs/FIXES.md#still-open) first. Remove phone numbers, names and network names from logs.
   - type: textarea
     id: what
     attributes:

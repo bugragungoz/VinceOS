@@ -17,7 +17,7 @@ index 68ab612..d25f931 100644
  BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 943718400 # 900 MB
  endif
  
-+# Everything of the vince-lineage repo that is not a patch
++# Everything of the VinceOS repo that is not a patch
 +include vendor/vince/BoardConfig.mk
 +
  # Properties
@@ -31,7 +31,7 @@ index 509d2bd..9c0a2f6 100644
      $(LOCAL_PATH) \
      hardware/xiaomi
  
-+# Everything of the vince-lineage repo that is not a patch
++# Everything of the VinceOS repo that is not a patch
 +$(call inherit-product, vendor/vince/vince.mk)
 +
  # Inherit from vendor blobs

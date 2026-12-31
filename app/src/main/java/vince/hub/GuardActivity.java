@@ -186,6 +186,8 @@ public class GuardActivity extends PageActivity {
         if (g == Guard.SHELL && on) { BundledApp.SHIZUKU.open(this); return; }
         if (g == Guard.SHELL) toast(R.string.guard_shell_restart);
         if (g == Guard.SHELL && !a.system && WatcherClient.guard(this)) { for (int s : new int[]{2, 35}) guard.postDelayed(this::refresh, s * 1000L); return; }
+        // Only the guard can end a VPN that Android runs for the app.
+        if (g == Guard.VPN && !on && !a.system && WatcherClient.guard(this)) { guard.postDelayed(this::refresh, 2500); return; }
         if (g.setting != null && on) {
             open(new Intent(switch (g) {
                 case SCREEN -> Settings.ACTION_ACCESSIBILITY_SETTINGS;

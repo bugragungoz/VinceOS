@@ -35,10 +35,11 @@ public class GuardTest {
         assertEquals(Set.of("a.b", "c.d"), Guard.holders("a.b\r\nc.d\nNo operations.\n"));
         assertEquals("cmd appops set 'a.b' SYSTEM_ALERT_WINDOW deny; ", Guard.OVERLAY.set("a.b", false));
         assertEquals("cmd appops set 'a.b' GET_USAGE_STATS allow; ", Guard.USAGE.set("a.b", true));
-        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN ignore; am force-stop 'a.b'; ", Guard.VPN.set("a.b", false));
-        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN allow; ", Guard.VPN.set("a.b", true));
+        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN ignore; cmd appops set 'a.b' ACTIVATE_PLATFORM_VPN ignore; am force-stop 'a.b'; ", Guard.VPN.set("a.b", false));
+        assertEquals("cmd appops set 'a.b' ACTIVATE_VPN allow; cmd appops set 'a.b' ACTIVATE_PLATFORM_VPN allow; ", Guard.VPN.set("a.b", true));
         assertEquals("cmd appops set --uid 'a.b' MANAGE_EXTERNAL_STORAGE deny; cmd appops set 'a.b' MANAGE_EXTERNAL_STORAGE deny; ", Guard.FILES.set("a.b", false));
         assertEquals(Guard.INSTALL, Guard.ofOp("REQUEST_INSTALL_PACKAGES"));
+        assertEquals(Guard.VPN, Guard.ofOp("ACTIVATE_PLATFORM_VPN"));
         assertEquals(null, Guard.ofOp("WAKE_LOCK"));
     }
 

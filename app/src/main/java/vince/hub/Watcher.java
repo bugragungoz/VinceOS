@@ -34,6 +34,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -345,8 +346,10 @@ public class Watcher extends IWatcher.Stub {
     private void listenPowers() throws Exception {
         Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "appops");
         Object ops = Class.forName("com.android.internal.app.IAppOpsService$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
-        for (Guard g : Guard.values()) if (g.op != null) {
-            int op = (Integer) Class.forName("android.app.AppOpsManager").getMethod("strDebugOpToOp", String.class).invoke(null, g.op);
+        List<String> names = new ArrayList<>(List.of(Guard.PLATFORM_VPN));
+        for (Guard g : Guard.values()) if (g.op != null) names.add(g.op);
+        for (String n : names) {
+            int op = (Integer) Class.forName("android.app.AppOpsManager").getMethod("strDebugOpToOp", String.class).invoke(null, n);
             register(ops, "startWatchingMode", "com.android.internal.app.IAppOpsCallback", new Later(powerCheck, 0), op, null);
         }
         Class<?> k = Class.forName("android.app.role.OnRoleHoldersChangedListener");
@@ -390,11 +393,27 @@ public class Watcher extends IWatcher.Stub {
                 for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
                     if (all.get(g).contains(p) || system(p)) continue;
                     Shell.exec("sh", "-c", g.set(p, false));
+                    if (g == Guard.VPN) endVpn(p);
                     tell(g, p);
                 }
             }
             powerError = null;
         } catch (Throwable e) { powerError = cause(e); }
+    }
+
+    /**
+     * Android's own VPN runs in the system: it goes on without the permission and without the app. There is only one place for a
+     * VPN, so the shell takes it and starts none.
+     */
+    private void endVpn(String pkg) throws Exception {
+        if (!Shell.exec("dumpsys", "vpn_management").contains("Active package name: " + pkg + "\n")) return;
+        String shell = "com.android.shell";
+        Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "allow");
+        try {
+            IBinder b = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "vpn_management");
+            Object vpn = Class.forName("android.net.IVpnManager$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+            Class.forName("android.net.IVpnManager").getMethod("prepareVpn", String.class, String.class, int.class).invoke(vpn, shell, null, 0);
+        } finally { Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "default"); }
     }
 
     /** Gives the role back to the app that had it. */

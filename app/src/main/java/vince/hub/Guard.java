@@ -30,6 +30,9 @@ enum Guard {
     /** Photos and documents of the user. Last, because reading it takes longest. */
     FILES("files_allowed", null, null, "android.permission.MANAGE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE", "deny");
 
+    /** Android's own VPN, set up by an app that needs no service for it. */
+    static final String PLATFORM_VPN = "ACTIVATE_PLATFORM_VPN";
+
     static final String[] ROLE_NAMES = {"android.app.role.SMS", "android.app.role.DIALER", "android.app.role.HOME", "android.app.role.CALL_REDIRECTION"};
 
 
@@ -61,6 +64,7 @@ enum Guard {
 
     static Guard ofOp(String op) {
         for (Guard g : values()) if (op.equals(g.op)) return g;
+        if (op.equals(PLATFORM_VPN)) return VPN;
         return null;
     }
 
@@ -68,6 +72,7 @@ enum Guard {
         String s = quote(pkg) + " " + op + " " + (on ? "allow" : refused) + "; ";
         // The permission manager writes both places.
         return (this == FILES ? "cmd appops set --uid " + s : "") + "cmd appops set " + s
+            + (this == VPN ? "cmd appops set " + quote(pkg) + " " + PLATFORM_VPN + " " + (on ? "allow" : refused) + "; " : "")
             // A running VPN stays up without its permission.
             + (this == VPN && !on ? "am force-stop " + quote(pkg) + "; " : "");
     }
@@ -77,7 +82,7 @@ enum Guard {
         // Android keeps this one per uid, and query-op does not show those.
         if (this == FILES) return "for p in " + asking.stream().filter(BatteryRules::valid).collect(Collectors.joining(" "))
                 + "; do case \"$(cmd appops get $p " + op + ")\" in *\"" + op + ": allow\"*) echo $p;; esac; done";
-        return "cmd appops query-op " + op + " allow";
+        return "cmd appops query-op " + op + " allow" + (this == VPN ? "; cmd appops query-op " + PLATFORM_VPN + " allow" : "");
     }
 
     static Set<String> holders(String output) {

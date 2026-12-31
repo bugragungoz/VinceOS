@@ -4,7 +4,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 1 January 2027
 
-- Vince 6.8.1: two ways past the fraud guard closed, and fixes for the antivirus and the number lookup
+- Vince 6.8.1: three ways past the fraud guard closed, and fixes for the antivirus and the number lookup
 - Vince 6.8: the fraud guard also takes back access to Shizuqu
 - Vince 6.7.2: the weekly file check tries again when it could not finish, and small fixes
 - Vince 6.7.1: fixes for the backup, the file check and the problem report after a review

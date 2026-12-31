@@ -7,4 +7,5 @@
     <color name="accent">#5CC9BB</color>
     <color name="on_accent">#06231F</color>
     <color name="button">#2B3236</color>
+    <bool name="light">false</bool>
 </resources>

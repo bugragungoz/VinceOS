@@ -8,4 +8,5 @@
     <color name="on_accent">#FFFFFF</color>
     <color name="button">#E3E7EA</color>
     <color name="launcher_background">#0B6E63</color>
+    <bool name="light">true</bool>
 </resources>

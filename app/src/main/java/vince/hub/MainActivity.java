@@ -49,10 +49,13 @@ public class MainActivity extends PageActivity {
         accessButton.setVisibility(View.GONE);
 
         LinearLayout card = Ui.card(content, R.string.power_mode), row = new LinearLayout(this);
+        // Otherwise a button with smaller text hangs lower than the others.
+        row.setBaselineAligned(false);
         for (PowerMode m : PowerMode.values()) {
             Button button = Ui.button(this, m.label, () -> setMode(m));
             button.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
-            button.setSingleLine(true);
+            // Not setSingleLine: it lets the text scroll sideways, and then Android does not shrink it.
+            button.setMaxLines(1);
             // With large text the longest name would be cut off.
             button.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 9), Math.max(Ui.dp(this, 10), Math.round(button.getTextSize())), 1, TypedValue.COMPLEX_UNIT_PX);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);

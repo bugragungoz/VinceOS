@@ -63,6 +63,9 @@ public class GuardActivity extends PageActivity {
         Ui.add(content, Ui.muted(this, R.string.guard_info));
         LinearLayout card = Ui.panel(content);
         guard = Ui.toggle(Ui.row(card, getString(R.string.guard_switch), getString(R.string.guard_switch_info)), getString(R.string.guard_switch), this::setGuard);
+        // Right from the start: a guard that shows as off while the page loads is alarming.
+        guard.setChecked(WatcherClient.guard(this));
+        guard.setEnabled(false);
         problem = Ui.add(card, Ui.muted(this, 0));
         Ui.link(Ui.panel(content), getString(R.string.guard_space), getString(R.string.guard_space_info),
                 () -> open(new Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)));

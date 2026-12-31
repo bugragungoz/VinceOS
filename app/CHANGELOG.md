@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3
+
+- Light theme: the clock and icons in the status bar can be read again.
+- Large text: the names of the power modes shrink instead of being cut off.
+- Fraud guard: its switch shows the real state while the page is loading.
+
 ## 5.2
 
 - Battery protection has the same look as the other pages, and its levels are easier to tell apart.

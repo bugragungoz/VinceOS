@@ -52,7 +52,7 @@ Looked at and left out, because this kernel cannot hit the bug (the second round
 | `SECURITY_SELINUX_DEVELOP=n` | SELinux cannot be set to permissive, not even to look for errors |
 | SCTP, L2TP version 3, PPPoE, old USB card readers and cables, unused test and touch drivers off | Such old USB devices do not work |
 
-The last three are new in `vince18` and not tested on the phone, see [the note](../notes/kernel-vince18.md).
+The last three are new in `vince18`, see [the note](../notes/kernel-vince18.md).
 
 The ROM already has `INIT_ON_ALLOC`, zeroed stack variables, `HARDENED_USERCOPY`, `STATIC_USERMODEHELPER`, `REFCOUNT_FULL`, `VMAP_STACK`, `DEBUG_LIST` and strong stack protection. Available but left off:
 

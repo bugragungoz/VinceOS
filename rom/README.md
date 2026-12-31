@@ -7,7 +7,7 @@ sudo apt install e2fsprogs brotli unzip zip qemu-user-static
 rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.apk Vince.apk translations-out out
 ```
 
-`boot-vince.img` comes from [kernel](../kernel), `Dialer.apk` from [dialer](../dialer), `Vince.apk` from [app](../app), `translations-out` from [translations](../translations). Needs about 5 GB of free space, no root. It accepts only the 19 August 2026 build, SHA-256 `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72`.
+`boot-vince.img` comes from [kernel](../kernel), `Dialer.apk` from [dialer](../dialer), `Vince.apk` from [app](../app), `translations-out` from [translations](../translations). Needs about 5 GB of free space, about 12 GB with `SIGN_KEYS`, no root. It accepts only the 19 August 2026 build, SHA-256 `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72`.
 
 | Partition | Change |
 |---|---|

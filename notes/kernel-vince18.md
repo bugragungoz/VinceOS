@@ -1,6 +1,6 @@
 # vince18: smaller attack surface
 
-`vince17` with another config, no new patch. Built with clang r563880c. **Not tested on the phone.** Only the boot image changes.
+`vince17` with another config, no new patch. Built with clang r563880c. On the phone since 1 January 2027; what was tested is in [STATUS](STATUS.md). Only the boot image changes.
 
 The one to have: SCTP is gone. It is a network protocol that nothing on the phone uses, it reads packets from the network even when no program asked for them, and 17 fixes for it from September 2026 are missing in our source.
 
@@ -58,11 +58,11 @@ The `kernel` workflow finished without an error on 31 December 2026: [run 530443
 
 SHA-256: `23464d27c602bb15f0ecb5c002d487da08eca274cd892b3847ce84760a71dc46`
 
-The final config was also made on another machine with the same clang and compared with `vince17`: every line of `vince.config` took effect, and nothing else changed except options that depend on them. Nobody has started this image yet.
+The final config was also made on another machine with the same clang and compared with `vince17`: every line of `vince.config` took effect, and nothing else changed except options that depend on them.
 
 ## How to test
 
-1. Before flashing, on `vince17`: `adb shell ls /vendor/lib/modules /system/lib/modules`. Expected: no such folder, or no `.ko` file. If there are any, tell the kernel session before going on.
+1. Before flashing, on `vince17`: `adb shell ls /vendor/lib/modules /system/lib/modules`. The phone has `efivarfs.ko`, `lcd.ko` and `rdbg.ko` in `/vendor/lib/modules`, but `lsmod` shows that `vince17` loaded none, so the signature check takes nothing away.
 2. Write `boot-vince.img` as in the [kernel README](../kernel/README.md#flash). The phone starts. This is the test for the SELinux change.
 3. `adb shell uname -r` shows `perf-vince18`, `adb shell getenforce` shows `Enforcing`.
 4. `adb shell "zcat /proc/config.gz | grep -E 'IP_SCTP|SELINUX_DEVELOP|MODULE_SIG_FORCE'"` shows the first two as not set and the last as `y`.

@@ -76,7 +76,7 @@ Write the `vince16` boot image the same way. Nothing on disk changes with `vince
 
 | Fixes | Reason |
 |---|---|
-| Binder `TF_UPDATE_TXN`, SCTP, Bluetooth, KSM, userfaultfd, GRO lists, saved SYN, socket migration | Not in this kernel, or off |
+| Binder `TF_UPDATE_TXN`, SCTP (this was wrong, it was on until `vince18`), Bluetooth, KSM, userfaultfd, GRO lists, saved SYN, socket migration | Not in this kernel, or off |
 | IP fragments, IPv6 route walker, TCP default algorithm, tun, netlink groups | Need user namespaces or rights that apps do not have |
 | `listen()` failure, IGMP, TCP collapse limit, window scale | Small leak, CPU time or function only |
 | cfg80211 | Code is newer, or the Wi-Fi driver of this phone does not use it |

@@ -79,7 +79,7 @@ The bulletins have no entry for the audio driver or ION.
 | Fixes | Reason |
 |---|---|
 | Bluetooth, about 60, among them CVE-2026-53256 and CVE-2026-89774 | The kernel has no driver for a Bluetooth controller here |
-| SCTP, NFC, TIPC, TLS, KVM, KSM, huge pages, HID Logitech and PlayStation, f2fs compression | Off, or apps cannot open it |
+| SCTP (this was wrong, it was on until `vince18`), NFC, TIPC, TLS, KVM, KSM, huge pages, HID Logitech and PlayStation, f2fs compression | Off, or apps cannot open it |
 | CVE-2026-43499, CVE-2026-43284, binder `7559d1b93` | Already in the tree |
 | `482702467` signal lockup, CVE-2026-64560 timers at exec, `76c8e15be` TCP abort, `bb1b7988b` multitouch timer, CVE-2026-80604 HID empty report, `9f8cfb578` USB audio stop | 4.19 is written differently and does not have the bug |
 | CVE-2026-46242 epoll | A lock covers it here except for two instructions that cannot be interrupted. No published fix fits this code |

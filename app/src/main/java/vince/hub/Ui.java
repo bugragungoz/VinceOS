@@ -51,23 +51,25 @@ final class Ui {
     private static final class Thumb extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Drawable check;
-        private final int on, off, disabled, dp4;
+        private final int on, off, onDisabled, offDisabled, mark, markDisabled, dp4;
 
         Thumb(Context c) {
             on = c.getColor(R.color.on_accent);
             off = c.getColor(R.color.outline);
-            disabled = c.getColor(R.color.muted);
+            onDisabled = c.getColor(R.color.card);
+            offDisabled = markDisabled = faded(c, 38);
+            mark = c.getColor(R.color.accent);
             dp4 = dp(c, 4);
             check = c.getDrawable(R.drawable.ic_check).mutate();
-            check.setTint(c.getColor(R.color.accent));
         }
 
         @Override public void draw(Canvas c) {
             boolean checked = has(android.R.attr.state_checked), enabled = has(android.R.attr.state_enabled);
             float x = getBounds().exactCenterX(), y = getBounds().exactCenterY();
-            paint.setColor(checked ? on : enabled ? off : disabled);
+            paint.setColor(checked ? enabled ? on : onDisabled : enabled ? off : offDisabled);
             c.drawCircle(x, y, has(android.R.attr.state_pressed) ? 3.5f * dp4 : checked ? 3 * dp4 : 2 * dp4, paint);
             if (!checked) return;
+            check.setTint(enabled ? mark : markDisabled);
             check.setBounds((int) x - 2 * dp4, (int) y - 2 * dp4, (int) x + 2 * dp4, (int) y + 2 * dp4);
             check.draw(c);
         }
@@ -89,17 +91,20 @@ final class Ui {
 
     private static Drawable track(Context c) {
         StateListDrawable d = new StateListDrawable();
-        d.addState(new int[]{-android.R.attr.state_enabled}, track(c, R.color.track, 0));
-        d.addState(new int[]{android.R.attr.state_checked}, track(c, R.color.accent, 0));
-        d.addState(new int[0], track(c, R.color.track, R.color.outline));
+        int none = 0, faded = faded(c, 12);
+        d.addState(new int[]{-android.R.attr.state_enabled, android.R.attr.state_checked}, track(c, faded, none));
+        d.addState(new int[]{-android.R.attr.state_enabled}, track(c, none, faded));
+        d.addState(new int[]{android.R.attr.state_checked}, track(c, c.getColor(R.color.accent), none));
+        d.addState(new int[0], track(c, c.getColor(R.color.track), c.getColor(R.color.outline)));
         return d;
     }
 
     private static Drawable track(Context c, int color, int line) {
-        GradientDrawable g = background(c, color, 16);
+        GradientDrawable g = background(c, R.color.track, 16);
+        g.setColor(color);
         g.setSize(dp(c, 52), dp(c, 32));
         g.setPadding(dp(c, 6), 0, dp(c, 6), 0);
-        if (line != 0) g.setStroke(dp(c, 2), c.getColor(line));
+        if (line != 0) g.setStroke(dp(c, 2), line);
         return g;
     }
 
@@ -238,9 +243,12 @@ final class Ui {
         return b;
     }
 
-    /** Buttons of which one is chosen: next to each other, with round ends. Select them afterwards. */
+    /** Buttons of which one is chosen: next to each other, with round ends. */
     static void connect(Button... all) {
-        for (int i = 0; i < all.length; i++) all[i].setTag(i == 0 ? "start" : i + 1 == all.length ? "end" : "middle");
+        for (int i = 0; i < all.length; i++) {
+            all[i].setTag(i == 0 ? "left" : i + 1 == all.length ? "right" : "middle");
+            select(all[i], false);
+        }
     }
 
     static void select(Button b, boolean selected) {
@@ -248,15 +256,15 @@ final class Ui {
         b.setSelected(selected);
         GradientDrawable g = background(c, selected ? R.color.accent : R.color.button, 20);
         if (b.getTag() != null && !selected) {
-            boolean left = b.getTag().equals(b.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? "end" : "start"), middle = b.getTag().equals("middle");
-            float round = dp(c, 20), small = dp(c, 8), l = left ? round : small, r = left || middle ? small : round;
+            // The app has no right-to-left layout (supportsRtl is off), so left is always left.
+            float round = dp(c, 20), small = dp(c, 8), l = b.getTag().equals("left") ? round : small, r = b.getTag().equals("right") ? round : small;
             g.setCornerRadii(new float[]{l, l, r, r, r, r, l, l});
         }
         // 40 dp high to the eye, 48 dp for the finger.
         int start = b.getPaddingLeft(), end = b.getPaddingRight();
         b.setBackground(new InsetDrawable(new RippleDrawable(ripple(c), g, null), 0, dp(c, 4), 0, dp(c, 4)));
-        // The background brings a padding of its own.
-        b.setPadding(start, 0, end, 0);
+        // The background brings a padding of its own. Large text must stay inside the visible part.
+        b.setPadding(start, dp(c, 8), end, dp(c, 8));
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
                 new int[]{c.getColor(R.color.muted), c.getColor(selected ? R.color.on_accent : R.color.on_button)}));
     }
@@ -268,12 +276,16 @@ final class Ui {
         e.setHintTextColor(c.getColor(R.color.muted));
         e.setTextSize(16);
         e.setMinHeight(dp(c, 48));
-        e.setBackground(background(c, R.color.track, 16));
+        GradientDrawable g = background(c, R.color.track, 16);
+        g.setStroke(dp(c, 1), c.getColor(R.color.outline));
+        e.setBackground(g);
         e.setPadding(dp(c, 16), dp(c, 8), dp(c, 16), dp(c, 8));
     }
 
-    /** The text colour at 10 %. */
-    static ColorStateList ripple(Context c) { return ColorStateList.valueOf(c.getColor(R.color.text) & 0xffffff | 0x1a000000); }
+    static ColorStateList ripple(Context c) { return ColorStateList.valueOf(faded(c, 10)); }
+
+    /** The text colour with this opacity in percent. */
+    private static int faded(Context c, int percent) { return c.getColor(R.color.text) & 0xffffff | percent * 255 / 100 << 24; }
 
     static GradientDrawable background(Context c, int color, int radius) {
         GradientDrawable g = new GradientDrawable();

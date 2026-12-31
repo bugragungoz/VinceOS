@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.2
+
+- A switch that cannot be changed right now looks like it, on or off.
+- Large text stays inside the buttons, and text fields have an outline.
+
 ## 6.1
 
 - Material 3 look like the system settings: lists of rounded segments, large titles, a back button, symbols in the colours of the wallpaper, switches with a check mark.

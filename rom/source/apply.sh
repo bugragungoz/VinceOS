@@ -5,6 +5,7 @@
 set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 1; }
+command -v zip > /dev/null || die "zip is missing"
 [ $# = 3 ] || { sed -n '3,4s/^# //p' "$0"; exit 2; }
 [ -d "$1/.repo" ] || die "$1 is not an Android tree"
 top=$(cd "$1" && pwd)
@@ -54,7 +55,6 @@ apply build/make "$top"/vince-manifesto/build/make/*.patch
 apply device/xiaomi/mithorium-common "$p"/mithorium-common/*.patch
 apply device/xiaomi/vince "$p"/vince/*.patch
 apply kernel/xiaomi/msm8953 "$repo"/kernel/patches/*.patch
-apply vendor/lineage "$p"/vendor-lineage/*.patch
 
 # vendor/vince is made new every time.
 new=$top/vendor/vince.new
@@ -79,7 +79,11 @@ overlay() {
 </manifest>
 EOF
 }
-(cd "$repo/vendor/bootanimation" && zip -q -0 -X -D "$new/bootanimation.zip" desc.txt part*/*.png)
+# Fixed times, so the file is the same every time.
+cp -r "$repo/vendor/bootanimation" "$new/bootanimation"
+find "$new/bootanimation" -exec touch -d @1230768000 {} +
+(cd "$new/bootanimation" && TZ=UTC zip -q -0 -X -D ../bootanimation.zip desc.txt part*/*.png)
+rm -r "$new/bootanimation"
 overlay vince.launcher.hide 36 'android:targetPackage="com.android.launcher3"' \
     "$repo/vendor/launcher-overlay/config.xml" values config.xml
 mkdir -p "$new/overlays/vince.launcher.hide/res/xml"

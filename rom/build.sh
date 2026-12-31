@@ -427,7 +427,7 @@ check product.img $sys "in/${sys##*/}" system_file
 f=/media/bootanimation.zip
 cp -r "$here"/../vendor/bootanimation t/boot
 find t/boot -exec touch -d @$EPOCH {} +
-(cd t/boot && zip -q -0 -X -D ../anim.zip desc.txt part*/*.png)
+(cd t/boot && TZ=UTC zip -q -0 -X -D ../anim.zip desc.txt part*/*.png)
 edit product.img "rm $f" "write t/anim.zip $f" "$(meta system_file $f 0100644)"
 check product.img $f t/anim.zip system_file
 

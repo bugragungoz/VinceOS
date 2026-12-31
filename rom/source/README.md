@@ -8,7 +8,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 |---|---|
 | [`vince.xml`](../../notes/source/vince.xml) | Device tree, kernel and vendor files, each at a fixed commit |
 | `pins.xml` | Every LineageOS project at the commit of the official builds of 30 December 2026. `pins.sh` makes it |
-| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, boot animation |
+| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming |
 | `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
 | `check.sh` | Checks that the patches fit the pinned commits |
@@ -48,7 +48,7 @@ breakfast vince user
 m target-files-package otatools-package
 ```
 
-Every step can be repeated. After a stop, `repo sync`, `apply.sh` and `m` go on where they were; run `source` and `breakfast` again in a new shell. If the machine runs out of memory, use `m -j8`.
+Every step can be repeated. After a stop, `repo sync`, `apply.sh` and `m` go on where they were; run `source` and `breakfast` again in a new shell. If the machine runs out of memory, use `m -j8`. If only the boot animation changed, delete `out/soong/.intermediates/vendor/lineage/bootanimation` first: the build does not notice it.
 
 Download `lineage_vince-target_files*.zip` and `otatools.zip` from `out/`, then delete the machine. Do not flash this state: test keys are public too.
 

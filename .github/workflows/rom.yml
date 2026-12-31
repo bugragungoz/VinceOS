@@ -10,6 +10,7 @@ on:
       - calculator/**
       - calendar/**
       - folders/**
+      - translations/**
       - notes/source/vince.xml
       - .github/workflows/rom.yml
   workflow_dispatch:
@@ -29,12 +30,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh
+      - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh translations/*.sh
       - run: shellcheck -S warning rom/test/*.sh
       - name: Test the names of folders
         run: |
           javac --release 17 -d "$RUNNER_TEMP/folders" folders/src/vince/folders/FolderId.java folders/test/FolderIdTest.java
           java -cp "$RUNNER_TEMP/folders" vince.folders.FolderIdTest
+      - name: Build the Turkish texts
+        run: PATH="$(ls -d "$ANDROID_HOME"/build-tools/3[6-9]* | sort -V | tail -1):$PATH" translations/build.sh "$ANDROID_HOME/platforms/android-36/android.jar" "$RUNNER_TEMP/texts"
       - run: for f in rom/test/*.sh; do echo "$f"; "$f"; done
       # These run on the phone.
       - run: shellcheck -s ksh -S warning system/*.sh

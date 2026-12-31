@@ -21,6 +21,7 @@
     <string name="filter_name_notification">Ad boş olamaz.</string>
     <string name="filtershow_dialog_apply_photo">Uygulanacak renkler</string>
     <string name="filtershow_dialog_checkbox">Bir daha gösterme</string>
+    <string name="filtershow_dialog_content">Bir fotoğraf filtresi oluşturmanı sağlar.\n\nBeğendiğin bir fotoğrafı seç ve diğer fotoğraflarda filtre olarak kullan</string>
     <string name="filtershow_dialog_original_photo">Özgün fotoğraf</string>
     <string name="filtershow_dialog_title">Özel filtre</string>
     <string name="filtershow_preset_rename">Yeniden adlandır</string>
@@ -57,4 +58,8 @@
     <string name="watermark_weather">Hava durumu</string>
     <string name="whiteboard">Beyaz tahta</string>
     <string name="zoom">Yakınlaştır</string>
+    <plurals name="ingest_number_of_items_selected">
+        <item quantity="one">%1$d öğe seçildi</item>
+        <item quantity="other">%1$d öğe seçildi</item>
+    </plurals>
 </resources>

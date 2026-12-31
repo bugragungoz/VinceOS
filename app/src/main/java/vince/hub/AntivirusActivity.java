@@ -79,6 +79,9 @@ public class AntivirusActivity extends PageActivity {
         automatic.setChecked(auto);
         often.setText(days(AntivirusJob.days(this)));
         at.setText(LocalTime.ofSecondOfDay(AntivirusJob.minute(this) * 60L).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)));
+        // A screen reader reads the button without the title of its row.
+        often.setContentDescription(getString(R.string.av_often) + ", " + often.getText());
+        at.setContentDescription(getString(R.string.av_at) + ", " + at.getText());
         often.setEnabled(auto);
         at.setEnabled(auto);
         next.setText(auto ? getString(R.string.av_next, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(AntivirusJob.next(this))))

@@ -1,12 +1,17 @@
 package vince.dialer;
 
+import android.Manifest;
+import android.content.ContentUris;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.util.Log;
 
+import com.android.dialer.callrecord.CallRecording;
 import com.android.incallui.call.CallList;
 import com.android.incallui.call.CallRecorder;
 import com.android.incallui.call.DialerCall;
@@ -70,18 +75,19 @@ public final class AutoRecord {
                 current = call;
                 attemptsLeft = MAX_ATTEMPTS;
             }
-            if (attemptsLeft <= 0 || retryPending || stoppedByUser.contains(call)) return;
-            // A failed start leaves isRecording() set without an active recording.
-            if (recorder.isRecording() && recorder.getActiveRecording() != null) {
-                attemptsLeft = 0;
-                return;
-            }
+            // The Dialer ends a recording when any call with its number ends: one party leaves a conference,
+            // or a hidden caller gives up while another one is on the line. Then this starts the next file.
+            if (attemptsLeft <= 0 || retryPending || recorder.getActiveRecording() != null || isStoppedByUser(call)) return;
             if (!isEnabled(recorder.context) || !recorder.canRecordInCurrentCountry()) return;
+            // Without the permission one try is enough to show the Dialer's message.
+            boolean allowed = recorder.context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            attemptsLeft = allowed ? attemptsLeft - 1 : 0;
             if (recorder.startRecording(call.getNumber(), call.getCreationTimeMillis())) {
-                attemptsLeft = 0;
+                attemptsLeft = MAX_ATTEMPTS;
                 automatic = true;
                 Log.i(TAG, "recording started");
-            } else if (--attemptsLeft > 0) {
+            } else if (attemptsLeft > 0) {
                 // The modem audio path can come up slightly after the call connects.
                 retryPending = true;
                 MAIN.postDelayed(() -> {
@@ -98,7 +104,22 @@ public final class AutoRecord {
     public static void onStoppedByUser() {
         automatic = false;
         DialerCall call = CallList.getInstance().getActiveCall();
-        if (call != null) stoppedByUser.add(call);
+        if (call == null) return;
+        stoppedByUser.add(call);
+        // One of them may stay on the line alone.
+        for (String id : call.getChildCallIds()) {
+            DialerCall child = CallList.getInstance().getCallById(id);
+            if (child != null) stoppedByUser.add(child);
+        }
+    }
+
+    /** A conference is a call of its own, so it counts as stopped if one of its calls was. */
+    private static boolean isStoppedByUser(DialerCall call) {
+        if (stoppedByUser.contains(call)) return true;
+        for (String id : call.getChildCallIds()) {
+            if (stoppedByUser.contains(CallList.getInstance().getCallById(id))) return true;
+        }
+        return false;
     }
 
     /** Shows a running recording on the button when the call screen reopens. */
@@ -116,9 +137,36 @@ public final class AutoRecord {
         } catch (RuntimeException e) {
             Log.e(TAG, "could not finish recording", e);
         }
+        MAIN.removeCallbacksAndMessages(null);
+        retryPending = false;
         automatic = false;
         current = null;
         recorder.service = null;
+    }
+
+    /** Ends a recording. Nothing here may throw: it runs when the user hangs up. */
+    public static void finish(Context context, MediaRecorder recorder, CallRecording recording) {
+        stop(recorder);
+        // Null if the start failed halfway.
+        if (recording == null) return;
+        try {
+            context.getContentResolver().update(
+                    ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, recording.mediaId),
+                    CallRecording.generateCompletedValues(), null, null);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "could not complete the entry", e);
+        }
+    }
+
+    /** stop() fails after a full disk or a call without sound; the microphone must be free anyway. */
+    static void stop(MediaRecorder recorder) {
+        try {
+            recorder.stop();
+        } catch (RuntimeException e) {
+            Log.e(TAG, "could not end the file", e);
+        } finally {
+            recorder.release();
+        }
     }
 
     /** The AAC default of 8 kHz and 12 kbit/s is too low for speech. */

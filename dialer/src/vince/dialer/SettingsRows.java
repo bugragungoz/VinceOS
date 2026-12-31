@@ -80,16 +80,22 @@ public final class SettingsRows {
 
     private static void lookUp(Context context, String number) {
         if (number.isEmpty()) return;
-        boolean known = false;
-        try {
-            known = SpamCheck.isInContacts(context, number);
-        } catch (RuntimeException e) {
-            // Contacts cannot be read. The user typed the number, so look it up.
-        }
-        if (known) {
-            Hub.toast(context, Hub.text("This number is in your contacts", "Bu numara rehberinde kayıtlı"));
-        } else {
-            Hub.open(context, Hub.lookupIntent(number));
-        }
+        // Contacts can be slow to answer, so not on the main thread.
+        new Thread(() -> {
+            boolean known = false;
+            try {
+                known = SpamCheck.isInContacts(context, number);
+            } catch (RuntimeException e) {
+                // Contacts cannot be read. The user typed the number, so look it up.
+            }
+            boolean contact = known;
+            context.getMainExecutor().execute(() -> {
+                if (contact) {
+                    Hub.toast(context, Hub.text("This number is in your contacts", "Bu numara rehberinde kayıtlı"));
+                } else {
+                    Hub.open(context, Hub.lookupIntent(number));
+                }
+            });
+        }).start();
     }
 }

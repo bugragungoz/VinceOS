@@ -10,16 +10,16 @@
 | Root, `su`, debug build | None |
 | Audio DSP | Closed to apps. The ROM lets every app open it, and this driver has been attacked before |
 | Open TCP ports, proxy, VPN, device owner | None |
-| Root certificates | 143. 138 are in the Mozilla, Chrome or LineageOS lists. The other five (GLOBALTRUST 2020, four from CommScope) are real but no longer in those lists |
+| Root certificates | 143 in the original ROM. 138 are in the Mozilla, Chrome or LineageOS lists. The other five (GLOBALTRUST 2020, four from CommScope) are real but no longer in those lists |
 
-Checked on the test phone on 29 December 2026.
+Checked on the test phone on 29 December 2026, before it got the December system files. Those add 6 root certificates and remove 36.
 
 ## What does not
 
-- **Public signing keys.** The base ROM is signed with keys that anyone can download, and a zip from `rom/build.sh` still has them. An app signed with the platform key can get system rights. On the test phone the keys were replaced with private ones: there such an app gets no system rights and cannot replace a system app.
+- **Public signing keys.** The base ROM is signed with keys that anyone can download, and a zip from `rom/build.sh` still has them unless `SIGN_KEYS` is set, see [signing](../rom/README.md#signing). An app signed with the platform key can get system rights. On the test phone the keys were replaced with private ones: there such an app gets no system rights and cannot replace a system app.
 - **Unlocked bootloader.** Nobody checks the system files at startup, so someone with the phone in hand can change them.
 - **Old firmware.** Xiaomi no longer updates the modem, other firmware and the closed drivers.
-- **Missing Android patches.** The ROM and a zip from `rom/build.sh` have the patches of August 2026. The bulletins of September to December fix critical bugs in the system, some of which work from a distance without a tap from the user. On the test phone the system files were replaced with those of the official LineageOS build of 23 December 2026; the patch date it shows is still August. With the plain zip: keep Bluetooth off when it is not used, keep apps and WebView up to date, and install apps only from known sources.
+- **Missing Android patches.** The ROM and a zip from `rom/build.sh` have the patches of August 2026, unless `DECEMBER` is set, see [the ROM scripts](../rom/README.md). The bulletins of September to December fix critical bugs in the system, some of which work from a distance without a tap from the user. On the test phone the system files were replaced with those of the official LineageOS build of 23 December 2026; the patch date it shows is still August. With the plain zip: keep Bluetooth off when it is not used, keep apps and WebView up to date, and install apps only from known sources.
 - **Hail takes orders from any app.** Its interface for other apps has no permission check, so an installed app can freeze or unfreeze the apps you ticked in Hail. Apps frozen only in Vince are not affected. Do not tick apps you depend on. The shortcut of SD Maid that scans and deletes is open in the same way, but it works only in the paid version.
 - **The Wi-Fi address with an old kernel.** Every network gets its own random address, but only with kernel `vince14` or newer and the overlay, see [the ROM scripts](../rom/README.md#random-mac-address). Without them networks can recognise the phone.
 

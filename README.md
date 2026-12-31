@@ -16,16 +16,16 @@
   <img src="docs/img/parts.png" width="230" alt="System parts">
 </p>
 
-Based on the community LineageOS build for `vince`. It adds working encryption, a hardware keystore, a patched kernel and a companion app for privacy and power settings.
+A patched version of the community LineageOS build for `vince`. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 
 > [!WARNING]
-> Installing wipes the phone and needs an unlocked bootloader. Tested on a single 4 GB phone. Use it at your own risk.
+> Installing wipes the phone and needs an unlocked bootloader. Everything was tested on one 4 GB phone, and the finished zip itself has not been flashed yet: that phone got the same files one by one. Use it at your own risk.
 
 ## Device
 
 | | |
 |---|---|
-| Codename | `vince` |
+| Codename | `vince` (Redmi 5 Plus, Redmi Note 5 in India) |
 | Chipset | Qualcomm Snapdragon 625 (MSM8953), Adreno 506 |
 | Memory | 3 or 4 GB |
 | Display | 5.99", 1080 x 2160 |
@@ -33,7 +33,7 @@ Based on the community LineageOS build for `vince`. It adds working encryption, 
 | Android | 16, security patch August 2026 |
 | Kernel | Linux 4.19.325 |
 
-## Features
+## What it adds
 
 **Security**
 - `/data` is encrypted with AES-256, and app keys are kept in hardware
@@ -51,22 +51,28 @@ Based on the community LineageOS build for `vince`. It adds working encryption, 
 - Unused system parts can be turned off
 - English and Turkish
 
-There is no root and no Play Integrity bypass, and the phone's model is not changed.
+The full list with causes and measurements is in [fixes](docs/FIXES.md).
 
 ## Status
 
 | | |
 |---|---|
-| Works | Wi-Fi, Bluetooth on/off, both cameras, 4K video, sensors, encryption, keystore |
-| Not tested yet | SIM calls, SMS and mobile data, fingerprint, GPS fix, battery life |
+| Works | Wi-Fi, hotspot, Bluetooth on/off, both cameras, 4K video, flashlight, sensors, encryption, keystore |
+| Not tested | SIM calls, SMS and mobile data, recording of a real call, fingerprint, GPS fix, headset microphone, battery life |
 | Does not work | Play Integrity, so contactless payment and some apps may refuse the phone |
 
 > [!IMPORTANT]
-> The base ROM is signed with public keys. Install apps only from sources you trust, see [security](docs/SECURITY.md).
+> The base ROM is signed with public keys. Install apps only from sources you trust, or build with your own keys, see [security](docs/SECURITY.md).
 
 ## Install
 
-There is no ready-made download. Build the zip as below, then follow the [install guide](docs/INSTALL.md).
+There is no ready-made download: the ROM contains vendor files that this project may not pass on. In short:
+
+1. Back up your files and the partitions that belong to your phone.
+2. [Build](#build) the zip from the original ROM.
+3. Flash it from OrangeFox and format data.
+
+The [install guide](docs/INSTALL.md) has every step, and also how to [go back](docs/INSTALL.md#go-back) to your previous ROM or MIUI.
 
 ## Build
 
@@ -78,6 +84,8 @@ dialer/build.sh Dialer.apk SMALI_DIR vince-dialer.apk
 translations/build.sh android.jar translations-out
 rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk vince.apk translations-out out
 ```
+
+Sign `vince.apk` and the files in `translations-out` first; Android ignores unsigned ones.
 
 | Folder | |
 |---|---|
@@ -94,11 +102,19 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dia
 - [imren0x](https://github.com/imren0x) and [Project-Nightcord](https://github.com/Project-Nightcord): the base ROM and its kernel
 - [Mi-Thorium](https://github.com/Mi-Thorium): device and kernel work for MSM8953
 - [LineageOS](https://lineageos.org) and the Android Open Source Project
-- [CIP](https://www.cip-project.org): long-term kernel fixes
-- The authors of the [bundled apps](app#bundled-apps)
+- [CIP](https://www.cip-project.org) and the stable kernel maintainers: long-term kernel fixes. Every patch names its author
+- The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
+- [smali](https://github.com/baksmali/smali), which the dialer build uses
 
 This project is not affiliated with any of them or with Xiaomi. Please report problems here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 
 ## License
 
-Kernel files are [GPL-2.0](kernel/COPYING), the rest is [Apache-2.0](LICENSE). Vendor files belong to Xiaomi, Qualcomm and their owners and are not included.
+| | |
+|---|---|
+| `kernel` | [GPL-2.0](kernel/COPYING) |
+| `translations/me.zhanghai.android.files.xml`, `translations/org.lineageos.etar.xml` | GPL-3.0, like the apps they belong to |
+| `translations/app.grapheneos.camera.xml` | MIT, like the app |
+| Everything else | [Apache-2.0](LICENSE) |
+
+The original ROM, the bundled apps and the vendor files of Xiaomi, Qualcomm and others are not in this repo.

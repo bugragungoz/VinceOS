@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Runs the recording test, then builds the fake call app.
 # Usage: test/build.sh OUT.apk   (signed with a throwaway key)
 set -euo pipefail
 [ $# = 1 ] || { echo "usage: test/build.sh OUT.apk" >&2; exit 1; }
@@ -9,6 +10,8 @@ sdk=${ANDROID_HOME:-${LOCALAPPDATA:+$LOCALAPPDATA/Android/Sdk}}
 sdk=$(cd "${sdk:-$HOME/Android/Sdk}" && pwd)
 tools=$(ls -d "$sdk"/build-tools/3[5-9]* | sort -V | tail -1)
 android=$(ls "$sdk"/platforms/android-3[6-9]*/android.jar | sort -V | head -1)
+
+"$here/recording/run.sh"
 
 work=$(mktemp -d)
 trap 'cd / && rm -rf "$work"' EXIT

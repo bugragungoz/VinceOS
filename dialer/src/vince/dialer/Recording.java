@@ -113,7 +113,10 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
         values.put("relative_path", FOLDER);
         values.put("datetaken", time);
         values.put("is_pending", 1);
-        Uri copy = resolver.insert(AUDIO, values);
+        Uri copy;
+        // Android gives up after 32 files with the same name, for example.
+        try { copy = resolver.insert(AUDIO, values); }
+        catch (RuntimeException e) { throw new IOException(e); }
         if (copy == null) throw new IOException("no new file");
         boolean done = false;
         try {

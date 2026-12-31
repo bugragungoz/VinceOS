@@ -11,7 +11,7 @@ sdk=$(cd "${sdk:-$HOME/Android/Sdk}" && pwd)
 tools=$(ls -d "$sdk"/build-tools/3[5-9]* | sort -V | tail -1)
 android=$(ls "$sdk"/platforms/android-3[6-9]*/android.jar | sort -V | head -1)
 
-"$here/recording/run.sh"
+"$here/recording/run.sh" "$android"
 
 work=$(mktemp -d)
 trap 'cd / && rm -rf "$work"' EXIT

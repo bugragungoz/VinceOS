@@ -13,6 +13,8 @@
     <!-- Number lookup on tap, the malware lists, and the optional PhoneBlock list. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The clock widget opens the alarms. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
@@ -67,6 +69,17 @@
         <provider android:name=".CallCheckProvider" android:authorities="vince.hub.calls" android:exported="true"
             tools:ignore="ExportedContentProvider" />
         <service android:name=".PhoneBlockJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".ClockWidget" android:exported="false" android:label="@string/widget_clock">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.LOCALE_CHANGED" /></intent-filter>
+            <intent-filter><action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/clock_widget" />
+        </receiver>
+        <receiver android:name=".StatusWidget" android:exported="false" android:label="@string/widget_status">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.LOCALE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/status_widget" />
+        </receiver>
         <!-- Only the system sends these. -->
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>

@@ -14,7 +14,7 @@ cp "$here/config.xml" "$work/res/values/"
 cp "$here/home.xml" "$work/res/xml/default_workspace_5x5.xml"
 cat > "$work/AndroidManifest.xml" <<EOF
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vince.launcher.hide"
-    android:versionCode="2" android:versionName="2">
+    android:versionCode="3" android:versionName="3">
     <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
     <application android:hasCode="false" />
     <overlay android:targetPackage="com.android.launcher3"

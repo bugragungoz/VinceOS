@@ -46,6 +46,7 @@ enum PowerMode {
             boolean done = parse(output) == this;
             if (done) prefs(app).edit().putString("power", code).apply();
             PowerTile.refresh(app);
+            StatusWidget.refresh(app);
             result.accept(done);
         });
     }

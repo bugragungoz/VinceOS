@@ -24,6 +24,7 @@ import java.util.Set;
 public class CallFilterActivity extends PageActivity {
     private TextView status, phoneBlockStatus, siteStatus;
     private Button roleButton, removeKey, removeSite;
+    private Switch automatic;
     private EditText input, keyInput, siteInput;
     private LinearLayout blocked, allowed, recent;
     private View allowedCard;
@@ -57,6 +58,8 @@ public class CallFilterActivity extends PageActivity {
         siteInput = field(R.string.site_hint, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         addInput(card, siteInput, R.string.save, this::saveSite);
         siteStatus = Ui.add(card, note(0));
+        automatic = Ui.toggle(Ui.row(card, getString(R.string.site_auto), getString(R.string.site_auto_info)), getString(R.string.site_auto),
+                on -> CallerLookup.setAutomatic(this, on));
         removeSite = Ui.add(card, Ui.button(this, R.string.site_remove, () -> setSite("")));
 
         card = Ui.card(content, R.string.phoneblock);
@@ -201,6 +204,8 @@ public class CallFilterActivity extends PageActivity {
         String site = Reputation.site(this);
         siteStatus.setText(site.isEmpty() ? getString(R.string.site_off) : getString(R.string.site_on, site.replace("%s", "05001234567")));
         removeSite.setVisibility(site.isEmpty() ? View.GONE : View.VISIBLE);
+        automatic.setEnabled(!site.isEmpty());
+        automatic.setChecked(!site.isEmpty() && CallerLookup.isAutomatic(this));
     }
 
     private void saveSite() {
@@ -212,6 +217,7 @@ public class CallFilterActivity extends PageActivity {
 
     private void setSite(String site) {
         Reputation.prefs(this).edit().putString("site", site).apply();
+        if (site.isEmpty()) CallerLookup.setAutomatic(this, false);
         refreshSite();
     }
 

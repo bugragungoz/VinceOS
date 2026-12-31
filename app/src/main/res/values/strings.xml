@@ -275,12 +275,14 @@
     <string name="lookup_privacy">The number is sent to %1$s.</string>
     <string name="lookup_no_site">No page to look numbers up on has been entered yet.</string>
     <string name="site">Lookup address</string>
-    <string name="site_info" formatted="false">Page of a complaint site that shows what others wrote about a number. Write %s where the number belongs; without it the number goes to the end. Nothing is sent until you tap Look up.</string>
+    <string name="site_info" formatted="false">Page of a complaint site that shows what others wrote about a number. Write %s where the number belongs; without it the number goes to the end.</string>
     <string name="site_hint" formatted="false" translatable="false">https://example.com/%s</string>
     <string name="site_enter">Enter an address</string>
     <string name="site_invalid">This is not an https address</string>
     <string name="site_off">No address saved.</string>
     <string name="site_on">Example: %1$s</string>
+    <string name="site_auto">Look up unknown callers</string>
+    <string name="site_auto_info">While the phone rings, the number of a caller who is not in your contacts is sent to this site. The answer appears on the call screen when you tap \"Who is it?\". If this is off, the number is sent only when you tap.</string>
     <string name="site_remove">Remove address</string>
     <string name="picker">Choose and save files with Material Files</string>
     <string name="picker_info">When off, Android\'s own file picker opens. Files in cloud apps show up only there.</string>
@@ -565,4 +567,15 @@
     <string name="guard_ask_info">%1$s: %2$s\n\nAllow it only if you were just setting up this app yourself.</string>
     <string name="guard_keep_off">Keep off</string>
     <string name="back">Back</string>
+    <string name="widget_clock">Clock and date</string>
+    <string name="widget_clock_info">Large clock, date and the next alarm</string>
+    <string name="widget_status">Phone status</string>
+    <string name="widget_status_info">Power mode, antivirus and free space</string>
+    <string name="widget_storage">Free space</string>
+    <string name="widget_clean">Clean</string>
+    <string name="widget_not_scanned">Not scanned</string>
+    <plurals name="widget_found">
+        <item quantity="one">%1$d warning</item>
+        <item quantity="other">%1$d warnings</item>
+    </plurals>
 </resources>

@@ -11,11 +11,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.FormatStyle;
-import java.util.StringJoiner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -103,45 +98,18 @@ public class LookupActivity extends PageActivity {
         result.setVisibility(View.VISIBLE);
         result.setText(R.string.lookup_running);
         WORKER.execute(() -> {
-            ComplaintLookup.Result r = ComplaintLookup.lookup(from, n);
-            try { Reputation.get(this).remember(n, r); } catch (IOException e) { /* only the memory of it is lost */ }
+            ComplaintLookup.Result r = CallerLookup.get(this, from, n);
             runOnUiThread(() -> { if (!isDestroyed() && n.equals(number)) showResult(r); });
         });
     }
 
     private void showResult(ComplaintLookup.Result r) {
-        result.setText(describe(r));
+        result.setText(CallerLookup.describe(this, r, "\n\n", 3, 160));
         boolean failed = r.status() == ComplaintLookup.Status.OPEN_IN_BROWSER;
         lookup.setEnabled(failed);
         source.setVisibility(r.status() == ComplaintLookup.Status.NO_PAGE ? View.GONE : View.VISIBLE);
         source.setOnClickListener(v -> browse(r.url()));
         showKnown();
-    }
-
-    private String describe(ComplaintLookup.Result r) {
-        switch (r.status()) {
-            case BRAND: return getString(R.string.lookup_brand, brandName(r.brand()));
-            case NO_PAGE: return getString(R.string.lookup_none);
-            case OPEN_IN_BROWSER: return getString(R.string.lookup_failed);
-            default:
-        }
-        StringJoiner s = new StringJoiner("\n\n");
-        if (!r.brand().isEmpty()) s.add(getResources().getQuantityString(R.plurals.lookup_mentions, r.count(), r.count(), brandName(r.brand())));
-        else {
-            String count = getResources().getQuantityString(R.plurals.lookup_count, r.count(), r.count());
-            s.add(NumberReputation.suspicious(r, System.currentTimeMillis()) ? getString(R.string.lookup_suspect) + " " + count : count);
-        }
-        for (String t : r.titles()) s.add(getString(R.string.quoted, t.length() > 160 ? t.substring(0, 160) + "…" : t));
-        LocalDate d = r.newest();
-        if (d != null) s.add(getString(R.string.lookup_newest, d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))));
-        return s.toString();
-    }
-
-    /** "some-bank" -> "Some Bank" */
-    private static String brandName(String slug) {
-        StringJoiner s = new StringJoiner(" ");
-        for (String w : slug.split("-")) if (!w.isEmpty()) s.add(Character.toUpperCase(w.charAt(0)) + w.substring(1));
-        return s.toString();
     }
 
     private void browse(String url) {

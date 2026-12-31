@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * One request per user tap to the page of a number on the complaint site the user entered.
+ * One request to the page of a number on the complaint site the user entered.
  * Anything unexpected ends in OPEN_IN_BROWSER.
  */
 final class ComplaintLookup {
@@ -84,6 +84,8 @@ final class ComplaintLookup {
         synchronized (open) { if (open[0] != null) open[0].disconnect(); }
         return browser(page(site, slug));
     }
+
+    static Result failed(String site, String number) { return browser(page(site, slug(number))); }
 
     private static Result fetch(String site, String slug, HttpURLConnection[] open) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(page(site, slug)).openConnection();

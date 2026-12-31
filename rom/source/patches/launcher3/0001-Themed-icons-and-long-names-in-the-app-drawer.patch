@@ -3,8 +3,8 @@ From: vince <vince@localhost>
 Date: Thu, 31 Dec 2026 18:30:00 +0300
 Subject: [PATCH] Themed icons and long names in the app drawer
 
-Themed icons are on in the drawer as on the home screen; the switch stays in
-the home screen settings. Names may take two lines in every language, not only
+Themed icons are on from the start, on the home screen and in the drawer; the
+switches stay in the settings. Names may take two lines in every language, not only
 in English.
 ---
 diff --git a/res/xml/launcher_preferences.xml b/res/xml/launcher_preferences.xml
@@ -48,3 +48,16 @@ index 0295ae7..069e8b5 100644
          @JvmField val DRAWER_OPEN_KEYBOARD = backedUpItem("pref_drawer_open_keyboard", false)
          @JvmField val SHOW_DESKTOP_LABELS = backedUpItem("pref_desktop_show_labels", true)
          @JvmField val SHOW_DRAWER_LABELS = backedUpItem("pref_drawer_show_labels", true)
+diff --git a/src/com/android/launcher3/graphics/theme/ThemePreference.kt b/src/com/android/launcher3/graphics/theme/ThemePreference.kt
+index 3f8f102..488eb64 100644
+--- a/src/com/android/launcher3/graphics/theme/ThemePreference.kt
++++ b/src/com/android/launcher3/graphics/theme/ThemePreference.kt
+@@ -99,7 +99,7 @@ private constructor(
+         @JvmField val MONO_THEME_VALUE = ThemeValue(MONO_FACTORY_ID, MONO_THEME_CONTROLLER.themeID)
+ 
+         private const val KEY_ICON_THEME = "icon_theme_id"
+-        private val THEME_ID = backedUpItem(KEY_ICON_THEME, "")
++        private val THEME_ID = backedUpItem(KEY_ICON_THEME, MONO_THEME_VALUE.toString())
+ 
+         @VisibleForTesting val LEGACY_MONO_THEME_ICON = backedUpItem("themed_icons", false)
+ 

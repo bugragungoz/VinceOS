@@ -13,7 +13,7 @@ Companion app of the ROM (`vince.hub`, Android 14+). Java only, no root needed. 
 | Fraud guard | Shows who has a power that banking trojans use: SMS, notifications, accessibility, drawing over other apps, keyboards, seeing which app is open, installing apps, device administrator, default phone, SMS and home app, VPN, access to all files. Takes it back from any app not chosen and tells you | Shizuku |
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
-| Number lookup | Asks a website you choose about a number and counts its complaints, one request per tap | Internet |
+| Number lookup | Asks a website you choose about a number and counts its complaints: when you tap, or by itself while an unknown caller rings if you turn that on | Internet |
 | Security | Phone check, camera, microphone and USB block, apps that look like malware, warning for new root certificates, idle Wi-Fi and Bluetooth off | Shizuku |
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
@@ -62,7 +62,7 @@ The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set 
 - App lock is a privacy screen, not encryption. It and the swipe stop when Shizuku stops.
 - The fraud guard needs Shizuku too. An app has the access for up to a second before it is taken back. Screen recording is left to Android, see the [attack test](../docs/SECURITY.md#attack-test).
 - Complaints are unverified and caller ID can be faked. No result does not mean a number is safe.
-- A lookup sends the number to the website whose address you entered. There is none by default. The app can read complaint pages with the usual structured data; any other site opens in the browser.
+- A lookup sends the number to the website whose address you entered. There is none by default. The automatic lookup is off until you turn it on; it then sends the number of every caller who is not in your contacts. The app can read complaint pages with the usual structured data; any other site opens in the browser.
 - The community spam list is optional, needs your own API key and is mostly German; Turkish coverage is unknown.
 - Ad-blocking DNS sends address lookups to an outside provider, named in the app. 
 - The antivirus finds only what is on its lists and does not replace Play Protect. Photos, music, videos and files over 500 MB are skipped.

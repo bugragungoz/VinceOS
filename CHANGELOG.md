@@ -4,6 +4,9 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 31 December 2026
 
+- Green look: new wallpaper, icon and boot animation, and a home screen with a clock and a status widget. A new phone starts with the vivid palette and themed icons; the style can be changed in the settings as before
+- "Who is it?" on the call screen shows what a website you choose says about an unknown number. Optional: the lookup starts by itself while the phone rings
+- Vince 6.4
 - Calendar with Material 3 shapes and the colours of the wallpaper everywhere
 - Calculator starts with the basic keys; the scientific ones are in its menu
 - Phone app: a tab to play, cut, rename and share call recordings

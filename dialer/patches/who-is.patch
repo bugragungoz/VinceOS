@@ -1,0 +1,13 @@
+--- a/com/android/incallui/contactgrid/ContactGridManager.smali
++++ b/com/android/incallui/contactgrid/ContactGridManager.smali
+@@ -656,6 +656,10 @@
+     .line 165
+     invoke-virtual {p0}, Lcom/android/incallui/contactgrid/ContactGridManager;->updateDeviceNumberRow()V
+ 
++    iget-object p1, p0, Lcom/android/incallui/contactgrid/ContactGridManager;->contactNameTextView:Landroid/widget/TextView;
++
++    invoke-static {p1}, Lvince/dialer/WhoIs;->bind(Landroid/widget/TextView;)V
++
+     return-void
+ .end method
+ 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sizes in dp: a widget does not grow with the font size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:baselineAligned="false"
+    tools:ignore="SpUsage">
+    <LinearLayout android:id="@+id/power" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:background="@drawable/widget_start" android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="14dp">
+        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/widget_dot" android:padding="7dp"
+            android:importantForAccessibility="no" android:src="@drawable/ic_speed" android:tint="@color/on_button" tools:ignore="UseAppTint" />
+        <TextView android:id="@+id/power_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:ellipsize="end" android:fontFamily="google-sans-flex-medium" android:maxLines="1" android:textColor="@color/text" android:textSize="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="google-sans-text" android:maxLines="1" android:text="@string/power_mode" android:textColor="@color/muted" android:textSize="12dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/scan" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginStart="3dp"
+        android:background="@drawable/widget_middle" android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="14dp">
+        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/widget_dot" android:padding="7dp"
+            android:importantForAccessibility="no" android:src="@drawable/ic_antivirus" android:tint="@color/on_button" tools:ignore="UseAppTint" />
+        <TextView android:id="@+id/scan_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:ellipsize="end" android:fontFamily="google-sans-flex-medium" android:maxLines="1" android:textColor="@color/text" android:textSize="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="google-sans-text" android:maxLines="1" android:text="@string/av_title" android:textColor="@color/muted" android:textSize="12dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/storage" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_marginStart="3dp"
+        android:background="@drawable/widget_end" android:gravity="center_vertical" android:orientation="vertical" android:paddingHorizontal="14dp">
+        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/widget_dot" android:padding="7dp"
+            android:importantForAccessibility="no" android:src="@drawable/ic_storage" android:tint="@color/on_button" tools:ignore="UseAppTint" />
+        <TextView android:id="@+id/storage_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:ellipsize="end" android:fontFamily="google-sans-flex-medium" android:maxLines="1" android:textColor="@color/text" android:textSize="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end"
+            android:fontFamily="google-sans-text" android:maxLines="1" android:text="@string/widget_storage" android:textColor="@color/muted" android:textSize="12dp" />
+    </LinearLayout>
+</LinearLayout>

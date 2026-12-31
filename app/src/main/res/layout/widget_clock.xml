@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sizes in dp: a widget does not grow with the font size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_card" android:gravity="center_vertical" android:paddingStart="24dp" android:paddingEnd="20dp"
+    tools:ignore="SpUsage">
+    <LinearLayout android:id="@+id/clock" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical">
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="h:mm" android:format24Hour="HH:mm"
+            android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:letterSpacing="-0.03"
+            android:maxLines="1" android:textColor="@color/accent" android:textSize="76dp" />
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="EEEE" android:format24Hour="EEEE"
+            android:fontFamily="google-sans-flex-medium" android:maxLines="1" android:textColor="@color/text" android:textSize="20dp" />
+        <LinearLayout android:id="@+id/alarm" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:gravity="center_vertical" android:visibility="gone">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:importantForAccessibility="no"
+                android:src="@drawable/ic_alarm" android:tint="@color/muted" tools:ignore="UseAppTint" />
+            <TextView android:id="@+id/alarm_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:fontFamily="google-sans-text" android:maxLines="1"
+                android:textColor="@color/muted" android:textSize="14dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/date" android:layout_width="116dp" android:layout_height="116dp" android:background="@drawable/widget_cookie">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:gravity="center_horizontal" android:orientation="vertical">
+            <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="d" android:format24Hour="d"
+                android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="44dp" />
+            <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="MMM" android:format24Hour="MMM"
+                android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="16dp" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

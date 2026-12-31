@@ -65,12 +65,13 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 
 **Phone**
 - Automatic call recording inside the phone app, with a tab to play, cut and share the recordings. Check the law in your country before using it
-- Warning for reported numbers, call filter, and number lookup on a website you choose
+- Warning for reported numbers, call filter, and number lookup on a website you choose, also on the call screen
 
 **System**
 - Kernel fixes for security, memory, display, USB, camera and deep sleep
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
-- Material 3 throughout: the app drawer has themed icons, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
+- Clock and status widgets on the home screen: next alarm, power mode, antivirus, free space
+- Material 3 throughout: themed icons on the home screen and in the app drawer, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
 - Apps pick and save files with Material Files
 - Unused system parts can be turned off
 - English and Turkish

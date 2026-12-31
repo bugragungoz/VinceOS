@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.4
+
+- Unknown callers can be looked up while the phone rings. Off until you turn it on in the call filter. The call screen shows the answer when you tap "Who is it?"
+- Two widgets: a clock with the date and the next alarm, and the power mode, antivirus and free space of the phone
+- Green icon
+
 ## 6.3
 
 - Number lookup asks the website whose address you enter in the call filter. No site is built in any more.

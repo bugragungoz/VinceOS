@@ -10,6 +10,7 @@
     <color name="button">@android:color/system_secondary_container_light</color>
     <color name="on_button">@android:color/system_on_secondary_container_light</color>
     <color name="track">@android:color/system_surface_container_highest_light</color>
+    <color name="widget">@android:color/system_surface_bright_light</color>
     <color name="outline">@android:color/system_outline_light</color>
     <color name="icon_1">@android:color/system_primary_fixed_dim</color>
     <color name="on_icon_1">@android:color/system_on_primary_fixed</color>
@@ -17,6 +18,6 @@
     <color name="on_icon_2">@android:color/system_on_secondary_fixed</color>
     <color name="icon_3">@android:color/system_tertiary_fixed_dim</color>
     <color name="on_icon_3">@android:color/system_on_tertiary_fixed</color>
-    <color name="launcher_background">#2A2146</color>
+    <color name="launcher_background">#0B3B26</color>
     <bool name="light">true</bool>
 </resources>

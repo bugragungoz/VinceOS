@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette of a phone where none was chosen: model, style, source. -->
+    <string-array name="theming_defaults">
+        <item>*|VIBRANT|home_wallpaper</item>
+    </string-array>
+</resources>

@@ -14,7 +14,8 @@
     <favorite container="-101" screen="3" x="3" y="0" packageName="org.lineageos.glimpse" className="org.lineageos.glimpse.MainActivity" />
     <favorite container="-101" screen="4" x="4" y="0" packageName="app.grapheneos.camera" className="app.grapheneos.camera.ui.activities.MainActivity" />
 
-    <appwidget screen="0" x="0" y="1" spanX="5" spanY="1" packageName="com.android.deskclock" className="com.android.alarmclock.DigitalAppWidgetProvider" />
+    <appwidget screen="0" x="0" y="0" spanX="5" spanY="2" packageName="vince.hub" className="vince.hub.ClockWidget" />
+    <appwidget screen="0" x="0" y="2" spanX="5" spanY="1" packageName="vince.hub" className="vince.hub.StatusWidget" />
     <favorite screen="0" x="0" y="4" packageName="com.android.contacts" className="com.android.contacts.activities.PeopleActivity" />
     <favorite screen="0" x="1" y="4" packageName="me.zhanghai.android.files" className="me.zhanghai.android.files.filelist.FileListActivity" />
     <favorite screen="0" x="2" y="4" packageName="vince.hub" className="vince.hub.MainActivity" />

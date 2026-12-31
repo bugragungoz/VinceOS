@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit;
 /** Feeds the Dialer's built-in spam warning from Vince's list. */
 public final class SpamCheck {
     private static final String TAG = "VinceSpamCheck";
-    private static final String AUTHORITY = "vince.hub.calls";
+    static final String AUTHORITY = "vince.hub.calls";
     private static final int CALL_TIMEOUT_MS = 1500;
     private static final int LOG_TIMEOUT_MS = 300;
     private static final long CACHE_MS = 10 * 60_000;
@@ -52,6 +52,7 @@ public final class SpamCheck {
     private SpamCheck() {}
 
     public static void onIncomingCall(Context context, DialerCall call) {
+        WhoIs.onIncomingCall(context, call);
         String number = call.getNumber();
         if (TextUtils.isEmpty(number) || call.getNumberPresentation() != TelecomManager.PRESENTATION_ALLOWED
                 || call.isEmergencyCall() || call.isVoiceMailNumber()

@@ -111,6 +111,7 @@ public class MainActivity extends PageActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        StatusWidget.refresh(this);
         Shell.recheckRoot();
         ChargeJob.startNow(this);
         refreshAll();

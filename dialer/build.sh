@@ -27,7 +27,7 @@ cp "$stock" "$work/stock.apk"
 cp "$android" "$work/android.jar"
 cd "$work"
 
-unzip -l stock.apk | grep -q ' classes2\.dex$' && die "already patched, or more than one dex"
+unzip -l stock.apk classes2.dex > /dev/null && die "already patched, or more than one dex"
 unzip -q stock.apk classes.dex AndroidManifest.xml
 
 echo "patching"

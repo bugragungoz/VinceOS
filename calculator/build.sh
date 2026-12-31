@@ -21,7 +21,7 @@ cp "$1" "$work/raw.apk"
 cp "$android" "$work/android.jar"
 cd "$work"
 
-unzip -l raw.apk | grep -q ' classes2\.dex$' && die "already patched, or more than one dex"
+unzip -l raw.apk classes2.dex > /dev/null && die "already patched, or more than one dex"
 unzip -q raw.apk classes.dex
 java -Dline.separator=$'\n' -jar "$smali/baksmali.jar" d classes.dex -a 36 -o smali
 for p in "$here"/patches/*.patch; do

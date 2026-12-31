@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.2
+
+- Battery protection has the same look as the other pages, and its levels are easier to tell apart.
+- Hidden features: the buttons no longer touch the text above them. Descriptions are written in one style everywhere.
+
 ## 5.1
 
 - An automatic scan that takes longer than Android allows goes on from the same file a little later. Before, the rest waited for the next night and was cut off again.

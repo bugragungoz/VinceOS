@@ -31,8 +31,9 @@ public class HiddenFeaturesActivity extends PageActivity {
                     switches.put(f, s);
                     Button button = Ui.button(this, f.button, () -> open(f));
                     button.setContentDescription(getString(f.label) + ", " + button.getText());
-                    ((LinearLayout) row.getChildAt(0)).addView(button,
-                            new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    p.topMargin = Ui.dp(this, 8);
+                    ((LinearLayout) row.getChildAt(0)).addView(button, p);
                 } else if (f.button != 0) {
                     Button button = Ui.rowButton(row, getString(f.label), f.button, () -> open(f));
                     if (f == HiddenFeature.SCREEN_RECORD) recordButton = button;

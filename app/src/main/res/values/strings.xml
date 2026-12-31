@@ -52,9 +52,9 @@
     <!-- Quick settings -->
     <string name="quick_settings">Quick settings</string>
     <string name="qs_usb">USB debugging</string>
-    <string name="qs_usb_info">adb from a computer. Turn off before using a banking app</string>
+    <string name="qs_usb_info">adb from a computer. Turn off before using a banking app.</string>
     <string name="qs_wireless">Wireless debugging</string>
-    <string name="qs_wireless_info">adb over the same Wi-Fi. Android asks for approval</string>
+    <string name="qs_wireless_info">adb over the same Wi-Fi. Android asks for approval.</string>
     <string name="qs_developer">Developer options</string>
     <string name="qs_developer_info">Shown in the Settings menu</string>
     <string name="qs_awake">Stay awake while charging</string>
@@ -203,9 +203,9 @@
     <string name="hf_charging">Charging control</string>
     <string name="hf_charging_info" formatted="false">Stops charging at a level such as 80% to extend battery life</string>
     <string name="hf_private_space">Private space</string>
-    <string name="hf_private_space_info">A second, separately locked app area that can be hidden. Tap Private space on the page that opens</string>
+    <string name="hf_private_space_info">A second, separately locked app area that can be hidden. Tap Private space on the page that opens.</string>
     <string name="hf_hidden_apps">Hidden and protected apps</string>
-    <string name="hf_hidden_apps_info">Hides an app from the menu or asks for the lock when it opens. Tap the row with the same name on the page that opens</string>
+    <string name="hf_hidden_apps_info">Hides an app from the menu or asks for the lock when it opens. Tap the row with the same name on the page that opens.</string>
     <string name="hf_backup">Seedvault backup</string>
     <string name="hf_backup_info">Encrypted backup of apps and data to a USB drive or the cloud</string>
     <string name="hf_equalizer">AudioFX equalizer</string>
@@ -213,12 +213,12 @@
     <string name="hf_radio">FM radio</string>
     <string name="hf_radio_info">Works without internet; needs wired headphones as the antenna</string>
     <string name="hf_record">Screen recording</string>
-    <string name="hf_record_info">The \"Screen record\" tile in quick settings. For the phone\'s sound, choose \"Device audio\" when starting</string>
+    <string name="hf_record_info">The \"Screen record\" tile in quick settings. For the phone\'s sound, choose \"Device audio\" when starting.</string>
     <string name="hf_long_screenshot">Scrolling screenshot</string>
-    <string name="hf_long_screenshot_info">Take a screenshot with power + volume down, then tap \"Capture more\" in the preview. The button is missing if the app does not support it</string>
+    <string name="hf_long_screenshot_info">Take a screenshot with power + volume down, then tap \"Capture more\" in the preview. The button is missing if the app does not support it.</string>
 
     <!-- Calls -->
-    <string name="calls_info">Silence or reject unwanted calls with your own rules.</string>
+    <string name="calls_info">Silence or reject unwanted calls with your own rules</string>
     <string name="call_filter">Call filter</string>
     <string name="filter_unsupported">This phone does not support call filtering.</string>
     <string name="filter_on">The filter is on.</string>
@@ -229,15 +229,15 @@
     <string name="rules">Rules</string>
     <string name="rules_info">A silenced call does not ring and shows as missed. A rejected call ends at once without a notification.\nContacts and emergency calls are never blocked. A caller who tries again within 3 minutes gets through unless they are on your blocklist. After you call 112, no call is blocked for 48 hours; this does not work if 112 is saved in your contacts.</string>
     <string name="rule_blocklist">My blocklist</string>
-    <string name="rule_blocklist_info">Numbers and prefixes you add to the list below.</string>
+    <string name="rule_blocklist_info">Numbers and prefixes you add to the list below</string>
     <string name="rule_hidden">Hidden numbers</string>
-    <string name="rule_hidden_info">Calls with a withheld number or none from the network.</string>
+    <string name="rule_hidden_info">Calls with a withheld number or none from the network</string>
     <string name="rule_business">0850 and 444 lines</string>
     <string name="rule_business_info">Common for sales calls; banks, couriers and hospitals use them too.</string>
     <string name="rule_foreign">Foreign numbers</string>
-    <string name="rule_foreign_info">Country code is neither Turkey\'s nor that of your SIM.</string>
+    <string name="rule_foreign_info">Country code is neither Turkey\'s nor that of your SIM</string>
     <string name="rule_unknown">Not in contacts</string>
-    <string name="rule_unknown_info">Every number that is not in your contacts, including couriers and hospitals.</string>
+    <string name="rule_unknown_info">Every number that is not in your contacts, including couriers and hospitals</string>
     <string name="rule_spoofed">Unverified numbers</string>
     <string name="rule_spoofed_info">Numbers the network marks as faked (STIR). No effect if your carrier does not support it.</string>
     <string name="reason_emergency">Emergency call</string>
@@ -322,7 +322,7 @@
     <string name="lookup_source">Open the source page</string>
     <string name="lookup_actions">Actions</string>
     <string name="lookup_browser">Open in browser</string>
-    <string name="lookup_browser_info">Searches the web for the number with DuckDuckGo.</string>
+    <string name="lookup_browser_info">Searches the web for the number with DuckDuckGo</string>
     <string name="lookup_blocked">Added to your blocklist</string>
     <string name="lookup_blocked_filter_off">Added to your blocklist, but the call filter or its blocklist rule is off</string>
     <string name="lookup_cannot_block">This number cannot be blocked</string>
@@ -352,11 +352,11 @@
     <string name="sec_selinux">SELinux is off</string>
     <string name="sec_selinux_info">Apps are not isolated properly. Reinstall the ROM\'s kernel.</string>
     <string name="sec_play_protect">Play Protect is off</string>
-    <string name="sec_play_protect_info">Installed apps are not scanned.</string>
+    <string name="sec_play_protect_info">Installed apps are not scanned</string>
     <string name="sec_certificates">Added root certificate</string>
     <string name="sec_certificates_found">Root certificates added: %1$d. Their owner can read some encrypted traffic. Remove any you do not know.</string>
     <string name="sec_adb_wifi">Wireless debugging is on</string>
-    <string name="sec_adb_wifi_info">Turn it off when you do not need it.</string>
+    <string name="sec_adb_wifi_info">Turn it off when you do not need it</string>
     <string name="sec_adb">USB debugging is on</string>
     <string name="sec_adb_info">An approved computer has wide access. Turn it off when you do not need it.</string>
     <string name="sec_bootloader">Bootloader is unlocked</string>
@@ -438,31 +438,31 @@
     <string name="parts_play">Google Play services</string>
     <string name="part_needed">Set another app as default first, or nothing could do its job</string>
     <string name="part_esim">eSIM</string>
-    <string name="part_esim_info">This phone has no eSIM chip.</string>
+    <string name="part_esim_info">This phone has no eSIM chip</string>
     <string name="part_remote_sim">Remote SIM access</string>
-    <string name="part_remote_sim_info">Lets a car kit use the SIM card over Bluetooth.</string>
+    <string name="part_remote_sim_info">Lets a car kit use the SIM card over Bluetooth</string>
     <string name="part_at">AT command forwarding</string>
-    <string name="part_at_info">Lets the modem send commands to the phone. Does not work in this ROM</string>
+    <string name="part_at_info">Lets the modem send commands to the phone. Does not work in this ROM.</string>
     <string name="part_embms">Mobile TV broadcast</string>
     <string name="part_embms_info">LTE broadcast (eMBMS). Few carriers ever offered it.</string>
     <string name="part_old_network">Old mobile network page</string>
     <string name="part_old_network_info">Crashes on this Android and takes the phone service down with it. Settings has its own page.</string>
     <string name="part_hotword">\"OK Google\" voice setup</string>
-    <string name="part_hotword_info">Teaches the phone your voice so it can listen for the phrase.</string>
+    <string name="part_hotword_info">Teaches the phone your voice so it can listen for the phrase</string>
     <string name="part_browser">Simple browser (Jelly)</string>
-    <string name="part_browser_info">The ROM\'s own browser.</string>
+    <string name="part_browser_info">The ROM\'s own browser</string>
     <string name="part_messaging">Old SMS app</string>
-    <string name="part_messaging_info">Not needed next to Google Messages.</string>
+    <string name="part_messaging_info">Not needed next to Google Messages</string>
     <string name="part_equalizer">Equalizer (AudioFX)</string>
     <string name="part_equalizer_info">Changes the sound of music. It also appears under hidden features when on.</string>
     <string name="part_profiles">System profiles</string>
-    <string name="part_profiles_info">Changes sound and connections by place or time.</string>
+    <string name="part_profiles_info">Changes sound and connections by place or time</string>
     <string name="part_extras">Small extras</string>
-    <string name="part_extras_info">Screen savers, live wallpapers, extra wallpapers, printer suggestions, old bookmarks and the Android game.</string>
+    <string name="part_extras_info">Screen savers, live wallpapers, extra wallpapers, printer suggestions, old bookmarks and the Android game</string>
     <string name="part_play_sensors">Camera and microphone</string>
     <string name="part_play_sensors_info">Needed for scanning codes and voice features inside Google\'s own screens. Other apps keep their own permissions.</string>
     <string name="part_play_calls">Call history</string>
-    <string name="part_play_calls_info">Needed to back up the call history to Google.</string>
+    <string name="part_play_calls_info">Needed to back up the call history to Google</string>
     <string name="sec_watch_permission">The warning needs the notification permission</string>
     <string name="unit_days">%1$s d</string>
     <string name="unit_hours">%1$s h</string>
@@ -493,7 +493,7 @@
 
     <!-- Fraud guard -->
     <string name="guard_title">Fraud guard</string>
-    <string name="guard_link">Which apps can spy on a bank app</string>
+    <string name="guard_link">Who can read your screen, SMS and notifications</string>
     <string name="guard_info">Banking trojans need the powers below. Fraudsters talk people into allowing one of them.</string>
     <string name="guard_switch">Only the apps I choose</string>
     <string name="guard_switch_info">Any other app loses the access within a second or two, even if someone talks you into allowing it. You get a notification.</string>

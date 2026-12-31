@@ -51,9 +51,9 @@
     <!-- Quick settings -->
     <string name="quick_settings">Hızlı ayarlar</string>
     <string name="qs_usb">USB hata ayıklama</string>
-    <string name="qs_usb_info">Bilgisayardan adb. Bankaya girerken kapalı olsun</string>
+    <string name="qs_usb_info">Bilgisayardan adb. Bankaya girerken kapalı olsun.</string>
     <string name="qs_wireless">Kablosuz hata ayıklama</string>
-    <string name="qs_wireless_info">Aynı Wi-Fi ağından adb. Android onay ister</string>
+    <string name="qs_wireless_info">Aynı Wi-Fi ağından adb. Android onay ister.</string>
     <string name="qs_developer">Geliştirici seçenekleri</string>
     <string name="qs_developer_info">Ayarlar menüsünde görünür</string>
     <string name="qs_awake">Şarjda ekran açık kalsın</string>
@@ -193,9 +193,9 @@
     <string name="hf_charging">Şarj kontrolü</string>
     <string name="hf_charging_info" formatted="false">Şarjı örneğin %80\'de durdurup pilin ömrünü uzatır</string>
     <string name="hf_private_space">Özel alan</string>
-    <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun</string>
+    <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun.</string>
     <string name="hf_hidden_apps">Gizli ve korunan uygulamalar</string>
-    <string name="hf_hidden_apps_info">Uygulamayı menüden gizler ya da açılırken kilit sorar. Açılan sayfada aynı adlı satıra dokun</string>
+    <string name="hf_hidden_apps_info">Uygulamayı menüden gizler ya da açılırken kilit sorar. Açılan sayfada aynı adlı satıra dokun.</string>
     <string name="hf_backup">Seedvault yedekleme</string>
     <string name="hf_backup_info">Uygulamaları ve verilerini şifreli olarak USB belleğe ya da buluta yedekler</string>
     <string name="hf_equalizer">AudioFX ekolayzer</string>
@@ -203,12 +203,12 @@
     <string name="hf_radio">FM radyo</string>
     <string name="hf_radio_info">İnternetsiz çalışır; anten olarak kablolu kulaklık ister</string>
     <string name="hf_record">Ekran kaydı</string>
-    <string name="hf_record_info">Hızlı ayarlarda \"Ekran kaydı\" kutusu. Telefonun sesi için başlatırken \"Cihaz sesi\"ni seç</string>
+    <string name="hf_record_info">Hızlı ayarlarda \"Ekran kaydı\" kutusu. Telefonun sesi için başlatırken \"Cihaz sesi\"ni seç.</string>
     <string name="hf_long_screenshot">Kayan ekran görüntüsü</string>
-    <string name="hf_long_screenshot_info">Güç + ses kısma ile görüntü al, çıkan önizlemede \"Alanı genişlet\"e dokun. Uygulama desteklemiyorsa düğme çıkmaz</string>
+    <string name="hf_long_screenshot_info">Güç + ses kısma ile görüntü al, çıkan önizlemede \"Alanı genişlet\"e dokun. Uygulama desteklemiyorsa düğme çıkmaz.</string>
 
     <!-- Calls -->
-    <string name="calls_info">İstenmeyen aramaları kendi kurallarınla sustur veya reddet.</string>
+    <string name="calls_info">İstenmeyen aramaları kendi kurallarınla sustur veya reddet</string>
     <string name="call_filter">Arama süzgeci</string>
     <string name="filter_unsupported">Bu telefonda arama süzme desteklenmiyor.</string>
     <string name="filter_on">Süzgeç çalışıyor.</string>
@@ -219,13 +219,13 @@
     <string name="rules">Kurallar</string>
     <string name="rules_info">Susturulan arama çalmaz, cevapsız arama olarak görünür. Reddedilen arama hemen kapanır ve bildirim çıkarmaz.\nRehberindekiler ve acil çağrılar engellenmez. 3 dakika içinde yeniden arayan, engel listende değilse geçer. 112\'yi aradıktan sonra 48 saat hiçbir arama engellenmez; 112 rehberinde kayıtlıysa bu çalışmaz.</string>
     <string name="rule_blocklist">Engel listem</string>
-    <string name="rule_blocklist_info">Aşağıdaki listeye eklediğin numaralar ve ön ekler.</string>
+    <string name="rule_blocklist_info">Aşağıdaki listeye eklediğin numaralar ve ön ekler</string>
     <string name="rule_hidden">Gizli numaralar</string>
-    <string name="rule_hidden_info">Numarası gizlenen veya şebekenin iletmediği aramalar.</string>
+    <string name="rule_hidden_info">Numarası gizlenen veya şebekenin iletmediği aramalar</string>
     <string name="rule_business">0850 ve 444 hatları</string>
     <string name="rule_business_info">Tanıtım aramalarında sık görülür; banka, kargo ve hastaneler de bu hatlardan arar.</string>
     <string name="rule_foreign">Yurt dışı numaralar</string>
-    <string name="rule_foreign_info">Ülke kodu ne Türkiye\'nin ne de SIM kartının ülkesinin olanlar.</string>
+    <string name="rule_foreign_info">Ülke kodu ne Türkiye\'nin ne de SIM kartının ülkesinin olanlar</string>
     <string name="rule_unknown">Rehberde olmayanlar</string>
     <string name="rule_unknown_info">Rehberinde bulunmayan bütün numaralar. Kurye ve hastane aramaları da buna takılır.</string>
     <string name="rule_spoofed">Doğrulanamayan numaralar</string>
@@ -311,7 +311,7 @@
     <string name="lookup_source">Kaynak sayfayı aç</string>
     <string name="lookup_actions">İşlemler</string>
     <string name="lookup_browser">Tarayıcıda aç</string>
-    <string name="lookup_browser_info">Numarayı DuckDuckGo ile internette arar.</string>
+    <string name="lookup_browser_info">Numarayı DuckDuckGo ile internette arar</string>
     <string name="lookup_blocked">Engel listene eklendi</string>
     <string name="lookup_blocked_filter_off">Engel listene eklendi, ama arama süzgeci ya da liste kuralı kapalı</string>
     <string name="lookup_cannot_block">Bu numara engellenemez</string>
@@ -340,11 +340,11 @@
     <string name="sec_selinux">SELinux kapalı</string>
     <string name="sec_selinux_info">Uygulamalar birbirinden düzgün yalıtılmıyor. ROM\'un kernelini yeniden kur.</string>
     <string name="sec_play_protect">Play Protect kapalı</string>
-    <string name="sec_play_protect_info">Yüklenen uygulamalar taranmıyor.</string>
+    <string name="sec_play_protect_info">Yüklenen uygulamalar taranmıyor</string>
     <string name="sec_certificates">Sonradan eklenmiş kök sertifika</string>
     <string name="sec_certificates_found">Eklenen kök sertifika: %1$d. Sahibi bazı şifreli trafiği okuyabilir. Tanımadığını kaldır.</string>
     <string name="sec_adb_wifi">Kablosuz hata ayıklama açık</string>
-    <string name="sec_adb_wifi_info">İşin yoksa kapat.</string>
+    <string name="sec_adb_wifi_info">İşin yoksa kapat</string>
     <string name="sec_adb">USB hata ayıklama açık</string>
     <string name="sec_adb_info">Onaylı bilgisayar geniş erişim alır. İşin yoksa kapat.</string>
     <string name="sec_bootloader">Önyükleyici kilidi açık</string>
@@ -426,9 +426,9 @@
     <string name="parts_play">Google Play Hizmetleri</string>
     <string name="part_needed">Önce başka bir uygulamayı varsayılan yap, yoksa bu işi yapacak uygulama kalmaz</string>
     <string name="part_esim">eSIM</string>
-    <string name="part_esim_info">Bu telefonda eSIM çipi yok.</string>
+    <string name="part_esim_info">Bu telefonda eSIM çipi yok</string>
     <string name="part_remote_sim">Uzaktan SIM erişimi</string>
-    <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar.</string>
+    <string name="part_remote_sim_info">Araç kitinin SIM kartı Bluetooth ile kullanmasını sağlar</string>
     <string name="part_at">AT komut iletimi</string>
     <string name="part_at_info">Modemin telefona komut göndermesi içindir. Bu ROM\'da çalışmaz.</string>
     <string name="part_embms">Mobil TV yayını</string>
@@ -436,21 +436,21 @@
     <string name="part_old_network">Eski mobil ağ sayfası</string>
     <string name="part_old_network_info">Bu Android\'de çöküyor ve telefon servisini de düşürüyor. Ayarlar\'ın kendi sayfası var.</string>
     <string name="part_hotword">\"OK Google\" ses tanıtma</string>
-    <string name="part_hotword_info">Telefon bu sözü dinleyebilsin diye sesini tanıtır.</string>
+    <string name="part_hotword_info">Telefon bu sözü dinleyebilsin diye sesini tanıtır</string>
     <string name="part_browser">Basit tarayıcı (Jelly)</string>
-    <string name="part_browser_info">ROM\'un kendi tarayıcısı.</string>
+    <string name="part_browser_info">ROM\'un kendi tarayıcısı</string>
     <string name="part_messaging">Eski SMS uygulaması</string>
-    <string name="part_messaging_info">Google Mesajlar varken gerekmez.</string>
+    <string name="part_messaging_info">Google Mesajlar varken gerekmez</string>
     <string name="part_equalizer">Ekolayzer (AudioFX)</string>
     <string name="part_equalizer_info">Müziğin sesini ayarlar. Açıkken gizli özelliklerde de görünür.</string>
     <string name="part_profiles">Sistem profilleri</string>
-    <string name="part_profiles_info">Sesi ve bağlantıları yere ya da saate göre değiştirir.</string>
+    <string name="part_profiles_info">Sesi ve bağlantıları yere ya da saate göre değiştirir</string>
     <string name="part_extras">Küçük ekler</string>
-    <string name="part_extras_info">Ekran koruyucular, canlı ve ek duvar kağıtları, yazıcı önerileri, eski yer imleri ve Android oyunu.</string>
+    <string name="part_extras_info">Ekran koruyucular, canlı ve ek duvar kağıtları, yazıcı önerileri, eski yer imleri ve Android oyunu</string>
     <string name="part_play_sensors">Kamera ve mikrofon</string>
     <string name="part_play_sensors_info">Google\'ın kendi ekranlarında kod okutmak ve sesli özellikler için gerekir. Diğer uygulamaların izinleri değişmez.</string>
     <string name="part_play_calls">Arama geçmişi</string>
-    <string name="part_play_calls_info">Arama geçmişini Google\'a yedeklemek için gerekir.</string>
+    <string name="part_play_calls_info">Arama geçmişini Google\'a yedeklemek için gerekir</string>
     <string name="sec_watch_permission">Uyarı için bildirim izni gerekli</string>
     <string name="unit_days">%1$s gün</string>
     <string name="unit_hours">%1$s sa</string>
@@ -481,7 +481,7 @@
 
     <!-- Fraud guard -->
     <string name="guard_title">Dolandırıcılık koruması</string>
-    <string name="guard_link">Banka uygulamanı kimler gözetleyebilir</string>
+    <string name="guard_link">Ekranını, SMS\'lerini ve bildirimlerini kimler okuyabilir</string>
     <string name="guard_info">Banka zararlıları aşağıdaki yetkilerle çalışır. Dolandırıcılar bunlardan birine izin verdirmeye çalışır.</string>
     <string name="guard_switch">Yalnız seçtiklerime izin ver</string>
     <string name="guard_switch_info">Diğerlerinin izni bir iki saniyede geri alınır; biri seni kandırıp izin verdirse bile. Sana bildirim gelir.</string>

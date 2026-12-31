@@ -1,0 +1,384 @@
+--- a/com/android/calendar/AllInOneActivity.smali
++++ b/com/android/calendar/AllInOneActivity.smali
+@@ -5192,6 +5192,8 @@
+     .line 524
+     iget-object v0, p0, Lcom/android/calendar/AllInOneActivity;->mFab:Lcom/google/android/material/floatingactionbutton/FloatingActionButton;
+ 
++    invoke-static {v0}, Lvince/Shapes;->button(Landroid/widget/ImageButton;)V
++
+     new-instance v1, Lcom/android/calendar/AllInOneActivity$6;
+ 
+     invoke-direct {v1, p0}, Lcom/android/calendar/AllInOneActivity$6;-><init>(Lcom/android/calendar/AllInOneActivity;)V
+--- a/com/android/calendar/ColorChipView.smali
++++ b/com/android/calendar/ColorChipView.smali
+@@ -289,7 +289,7 @@
+ 
+     move-object v4, p1
+ 
+-    invoke-virtual/range {v4 .. v9}, Landroid/graphics/Canvas;->drawRect(FFFFLandroid/graphics/Paint;)V
++    invoke-static/range {v4 .. v9}, Lvince/Shapes;->chip(Landroid/graphics/Canvas;FFFFLandroid/graphics/Paint;)V
+ 
+     return-void
+ .end method
+--- a/com/android/calendar/DayOfMonthDrawable.smali
++++ b/com/android/calendar/DayOfMonthDrawable.smali
+@@ -78,7 +78,7 @@
+     invoke-virtual {v0, p0}, Landroid/graphics/Paint;->setColor(I)V
+ 
+     .line 51
+-    sget-object p0, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
++    sget-object p0, Lvince/Shapes;->BOLD:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {v0, p0}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+ 
+--- a/com/android/calendar/DayView.smali
++++ b/com/android/calendar/DayView.smali
+@@ -1378,7 +1378,7 @@
+     iput-object v2, p0, Lcom/android/calendar/DayView;->mUpdateCurrentTime:Lcom/android/calendar/DayView$UpdateCurrentTime;
+ 
+     .line 182
+-    sget-object v2, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
++    sget-object v2, Lvince/Shapes;->BOLD:Landroid/graphics/Typeface;
+ 
+     iput-object v2, p0, Lcom/android/calendar/DayView;->mBold:Landroid/graphics/Typeface;
+ 
+@@ -7376,38 +7376,10 @@
+     iput p3, p1, Landroid/graphics/Rect;->bottom:I
+ 
+     .line 2432
+-    iget-object p2, p0, Lcom/android/calendar/DayView;->mCurrentTimeLine:Landroid/graphics/drawable/Drawable;
+-
+-    invoke-virtual {p2, p1}, Landroid/graphics/drawable/Drawable;->setBounds(Landroid/graphics/Rect;)V
+-
+-    .line 2433
+-    iget-object p2, p0, Lcom/android/calendar/DayView;->mCurrentTimeLine:Landroid/graphics/drawable/Drawable;
+-
+-    invoke-virtual {p2, p4}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
+-
+-    .line 2434
+-    iget-boolean p2, p0, Lcom/android/calendar/DayView;->mAnimateToday:Z
+-
+-    if-eqz p2, :cond_45
+-
+-    .line 2435
+-    iget-object p2, p0, Lcom/android/calendar/DayView;->mCurrentTimeAnimateLine:Landroid/graphics/drawable/Drawable;
++    sget p2, Lcom/android/calendar/DayView;->mWeek_todayColor:I
+ 
+-    invoke-virtual {p2, p1}, Landroid/graphics/drawable/Drawable;->setBounds(Landroid/graphics/Rect;)V
++    invoke-static {p4, p1, p2}, Lvince/Shapes;->now(Landroid/graphics/Canvas;Landroid/graphics/Rect;I)V
+ 
+-    .line 2436
+-    iget-object p1, p0, Lcom/android/calendar/DayView;->mCurrentTimeAnimateLine:Landroid/graphics/drawable/Drawable;
+-
+-    iget p2, p0, Lcom/android/calendar/DayView;->mAnimateTodayAlpha:I
+-
+-    invoke-virtual {p1, p2}, Landroid/graphics/drawable/Drawable;->setAlpha(I)V
+-
+-    .line 2437
+-    iget-object p0, p0, Lcom/android/calendar/DayView;->mCurrentTimeAnimateLine:Landroid/graphics/drawable/Drawable;
+-
+-    invoke-virtual {p0, p4}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
+-
+-    :cond_45
+     return-void
+ .end method
+ 
+@@ -7522,7 +7494,7 @@
+     goto :goto_51
+ 
+     :cond_4f
+-    sget-object v5, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object v5, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     :goto_51
+     invoke-virtual {p5, v5}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+@@ -7538,7 +7510,7 @@
+     int-to-float p2, v3
+ 
+     .line 2575
+-    invoke-virtual {p4, v2, p2, p3, p5}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
++    invoke-static {p4, v2, p2, p3, p5}, Lvince/Shapes;->day(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)V
+ 
+     .line 2578
+     sget v0, Lcom/android/calendar/DayView;->DATE_HEADER_FONT_SIZE:F
+@@ -7551,12 +7523,12 @@
+     invoke-virtual {p5, v0}, Landroid/graphics/Paint;->setTextSize(F)V
+ 
+     .line 2580
+-    sget-object v0, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object v0, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {p5, v0}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+ 
+     .line 2581
+-    invoke-virtual {p4, p1, p2, p3, p5}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
++    invoke-static {p4, p1, p2, p3, p5}, Lvince/Shapes;->dayName(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)V
+ 
+     .line 2584
+     iget-object p1, p0, Lcom/android/calendar/DayView;->mContext:Landroid/content/Context;
+@@ -7677,7 +7649,7 @@
+     invoke-virtual {p5, v3}, Landroid/graphics/Paint;->setTextSize(F)V
+ 
+     .line 2611
+-    sget-object v3, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object v3, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {p5, v3}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+ 
+@@ -8123,7 +8095,7 @@
+     invoke-virtual {p3, p4, p6, p6, p5}, Landroid/graphics/Paint;->setShadowLayer(FFFI)V
+ 
+     .line 3567
+-    invoke-virtual {p2, v0, p3}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
++    invoke-static {p2, v0, p3}, Lvince/Shapes;->event(Landroid/graphics/Canvas;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+     .line 3568
+     invoke-virtual {p3}, Landroid/graphics/Paint;->clearShadowLayer()V
+@@ -8136,7 +8108,7 @@
+ 
+     .line 3572
+     :cond_ca
+-    invoke-virtual {p2, v0, p3}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
++    invoke-static {p2, v0, p3}, Lvince/Shapes;->event(Landroid/graphics/Canvas;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+     .line 3576
+     :goto_cd
+@@ -8197,7 +8169,7 @@
+     invoke-virtual {p3, p0}, Landroid/graphics/Paint;->setColor(I)V
+ 
+     .line 3597
+-    invoke-virtual {p2, v0, p3}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
++    invoke-static {p2, v0, p3}, Lvince/Shapes;->event(Landroid/graphics/Canvas;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+     .line 3599
+     :cond_f9
+@@ -10677,6 +10649,8 @@
+ 
+     move-result v11
+ 
++    invoke-static {v4}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     new-instance v12, Landroid/text/TextPaint;
+ 
+     invoke-direct {v12, v4}, Landroid/text/TextPaint;-><init>(Landroid/graphics/Paint;)V
+@@ -12895,7 +12869,7 @@
+     invoke-virtual {p1, p0}, Landroid/graphics/Paint;->setTextSize(F)V
+ 
+     .line 2544
+-    sget-object p0, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object p0, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {p1, p0}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+ 
+--- a/com/android/calendar/agenda/AgendaByDayAdapter.smali
++++ b/com/android/calendar/agenda/AgendaByDayAdapter.smali
+@@ -1812,7 +1812,7 @@
+     invoke-virtual {v2, v0}, Landroid/view/View;->setBackgroundResource(I)V
+ 
+     .line 266
+-    sget-object v0, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object v0, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {v4, v0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+ 
+@@ -1832,7 +1832,7 @@
+     invoke-virtual {v2, v0}, Landroid/view/View;->setBackgroundResource(I)V
+ 
+     .line 270
+-    sget-object v0, Landroid/graphics/Typeface;->DEFAULT_BOLD:Landroid/graphics/Typeface;
++    sget-object v0, Lvince/Shapes;->BOLD:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {v4, v0}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
+ 
+--- a/com/android/calendar/month/MonthWeekEventsView$FormattedEvent.smali
++++ b/com/android/calendar/month/MonthWeekEventsView$FormattedEvent.smali
+@@ -138,7 +138,7 @@
+ 
+     iget-object p0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mEventSquarePaint:Landroid/graphics/Paint;
+ 
+-    invoke-virtual {p1, p2, p0}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
++    invoke-static {p1, p2, p0}, Lvince/Shapes;->event(Landroid/graphics/Canvas;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+     return-void
+ .end method
+--- a/com/android/calendar/month/MonthWeekEventsView.smali
++++ b/com/android/calendar/month/MonthWeekEventsView.smali
+@@ -1042,97 +1042,6 @@
+     .line 563
+     :cond_ca
+     :goto_ca
+-    iget-boolean v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mHasToday:Z
+-
+-    if-eqz v0, :cond_11d
+-
+-    .line 564
+-    iget-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mContext:Landroid/content/Context;
+-
+-    invoke-static {v0}, Lcom/android/calendar/theme/DynamicThemeKt;->getPrimaryColor(Landroid/content/Context;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-static {v1}, Lcom/android/calendar/theme/DynamicThemeKt;->getColorId(Ljava/lang/String;)I
+-
+-    move-result v1
+-
+-    invoke-static {v0, v1}, Landroidx/core/content/ContextCompat;->getColor(Landroid/content/Context;I)I
+-
+-    move-result v0
+-
+-    .line 566
+-    iget-object v1, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mContext:Landroid/content/Context;
+-
+-    const-string v2, "pref_theme"
+-
+-    const-string v3, "light"
+-
+-    invoke-static {v1, v2, v3}, Lcom/android/calendar/Utils;->getSharedPreference(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v1
+-
+-    if-eqz v1, :cond_f9
+-
+-    .line 567
+-    iget-object v1, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+-
+-    invoke-virtual {v1, v0}, Landroid/graphics/Paint;->setColor(I)V
+-
+-    .line 568
+-    iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+-
+-    const/16 v1, 0x48
+-
+-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setAlpha(I)V
+-
+-    goto :goto_100
+-
+-    .line 570
+-    :cond_f9
+-    iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+-
+-    iget v1, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mMonthBGTodayColor:I
+-
+-    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setColor(I)V
+-
+-    .line 572
+-    :goto_100
+-    iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->r:Landroid/graphics/Rect;
+-
+-    iget v1, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mTodayIndex:I
+-
+-    invoke-direct {p0, v1}, Lcom/android/calendar/month/MonthWeekEventsView;->computeDayLeftPosition(I)I
+-
+-    move-result v1
+-
+-    iput v1, v0, Landroid/graphics/Rect;->left:I
+-
+-    .line 573
+-    iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->r:Landroid/graphics/Rect;
+-
+-    iget v1, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mTodayIndex:I
+-
+-    add-int/lit8 v1, v1, 0x1
+-
+-    invoke-direct {p0, v1}, Lcom/android/calendar/month/MonthWeekEventsView;->computeDayLeftPosition(I)I
+-
+-    move-result v1
+-
+-    iput v1, v0, Landroid/graphics/Rect;->right:I
+-
+-    .line 574
+-    iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->r:Landroid/graphics/Rect;
+-
+-    iget-object p0, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+-
+-    invoke-virtual {p1, v0, p0}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+-
+-    :cond_11d
+     return-void
+ .end method
+ 
+@@ -1689,7 +1598,7 @@
+ 
+     iget-object v1, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+ 
+-    invoke-virtual {p1, v0, v1}, Landroid/graphics/Canvas;->drawRect(Landroid/graphics/Rect;Landroid/graphics/Paint;)V
++    invoke-static {p1, v0, v1}, Lvince/Shapes;->event(Landroid/graphics/Canvas;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
+ 
+     .line 481
+     iget-object p0, p0, Lcom/android/calendar/month/SimpleWeekView;->p:Landroid/graphics/Paint;
+@@ -1899,7 +1808,7 @@
+ 
+     iget-object v5, v0, Lcom/android/calendar/month/SimpleWeekView;->mMonthNumPaint:Landroid/graphics/Paint;
+ 
+-    invoke-virtual {v1, v13, v14, v15, v5}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
++    invoke-static {v1, v13, v14, v15, v5}, Lvince/Shapes;->day(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)V
+ 
+     if-eqz v10, :cond_a0
+ 
+@@ -2761,6 +2670,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->mMonthNumPaint:Landroid/graphics/Paint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     const/4 v2, 0x0
+ 
+     .line 310
+@@ -2804,7 +2715,7 @@
+     .line 316
+     iget-object v0, p0, Lcom/android/calendar/month/SimpleWeekView;->mMonthNumPaint:Landroid/graphics/Paint;
+ 
+-    sget-object v5, Landroid/graphics/Typeface;->DEFAULT:Landroid/graphics/Typeface;
++    sget-object v5, Lvince/Shapes;->TEXT:Landroid/graphics/Typeface;
+ 
+     invoke-virtual {v0, v5}, Landroid/graphics/Paint;->setTypeface(Landroid/graphics/Typeface;)Landroid/graphics/Typeface;
+ 
+@@ -2853,6 +2764,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mEventPaint:Landroid/text/TextPaint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     .line 322
+     invoke-virtual {v0, v1}, Landroid/text/TextPaint;->setFakeBoldText(Z)V
+ 
+@@ -2907,6 +2820,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mDeclinedEventPaint:Landroid/text/TextPaint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     .line 332
+     invoke-virtual {v0, v1}, Landroid/text/TextPaint;->setFakeBoldText(Z)V
+ 
+@@ -2974,6 +2889,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mEventExtrasPaint:Landroid/text/TextPaint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     .line 341
+     invoke-virtual {v0, v2}, Landroid/text/TextPaint;->setFakeBoldText(Z)V
+ 
+@@ -3075,6 +2992,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mEventDeclinedExtrasPaint:Landroid/text/TextPaint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     .line 353
+     invoke-virtual {v0, v2}, Landroid/text/TextPaint;->setFakeBoldText(Z)V
+ 
+@@ -3125,6 +3044,8 @@
+ 
+     iput-object v0, p0, Lcom/android/calendar/month/MonthWeekEventsView;->mWeekNumPaint:Landroid/graphics/Paint;
+ 
++    invoke-static {v0}, Lvince/Shapes;->font(Landroid/graphics/Paint;)V
++
+     .line 362
+     invoke-virtual {v0, v2}, Landroid/graphics/Paint;->setFakeBoldText(Z)V
+ 

@@ -2,6 +2,8 @@ package vince.hub;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -15,18 +17,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/** One request per user tap to the public Şikayetvar page of a number. Anything unexpected ends in OPEN_IN_BROWSER. */
+/**
+ * One request per user tap to the page of a number on the complaint site the user entered.
+ * Anything unexpected ends in OPEN_IN_BROWSER.
+ */
 final class ComplaintLookup {
     /** COMPLAINTS: page found. BRAND: the site files this number under a company. NO_PAGE: nothing under this number. */
     enum Status { COMPLAINTS, BRAND, NO_PAGE, OPEN_IN_BROWSER }
 
-    /** url is always safe to open in a Custom Tab. brand is a slug such as "garanti-bbva", else empty;
+    /** url is always safe to open in a Custom Tab. brand is a slug such as "some-bank", else empty;
      * on COMPLAINTS it means the complaints are about that company and only mention the number. newest may be null. */
     record Result(Status status, int count, List<String> titles, LocalDate newest, String brand, String url) { }
 
     static final String USER_AGENT = "VinceHub (Android)";
     static final long TIMEOUT_MS = 3000;
-    private static final String SITE = "https://www.sikayetvar.com/";
     private static final int MAX_BYTES = 2 << 20, MAX_TITLES = 3;
     private static final Pattern CARD = Pattern.compile("<a [^>]*Complaint_Card_Title[^>]*>");
     private static final Pattern TITLE = Pattern.compile("title=\"([^\"]+)\"");
@@ -36,16 +40,37 @@ final class ComplaintLookup {
     private static final Pattern WRITTEN = Pattern.compile("deliveryTime\\\\?\"\\s*:\\s*\\\\?\"(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern PUBLISHED = Pattern.compile("datePublished\\\\?\"\\s*:\\s*\\\\?\"(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern COUNT = Pattern.compile(">\\s*(\\d[\\d.]{0,9})\\s*şikayet\\s*<");
-    private static final Pattern BRAND = Pattern.compile("(?:https://www\\.sikayetvar\\.com)?/([a-z0-9-]+)");
+    private static final Pattern BRAND = Pattern.compile("/([a-z0-9-]+)");
 
     private ComplaintLookup() { }
 
-    /** Blocks for at most TIMEOUT_MS; call off the main thread. number is in +CC form. */
-    static Result lookup(String number) {
+    /**
+     * What the user typed as a page address, or null if it cannot be used. "%s" stands for the number;
+     * without it the number goes to the end.
+     */
+    static String site(String typed) {
+        String s = typed.strip();
+        if (!s.contains("://")) s = "https://" + s;
+        if (s.length() > 300 || s.indexOf("%s") != s.lastIndexOf("%s")) return null;
+        try {
+            URI u = new URI(s.replace("%s", "0"));
+            if (!"https".equals(u.getScheme()) || u.getHost() == null || !u.getHost().contains(".") || u.getUserInfo() != null) return null;
+            if (!s.replace("%s", "1").startsWith("https://" + u.getRawAuthority())) return null;
+            if (s.contains("%s")) return s;
+            boolean open = s.endsWith("/") || s.endsWith("=");
+            return s + (open ? "%s" : "/%s");
+        } catch (URISyntaxException e) { return null; }
+    }
+
+    static String host(String site) { return URI.create(site.replace("%s", "0")).getHost(); }
+
+    private static String page(String site, String slug) { return site.replace("%s", slug); }
+
+    /** Blocks for at most TIMEOUT_MS; call off the main thread. site comes from site(), number is in +CC form. */
+    static Result lookup(String site, String number) {
         String slug = slug(number);
-        if (slug == null) return browser(webSearch(number));
         HttpURLConnection[] open = new HttpURLConnection[1];
-        FutureTask<Result> task = new FutureTask<>(() -> fetch(slug, open));
+        FutureTask<Result> task = new FutureTask<>(() -> fetch(site, slug, open));
         Thread t = new Thread(task, "complaint-lookup");
         t.setDaemon(true);
         t.start();
@@ -57,11 +82,11 @@ final class ComplaintLookup {
             // Offline, slow or refused: fall through to the browser.
         }
         synchronized (open) { if (open[0] != null) open[0].disconnect(); }
-        return browser(SITE + slug);
+        return browser(page(site, slug));
     }
 
-    private static Result fetch(String slug, HttpURLConnection[] open) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(SITE + slug).openConnection();
+    private static Result fetch(String site, String slug, HttpURLConnection[] open) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(page(site, slug)).openConnection();
         synchronized (open) { open[0] = c; }
         try {
             c.setConnectTimeout((int) TIMEOUT_MS);
@@ -70,26 +95,29 @@ final class ComplaintLookup {
             c.setRequestProperty("User-Agent", USER_AGENT);
             int code = c.getResponseCode();
             byte[] body = code == 200 ? c.getInputStream().readNBytes(MAX_BYTES) : new byte[0];
-            return interpret(slug, code, c.getHeaderField("Location"), new String(body, StandardCharsets.UTF_8));
+            return interpret(site, slug, code, c.getHeaderField("Location"), new String(body, StandardCharsets.UTF_8));
         } finally {
             c.disconnect();
         }
     }
 
-    /** Pure part. Redirects are read, never followed: the search page behind them is off limits in robots.txt. */
-    static Result interpret(String slug, int code, String location, String html) {
-        String url = SITE + slug;
-        if (code == 200) return parse(slug, html);
+    /** Pure part. Redirects are read, never followed: search pages are usually off limits in robots.txt. */
+    static Result interpret(String site, String slug, int code, String location, String html) {
+        String url = page(site, slug);
+        if (code == 200) return parse(site, slug, html);
         if ((code == 301 || code == 302 || code == 307 || code == 308) && location != null) {
-            if (location.contains("/sikayetler?")) return new Result(Status.NO_PAGE, 0, List.of(), null, "", url);
+            String origin = "https://" + host(site);
+            if (location.startsWith(origin + "/")) location = location.substring(origin.length());
+            // Sent on to the site's search page: the number has no page of its own.
+            if (location.startsWith("/") && location.contains("?") && location.contains(slug)) return new Result(Status.NO_PAGE, 0, List.of(), null, "", url);
             Matcher m = BRAND.matcher(location);
             if (m.matches() && !m.group(1).equals(slug)) return new Result(Status.BRAND, 0, List.of(), null, m.group(1), url);
         }
         return browser(url);
     }
 
-    static Result parse(String slug, String html) {
-        String url = SITE + slug;
+    static Result parse(String site, String slug, String html) {
+        String url = page(site, slug);
         if (!html.contains("rel=\"canonical\" href=\"" + url + "\"")) return browser(url);
         Set<String> titles = new LinkedHashSet<>();
         String brand = "";
@@ -103,7 +131,7 @@ final class ComplaintLookup {
         for (Matcher h = HEADLINE.matcher(html); titles.isEmpty() && h.find(); own = true) titles.add(unescape(h.group(1)).strip());
         String n = first(COUNT, html);
         int count = Math.max(cards, n == null ? 0 : Integer.parseInt(n.replace(".", "")));
-        if (count == 0) return new Result(Status.NO_PAGE, 0, List.of(), null, "", url);
+        if (count == 0 && n != null) return new Result(Status.NO_PAGE, 0, List.of(), null, "", url);
         if (titles.isEmpty()) return browser(url);
         LocalDate newest = newest(WRITTEN, html);
         if (newest == null) newest = newest(PUBLISHED, html);
@@ -128,18 +156,16 @@ final class ComplaintLookup {
         return s.replace("&quot;", "\"").replace("&#x27;", "'").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").strip();
     }
 
-    /** Turkish numbers only: +90850... becomes 0850..., +90444xxxx becomes 444xxxx. */
+    /** Turkish numbers as people write them: +90850... becomes 0850..., +90444xxxx becomes 444xxxx. Others keep the country code. */
     static String slug(String number) {
-        if (number == null) return null;
         if (number.matches("\\+90444\\d{4}")) return number.substring(3);
-        return number.matches("\\+90[2-58]\\d{9}") ? "0" + number.substring(3) : null;
+        return number.matches("\\+90[2-58]\\d{9}") ? "0" + number.substring(3) : number.replaceAll("\\D", "");
     }
 
     /** For a "search the web" button, opened in the browser and never fetched by the app. */
     static String webSearch(String number) {
-        String digits = number == null ? "" : number.replaceAll("\\D", "");
         String s = slug(number);
-        return "https://duckduckgo.com/?q=%22" + (s != null ? s : "%2B" + digits) + "%22";
+        return "https://duckduckgo.com/?q=%22" + (number.startsWith("+" + s) ? "%2B" : "") + s + "%22";
     }
 
     private static Result browser(String url) { return new Result(Status.OPEN_IN_BROWSER, 0, List.of(), null, "", url); }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.3
+
+- Number lookup asks the website whose address you enter in the call filter. No site is built in any more.
+- Apps pick and save files with Material Files. A switch on the page of the bundled apps goes back to the picker of Android.
+
 ## 6.2
 
 - A switch that cannot be changed right now looks like it, on or off.

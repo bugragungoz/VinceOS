@@ -18,6 +18,7 @@
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="eu.darken.sdmse" />
         <package android:name="me.zhanghai.android.files" />
+        <package android:name="com.android.documentsui" />
         <package android:name="app.grapheneos.camera" />
         <package android:name="org.nslabs.ir_blaster" />
     </queries>
@@ -73,6 +74,22 @@
             <intent-filter><action android:name="android.intent.action.TIME_SET" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
         </receiver>
+        <!-- Android's own picker has priority 120. Only a preinstalled app may ask for more than 0. -->
+        <activity android:name=".PickFileActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true" android:label="@string/app_files">
+            <intent-filter android:priority="130">
+                <action android:name="android.intent.action.GET_CONTENT" />
+                <action android:name="android.intent.action.OPEN_DOCUMENT" />
+                <action android:name="android.intent.action.CREATE_DOCUMENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.OPENABLE" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter android:priority="130">
+                <action android:name="android.intent.action.VIEW_DOWNLOADS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name=".SecurityActivity" android:exported="false" android:label="@string/sec_title" />
         <activity android:name=".AntivirusActivity" android:exported="false" android:label="@string/av_title" />
         <receiver android:name=".ScanAlarm" android:exported="false" />

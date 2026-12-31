@@ -271,20 +271,30 @@
     <string name="lookup_number">Number</string>
     <string name="lookup_nothing_known">Nothing on this phone about this number. This does not mean it is safe.</string>
     <string name="lookup_complaints_title">User complaints</string>
-    <string name="lookup_run">Look up on Şikayetvar</string>
-    <string name="lookup_privacy">The number is sent to sikayetvar.com.</string>
-    <string name="lookup_unsupported">Only Turkish landline, mobile, 0850 and 444 numbers can be looked up there.</string>
+    <string name="lookup_run">Look up</string>
+    <string name="lookup_privacy">The number is sent to %1$s.</string>
+    <string name="lookup_no_site">No page to look numbers up on has been entered yet.</string>
+    <string name="site">Lookup address</string>
+    <string name="site_info" formatted="false">Page of a complaint site that shows what others wrote about a number. Write %s where the number belongs; without it the number goes to the end. Nothing is sent until you tap Look up.</string>
+    <string name="site_hint" formatted="false" translatable="false">https://example.com/%s</string>
+    <string name="site_enter">Enter an address</string>
+    <string name="site_invalid">This is not an https address</string>
+    <string name="site_off">No address saved.</string>
+    <string name="site_on">Example: %1$s</string>
+    <string name="site_remove">Remove address</string>
+    <string name="picker">Choose and save files with Material Files</string>
+    <string name="picker_info">When off, Android\'s own file picker opens. Files in cloud apps show up only there.</string>
     <string name="lookup_running">Looking up…</string>
     <string name="lookup_suspect">Possible scam or unwanted call.</string>
     <plurals name="lookup_count">
-        <item quantity="one">%1$d user complaint on Şikayetvar (unverified).</item>
-        <item quantity="other">%1$d user complaints on Şikayetvar (unverified).</item>
+        <item quantity="one">%1$d user complaint (unverified).</item>
+        <item quantity="other">%1$d user complaints (unverified).</item>
     </plurals>
     <plurals name="lookup_mentions">
         <item quantity="one">Mentioned in %1$d complaint about %2$s.</item>
         <item quantity="other">Mentioned in %1$d complaints about %2$s.</item>
     </plurals>
-    <string name="lookup_brand">Şikayetvar lists this number under %1$s. Caller ID can be faked.</string>
+    <string name="lookup_brand">The site lists this number under %1$s. Caller ID can be faked.</string>
     <string name="lookup_none">No complaints found. This does not mean the number is safe.</string>
     <string name="lookup_failed">Could not read the page. Open it in the browser instead.</string>
     <string name="lookup_newest">Newest: %1$s</string>

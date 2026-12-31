@@ -57,7 +57,7 @@ final class NumberReputation {
         // Complaints are unverified text, so on their own they never go above SUSPECT.
         Entry c = complaints.get(number);
         if (c != null && c.reports >= SUSPECT_COMPLAINTS && now - c.seen <= COMPLAINT_MAX_AGE)
-            return new Result(Level.SUSPECT, c.reports, "Şikayetvar", "complaints");
+            return new Result(Level.SUSPECT, c.reports, "complaints", "complaints");
         return community;
     }
 

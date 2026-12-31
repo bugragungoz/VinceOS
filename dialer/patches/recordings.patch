@@ -1,0 +1,64 @@
+--- a/com/android/dialer/main/impl/MainActivity.smali
++++ b/com/android/dialer/main/impl/MainActivity.smali
+@@ -36,6 +36,16 @@
+ .method public onBackPressed()V
+     .registers 2
+ 
++    invoke-static {p0}, Lvince/dialer/RecordingsTab;->back(Landroid/app/Activity;)Z
++
++    move-result v0
++
++    if-eqz v0, :vince
++
++    return-void
++
++    :vince
++
+     .line 110
+     iget-object v0, p0, Lcom/android/dialer/main/impl/MainActivity;->activePeer:Lcom/android/dialer/main/MainActivityPeer;
+ 
+@@ -92,6 +102,8 @@
+ 
+     iput-object p1, p0, Lcom/android/dialer/main/impl/MainActivity;->showBlockReportSpamDialogReceiver:Lcom/android/dialer/blockreportspam/ShowBlockReportSpamDialogReceiver;
+ 
++    invoke-static {p0}, Lvince/dialer/RecordingsTab;->handle(Landroid/app/Activity;)V
++
+     return-void
+ .end method
+ 
+@@ -104,6 +116,8 @@
+     .line 62
+     invoke-virtual {p0, p1}, Landroid/app/Activity;->setIntent(Landroid/content/Intent;)V
+ 
++    invoke-static {p0}, Lvince/dialer/RecordingsTab;->handle(Landroid/app/Activity;)V
++
+     .line 63
+     iget-object p0, p0, Lcom/android/dialer/main/impl/MainActivity;->activePeer:Lcom/android/dialer/main/MainActivityPeer;
+ 
+--- a/com/android/dialer/main/impl/bottomnav/BottomNavBar.smali
++++ b/com/android/dialer/main/impl/bottomnav/BottomNavBar.smali
+@@ -264,12 +264,16 @@
+ 
+     invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+ 
++    invoke-static {p0}, Lvince/dialer/RecordingsTab;->add(Lcom/android/dialer/main/impl/bottomnav/BottomNavBar;)V
++
+     return-void
+ .end method
+ 
+ .method public selectTab(I)V
+     .registers 4
+ 
++    invoke-static {p0}, Lvince/dialer/RecordingsTab;->leave(Lcom/android/dialer/main/impl/bottomnav/BottomNavBar;)V
++
+     if-nez p1, :cond_b
+ 
+     const/4 p1, 0x0
+--- a/com/android/dialer/main/impl/bottomnav/BottomNavItem.smali
++++ b/com/android/dialer/main/impl/bottomnav/BottomNavItem.smali
+@@ -1,4 +1,4 @@
+-.class final Lcom/android/dialer/main/impl/bottomnav/BottomNavItem;
++.class public final Lcom/android/dialer/main/impl/bottomnav/BottomNavItem;
+ .super Landroid/widget/LinearLayout;
+ .source "PG"
+ 

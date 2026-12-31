@@ -1,0 +1,9 @@
+# Calculator
+
+A patch for the ROM's own calculator (`com.android.calculator2`). It opens with the basic keys only, and the digits get the room of the scientific ones. "Advanced functions" in the menu brings them back and is remembered. Held sideways, the calculator always shows every key.
+
+```
+calculator/build.sh ExactCalculator.apk SMALI_DIR out.apk
+```
+
+Needs the same tools as the [dialer](../dialer/README.md#build). The input is the ROM's `/product/app/ExactCalculator/ExactCalculator.apk`; `patches/` holds the smali diff, `src/` the added code. The APK comes out aligned and unsigned. Sign it with the `releasekey` of your build, or Android refuses it as an update of the installed one.

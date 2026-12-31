@@ -1,10 +1,8 @@
 package vince.dialer;
 
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
 import android.text.InputType;
 import android.widget.EditText;
 
@@ -14,9 +12,6 @@ import androidx.preference.SwitchPreferenceCompat;
 
 /** Rows appended to the Dialer's settings screen. */
 public final class SettingsRows {
-    private static final Uri RECORDINGS = Uri.parse(
-            "content://com.android.externalstorage.documents/document/primary%3ARecordings%2FCall%20recordings");
-
     private SettingsRows() {}
 
     public static void add(PreferenceFragmentCompat screen) {
@@ -33,15 +28,11 @@ public final class SettingsRows {
 
         Preference recordings = new Preference(context);
         recordings.setOnPreferenceClickListener(p -> {
-            try {
-                context.startActivity(new Intent(Intent.ACTION_VIEW).setPackage("com.android.documentsui")
-                        .setDataAndType(RECORDINGS, "vnd.android.document/directory"));
-            } catch (ActivityNotFoundException e) {
-                Hub.toast(context, Hub.text("The Files app is turned off", "Dosyalar uygulaması kapalı"));
-            }
+            context.startActivity(RecordingsTab.intent(context));
             return true;
         });
-        add(screen, recordings, Hub.text("Call recordings", "Görüşme kayıtları"), null);
+        add(screen, recordings, Hub.text("Call recordings", "Görüşme kayıtları"),
+                Hub.text("Kept in ", "Yeri: ") + Recording.FOLDER);
 
         Preference filter = new Preference(context);
         filter.setOnPreferenceClickListener(p -> {
@@ -68,14 +59,14 @@ public final class SettingsRows {
     }
 
     private static void askNumber(Context context) {
-        EditText input = new EditText(context);
+        AlertDialog.Builder dialog = Colors.dialog(context);
+        EditText input = new EditText(dialog.getContext());
         input.setInputType(InputType.TYPE_CLASS_PHONE);
-        new AlertDialog.Builder(context)
+        Colors.show(dialog
                 .setTitle(Hub.text("Look up number", "Numarayı sorgula"))
-                .setView(input)
+                .setView(Colors.padded(input))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (d, w) -> lookUp(context, input.getText().toString().trim()))
-                .show();
+                .setPositiveButton(android.R.string.ok, (d, w) -> lookUp(context, input.getText().toString().trim())), true);
     }
 
     private static void lookUp(Context context, String number) {

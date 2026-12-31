@@ -22,9 +22,9 @@ import java.util.Set;
 
 /** Also opened from the dialer's settings. It is exported, so the intent is never read. */
 public class CallFilterActivity extends PageActivity {
-    private TextView status, phoneBlockStatus;
-    private Button roleButton, removeKey;
-    private EditText input, keyInput;
+    private TextView status, phoneBlockStatus, siteStatus;
+    private Button roleButton, removeKey, removeSite;
+    private EditText input, keyInput, siteInput;
     private LinearLayout blocked, allowed, recent;
     private View allowedCard;
 
@@ -52,9 +52,17 @@ public class CallFilterActivity extends PageActivity {
         allowedCard = card;
         allowed = Ui.add(card, Ui.column(this));
 
+        card = Ui.card(content, R.string.site);
+        Ui.add(card, note(R.string.site_info));
+        siteInput = field(R.string.site_hint, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        addInput(card, siteInput, R.string.save, this::saveSite);
+        siteStatus = Ui.add(card, note(0));
+        removeSite = Ui.add(card, Ui.button(this, R.string.site_remove, () -> setSite("")));
+
         card = Ui.card(content, R.string.phoneblock);
         Ui.add(card, note(R.string.phoneblock_info));
         keyInput = field(R.string.phoneblock_hint, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        keyInput.setTypeface(android.graphics.Typeface.create("google-sans-text", android.graphics.Typeface.NORMAL)); // a password field is monospace
         keyInput.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         keyInput.setSaveEnabled(false);
         addInput(card, keyInput, R.string.save, this::saveKey);
@@ -103,6 +111,7 @@ public class CallFilterActivity extends PageActivity {
         allowedCard.setVisibility(allow.isEmpty() ? View.GONE : View.VISIBLE);
         list(allowed, allow, true);
         showRecent(allow);
+        refreshSite();
         refreshPhoneBlock();
     }
 
@@ -188,6 +197,24 @@ public class CallFilterActivity extends PageActivity {
         });
     }
 
+    private void refreshSite() {
+        String site = Reputation.site(this);
+        siteStatus.setText(site.isEmpty() ? getString(R.string.site_off) : getString(R.string.site_on, site.replace("%s", "05001234567")));
+        removeSite.setVisibility(site.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void saveSite() {
+        String site = ComplaintLookup.site(siteInput.getText().toString());
+        if (site == null) { toast(R.string.site_invalid); return; }
+        siteInput.setText("");
+        setSite(site);
+    }
+
+    private void setSite(String site) {
+        Reputation.prefs(this).edit().putString("site", site).apply();
+        refreshSite();
+    }
+
     private void saveKey() {
         String key = keyInput.getText().toString().trim();
         // Sent as an HTTP header, so only visible ASCII is accepted.
@@ -199,7 +226,7 @@ public class CallFilterActivity extends PageActivity {
     }
 
     private void removeKey() {
-        Reputation.prefs(this).edit().clear().apply();
+        Reputation.prefs(this).edit().remove("api_key").remove("failed").apply();
         PhoneBlockJob.schedule(this);
         Shell.background(() -> {
             try { Reputation.get(this).clear(); } catch (IOException e) { /* nothing stored */ }

@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import java.io.IOException;
 
-/** The app's single NumberReputation and the PhoneBlock key. */
+/** The app's single NumberReputation, the PhoneBlock key and the address for lookups. */
 final class Reputation {
     private static NumberReputation instance;
 
@@ -21,4 +21,7 @@ final class Reputation {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("phoneblock", Context.MODE_PRIVATE); }
 
     static String apiKey(Context c) { return prefs(c).getString("api_key", ""); }
+
+    /** Page address for lookups, see ComplaintLookup.site. Empty until the user enters one. */
+    static String site(Context c) { return prefs(c).getString("site", ""); }
 }

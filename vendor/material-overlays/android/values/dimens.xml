@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Corner of the sheet that asks which app to use. -->
+    <dimen name="config_bottomDialogCornerRadius">28dp</dimen>
+</resources>

@@ -7,6 +7,8 @@ systemui com.android.systemui
 dialer,buttons,font com.android.dialer android:resourcesMap="@xml/overlays"
 fmradio com.android.fmradio
 updater org.lineageos.updater
+permissions com.android.permissioncontroller android:targetName="PermissionControllerStyles"
+android android
 files com.android.documentsui android:targetName="DocumentsUICustomization"
 gallery,font org.lineageos.glimpse
 music,font org.lineageos.twelve

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="already_using_default_directory">Varsayılan depolama konumu zaten kullanılıyor</string>
-    <string name="app_name">Güvenli Kamera</string>
+    <string name="app_name">Kamera</string>
     <string name="are_you_sure">Emin misin?</string>
     <string name="aspect_ratio">En boy oranı</string>
     <string name="audio_permission_dialog_message">Sesli video kaydetmek için mikrofon izni gerekiyor. Devam etmek için Ayarlar\'dan izin ver. Videoda ses istemiyorsan bu özelliği uygulama ayarlarından kapatabilirsin.</string>

@@ -4,6 +4,7 @@ Patches for the ROM's own phone app (Lineage Dialer, `com.android.dialer`):
 
 - **Automatic call recording.** Starts when a call connects, ends when it drops. Files go to `Recordings/Call recordings` as AAC, 16 kHz, 64 kbit/s. Stopping it by hand keeps it off for that call. The recorder only reads call audio; nothing is played or sent to the other party.
 - **Spam warning.** Unknown callers are checked against Vince's list. A match gets the Dialer's built-in red warning with Vince's text on the call screen, the notification and the call log.
+- **Recordings tab.** The fourth tab of the main screen lists the recordings by day. Tap one to play it, share it, cut out a part, rename or delete it. A cut is saved as a new file without encoding again; the original stays. Settings names the folder and opens the same tab.
 - **Look up.** An action on the incoming call notification, the expanded call log entry and in Settings opens Vince's number search. Shown for numbers that are not in contacts.
 
 ## Build
@@ -30,7 +31,7 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 
 ## Status
 
-Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. With a very small limit a recording ended properly and the message appeared; the storage itself was not filled. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
+Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. With a very small limit a recording ended properly and the message appeared; the storage itself was not filled. The recordings tab was tested the same day: play, cut, rename, delete and the share sheet, in light and dark. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
 
 `test/recording/run.sh` plays these cases against the recording code on the computer. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
 

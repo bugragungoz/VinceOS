@@ -261,20 +261,29 @@
     <string name="lookup_number">Numara</string>
     <string name="lookup_nothing_known">Bu numara hakkında telefonda bilgi yok. Bu, güvenli olduğu anlamına gelmez.</string>
     <string name="lookup_complaints_title">Kullanıcı şikayetleri</string>
-    <string name="lookup_run">Şikayetvar\'da ara</string>
-    <string name="lookup_privacy">Numara sikayetvar.com\'a gönderilir.</string>
-    <string name="lookup_unsupported">Orada yalnız Türkiye\'deki sabit, cep, 0850 ve 444 numaraları aranabilir.</string>
+    <string name="lookup_run">Sorgula</string>
+    <string name="lookup_privacy">Numara %1$s adresine gönderilir.</string>
+    <string name="lookup_no_site">Numaraların sorgulanacağı sayfa henüz girilmedi.</string>
+    <string name="site">Sorgu adresi</string>
+    <string name="site_info" formatted="false">Bir numara hakkında yazılanları gösteren şikayet sitesinin sayfa adresi. Numaranın geleceği yere %s yaz; yazmazsan numara sona eklenir. Sen Sorgula\'ya basmadan hiçbir şey gönderilmez.</string>
+    <string name="site_enter">Adres gir</string>
+    <string name="site_invalid">Bu bir https adresi değil</string>
+    <string name="site_off">Kayıtlı adres yok.</string>
+    <string name="site_on">Örnek: %1$s</string>
+    <string name="site_remove">Adresi sil</string>
+    <string name="picker">Dosyaları Material Files ile seç ve kaydet</string>
+    <string name="picker_info">Kapatırsan Android\'in kendi dosya seçicisi açılır. Bulut uygulamalarındaki dosyalar yalnız orada görünür.</string>
     <string name="lookup_running">Aranıyor…</string>
     <string name="lookup_suspect">Dolandırıcılık ya da istenmeyen arama olabilir.</string>
     <plurals name="lookup_count">
-        <item quantity="one">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
-        <item quantity="other">Şikayetvar\'da %1$d kullanıcı şikayeti var (doğrulanmamış).</item>
+        <item quantity="one">%1$d kullanıcı şikayeti var (doğrulanmamış).</item>
+        <item quantity="other">%1$d kullanıcı şikayeti var (doğrulanmamış).</item>
     </plurals>
     <plurals name="lookup_mentions">
         <item quantity="one">%2$s hakkındaki %1$d şikayette geçiyor.</item>
         <item quantity="other">%2$s hakkındaki %1$d şikayette geçiyor.</item>
     </plurals>
-    <string name="lookup_brand">Şikayetvar bu numarayı %1$s altında listeliyor. Arayan numara taklit edilebilir.</string>
+    <string name="lookup_brand">Site bu numarayı %1$s altında listeliyor. Arayan numara taklit edilebilir.</string>
     <string name="lookup_none">Şikayet bulunamadı. Bu, numaranın güvenli olduğu anlamına gelmez.</string>
     <string name="lookup_failed">Sayfa okunamadı. Tarayıcıda açabilirsin.</string>
     <string name="lookup_newest">En yenisi: %1$s</string>

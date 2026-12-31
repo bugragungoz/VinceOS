@@ -71,13 +71,13 @@ public class NumberReputationTest {
         r.remember("+908500000007", found(9, "", NOW - 800 * DAY));
         r.remember("+908500000008", found(9, "some-bank", NOW));
         // A failed request changes nothing.
-        r.remember("+908500000005", ComplaintLookup.interpret("08500000005", 503, null, ""));
+        r.remember("+908500000005", ComplaintLookup.interpret("https://example.com/%s", "08500000005", 503, null, ""));
         r = new NumberReputation(dir);
-        assertEquals(new Result(Level.SUSPECT, 7, "Şikayetvar", "complaints"), r.check("+908500000005", NOW));
+        assertEquals(new Result(Level.SUSPECT, 7, "complaints", "complaints"), r.check("+908500000005", NOW));
         assertEquals("single complaint", Level.NONE, r.check("+908500000006", NOW).level());
         assertEquals("old complaints", Level.NONE, r.check("+908500000007", NOW).level());
         assertEquals("about a company", Level.NONE, r.check("+908500000008", NOW).level());
-        r.remember("+908500000005", ComplaintLookup.interpret("08500000005", 308, "/sikayetler?k=1", ""));
+        r.remember("+908500000005", ComplaintLookup.interpret("https://example.com/%s", "08500000005", 308, "/search?k=08500000005", ""));
         assertEquals("page is gone", Level.NONE, r.check("+908500000005", NOW).level());
     }
 

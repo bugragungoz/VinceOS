@@ -30,11 +30,12 @@ public class LookupActivity extends PageActivity {
     private String number;
     private TextView known, result;
     private Button lookup, source, block;
+    private String site;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         show(getIntent());
-        if (b == null && number != null && lookup.isEnabled() && getIntent().getBooleanExtra(RUN, false) && fromDialer()) runLookup();
+        if (b == null && number != null && !site.isEmpty() && getIntent().getBooleanExtra(RUN, false) && fromDialer()) runLookup();
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -48,7 +49,14 @@ public class LookupActivity extends PageActivity {
         return Build.VERSION.SDK_INT >= 34 && DialerCaller.matches(this, getLaunchedFromPackage(), getLaunchedFromUid());
     }
 
+    /** The address may have been entered meanwhile. */
+    @Override protected void onRestart() {
+        super.onRestart();
+        if (number != null && !site.equals(Reputation.site(this))) show(getIntent());
+    }
+
     private void show(Intent i) {
+        site = Reputation.site(this);
         Uri u = i.getData();
         number = u != null && "tel".equals(u.getScheme()) ? PhoneNumber.parse(u.getSchemeSpecificPart(), CallStore.country(this)) : null;
         LinearLayout content = page(R.string.lookup_title);
@@ -61,10 +69,11 @@ public class LookupActivity extends PageActivity {
         showKnown();
 
         card = Ui.card(content, R.string.lookup_complaints_title);
-        boolean supported = ComplaintLookup.slug(number) != null;
+        boolean ready = !site.isEmpty();
         lookup = Ui.add(card, Ui.button(this, R.string.lookup_run, this::runLookup));
-        lookup.setEnabled(supported);
-        Ui.add(card, Ui.text(this, getString(supported ? R.string.lookup_privacy : R.string.lookup_unsupported), 14, R.color.muted, false));
+        lookup.setVisibility(ready ? View.VISIBLE : View.GONE);
+        if (!ready) Ui.add(card, Ui.button(this, R.string.site_enter, () -> startActivity(new Intent(this, CallFilterActivity.class))));
+        Ui.add(card, Ui.text(this, ready ? getString(R.string.lookup_privacy, ComplaintLookup.host(site)) : getString(R.string.lookup_no_site), 14, R.color.muted, false));
         result = Ui.add(card, Ui.muted(this, 0));
         result.setVisibility(View.GONE);
         source = Ui.add(card, Ui.button(this, R.string.lookup_source, () -> { }));
@@ -89,12 +98,12 @@ public class LookupActivity extends PageActivity {
     }
 
     private void runLookup() {
-        String n = number;
+        String n = number, from = site;
         lookup.setEnabled(false);
         result.setVisibility(View.VISIBLE);
         result.setText(R.string.lookup_running);
         WORKER.execute(() -> {
-            ComplaintLookup.Result r = ComplaintLookup.lookup(n);
+            ComplaintLookup.Result r = ComplaintLookup.lookup(from, n);
             try { Reputation.get(this).remember(n, r); } catch (IOException e) { /* only the memory of it is lost */ }
             runOnUiThread(() -> { if (!isDestroyed() && n.equals(number)) showResult(r); });
         });
@@ -128,7 +137,7 @@ public class LookupActivity extends PageActivity {
         return s.toString();
     }
 
-    /** "garanti-bbva" -> "Garanti Bbva" */
+    /** "some-bank" -> "Some Bank" */
     private static String brandName(String slug) {
         StringJoiner s = new StringJoiner(" ");
         for (String w : slug.split("-")) if (!w.isEmpty()) s.add(Character.toUpperCase(w.charAt(0)) + w.substring(1));

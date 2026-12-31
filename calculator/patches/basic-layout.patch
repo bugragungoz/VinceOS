@@ -1,0 +1,52 @@
+--- a/com/android/calculator2/Calculator.smali
++++ b/com/android/calculator2/Calculator.smali
+@@ -2911,6 +2911,8 @@
+     .line 309
+     invoke-virtual {p0, v0}, Landroidx/appcompat/app/AppCompatActivity;->setContentView(I)V
+ 
++    invoke-static {p0}, Lvince/Pads;->setUp(Landroid/app/Activity;)V
++
+     .line 310
+     invoke-direct {p0}, Lcom/android/calculator2/Calculator;->setupEdgeToEdge()V
+ 
+@@ -3286,12 +3288,14 @@
+ .end method
+ 
+ .method public onCreateOptionsMenu(Landroid/view/Menu;)Z
+-    .registers 3
++    .registers 4
+ 
+     .line 1043
+     invoke-super {p0, p1}, Landroid/app/Activity;->onCreateOptionsMenu(Landroid/view/Menu;)Z
+ 
+     .line 1045
++    move-object v1, p0
++
+     invoke-virtual {p0}, Landroidx/appcompat/app/AppCompatActivity;->getMenuInflater()Landroid/view/MenuInflater;
+ 
+     move-result-object p0
+@@ -3300,6 +3304,8 @@
+ 
+     invoke-virtual {p0, v0, p1}, Landroid/view/MenuInflater;->inflate(ILandroid/view/Menu;)V
+ 
++    invoke-static {v1, p1}, Lvince/Pads;->addItem(Landroid/app/Activity;Landroid/view/Menu;)V
++
+     const/4 p0, 0x1
+ 
+     return p0
+@@ -3639,6 +3645,15 @@
+     .registers 5
+ 
+     .line 1069
++    invoke-static {p0, p1}, Lvince/Pads;->onItem(Landroid/app/Activity;Landroid/view/MenuItem;)Z
++
++    move-result v0
++
++    if-eqz v0, :vince
++
++    return v0
++
++    :vince
+     invoke-interface {p1}, Landroid/view/MenuItem;->getItemId()I
+ 
+     move-result v0

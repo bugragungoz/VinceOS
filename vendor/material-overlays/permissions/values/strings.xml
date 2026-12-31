@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Empty in the module, which means Roboto. -->
+    <string name="config_headlineFontFamily" translatable="false">google-sans-flex</string>
+</resources>

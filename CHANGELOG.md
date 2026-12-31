@@ -4,6 +4,10 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 31 December 2026
 
+- Calendar with Material 3 shapes and the colours of the wallpaper everywhere
+- Calculator starts with the basic keys; the scientific ones are in its menu
+- Phone app: a tab to play, cut, rename and share call recordings
+- Vince 6.3: number lookup on a website you choose, and Material Files as the file picker of other apps
 - The ROM has a name: VinceOS. It starts with its own animation
 - Vince 6.1: Material 3 look and a new icon
 - Shizuqu starts again if Android stops it. Until now the fraud guard and the app lock then stayed off until the next restart

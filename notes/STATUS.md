@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.2 with its [apps](../rom/README.md#apps) in the system, its own wallpaper, boot animation and first home screen, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.3 with its [apps](../rom/README.md#apps) in the system, its own wallpaper, boot animation and first home screen, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -29,6 +29,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
   - The same steps work for later months as long as `gta4xl` gets 23.2 builds. Images, backups and keys are on the owner's computer.
 - The zip from `rom/build.sh` was never flashed. On 30 December it was built from start to end with the December files, the random MAC address and throw-away signing keys, and every file was compared with the images of the phone. What differs is explained: Google apps, signatures, WebView version, and apps taken from the tablet build because `PHONE.zip` was not given. Built again on 31 December with `vince17`, Vince 5.0, the new dialer, the bundled apps and WebView 159, in 12 minutes, without an error. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
+- `rom/build.sh` does not put in the patched calculator, calendar, home screen and system interface yet. On the phone they were written from recovery. Add them before the full build.
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
@@ -59,8 +60,7 @@ The owner made it public on 28 December and keeps it so. No keys, passwords or n
 
 1. Eight commits of 28 December show the owner's private address. Newer ones use a `noreply` address.
 2. Do not publish the draft release `rom-boot`: it has the ROM's `boot.img` and Dialer.
-3. Check the complaint site's terms before offering the lookup to others.
-4. Flash the finished zip once on a phone that may be wiped.
+3. Flash the finished zip once on a phone that may be wiped.
 
 ## Working on the phone
 

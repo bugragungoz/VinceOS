@@ -72,7 +72,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, smsError, shellError, vpnError, readerError, powerError, roleError, adminError;
+    private volatile String swipeError, lockError, listenError, smsError, shellError, readerError, powerError, roleError, adminError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -195,7 +195,7 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnError != null ? vpnError : smsError != null ? smsError : readerError != null ? readerError
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
             : powerError != null ? powerError : roleError != null ? roleError : adminError}; }
 
     private void displayChanged() {
@@ -388,6 +388,7 @@ public class Watcher extends IWatcher.Stub {
         Map<Guard, Set<String>> all = allowed;
         if (all == null) return;
         try {
+            if (vpnLeft != null && (all.getOrDefault(Guard.VPN, Set.of()).contains(vpnLeft) || !runsVpn(vpnLeft))) vpnLeft = null;
             for (Guard g : all.keySet()) {
                 if (g.op == null) continue;
                 for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
@@ -406,7 +407,6 @@ public class Watcher extends IWatcher.Stub {
      * VPN, so the shell takes it and starts none.
      */
     private void endVpn(String pkg) {
-        vpnError = null;
         if (!runsVpn(pkg)) return;
         String shell = "com.android.shell";
         Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "allow");
@@ -415,10 +415,16 @@ public class Watcher extends IWatcher.Stub {
             Object vpn = Class.forName("android.net.IVpnManager$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
             Class.forName("android.net.IVpnManager").getMethod("prepareVpn", String.class, String.class, int.class).invoke(vpn, shell, null, 0);
             // Android refuses without an error if the user made it the always-on VPN.
-            if (runsVpn(pkg)) vpnError = "VPN: " + pkg;
-        } catch (Throwable e) { vpnError = cause(e); }
+            if (runsVpn(pkg)) vpnLeft = pkg;
+        } catch (Throwable e) {
+            android.util.Log.w("Vince", "vpn", e);
+            vpnLeft = pkg;
+        }
         finally { Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "default"); }
     }
+
+    /** An app whose VPN could not be ended. */
+    private volatile String vpnLeft;
 
     private static boolean runsVpn(String pkg) { return Shell.exec("dumpsys", "vpn_management").contains("Active package name: " + pkg + "\n"); }
 

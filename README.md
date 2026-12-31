@@ -19,10 +19,13 @@
 
 # VinceOS
 
+> [!IMPORTANT]
+> **Work in progress, in the test phase.** The project is not finished and not fully tested. The ROM has not been built as a whole yet, so there is no flashable zip to download.
+
 An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 
 > [!WARNING]
-> Installing wipes the phone and needs an unlocked bootloader. Everything was tested on one 4 GB phone, and the finished zip itself has not been flashed yet: that phone got the same files one by one. Use it at your own risk.
+> Installing wipes the phone and needs an unlocked bootloader. So far everything was tested on one 4 GB phone, which got the files one by one. A zip made with the ROM scripts has never been flashed. Use it at your own risk.
 
 ## Device
 

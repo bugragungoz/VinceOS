@@ -10,7 +10,7 @@ Read `notes/STATUS.md` first. It says what runs on the phone, what is open and w
 - Never bypass Play Integrity or make the phone look like another model. Root is not wanted for now.
 - Never message anyone or open issues or pull requests in other people's repositories.
 - No personal data in the repo: names, e-mail, serial, IMEI, network names, home paths. No ROM zips, APKs, keys or partition images either.
-- Do not make the repo public and do not publish releases.
+- The repo is public by the owner's choice. Do not publish releases.
 - Spending money or opening accounts is up to the owner.
 
 ## Facts that cost time to learn

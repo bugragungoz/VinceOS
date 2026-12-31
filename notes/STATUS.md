@@ -53,12 +53,12 @@ Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Blue
 - Source build: nobody has built it. It needs about 400 GB of disk, so a rented server and the owner's decision; Colab Pro is too small. Open: Mi-Thorium code against the newer LineageOS, the size of `/product`, the keystore on the first encrypted start, and whether to keep the Pixel 2 fingerprint of the device tree.
 - `vince` has no official build newer than August. The builds of 30 December for `gta4xl` and `violet` give the same files as those of 23 December, so there is nothing to do until the January patches.
 
-## Before the repository could be public
+## Public repository
 
-On 31 December it turned out that it has been public since it was made on 28 December. No keys, passwords or numbers of the phone are in the history; point 1 is. The owner decides.
+The owner made it public on 28 December and keeps it so. No keys, passwords or numbers of the phone were found in the history.
 
-1. The commit history shows the owner's name and private address. Accept that, or publish a fresh repository with one first commit and a `noreply` address.
-2. Do not copy the draft release `rom-boot`: it has the ROM's `boot.img` and Dialer.
+1. Eight commits of 28 December show the owner's private address. Newer ones use a `noreply` address.
+2. Do not publish the draft release `rom-boot`: it has the ROM's `boot.img` and Dialer.
 3. Check the complaint site's terms before offering the lookup to others.
 4. Flash the finished zip once on a phone that may be wiped.
 

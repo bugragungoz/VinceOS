@@ -2,7 +2,7 @@
 
 **This wipes the phone.** It needs an unlocked bootloader and [OrangeFox](https://orangefox.download) as recovery.
 
-The finished zip has not been flashed yet. The test phone got the same files one by one, so keep a way back ready.
+VinceOS is in the test phase and there is no zip to download. These steps are for a zip you make yourself. Such a zip has not been flashed yet: the test phone got the same files one by one, so keep a way back ready.
 
 ## Back up first
 

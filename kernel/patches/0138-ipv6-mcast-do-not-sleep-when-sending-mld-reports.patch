@@ -1,0 +1,23 @@
+ipv6: mcast: do not sleep when sending MLD reports
+
+Patch 0016 took over GFP_KERNEL from newer kernels, which send these
+reports from a workqueue. 4.19 sends MLDv1 reports from a timer and
+under idev->lock. Before 0016 the allocation used the socket's
+GFP_ATOMIC. Any host on the same network can switch the phone to MLDv1
+with one query; with little free memory the allocation could then sleep
+in a softirq and hang the phone. Go back to GFP_ATOMIC.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0137
+
+--- a/net/ipv6/mcast.c
++++ b/net/ipv6/mcast.c
+@@ -2010,7 +2010,8 @@
+ 	payload_len = len + sizeof(ra);
+ 	full_len = sizeof(struct ipv6hdr) + payload_len;
+ 
+-	skb = alloc_skb(hlen + tlen + full_len, GFP_KERNEL);
++	/* Called from a timer and under idev->lock here, so it must not sleep */
++	skb = alloc_skb(hlen + tlen + full_len, GFP_ATOMIC);
+ 
+ 	rcu_read_lock();
+ 

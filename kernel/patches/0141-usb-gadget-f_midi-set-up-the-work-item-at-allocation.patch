@@ -1,0 +1,26 @@
+usb: gadget: f_midi: set up the work item at allocation
+
+Patch 0082 cancels the work item when the function is freed, but the
+item was only set up at bind. Freeing a function that was never bound
+gave a kernel warning.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0137
+
+--- a/drivers/usb/gadget/function/f_midi.c
++++ b/drivers/usb/gadget/function/f_midi.c
+@@ -881,7 +881,6 @@
+ 	int status, n, jack = 1, i = 0, endpoint_descriptor_index = 0;
+ 
+ 	midi->gadget = cdev->gadget;
+-	INIT_WORK(&midi->work, f_midi_in_work);
+ 	status = f_midi_register_card(midi);
+ 	if (status < 0)
+ 		goto fail_register;
+@@ -1414,6 +1413,7 @@
+ 		goto midi_free;
+ 
+ 	spin_lock_init(&midi->transmit_lock);
++	INIT_WORK(&midi->work, f_midi_in_work);
+ 
+ 	++opts->refcnt;
+ 	mutex_unlock(&opts->lock);

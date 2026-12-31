@@ -4,7 +4,7 @@
 There is none. The original ROM contains files of Xiaomi and Qualcomm that this project may not pass on. [`rom/build.sh`](../rom) makes the zip from the original one on your own computer.
 
 **Does it work on my phone?**
-Only on `vince`: Redmi 5 Plus, sold as Redmi Note 5 in India. Not on the Redmi Note 5 Pro (`whyred`) or the Redmi 5 (`rosy`).
+Only on `vince`: Redmi 5 Plus, in some countries sold as Redmi Note 5. Not on the Redmi Note 5 Pro (`whyred`) or the Redmi 5 (`rosy`).
 
 **Do banking apps work?**
 Eleven were opened, and eight showed their sign-in form without a warning. Nobody has signed in yet, so a block after that is possible. Contactless payment will most likely not work, see [security](SECURITY.md#apps-that-check-the-device).
@@ -25,7 +25,7 @@ From a zip made by `build.sh` to a newer one it should work, but this has not be
 Because that is the date of the original build. The December system files can be added when building, see [the ROM scripts](../rom/README.md#december-patches); the date shown stays the same for now.
 
 **Is call recording heard by the other side?**
-The dialer plays no tone and no message. This was not checked on a real SIM call yet. In many countries you have to tell the other person, so check the law first.
+The phone app plays no tone and no message. This was not checked on a real SIM call yet. In many countries you have to tell the other person, so check the law first.
 
 **Something does not work.**
 Look at [what is still open](FIXES.md#still-open), then [report it](https://github.com/bugragungoz/vince-lineage/issues/new/choose).

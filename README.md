@@ -1,11 +1,10 @@
 <p align="center">
-  <img src="docs/img/banner.jpg" alt="vince-lineage: LineageOS 23.2, Android 16, for the Xiaomi Redmi 5 Plus / Redmi Note 5">
+  <img src="docs/img/banner.jpg" alt="Redmi 5 Plus on Android 16, based on LineageOS 23.2">
 </p>
 
 <p align="center">
   <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml/badge.svg" alt="ROM scripts"></a>
   <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml/badge.svg" alt="App"></a>
-  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/dialer.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/dialer.yml/badge.svg" alt="Dialer"></a>
   <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml/badge.svg" alt="Kernel"></a>
 </p>
 
@@ -29,7 +28,7 @@ A patched version of the community LineageOS build for `vince`. It fixes the enc
 
 | | |
 |---|---|
-| Codename | `vince` (Redmi 5 Plus, Redmi Note 5 in India) |
+| Codename | `vince` (Redmi 5 Plus, Redmi Note 5) |
 | Chipset | Qualcomm Snapdragon 625 (MSM8953), Adreno 506 |
 | Memory | 3 or 4 GB |
 | Display | 5.99", 1080 x 2160 |
@@ -53,6 +52,7 @@ A patched version of the community LineageOS build for `vince`. It fixes the enc
 **System**
 - Kernel fixes for security, memory, display, USB, camera and deep sleep
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
+- Own wallpaper, and Vince takes its colours from yours
 - Unused system parts can be turned off
 - English and Turkish
 
@@ -61,9 +61,10 @@ The full list with causes and measurements is in [fixes](docs/FIXES.md).
 ## Screenshots
 
 <p align="center">
-  <img src="docs/img/tour.gif" width="230" alt="Tour of the Vince app">
-  <img src="docs/img/security.png" width="230" alt="Phone check">
-  <img src="docs/img/parts.png" width="230" alt="System parts">
+  <img src="docs/img/home.png" width="200" alt="Home screen">
+  <img src="docs/img/tour.gif" width="200" alt="Tour of the Vince app">
+  <img src="docs/img/security.png" width="200" alt="Phone check">
+  <img src="docs/img/parts.png" width="200" alt="System parts">
 </p>
 
 ## Status
@@ -89,23 +90,13 @@ The [install guide](docs/INSTALL.md) has every step, and also how to [go back](d
 
 ## Build
 
-You need the original ROM zip of 19 August 2026. The README in each folder explains its step.
-
-```
-kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
-dialer/build.sh Dialer.apk SMALI_DIR vince-dialer.apk
-translations/build.sh android.jar translations-out
-rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img vince-dialer.apk vince.apk translations-out out
-```
-
-Sign `vince.apk` and the files in `translations-out` first; Android ignores unsigned ones.
+You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the kernel, the app and the texts into it; their README has the commands in order, and the README in each folder explains its own step.
 
 | Folder | |
 |---|---|
 | [`rom`](rom) | Turns the original zip into the patched one |
 | [`kernel`](kernel) | Patches, config and build script |
 | [`app`](app) | The Vince app |
-| [`dialer`](dialer) | Patches for the phone app |
 | [`translations`](translations) | Turkish texts the ROM's apps lack |
 | [`system`](system), [`vendor`](vendor) | Files added to the ROM |
 | [`docs`](docs), [`notes`](notes) | Guides and working notes |
@@ -117,7 +108,6 @@ Sign `vince.apk` and the files in `translations-out` first; Android ignores unsi
 - [LineageOS](https://lineageos.org) and the Android Open Source Project
 - [CIP](https://www.cip-project.org) and the stable kernel maintainers: long-term kernel fixes. Every patch names its author
 - The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
-- [smali](https://github.com/baksmali/smali), which the dialer build uses
 
 This project is not affiliated with any of them or with Xiaomi. Please [report problems](https://github.com/bugragungoz/vince-lineage/issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 

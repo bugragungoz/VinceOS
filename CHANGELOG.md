@@ -5,8 +5,11 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 ## 31 December 2026
 
 - Kernel `vince17`: 25 security and stability fixes. One of them closes a gap in the fix for CVE-2026-143204
-- Vince 5.3: apps with calls, freezing apps, an antivirus scan that continues where Android stopped it, fixes for light theme and large text
-- Dialer: recording goes on in conferences and with hidden callers, and ends properly before the storage is full
+- Own wallpaper and a first home screen without gaps. The colours of the system and of Vince follow the wallpaper
+- Vince 6.0: fewer pages. Everything Android or another page already did is gone
+- Vince 5: apps with calls, freezing apps, an antivirus scan that continues where Android stopped it, fixes for light theme and large text
+- Hail is no longer part of the ROM; Vince freezes apps itself
+- Call recording goes on in conferences and with hidden callers, and ends properly before the storage is full
 
 ## 30 December 2026
 
@@ -27,4 +30,4 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 28 December 2026
 
-- First version: encrypted `/data`, hardware keystore, Wi-Fi settings, headset microphone in internet calls, patched kernel, Vince app, call recording and caller warning in the dialer, Turkish texts
+- First version: encrypted `/data`, hardware keystore, Wi-Fi settings, headset microphone in internet calls, patched kernel, Vince app, call recording and caller warning, Turkish texts

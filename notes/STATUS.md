@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.2 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.3 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -97,6 +97,7 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 
 - Background apps killed for low memory: only in the first minutes after a start. Of twelve apps opened in a row eleven were still in memory the second time, with 0 to 4 kills. The threshold (`lowmem_min_oom_score`) can only be changed in the ROM and is not worth it.
 - Janky notification shade (12 to 15 % of the frames with real swipes): the same at 652 and 1401 MHz minimum, blur is already off. It is SystemUI's own drawing work.
+- Fingerprint service refused to set `persist.vendor.sys.fp.vendor`: it only notes the name of the sensor and nothing in `/vendor` was found that reads it. The service starts a session with the sensor and finishes its first listing. Adding a line to `vendor_property_contexts` would silence it, but gains nothing.
 - `qipcrtr_socket` denials for `kernel` at boot: the modem diagnostics driver. Better left refused.
 - `debug.sf.latch_unsignaled=0`, which other trees use: no difference (5 to 8 % janky frames on the home screen, 2 % in Settings, before and after).
 - The app freezer works (54 processes frozen) and the Java heap already has the 4 GB values.

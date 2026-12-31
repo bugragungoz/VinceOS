@@ -1,21 +1,24 @@
-<h1 align="center">vince-lineage</h1>
+<p align="center">
+  <img src="docs/img/banner.jpg" alt="vince-lineage: LineageOS 23.2, Android 16, for the Xiaomi Redmi 5 Plus / Redmi Note 5">
+</p>
 
-<p align="center">LineageOS 23.2 (Android 16) for the Xiaomi Redmi 5 Plus / Redmi Note 5</p>
+<p align="center">
+  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/rom.yml/badge.svg" alt="ROM scripts"></a>
+  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/app.yml/badge.svg" alt="App"></a>
+  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/dialer.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/dialer.yml/badge.svg" alt="Dialer"></a>
+  <a href="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml"><img src="https://github.com/bugragungoz/vince-lineage/actions/workflows/kernel.yml/badge.svg" alt="Kernel"></a>
+</p>
 
 <p align="center">
   <a href="docs/INSTALL.md">Install</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/FAQ.md">FAQ</a> ·
   <a href="docs/FIXES.md">Fixes</a> ·
   <a href="docs/SECURITY.md">Security</a> ·
-  <a href="kernel">Kernel</a> ·
-  <a href="app">Vince app</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="../../issues/new/choose">Report a bug</a>
 </p>
 
-<p align="center">
-  <img src="docs/img/tour.gif" width="230" alt="Tour of the Vince app">
-  <img src="docs/img/security.png" width="230" alt="Phone check">
-  <img src="docs/img/parts.png" width="230" alt="System parts">
-</p>
+# vince-lineage
 
 A patched version of the community LineageOS build for `vince`. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 
@@ -54,6 +57,14 @@ A patched version of the community LineageOS build for `vince`. It fixes the enc
 - English and Turkish
 
 The full list with causes and measurements is in [fixes](docs/FIXES.md).
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/img/tour.gif" width="230" alt="Tour of the Vince app">
+  <img src="docs/img/security.png" width="230" alt="Phone check">
+  <img src="docs/img/parts.png" width="230" alt="System parts">
+</p>
 
 ## Status
 

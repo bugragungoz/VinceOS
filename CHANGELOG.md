@@ -5,7 +5,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 ## 31 December 2026
 
 - Kernel `vince17`: 25 security and stability fixes. One of them closes a gap in the fix for CVE-2026-143204
-- Vince 5.2: apps with calls, freezing apps, an antivirus scan that continues where Android stopped it
+- Vince 5.3: apps with calls, freezing apps, an antivirus scan that continues where Android stopped it, fixes for light theme and large text
 - Dialer: recording goes on in conferences and with hidden callers, and ends properly before the storage is full
 
 ## 30 December 2026

@@ -1,0 +1,31 @@
+# Questions
+
+**Where is the download?**
+There is none. The original ROM contains files of Xiaomi and Qualcomm that this project may not pass on. [`rom/build.sh`](../rom) makes the zip from the original one on your own computer.
+
+**Does it work on my phone?**
+Only on `vince`: Redmi 5 Plus, sold as Redmi Note 5 in India. Not on the Redmi Note 5 Pro (`whyred`) or the Redmi 5 (`rosy`).
+
+**Do banking apps work?**
+Eleven were opened, and eight showed their sign-in form without a warning. Nobody has signed in yet, so a block after that is possible. Contactless payment will most likely not work, see [security](SECURITY.md#apps-that-check-the-device).
+
+**Can Play Integrity be fixed?**
+Not honestly. The security chip of this phone cannot sign the proof Google wants, and this project does not fake it.
+
+**Is it rooted?**
+No. Vince works through [Shizuqu](https://github.com/bugragungoz/shizuqu), which starts with the phone and has the rights of `adb`, not of root.
+
+**Are Google apps included?**
+No. Flash them right after the ROM, before the first start, see [install](INSTALL.md#flash).
+
+**Can I update without a wipe?**
+From a zip made by `build.sh` to a newer one it should work, but this has not been tested. The original ROM's own updates undo every change, and your encrypted data will not open.
+
+**Why does it say August 2026 as the patch level?**
+Because that is the date of the original build. The December system files can be added when building, see [the ROM scripts](../rom/README.md#december-patches); the date shown stays the same for now.
+
+**Is call recording heard by the other side?**
+The dialer plays no tone and no message. This was not checked on a real SIM call yet. In many countries you have to tell the other person, so check the law first.
+
+**Something does not work.**
+Look at [what is still open](FIXES.md#still-open), then [report it](../../../issues/new/choose).

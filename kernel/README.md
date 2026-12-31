@@ -48,6 +48,11 @@ Looked at and left out, because this kernel cannot hit the bug (the second round
 |---|---|
 | `SLAB_FREELIST_RANDOM`, `SLAB_FREELIST_HARDENED` | A few instructions per allocation. They change a kernel structure, which is safe here: every driver this phone uses is built in |
 | `LDISC_AUTOLOAD=n` | None. Bluetooth does not use a line discipline on this phone |
+| `MODULE_SIG_FORCE` | None. Every driver is built in; the key is thrown away after the build |
+| `SECURITY_SELINUX_DEVELOP=n` | SELinux cannot be set to permissive, not even to look for errors |
+| SCTP, L2TP version 3, PPPoE, old USB card readers and cables, unused test and touch drivers off | Such old USB devices do not work |
+
+The last three are new in `vince18` and not tested on the phone, see [the note](../notes/kernel-vince18.md).
 
 The ROM already has `INIT_ON_ALLOC`, zeroed stack variables, `HARDENED_USERCOPY`, `STATIC_USERMODEHELPER`, `REFCOUNT_FULL`, `VMAP_STACK`, `DEBUG_LIST` and strong stack protection. Available but left off:
 

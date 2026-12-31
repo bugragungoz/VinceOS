@@ -71,7 +71,7 @@ public class Watcher extends IWatcher.Stub {
     private final Display display;
     private final KeyguardManager keyguard;
     private volatile boolean screenOn;
-    private volatile String swipeError, lockError, listenError, smsError, readerError, powerError, roleError, adminError;
+    private volatile String swipeError, lockError, listenError, smsError, shellError, readerError, powerError, roleError, adminError;
 
     // Three-finger swipe, guarded by swipeLock
     private final Object swipeLock = new Object();
@@ -93,7 +93,7 @@ public class Watcher extends IWatcher.Stub {
     private final ExecutorService guardWorker = Executors.newSingleThreadExecutor(),
             /** A role brings its permissions with it, so taking it back must not wait for the other checks. */
             roleWorker = Executors.newSingleThreadExecutor();
-    private final Runnable smsCheck = new Check(guardWorker, this::limitSms), readerCheck = new Check(guardWorker, this::limitReaders),
+    private final Runnable smsCheck = new Check(guardWorker, () -> { limitShell(); limitSms(); }), readerCheck = new Check(guardWorker, this::limitReaders),
             powerCheck = new Check(guardWorker, this::limitPowers), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
     /** Role worker only: the last default app of each role that was allowed. */
     private final Map<String, String> lastRole = new HashMap<>();
@@ -194,7 +194,7 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : smsError != null ? smsError : readerError != null ? readerError
+    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : smsError != null ? smsError : readerError != null ? readerError
             : powerError != null ? powerError : roleError != null ? roleError : adminError}; }
 
     private void displayChanged() {
@@ -468,6 +468,26 @@ public class Watcher extends IWatcher.Stub {
         if (allowed == null) return;
         handler.removeCallbacks(smsCheck);
         handler.post(smsCheck);
+    }
+
+    /** Apps that kept the access to Shizuqu although it was taken back. Only the worker uses it. */
+    private final Set<String> shellStuck = new HashSet<>();
+
+    /** Ends the access to Shizuqu of every app the user did not allow. This process stays when the server restarts. */
+    private void limitShell() {
+        Map<Guard, Set<String>> all = allowed;
+        Set<String> keep = all == null ? null : all.get(Guard.SHELL);
+        if (keep == null) return;
+        try {
+            for (String p : GuardActivity.shellApps(c)) {
+                if (keep.contains(p) || system(p) || shellStuck.contains(p)) continue;
+                Shell.exec("sh", "-c", Guard.revokeShell(p));
+                // Trying again and again would end the server every time.
+                if (GuardActivity.shellApps(c).contains(p)) shellStuck.add(p);
+                else tell(Guard.SHELL, p);
+            }
+            shellError = shellStuck.isEmpty() ? null : shellStuck.toString();
+        } catch (Throwable e) { shellError = cause(e); }
     }
 
     /** Takes SMS access from every installed app the user did not allow. Parts of the ROM are left to the user. */

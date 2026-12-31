@@ -52,8 +52,8 @@ public class GuardActivity extends PageActivity {
     /** Opens this page with a question about one app. The data keeps the notices apart; Android ignores extras there. */
     static Intent ask(Context c, Guard g, String pkg) {
         Intent i = new Intent(c, GuardActivity.class);
-        // These two take over the phone, so a tap on a notice must not be enough: the user reads the page.
-        return g == Guard.SCREEN || g == Guard.ADMIN ? i : i.setData(Uri.fromParts("guard", g.name(), pkg));
+        // These take over the phone, so a tap on a notice must not be enough: the user reads the page.
+        return g == Guard.SCREEN || g == Guard.ADMIN || g == Guard.SHELL ? i : i.setData(Uri.fromParts("guard", g.name(), pkg));
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -72,6 +72,7 @@ public class GuardActivity extends PageActivity {
         section(content, Guard.SMS, R.string.guard_sms, R.string.guard_sms_info);
         section(content, Guard.NOTIFICATIONS, R.string.guard_notifications, R.string.guard_notifications_info);
         section(content, Guard.SCREEN, R.string.guard_screen, R.string.guard_screen_info);
+        section(content, Guard.SHELL, R.string.guard_shell, R.string.guard_shell_info);
         section(content, Guard.OVERLAY, R.string.guard_overlay, R.string.guard_overlay_info);
         section(content, Guard.KEYBOARD, R.string.guard_keyboard, R.string.guard_keyboard_info);
         section(content, Guard.USAGE, R.string.guard_usage, R.string.guard_usage_info);
@@ -181,6 +182,10 @@ public class GuardActivity extends PageActivity {
         }
         if (g == Guard.ROLES) { if (on) open(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); else refresh(); return; }
         if (g == Guard.ADMIN) { guard.postDelayed(this::refresh, 1500); return; }
+        // Shizuqu asks the user itself. The guard takes the access back and starts the server anew, about half a minute without shell access.
+        if (g == Guard.SHELL && on) { BundledApp.SHIZUKU.open(this); return; }
+        if (g == Guard.SHELL) toast(R.string.guard_shell_restart);
+        if (g == Guard.SHELL && !a.system && WatcherClient.guard(this)) { for (int s : new int[]{2, 35}) guard.postDelayed(this::refresh, s * 1000L); return; }
         if (g.setting != null && on) {
             open(new Intent(switch (g) {
                 case SCREEN -> Settings.ACTION_ACCESSIBILITY_SETTINGS;
@@ -197,6 +202,7 @@ public class GuardActivity extends PageActivity {
                 if (a.system) l.remove(SmsRules.SEND);
                 return Shell.runNow(on ? SmsRules.allow(a.pkg, l) : SmsRules.block(a.pkg, l));
             }
+            if (g == Guard.SHELL) return Shell.runNow(Guard.revokeShell(a.pkg));
             if (g.op != null) return Shell.runNow(g.set(a.pkg, on));
             String now = Shell.runNow("settings get secure " + g.setting);
             if (now == null) return null;
@@ -231,6 +237,9 @@ public class GuardActivity extends PageActivity {
                 String now = Shell.runNow(read.toString());
                 if (now == null) return null;
                 l = roleApps(c, m, Guard.holders(now.replace(';', '\n')));
+            } else if (g == Guard.SHELL) {
+                on.addAll(shellApps(c));
+                l = powerApps(c, m, g, on);
             } else if (g == Guard.ADMIN) {
                 List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
                 if (active != null) for (ComponentName a : active) on.add(a.getPackageName());
@@ -242,11 +251,20 @@ public class GuardActivity extends PageActivity {
                 l = readers(c, m, g, on);
             }
             addMissing(c, m, l, on);
-            if (!g.watchesSystem()) l.removeIf(a -> a.system);
+            // The guard leaves parts of the ROM alone, but the user must see who can control the phone.
+            if (!g.watchesSystem() && g != Guard.SHELL) l.removeIf(a -> a.system);
             l.sort((x, y) -> x.on != y.on ? (x.on ? -1 : 1) : x.system != y.system ? (y.system ? -1 : 1) : names.compare(x.label, y.label));
             s.put(g, l);
         }
         return s;
+    }
+
+    /** Apps that may use Shizuqu, except Vince. */
+    static Set<String> shellApps(Context c) {
+        Set<String> k = new HashSet<>();
+        for (PackageInfo p : c.getPackageManager().getPackagesHoldingPermissions(new String[]{Guard.SHELL.permission}, 0)) k.add(p.packageName);
+        k.remove("vince.hub");
+        return k;
     }
 
     /** Apps of the user that have the permission of this power in their manifest. */

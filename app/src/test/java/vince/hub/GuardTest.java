@@ -42,6 +42,14 @@ public class GuardTest {
         assertEquals(null, Guard.ofOp("WAKE_LOCK"));
     }
 
+    @Test public void shell() throws Exception {
+        String s = Guard.revokeShell("a.b");
+        // The server first: from then on the app can do nothing more.
+        assertEquals("kill -9 $(pidof shizuku_server); pm revoke 'a.b' moe.shizuku.manager.permission.API_V23; am force-stop 'a.b'; ", s.substring(0, s.indexOf("sleep")));
+        // The rest must be a complete command.
+        assertEquals("done", RealShell.run("sleep() { :; }; kill() { :; }; " + s.substring(s.indexOf("sleep")) + "echo done").trim());
+    }
+
     @Test public void readsHolders() {
         assertEquals("cmd appops query-op GET_USAGE_STATS allow", Guard.USAGE.readHolders(List.of()));
         String s = Guard.FILES.readHolders(List.of("a.b", "c.d; reboot", "e.f"));

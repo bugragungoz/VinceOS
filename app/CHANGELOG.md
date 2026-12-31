@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.8
+
+- The fraud guard also covers Shizuqu: an app you did not choose loses the access as soon as it is allowed there, and you get a notification. The page shows every app that has it, parts of the ROM included.
+
 ## 6.7.2
 
 - The weekly check of the system files tries again if it could not finish. Before, it waited another week.

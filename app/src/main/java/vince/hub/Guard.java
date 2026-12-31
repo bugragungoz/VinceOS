@@ -25,6 +25,8 @@ enum Guard {
     ROLES("roles_allowed", null, null, null, null, null),
     /** All traffic passes through such an app. */
     VPN("vpn_allowed", null, "android.net.VpnService", "android.permission.BIND_VPN_SERVICE", "ACTIVATE_VPN", "ignore"),
+    /** Shizuqu runs commands with the rights of adb. Such an app can switch on all of the above by itself. */
+    SHELL("shell_allowed", null, null, "moe.shizuku.manager.permission.API_V23", null, null),
     /** Photos and documents of the user. Last, because reading it takes longest. */
     FILES("files_allowed", null, null, "android.permission.MANAGE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE", "deny");
 
@@ -45,6 +47,17 @@ enum Guard {
 
     /** The first three existed before the others and also cover parts of the ROM. */
     boolean watchesSystem() { return ordinal() <= SCREEN.ordinal(); }
+
+    /**
+     * Ends the access of one app to Shizuqu. The server keeps its own list and would go on serving the app without the permission, so
+     * it ends first: that cuts the access at once. init.vince.rc starts it again, and then it makes the list from the permissions.
+     * A process with shell rights that it started for the app is named PACKAGE:NAME and outlives both. It has that name only after a
+     * moment, hence the pause. pkill -f would end its own shell.
+     */
+    static String revokeShell(String pkg) {
+        return "kill -9 $(pidof shizuku_server); pm revoke " + quote(pkg) + " " + SHELL.permission + "; am force-stop " + quote(pkg) + "; sleep 1; "
+                + "for f in /proc/[0-9]*/cmdline; do x=; read -r -d '' x <$f; case $x in " + quote(pkg + ":") + "*) f=${f#/proc/}; kill -9 ${f%/cmdline};; esac; done 2>/dev/null; ";
+    }
 
     static Guard ofOp(String op) {
         for (Guard g : values()) if (op.equals(g.op)) return g;

@@ -489,23 +489,23 @@ public class Watcher extends IWatcher.Stub {
         handler.post(smsCheck);
     }
 
-    /** Apps that kept the access to Shizuqu although it was taken back. Only the worker uses it. */
-    private final Set<String> shellStuck = new HashSet<>();
-
     /** Ends the access to Shizuqu of every app the user did not allow. This process stays when the server restarts. */
     private void limitShell() {
         Map<Guard, Set<String>> all = allowed;
         Set<String> keep = all == null ? null : all.get(Guard.SHELL);
         if (keep == null) return;
+        Set<String> stuck = new HashSet<>();
         try {
             for (String p : GuardActivity.shellApps(c)) {
-                if (keep.contains(p) || system(p) || shellStuck.contains(p)) continue;
+                if (keep.contains(p) || system(p)) continue;
+                // Android may keep a permission that a device policy fixed. Ending the server would not help then, and as a new server
+                // brings a new watcher, that one would end it again, without an end.
+                Shell.exec("pm", "revoke", p, Guard.SHELL.permission);
+                if (GuardActivity.shellApps(c).contains(p)) { stuck.add(p); continue; }
                 Shell.exec("sh", "-c", Guard.revokeShell(p));
-                // Trying again and again would end the server every time.
-                if (GuardActivity.shellApps(c).contains(p)) shellStuck.add(p);
-                else tell(Guard.SHELL, p);
+                tell(Guard.SHELL, p);
             }
-            shellError = shellStuck.isEmpty() ? null : shellStuck.toString();
+            shellError = stuck.isEmpty() ? null : stuck.toString();
         } catch (Throwable e) { shellError = cause(e); }
     }
 

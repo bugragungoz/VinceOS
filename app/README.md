@@ -1,6 +1,6 @@
 # Vince
 
-Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. English and Turkish.
+Companion app of the ROM (`vince.hub`, Android 14+). Java only, no root needed. English and Turkish.
 
 | Feature | What it does | Needs |
 | --- | --- | --- |

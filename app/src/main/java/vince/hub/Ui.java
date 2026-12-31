@@ -2,20 +2,29 @@ package vince.hub;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.function.Consumer;
 
-/** Shared look of all screens. */
+/** Shared look of all screens: Material 3 with the parts Android itself has, so without its library. */
 final class Ui {
     private static final int MATCH = LinearLayout.LayoutParams.MATCH_PARENT, WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
 
@@ -23,7 +32,12 @@ final class Ui {
 
     /** Dragging the thumb changes a Switch without a click, so the action would not run and the switch would show a wrong state. */
     private static final class Toggle extends Switch {
-        Toggle(Context c) { super(c); }
+        Toggle(Context c) {
+            super(c);
+            setThumbDrawable(new Thumb(c));
+            setTrackDrawable(track(c));
+            setSwitchMinWidth(dp(c, 52));
+        }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
             boolean before = isChecked(), handled = super.onTouchEvent(e);
@@ -33,15 +47,77 @@ final class Ui {
         }
     }
 
+    /** 24 dp with a check mark when on, 16 dp when off. */
+    private static final class Thumb extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Drawable check;
+        private final int on, off, disabled, dp4;
+
+        Thumb(Context c) {
+            on = c.getColor(R.color.on_accent);
+            off = c.getColor(R.color.outline);
+            disabled = c.getColor(R.color.muted);
+            dp4 = dp(c, 4);
+            check = c.getDrawable(R.drawable.ic_check).mutate();
+            check.setTint(c.getColor(R.color.accent));
+        }
+
+        @Override public void draw(Canvas c) {
+            boolean checked = has(android.R.attr.state_checked), enabled = has(android.R.attr.state_enabled);
+            float x = getBounds().exactCenterX(), y = getBounds().exactCenterY();
+            paint.setColor(checked ? on : enabled ? off : disabled);
+            c.drawCircle(x, y, has(android.R.attr.state_pressed) ? 3.5f * dp4 : checked ? 3 * dp4 : 2 * dp4, paint);
+            if (!checked) return;
+            check.setBounds((int) x - 2 * dp4, (int) y - 2 * dp4, (int) x + 2 * dp4, (int) y + 2 * dp4);
+            check.draw(c);
+        }
+
+        private boolean has(int state) {
+            for (int s : getState()) if (s == state) return true;
+            return false;
+        }
+
+        @Override public boolean isStateful() { return true; }
+        @Override protected boolean onStateChange(int[] state) { invalidateSelf(); return true; }
+        // A Switch is twice as wide as its thumb plus the padding of the track: 2 * 20 + 12 = 52.
+        @Override public int getIntrinsicWidth() { return 5 * dp4; }
+        @Override public int getIntrinsicHeight() { return 8 * dp4; }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
+        @SuppressWarnings("deprecation") @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    private static Drawable track(Context c) {
+        StateListDrawable d = new StateListDrawable();
+        d.addState(new int[]{-android.R.attr.state_enabled}, track(c, R.color.track, 0));
+        d.addState(new int[]{android.R.attr.state_checked}, track(c, R.color.accent, 0));
+        d.addState(new int[0], track(c, R.color.track, R.color.outline));
+        return d;
+    }
+
+    private static Drawable track(Context c, int color, int line) {
+        GradientDrawable g = background(c, color, 16);
+        g.setSize(dp(c, 52), dp(c, 32));
+        g.setPadding(dp(c, 6), 0, dp(c, 6), 0);
+        if (line != 0) g.setStroke(dp(c, 2), c.getColor(line));
+        return g;
+    }
+
+    /** Rows below each other. */
+    static class Column extends LinearLayout {
+        Column(Context c) { super(c); setOrientation(VERTICAL); }
+    }
+
+    /** One entry of a card; brings its own padding. */
+    static final class Row extends LinearLayout {
+        Row(Context c) { super(c); }
+    }
+
     static Switch newSwitch(Context c) { return new Toggle(c); }
 
     static int dp(Context c, int d) { return Math.round(d * c.getResources().getDisplayMetrics().density); }
 
-    static LinearLayout column(Context c) {
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.VERTICAL);
-        return l;
-    }
+    static LinearLayout column(Context c) { return new Column(c); }
 
     static <T extends View> T add(LinearLayout parent, T v) { parent.addView(v, spaced(parent.getContext())); return v; }
 
@@ -63,10 +139,9 @@ final class Ui {
 
     static LinearLayout card(LinearLayout parent, int title) {
         Context c = parent.getContext();
-        LinearLayout l = column(c);
-        l.setPadding(dp(c, 16), dp(c, 16), dp(c, 16), dp(c, 16));
-        l.setBackground(background(c, R.color.card, 20));
-        TextView t = text(c, c.getString(title), 20, R.color.text, true);
+        LinearLayout l = new Card(c);
+        TextView t = text(c, c.getString(title), 14, R.color.accent, true);
+        t.setPadding(dp(c, 16), dp(c, 12), dp(c, 16), dp(c, 8));
         t.setAccessibilityHeading(true);
         l.addView(t);
         return add(parent, l);
@@ -75,10 +150,11 @@ final class Ui {
     /** A row with a title and an optional description; append a view for the right side. */
     static LinearLayout row(LinearLayout parent, CharSequence title, CharSequence info) {
         Context c = parent.getContext();
-        LinearLayout row = new LinearLayout(c), left = column(c);
+        LinearLayout row = new Row(c), left = column(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(c, 48));
-        left.addView(text(c, title, 17, R.color.text, true));
+        row.setMinimumHeight(dp(c, info == null ? 56 : 72));
+        row.setPadding(dp(c, 16), dp(c, 10), dp(c, 16), dp(c, 10));
+        left.addView(text(c, title, 16, R.color.text, true));
         if (info != null) left.addView(text(c, info, 14, R.color.muted, false));
         row.addView(left, stretch());
         return add(parent, row);
@@ -87,8 +163,7 @@ final class Ui {
     /** A card without a title. */
     static LinearLayout panel(LinearLayout parent) {
         LinearLayout l = card(parent, R.string.app_name);
-        l.removeViewAt(0);
-        l.setPadding(l.getPaddingLeft(), dp(l.getContext(), 4), l.getPaddingRight(), l.getPaddingBottom());
+        l.getChildAt(0).setVisibility(View.GONE);
         return l;
     }
 
@@ -96,14 +171,23 @@ final class Ui {
     static LinearLayout link(LinearLayout parent, CharSequence title, CharSequence info, Runnable action) {
         LinearLayout row = row(parent, title, info);
         Context c = parent.getContext();
-        TextView arrow = text(c, "\u203a", 24, R.color.muted, false);
-        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(WRAP, WRAP);
-        p.setMarginStart(dp(c, 12));
-        row.addView(arrow, p);
-        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33808080), null, background(c, R.color.card, 14)));
+        row.setBackground(new RippleDrawable(ripple(c), null, background(c, R.color.card, 0)));
         row.setOnClickListener(v -> action.run());
         return row;
+    }
+
+    /** A symbol in a coloured circle before the text; kind 1 to 3 is the primary, secondary or tertiary colour. */
+    static void icon(LinearLayout row, int symbol, int kind) {
+        Context c = row.getContext();
+        ImageView v = new ImageView(c);
+        v.setImageResource(symbol);
+        v.setImageTintList(ColorStateList.valueOf(c.getColor(kind == 1 ? R.color.on_icon_1 : kind == 2 ? R.color.on_icon_2 : R.color.on_icon_3)));
+        v.setBackground(background(c, kind == 1 ? R.color.icon_1 : kind == 2 ? R.color.icon_2 : R.color.icon_3, 20));
+        int p = dp(c, 9);
+        v.setPadding(p, p, p, p);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40));
+        l.setMarginEnd(dp(c, 16));
+        row.addView(v, 0, l);
     }
 
     /** Adds a switch to a row; the whole row is tappable. */
@@ -124,17 +208,18 @@ final class Ui {
         t.setText(s);
         t.setTextSize(size);
         t.setTextColor(c.getColor(color));
-        if (bold) t.setTypeface(t.getTypeface(), Typeface.BOLD);
+        if (bold) t.setTypeface(Typeface.create(t.getTypeface(), 500, false));
         return t;
     }
 
-    static TextView muted(Context c, int text) { return text(c, text == 0 ? "" : c.getString(text), 15, R.color.muted, false); }
+    static TextView muted(Context c, int text) { return text(c, text == 0 ? "" : c.getString(text), 14, R.color.muted, false); }
 
     static Button button(Context c, int text, Runnable action) {
         Button b = new Button(c);
         if (text != 0) b.setText(text);
         b.setAllCaps(false);
-        b.setTextSize(15);
+        b.setTextSize(14);
+        b.setTypeface(Typeface.create(b.getTypeface(), 500, false));
         b.setMinHeight(dp(c, 48));
         b.setMinWidth(0);
         b.setMinimumWidth(0);
@@ -153,16 +238,44 @@ final class Ui {
         return b;
     }
 
+    /** Buttons of which one is chosen: next to each other, with round ends. Select them afterwards. */
+    static void connect(Button... all) {
+        for (int i = 0; i < all.length; i++) all[i].setTag(i == 0 ? "start" : i + 1 == all.length ? "end" : "middle");
+    }
+
     static void select(Button b, boolean selected) {
         Context c = b.getContext();
         b.setSelected(selected);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33808080),
-                background(c, selected ? R.color.accent : R.color.button, 14), null));
+        GradientDrawable g = background(c, selected ? R.color.accent : R.color.button, 20);
+        if (b.getTag() != null && !selected) {
+            boolean left = b.getTag().equals(b.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? "end" : "start"), middle = b.getTag().equals("middle");
+            float round = dp(c, 20), small = dp(c, 8), l = left ? round : small, r = left || middle ? small : round;
+            g.setCornerRadii(new float[]{l, l, r, r, r, r, l, l});
+        }
+        // 40 dp high to the eye, 48 dp for the finger.
+        int start = b.getPaddingLeft(), end = b.getPaddingRight();
+        b.setBackground(new InsetDrawable(new RippleDrawable(ripple(c), g, null), 0, dp(c, 4), 0, dp(c, 4)));
+        // The background brings a padding of its own.
+        b.setPadding(start, 0, end, 0);
         b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
-                new int[]{c.getColor(R.color.muted), c.getColor(selected ? R.color.on_accent : R.color.text)}));
+                new int[]{c.getColor(R.color.muted), c.getColor(selected ? R.color.on_accent : R.color.on_button)}));
     }
 
-    private static GradientDrawable background(Context c, int color, int radius) {
+    /** A filled text field. */
+    static void field(EditText e) {
+        Context c = e.getContext();
+        e.setTextColor(c.getColor(R.color.text));
+        e.setHintTextColor(c.getColor(R.color.muted));
+        e.setTextSize(16);
+        e.setMinHeight(dp(c, 48));
+        e.setBackground(background(c, R.color.track, 16));
+        e.setPadding(dp(c, 16), dp(c, 8), dp(c, 16), dp(c, 8));
+    }
+
+    /** The text colour at 10 %. */
+    static ColorStateList ripple(Context c) { return ColorStateList.valueOf(c.getColor(R.color.text) & 0xffffff | 0x1a000000); }
+
+    static GradientDrawable background(Context c, int color, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(c.getColor(color));
         g.setCornerRadius(dp(c, radius));

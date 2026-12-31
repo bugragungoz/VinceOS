@@ -423,14 +423,11 @@ check product.img $v/Vince.apk in/Vince.apk system_file
 check product.img $perm "in/${perm##*/}" system_file
 check product.img $sys "in/${sys##*/}" system_file
 
-# Boot animation: stop as soon as the phone is ready ("p") instead of playing to the end ("c").
+# Boot animation. The loop ends as soon as the phone is ready ("p" in desc.txt).
 f=/media/bootanimation.zip
-get product.img $f t/anim.zip
-unzip -p t/anim.zip desc.txt > t/old
-sed 's/^c 0 0 part1$/p 0 0 part1/; s/^c 1 0 part2$/p 1 0 part2/' t/old > t/desc.txt
-[ "$(grep -c '^p ' t/desc.txt)" = 2 ] || die "unexpected boot animation"
-touch -d @$EPOCH t/desc.txt
-(cd t && zip -q -0 -X anim.zip desc.txt)
+cp -r "$here"/../vendor/bootanimation t/boot
+find t/boot -exec touch -d @$EPOCH {} +
+(cd t/boot && zip -q -0 -X -D ../anim.zip desc.txt part*/*.png)
 edit product.img "rm $f" "write t/anim.zip $f" "$(meta system_file $f 0100644)"
 check product.img $f t/anim.zip system_file
 

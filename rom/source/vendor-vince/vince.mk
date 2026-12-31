@@ -25,3 +25,6 @@ PRODUCT_PACKAGES += \
     vince.wallpaper \
     vince.wifi.mac \
     $(foreach f,$(wildcard vendor/vince/overlays/*.turkish),$(notdir $(f)))
+
+# vendor/lineage takes this file instead of its own.
+$(call soong_config_set,lineage_bootanimation,prebuilt_file,vendor/vince/bootanimation.zip)

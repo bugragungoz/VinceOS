@@ -59,35 +59,38 @@ public class MainActivity extends PageActivity {
             // With large text the longest name would be cut off.
             button.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 9), Math.max(Ui.dp(this, 10), Math.round(button.getTextSize())), 1, TypedValue.COMPLEX_UNIT_PX);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
-            if (m.ordinal() > 0) p.setMarginStart(Ui.dp(this, 8));
+            if (m.ordinal() > 0) p.setMarginStart(Ui.dp(this, 2));
             row.addView(button, p);
             modes[m.ordinal()] = button;
         }
+        Ui.connect(modes);
         Ui.add(card, row);
         readings = Ui.add(card, Ui.muted(this, 0));
 
         card = Ui.card(content, R.string.security);
-        link(card, R.string.sec_title, R.string.sec_title_info, SecurityActivity.class);
-        link(card, R.string.av_title, R.string.av_link, AntivirusActivity.class);
-        link(card, R.string.guard_title, R.string.guard_link, GuardActivity.class);
-        link(card, R.string.net_title, R.string.net_link, InternetActivity.class);
-        link(card, R.string.pm_title, R.string.pm_link, AppAccessActivity.class);
-        link(card, R.string.cn_title, R.string.cn_link, CallAppsActivity.class);
-        link(card, R.string.app_lock, R.string.lock_link, LockSettingsActivity.class);
-        link(card, R.string.call_filter, R.string.calls_info, CallFilterActivity.class);
-        Ui.link(card, getString(R.string.sec_permissions), getString(R.string.sec_permissions_info), this::openPrivacyDashboard);
+        link(card, R.drawable.ic_security, 1, R.string.sec_title, R.string.sec_title_info, SecurityActivity.class);
+        link(card, R.drawable.ic_antivirus, 1, R.string.av_title, R.string.av_link, AntivirusActivity.class);
+        link(card, R.drawable.ic_guard, 1, R.string.guard_title, R.string.guard_link, GuardActivity.class);
+        link(card, R.drawable.ic_internet, 1, R.string.net_title, R.string.net_link, InternetActivity.class);
+        link(card, R.drawable.ic_permissions, 1, R.string.pm_title, R.string.pm_link, AppAccessActivity.class);
+        link(card, R.drawable.ic_calls, 1, R.string.cn_title, R.string.cn_link, CallAppsActivity.class);
+        link(card, R.drawable.ic_lock, 1, R.string.app_lock, R.string.lock_link, LockSettingsActivity.class);
+        link(card, R.drawable.ic_filter, 1, R.string.call_filter, R.string.calls_info, CallFilterActivity.class);
+        Ui.icon(Ui.link(card, getString(R.string.sec_permissions), getString(R.string.sec_permissions_info), this::openPrivacyDashboard), R.drawable.ic_usage, 1);
 
         card = Ui.card(content, R.string.battery);
-        link(card, R.string.battery_protection, R.string.battery_link, BatteryActivity.class);
-        Ui.link(card, getString(R.string.charge_info), getString(R.string.charge_link), () -> ChargeDialog.show(this));
+        link(card, R.drawable.ic_battery, 3, R.string.battery_protection, R.string.battery_link, BatteryActivity.class);
+        Ui.icon(Ui.link(card, getString(R.string.charge_info), getString(R.string.charge_link), () -> ChargeDialog.show(this)), R.drawable.ic_bolt, 3);
 
         card = Ui.card(content, R.string.phone);
-        swipe = Ui.toggle(Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info)), getString(R.string.swipe), this::setSwipe);
-        link(card, R.string.fz_title, R.string.fz_link, FreezeActivity.class);
-        Ui.link(card, getString(R.string.vibration), getString(R.string.vibration_info), () -> Vibration.show(this));
-        link(card, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);
-        link(card, R.string.parts, R.string.parts_link, SystemPartsActivity.class);
-        link(card, R.string.tools, R.string.tools_info, ToolsActivity.class);
+        row = Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info));
+        Ui.icon(row, R.drawable.ic_screenshot, 2);
+        swipe = Ui.toggle(row, getString(R.string.swipe), this::setSwipe);
+        link(card, R.drawable.ic_freeze, 2, R.string.fz_title, R.string.fz_link, FreezeActivity.class);
+        Ui.icon(Ui.link(card, getString(R.string.vibration), getString(R.string.vibration_info), () -> Vibration.show(this)), R.drawable.ic_vibration, 2);
+        link(card, R.drawable.ic_tune, 2, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);
+        link(card, R.drawable.ic_parts, 2, R.string.parts, R.string.parts_link, SystemPartsActivity.class);
+        link(card, R.drawable.ic_apps, 2, R.string.tools, R.string.tools_info, ToolsActivity.class);
         watcherStatus = Ui.add(card, Ui.muted(this, 0));
 
         Shizuku.addRequestPermissionResultListener(onPermission);
@@ -95,8 +98,8 @@ public class MainActivity extends PageActivity {
         Shizuku.addBinderDeadListener(onShizukuGone);
     }
 
-    private void link(LinearLayout card, int title, int info, Class<?> screen) {
-        Ui.link(card, getString(title), getString(info), () -> startActivity(new Intent(this, screen)));
+    private void link(LinearLayout card, int symbol, int kind, int title, int info, Class<?> screen) {
+        Ui.icon(Ui.link(card, getString(title), getString(info), () -> startActivity(new Intent(this, screen))), symbol, kind);
     }
 
     @Override protected void onDestroy() {

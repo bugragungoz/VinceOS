@@ -554,4 +554,5 @@
     <string name="guard_ask">Allow %1$s?</string>
     <string name="guard_ask_info">%1$s: %2$s\n\nAllow it only if you were just setting up this app yourself.</string>
     <string name="guard_keep_off">Keep off</string>
+    <string name="back">Back</string>
 </resources>

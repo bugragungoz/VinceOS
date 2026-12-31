@@ -1,4 +1,7 @@
+<!-- The sun over a valley, which is also a V. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M58,28 L34,60 h16 l-3,21 24,-32 h-16 z" />
+    <path android:strokeColor="#FFE9DDFF" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M35,41 L54,74 L73,41" />
+    <path android:fillColor="#FFFFB68C" android:pathData="M54,33.5 a8,8 0 1,1 -0.01,0 z" />
 </vector>

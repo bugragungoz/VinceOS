@@ -543,4 +543,5 @@
     <string name="guard_ask">%1$s uygulamasına izin verilsin mi?</string>
     <string name="guard_ask_info">%1$s: %2$s\n\nYalnızca az önce bu uygulamayı kendin ayarlıyorduysan izin ver.</string>
     <string name="guard_keep_off">Kapalı kalsın</string>
+    <string name="back">Geri</string>
 </resources>

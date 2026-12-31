@@ -79,6 +79,7 @@ overlay() {
 </manifest>
 EOF
 }
+(cd "$repo/vendor/bootanimation" && zip -q -0 -X -D "$new/bootanimation.zip" desc.txt part*/*.png)
 overlay vince.launcher.hide 36 'android:targetPackage="com.android.launcher3"' \
     "$repo/vendor/launcher-overlay/config.xml" values config.xml
 mkdir -p "$new/overlays/vince.launcher.hide/res/xml"

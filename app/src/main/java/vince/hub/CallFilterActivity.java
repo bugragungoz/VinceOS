@@ -72,9 +72,7 @@ public class CallFilterActivity extends PageActivity {
         EditText e = new EditText(this);
         e.setInputType(type);
         e.setHint(hint);
-        e.setTextColor(getColor(R.color.text));
-        e.setHintTextColor(getColor(R.color.muted));
-        e.setMinHeight(Ui.dp(this, 48));
+        Ui.field(e);
         return e;
     }
 
@@ -130,10 +128,11 @@ public class CallFilterActivity extends PageActivity {
         b[0] = Ui.button(this, R.string.silence, () -> { CallStore.action(this, r, CallRules.Action.SILENCE); paint.run(); });
         b[1] = Ui.button(this, R.string.reject, () -> { CallStore.action(this, r, CallRules.Action.REJECT); paint.run(); });
         for (Button x : b) x.setContentDescription(getString(r.label) + ", " + x.getText());
+        Ui.connect(b);
         paint.run();
         choice.addView(b[0], Ui.stretch());
         LinearLayout.LayoutParams p = Ui.stretch();
-        p.setMarginStart(Ui.dp(this, 8));
+        p.setMarginStart(Ui.dp(this, 2));
         choice.addView(b[1], p);
         choice.setVisibility(s.isChecked() ? View.VISIBLE : View.GONE);
         Ui.add(card, choice);

@@ -38,6 +38,8 @@ public class ReportTest {
 
     @Test public void takesPersonalDataOut() {
         clean("dat=tel:… flg=1", "dat=tel:+905551112233 flg=1");
+        clean("open failed: /data/user/0/com.example.app/…", "open failed: /data/user/0/com.example.app/files/CV of Some One.pdf: ENOENT");
+        clean("/storage/…", "/mnt/user/0/emulated/0/Download/letter to some one.pdf");
         clean("mail <e-mail>.", "mail some.one@example.com.tr.");
         clean("open content://com.android.contacts/… failed", "open content://com.android.contacts/data/phones/filter/0555 failed");
         clean("GET https://…", "GET https://bank.example/a?token=1");

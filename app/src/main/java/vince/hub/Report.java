@@ -69,7 +69,8 @@ final class Report {
             {"\\b(tel|sms|smsto|mms|mmsto|mailto|geo|voicemail|sip|upi|otpauth):[^\\s\"')}\\]]+", "$1:…"},
             {"[\\w.+%-]+@[\\w-]+(?:\\.[\\w-]+)+", "<e-mail>"},
             // Names of files may contain spaces, so the rest of the line goes too.
-            {"/(?:storage|sdcard|mnt/media_rw|data/media)/.*", "/storage/…"},
+            {"/(?:storage|sdcard|mnt/(?:media_rw|user|runtime|pass_through|installer|androidwritable)|data/media)/.*", "/storage/…"},
+            {"/data/(data|user/\\d+|user_de/\\d+)/([\\w.]+)/.*", "/data/$1/$2/…"},
             {"(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b", "<mac>"},
             {"(?<![\\w.])(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?![\\w.])", "<ip>"},
             {"(?i)(?<![\\w:.])(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{1,4}(?![\\w:])", "<ip>"},

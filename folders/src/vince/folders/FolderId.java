@@ -18,6 +18,8 @@ final class FolderId {
         try {
             URI file = URI.create(answer.substring(1));
             if (!"file".equals(file.getScheme()) || file.getAuthority() != null || file.getPath() == null) return null;
+            // A "?" or "#" that is not encoded would cut the path and name the folder above.
+            if (file.getRawQuery() != null || file.getRawFragment() != null) return null;
             path = file.getPath();
         } catch (IllegalArgumentException e) { return null; }
         if (path.length() > 1 && path.endsWith("/")) path = path.substring(0, path.length() - 1);

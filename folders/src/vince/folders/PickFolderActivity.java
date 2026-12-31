@@ -26,6 +26,7 @@ import java.util.Map;
 public class PickFolderActivity extends Activity {
     private static final String FILES = "me.zhanghai.android.files", ANDROID = "com.android.documentsui";
     private static final String STORAGE = "com.android.externalstorage.documents";
+    private static final int PICK = 1;
     private static final int ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION;
 
@@ -73,7 +74,7 @@ public class PickFolderActivity extends Activity {
                 .putExtra(Intent.EXTRA_LOCAL_ONLY, true);
         String start = start();
         if (start != null) i.putExtra(FILES + ".extra.PATH_URI", start);
-        try { startActivityForResult(i, 1); }
+        try { startActivityForResult(i, PICK); }
         catch (ActivityNotFoundException | SecurityException e) { android(); }
     }
 
@@ -131,8 +132,8 @@ public class PickFolderActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
-        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
-        if (u == null) { finish(); return; }
+        Uri u = request == PICK && result == RESULT_OK && data != null ? data.getData() : null;
+        if (u == null || !"content".equals(u.getScheme())) { finish(); return; }
         // A place of another app that was added to Material Files. Only Android's picker can hand it out.
         if (!(FILES + ".file_provider").equals(u.getAuthority())) { android(); return; }
         String id = FolderId.of(Uri.decode(u.getPath()), volumes());

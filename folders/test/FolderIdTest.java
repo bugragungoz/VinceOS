@@ -16,6 +16,9 @@ public class FolderIdTest {
         is("primary:Notes", "/file:///storage/emulated/0/Notes/");
         is("primary:Belgeler/iş notları", "/file:///storage/emulated/0/Belgeler/i%C5%9F%20notlar%C4%B1");
         is("primary:a:b", "/file:///storage/emulated/0/a:b");
+        is("primary:a?b#c", "/file:///storage/emulated/0/a%3Fb%23c");
+        is(null, "/file:///storage/emulated/0/a?b");
+        is(null, "/file:///storage/emulated/0/a#b");
         is("1234-ABCD:Music", "/file:///storage/1234-ABCD/Music");
         is("primary:", "/file:///storage/emulated/0");
         is(null, "/file:///storage/emulated/0/../../../data");

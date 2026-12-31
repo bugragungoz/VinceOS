@@ -18,7 +18,7 @@ index 68ab612..d25f931 100644
  endif
  
 +# Everything of the VinceOS repo that is not a patch
-+include vendor/vince/BoardConfig.mk
++include vendor/vince/BoardConfigVince.mk
 +
  # Properties
  TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop

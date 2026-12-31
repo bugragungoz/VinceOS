@@ -29,6 +29,14 @@ public class QuickSettingTest {
         }
     }
 
+    /** A backup in which the ad-blocking DNS is off says nothing about the server the user has now. */
+    @Test public void restoreKeepsWhatIsOffAlready() throws Exception {
+        sh("settings put global private_dns_mode hostname; settings put global private_dns_specifier dns.example.org");
+        for (boolean on : new boolean[]{false, true, false}) for (QuickSetting q : QuickSetting.values())
+            sh(q.restoreCommand(QuickSetting.parse(sh(QuickSetting.readAll()))[q.ordinal()], on));
+        assertEquals("hostname dns.example.org", dns());
+    }
+
     @Test public void incompleteOutput() throws Exception {
         assertNull(QuickSetting.parse(null));
         assertNull(QuickSetting.parse("1\n0"));

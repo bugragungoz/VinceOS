@@ -182,8 +182,11 @@ final class BackupStore {
             if (on(s, "part/" + p) != p.isOn(m)) command.append(p.command(m, on(s, "part/" + p)));
             p.decided(c);
         }
-        for (HiddenFeature f : HiddenFeature.values()) if (s.containsKey("feature/" + f) && f.setting != null) command.append(f.writeCommand(on(s, "feature/" + f)));
-        for (QuickSetting q : QuickSetting.values()) if (s.containsKey("quick/" + q)) command.append(q.writeCommand(on(s, "quick/" + q)));
+        String features = Shell.runNow(HiddenFeature.readAll());
+        for (HiddenFeature f : HiddenFeature.values()) if (s.containsKey("feature/" + f) && f.setting != null) command.append(f.restoreCommand(features, on(s, "feature/" + f)));
+        boolean[] quick = QuickSetting.parse(Shell.runNow(QuickSetting.readAll()));
+        if (quick == null) r.failed = true;
+        else for (QuickSetting q : QuickSetting.values()) if (s.containsKey("quick/" + q)) command.append(q.restoreCommand(quick[q.ordinal()], on(s, "quick/" + q)));
         for (SecurityRules.Toggle t : SecurityRules.Toggle.values()) if (on(s, "secure/" + t)) command.append(t.writeCommand(true));
         String output = Shell.runNow(command + "echo @done");
         if (output == null || !output.contains("@done")) r.failed = true;

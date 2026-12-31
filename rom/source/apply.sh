@@ -66,6 +66,8 @@ cp "$repo/kernel/vince.config" "$repo/vendor/init.vince.power.rc" "$repo"/system
 mkdir -p "$new/apps/Vince"
 for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster; do cp -r "$apps/$a" "$new/apps/"; done
 cp "$vince" "$new/apps/Vince/Vince.apk"
+cp -r "$repo/folders" "$new/folders"
+rm -r "$new/folders/test" "$new/folders/build.sh"
 
 # package, minimum and target SDK, attributes of <overlay>, resource file, folder and name for it
 overlay() {

@@ -9,7 +9,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 | [`vince.xml`](../../notes/source/vince.xml) | Device tree, kernel and vendor files, each at a fixed commit |
 | `pins.xml` | Every LineageOS project at the commit of the official builds of 30 December 2026. `pins.sh` makes it |
 | `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications |
-| `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
+| `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, the [folder picker](../../folders), power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
 | `check.sh` | Checks that the patches fit the pinned commits |
 | `sign-build.sh` | Signs the result with your keys |
@@ -68,7 +68,7 @@ The dialer patches were made for the ROM of 19 August 2026 and may need new line
 ## On the phone
 
 - Back up first. New keys and encryption both need **Format Data**.
-- Use the recovery from the same build, so that it formats `/data` with encryption.
+- Use `vince-recovery.img`, which `sign-build.sh` writes next to `vince.zip`. It accepts zips with your key and formats `/data` with encryption. The one from `out/` accepts only the public key.
 - Then check `mount | grep ' /data '`, the hardware keystore, calls, camera, Wi-Fi at 5 GHz and Shizuku at boot, and turn on fs-verity as in [FIXES](../../docs/FIXES.md).
 
 ## Newer patches
@@ -95,7 +95,7 @@ On 30 December 2026:
 | SELinux rules | macros expand; the same rules compile against the ROM's policy in `build.sh` |
 | `sign-build.sh` | with a small fake build and stand-ins for the two Android tools: right keys for every app and module |
 
-Not checked: a full sync, any build, signing with the real Android tools.
+Not checked: a full sync, any build, signing with the real Android tools. Neither are the folder picker, the smaller reserve in `product` and the signed recovery, which were added on 31 December.
 
 ## Open
 

@@ -262,10 +262,11 @@ final class RecordingsView extends FrameLayout {
         pause();
         part = null;
         adapter.notifyDataSetChanged();
+        Context app = getContext().getApplicationContext(); // the tab may be gone when it is done
         change(() -> {
             try {
-                r.cut(getContext(), from, to);
-                main.post(() -> Hub.toast(getContext(), Hub.text("Saved as a new recording", "Yeni kayıt olarak kaydedildi")));
+                r.cut(app, from, to);
+                main.post(() -> Hub.toast(app, Hub.text("Saved as a new recording", "Yeni kayıt olarak kaydedildi")));
                 return true;
             } catch (IOException e) { return false; }
         }, Hub.text("The part could not be saved", "Kesit kaydedilemedi"));

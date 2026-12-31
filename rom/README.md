@@ -121,7 +121,11 @@ These are ordinary system apps without extra rights. Shizuqu gets its shell righ
 | `Etar.apk` | [calendar](../calendar) | `release` |
 | `Launcher3QuickStep.apk`, `SystemUI.apk` | the changes in [source/patches](source/patches), made by hand in the smali code of the ROM's own files | `release`, `platform` |
 
-It needs `SIGN_KEYS`, and the apps must be signed with these keys. The script stops if one has another key or was made from another version than the one in the ROM. With `DECEMBER` that is the December version.
+It needs `SIGN_KEYS`, and the apps must be signed with these keys. `sign.sh` keeps such a signature; the check only finds a mistaken file early. The script stops if one has another key or was made from another version than the one in the ROM. With `DECEMBER` that is the December version.
+
+## Folder picker
+
+`FOLDERS=VinceFolders.apk` adds the [folder picker](../folders). It needs `SIGN_KEYS`, and the APK must be signed with their `platform` key. Test build of 31 December 2026: the file in the image is byte for byte the one given.
 
 ## Random MAC address
 

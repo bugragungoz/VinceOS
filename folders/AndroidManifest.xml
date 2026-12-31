@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vince.folders"
+    android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
+    <!-- Lets an app hand out folders. Only for apps with the platform key. -->
+    <uses-permission android:name="android.permission.MANAGE_DOCUMENTS" />
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- To name the app that asks. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <application android:label="@string/app_name" android:icon="@android:drawable/ic_menu_agenda" android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity android:name=".PickFolderActivity" android:exported="true" android:theme="@style/Clear"
+            android:excludeFromRecents="true">
+            <!-- Android's own picker has priority 100. Only a privileged app may ask for more than 0. -->
+            <intent-filter android:priority="130">
+                <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

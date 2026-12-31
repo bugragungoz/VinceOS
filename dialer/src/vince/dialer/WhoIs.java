@@ -63,6 +63,7 @@ public final class WhoIs {
                 if (!Hub.isTrusted(context) || PhoneNumberHelper.isEmergencyNumber(context, number)
                         || SpamCheck.isInContacts(context, number) || ask(context, number, false) == null) return;
                 MAIN.post(() -> {
+                    if (call.getState() == 9 || call.getState() == 10) return; // DISCONNECTING, DISCONNECTED
                     calls.put(call, new State());
                     refresh();
                 });
@@ -89,6 +90,9 @@ public final class WhoIs {
     private static DialerCall current() {
         CallList list = CallList.getInstance();
         DialerCall call = list.getIncomingCall();
+        // A call that is being made is on the screen, not the one on hold.
+        if (call == null) call = list.getPendingOutgoingCall();
+        if (call == null) call = list.getOutgoingCall();
         return call != null ? call : list.getActiveOrBackgroundCall();
     }
 
@@ -98,7 +102,10 @@ public final class WhoIs {
         DialerCall call = current();
         State state = call == null ? null : calls.get(call);
         if (state == null) {
-            if (view != null) view.setVisibility(View.GONE);
+            if (view != null) {
+                view.setVisibility(View.GONE);
+                view.setOnClickListener(null); // it holds the call
+            }
             return;
         }
         if (view == null) grid.addView(view = create(name), position(grid, name));

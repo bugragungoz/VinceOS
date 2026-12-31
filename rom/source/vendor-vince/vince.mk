@@ -11,6 +11,7 @@ PRODUCT_PACKAGES += \
     Shizuqu \
     SDMaid \
     MaterialFiles \
+    VinceFolders \
     GrapheneCamera \
     IRBlaster
 

@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.provider.ContactsContract.PhoneLookup;
 import android.provider.MediaStore;
+import android.util.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -76,12 +77,14 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
         String clean = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").strip();
         while (clean.startsWith(".")) clean = clean.substring(1);
         if (clean.isEmpty()) return false;
-        if (clean.length() > 80) clean = clean.substring(0, 80).strip();
+        clean = shorten(clean);
         ContentValues values = new ContentValues();
         values.put("_display_name", clean + extension());
         try { return context.getContentResolver().update(uri, values, null, null) == 1; }
         catch (RuntimeException e) { return false; }
     }
+
+    private static String shorten(String name) { return name.length() > 80 ? name.substring(0, 80).strip() : name; }
 
     boolean delete(Context context) {
         try { return context.getContentResolver().delete(uri, null, null) == 1; }
@@ -95,11 +98,17 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
         context.startActivity(Intent.createChooser(send, null));
     }
 
+    /** A part of a part gets no second ending; Android numbers equal names. */
+    static String cutName(String base, String ending) {
+        String name = base.replaceFirst(" \\(\\d+\\)$", "");
+        return shorten(name.endsWith(ending) ? name.substring(0, name.length() - ending.length()) : name) + ending;
+    }
+
     /** Saves the part between two times (ms) as a new file, without encoding it again. Not for the main thread. */
     void cut(Context context, long from, long to) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();
-        values.put("_display_name", base(file) + Hub.text(" cut", " kesit") + (amr() ? ".3gp" : ".m4a"));
+        values.put("_display_name", cutName(base(file), Hub.text(" cut", " kesit")) + (amr() ? ".3gp" : ".m4a"));
         values.put("mime_type", amr() ? "audio/3gpp" : "audio/mp4");
         values.put("relative_path", FOLDER);
         values.put("datetaken", time);
@@ -117,7 +126,10 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
         } catch (RuntimeException e) {
             throw new IOException(e);
         } finally {
-            if (!done) resolver.delete(copy, null, null);
+            if (!done) {
+                try { resolver.delete(copy, null, null); }
+                catch (RuntimeException e) { Log.w("VinceDialer", "unfinished part stays", e); }
+            }
         }
         if (!done) throw new IOException("not saved");
     }

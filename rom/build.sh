@@ -11,6 +11,7 @@
 #   WALLPAPER_OVERLAY=vince.wallpaper.apk  default wallpaper, signed, see vendor/wallpaper-overlay
 #   MATERIAL_OVERLAYS=folder  Material 3 colours for older system apps, signed, see vendor/material-overlays
 #   PATCHED=folder          patched apps of the ROM, signed with SIGN_KEYS, see rom/README.md#patched-apps
+#   FOLDERS=VinceFolders.apk  lets Material Files choose folders too, signed with the platform key of SIGN_KEYS, see folders
 #   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
@@ -30,7 +31,7 @@ for t in debugfs dumpe2fs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
-webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay='' material='' patched=''
+webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay='' material='' patched='' folders=''
 [ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
 [ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
 [ -z "${DECEMBER:-}" ] || december=$(realpath "$DECEMBER")
@@ -40,6 +41,7 @@ webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launche
 [ -z "${LAUNCHER_OVERLAY:-}" ] || launcher_overlay=$(realpath "$LAUNCHER_OVERLAY")
 [ -z "${MATERIAL_OVERLAYS:-}" ] || material=$(realpath "$MATERIAL_OVERLAYS")
 [ -z "${PATCHED:-}" ] || patched=$(realpath "$PATCHED")
+[ -z "${FOLDERS:-}" ] || folders=$(realpath "$FOLDERS")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/ext4.sh"
@@ -87,18 +89,29 @@ patched_apps='ExactCalculator product /app/ExactCalculator release
 Etar product /app/Etar release
 Launcher3QuickStep system_ext /priv-app/Launcher3QuickStep release
 SystemUI system_ext /priv-app/SystemUI platform'
+# apk role: it has our key for this role
+signed_as() {
+    local signer key
+    for t in apksigner openssl; do command -v $t >/dev/null || die "$t is not installed"; done
+    signer=$(apksigner verify --print-certs --min-sdk-version 36 "$1" 2>/dev/null |
+        sed -n 's/^Signer .*certificate SHA-256 digest: //p') || die "$1 is not signed"
+    key=$(openssl x509 -in "$sign_keys/$2.x509.pem" -outform DER | sha256sum | cut -d' ' -f1)
+    [ "$signer" = "$key" ] || die "$1 is not signed with the $2 key of SIGN_KEYS"
+}
+if [ -n "$folders" ]; then
+    [ -n "$sign_keys" ] || die "FOLDERS needs SIGN_KEYS"
+    [ "$(names "$folders" vince.folders.PickFolderActivity)$(names "$folders" .PickFolderActivity)" != 00 ] || die "$FOLDERS is not the folder picker"
+    signed_as "$folders" platform
+fi
 if [ -n "$patched" ]; then
     [ -n "$sign_keys" ] || die "PATCHED needs SIGN_KEYS"
-    for t in apksigner openssl; do command -v $t >/dev/null || die "$t is not installed"; done
+    ls "$patched"/*.apk >/dev/null || die "no apps in $patched"
     for apk in "$patched"/*.apk; do
         n=$(basename "$apk" .apk)
         role=$(awk -v n="$n" '$1 == n {print $4}' <<< "$patched_apps")
         [ -n "$role" ] || die "$apk is not one of the patched apps"
         # Android refuses to start with a system interface that has another key than the platform.
-        signer=$(apksigner verify --print-certs --min-sdk-version 36 "$apk" 2>/dev/null |
-            sed -n 's/^Signer .*certificate SHA-256 digest: //p') || die "$apk is not signed"
-        key=$(openssl x509 -in "$sign_keys/$role.x509.pem" -outform DER | sha256sum | cut -d' ' -f1)
-        [ "$signer" = "$key" ] || die "$apk is not signed with the $role key of SIGN_KEYS"
+        signed_as "$apk" "$role"
     done
 fi
 if [ -n "$apps" ]; then
@@ -450,6 +463,15 @@ edit product.img \
 check product.img $v/Vince.apk in/Vince.apk system_file
 check product.img $perm "in/${perm##*/}" system_file
 check product.img $sys "in/${sys##*/}" system_file
+
+if [ -n "$folders" ]; then
+    f=/priv-app/VinceFolders
+    cp "$folders" in/VinceFolders.apk
+    edit product.img "mkdir $f" "$(meta system_file $f 040755)" \
+        "write in/VinceFolders.apk $f/VinceFolders.apk" "$(meta system_file $f/VinceFolders.apk 0100644)" \
+        "set_inode_field $f mtime @$now"
+    check product.img $f/VinceFolders.apk in/VinceFolders.apk system_file
+fi
 
 # Boot animation. The loop ends as soon as the phone is ready ("p" in desc.txt).
 f=/media/bootanimation.zip

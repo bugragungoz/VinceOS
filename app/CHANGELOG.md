@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.5
+
+- The switch for Material Files covers folders too.
+- The automatic lookup of callers skips the numbers you always allow and short service numbers.
+
 ## 6.4
 
 - Unknown callers can be looked up while the phone rings. Off until you turn it on in the call filter. The call screen shows the answer when you tap "Who is it?"

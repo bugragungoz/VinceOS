@@ -284,7 +284,7 @@
     <string name="site_auto">Look up unknown callers</string>
     <string name="site_auto_info">While the phone rings, the number of a caller who is not in your contacts is sent to this site. The answer appears on the call screen when you tap \"Who is it?\". If this is off, the number is sent only when you tap.</string>
     <string name="site_remove">Remove address</string>
-    <string name="picker">Choose and save files with Material Files</string>
+    <string name="picker">Choose files and folders with Material Files</string>
     <string name="picker_info">When off, Android\'s own file picker opens. Files in cloud apps show up only there.</string>
     <string name="lookup_running">Looking up…</string>
     <string name="lookup_suspect">Possible scam or unwanted call.</string>

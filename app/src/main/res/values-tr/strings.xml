@@ -273,7 +273,7 @@
     <string name="site_auto">Bilinmeyen arayanı kendiliğinden sorgula</string>
     <string name="site_auto_info">Telefon çalarken, rehberinde olmayan arayanın numarası bu siteye gönderilir. Sonuç, arama ekranında \"Numara kim?\" düğmesine basınca görünür. Kapalıysa numara yalnız sen basınca gönderilir.</string>
     <string name="site_remove">Adresi sil</string>
-    <string name="picker">Dosyaları Material Files ile seç ve kaydet</string>
+    <string name="picker">Dosya ve klasörleri Material Files ile seç</string>
     <string name="picker_info">Kapatırsan Android\'in kendi dosya seçicisi açılır. Bulut uygulamalarındaki dosyalar yalnız orada görünür.</string>
     <string name="lookup_running">Aranıyor…</string>
     <string name="lookup_suspect">Dolandırıcılık ya da istenmeyen arama olabilir.</string>

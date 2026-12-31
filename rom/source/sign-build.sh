@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Signs a finished build with your own keys and makes the flashable zip. Runs at home, not on the build machine.
+# Signs a finished build with your own keys and makes the flashable zip and its recovery. Runs at home, not on the build machine.
 # Usage: rom/source/sign-build.sh TARGET_FILES.zip OTATOOLS_DIR KEYS_DIR OUT.zip
 # OTATOOLS_DIR is the unpacked otatools.zip of the same build. KEYS_DIR is the one of rom/sign.sh.
 # DIALER=Dialer.apk puts the patched dialer in. Needs Java, openssl, unzip, zip and about 20 GB in the folder of OUT.zip.
@@ -12,7 +12,8 @@ for t in java openssl unzip zip; do command -v $t > /dev/null || die "$t is miss
 in=$(realpath "$1") tools=$(realpath "$2") keys=$(realpath "$3")
 mkdir -p "$(dirname "$4")"
 out=$(realpath "$4") dialer=${DIALER:+$(realpath "$DIALER")}
-[ ! -e "$out" ] || die "$4 exists already"
+recovery=${out%.zip}-recovery.img
+for f in "$out" "$recovery"; do [ ! -e "$f" ] || die "$f exists already"; done
 for t in sign_target_files_apks ota_from_target_files; do [ -x "$tools/bin/$t" ] || die "$t is missing in $2/bin"; done
 roles='release platform media shared networkstack bluetooth sdk_sandbox nfc apex'
 for r in $roles; do
@@ -41,7 +42,9 @@ if [ -n "$dialer" ]; then
     mkdir -p $d
     cp "$dialer" $d/Dialer.apk
     # The compiled code belongs to the old one.
-    if unzip -l files.zip "$d/oat/*" > /dev/null; then zip -q -d files.zip "$d/oat/*"; fi
+    for old in "$d/oat/*" $d/Dialer.dm; do
+        if unzip -l files.zip "$old" > /dev/null; then zip -q -d files.zip "$old"; fi
+    done
     zip -q files.zip $d/Dialer.apk
     files=$work/files.zip
 fi
@@ -79,5 +82,8 @@ unzip -p ota.zip META-INF/com/android/otacert | openssl x509 -outform DER | cmp 
 unzip -p signed.zip SYSTEM/etc/selinux/plat_mac_permissions.xml > mac.xml
 grep -qiF "$(openssl x509 -in "$keys/platform.x509.pem" -outform DER | od -An -v -tx1 | tr -d ' \n')" mac.xml ||
     die "mac_permissions.xml does not name your platform key"
+# The recovery of the build itself accepts only zips with the public key.
+unzip -p signed.zip IMAGES/recovery.img > recovery.img && [ -s recovery.img ] || die "no IMAGES/recovery.img in the signed files"
+mv recovery.img "$recovery"
 mv ota.zip "$out"
-sha256sum "$out"
+sha256sum "$out" "$recovery"

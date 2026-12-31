@@ -33,12 +33,12 @@ public class ClockWidget extends AppWidgetProvider {
             String pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), DateFormat.is24HourFormat(c) ? "EEEHm" : "EEEhm");
             v.setTextViewText(R.id.alarm_time, DateFormat.format(pattern, new Date(next.getTriggerTime())));
         }
-        v.setOnClickPendingIntent(R.id.clock, open(c, new Intent(AlarmClock.ACTION_SHOW_ALARMS)));
-        v.setOnClickPendingIntent(R.id.date, open(c, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)));
+        v.setOnClickPendingIntent(R.id.clock, open(c, 1, new Intent(AlarmClock.ACTION_SHOW_ALARMS)));
+        v.setOnClickPendingIntent(R.id.date, open(c, 2, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)));
         m.updateAppWidget(ids, v);
     }
 
-    private static PendingIntent open(Context c, Intent i) {
-        return PendingIntent.getActivity(c, 0, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
+    private static PendingIntent open(Context c, int id, Intent i) {
+        return PendingIntent.getActivity(c, id, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
     }
 }

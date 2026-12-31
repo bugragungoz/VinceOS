@@ -72,7 +72,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
 - Clock and status widgets on the home screen: next alarm, power mode, antivirus, free space
 - Material 3 throughout: themed icons on the home screen and in the app drawer, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
-- Apps pick and save files with Material Files
+- Apps choose files and folders with Material Files
 - Unused system parts can be turned off
 - English and Turkish
 
@@ -118,6 +118,7 @@ You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the 
 | [`kernel`](kernel) | Patches, config and build script |
 | [`app`](app) | The Vince app |
 | [`calculator`](calculator), [`calendar`](calendar) | Patches for two apps of the ROM |
+| [`folders`](folders) | Lets apps choose folders with Material Files |
 | [`translations`](translations) | Turkish texts the ROM's apps lack |
 | [`system`](system), [`vendor`](vendor) | Files added to the ROM |
 | [`docs`](docs), [`notes`](notes) | Guides and working notes |

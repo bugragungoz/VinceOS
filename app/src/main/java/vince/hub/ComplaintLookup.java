@@ -39,7 +39,7 @@ final class ComplaintLookup {
     // Dates also appear with escaped quotes inside the page's embedded data.
     private static final Pattern WRITTEN = Pattern.compile("deliveryTime\\\\?\"\\s*:\\s*\\\\?\"(\\d{4}-\\d{2}-\\d{2})");
     private static final Pattern PUBLISHED = Pattern.compile("datePublished\\\\?\"\\s*:\\s*\\\\?\"(\\d{4}-\\d{2}-\\d{2})");
-    private static final Pattern COUNT = Pattern.compile(">\\s*(\\d[\\d.]{0,9})\\s*şikayet\\s*<");
+    private static final Pattern COUNT = Pattern.compile(">\\s*(\\d[\\d.]{0,8})\\s*şikayet\\s*<");
     private static final Pattern BRAND = Pattern.compile("/([a-z0-9-]+)");
 
     private ComplaintLookup() { }

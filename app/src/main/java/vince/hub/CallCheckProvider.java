@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.Process;
 
+import java.util.Set;
+
 /**
  * content://vince.hub.calls/check?number=... for the ROM's dialer: one row with level (0 none, 1 suspect, 2 spam),
  * label and source. Read-only and answered from local data.
@@ -44,6 +46,11 @@ public class CallCheckProvider extends ContentProvider {
         return c;
     }
 
+    /** Numbers the user allows and short service numbers are not sent to the site without a tap. */
+    static boolean worthAsking(String number, Set<String> allowed) {
+        return number.replace("+", "").length() >= 7 && !allowed.contains(number);
+    }
+
     private Cursor ask(String number, boolean wait) {
         Context c = getContext();
         String site = Reputation.site(c), text = "";
@@ -52,7 +59,7 @@ public class CallCheckProvider extends ContentProvider {
             ComplaintLookup.Result r = CallerLookup.get(c, site, number);
             if (r.status() != ComplaintLookup.Status.OPEN_IN_BROWSER) text = CallerLookup.describe(c, r, "\n", 1, 80);
         }
-        else if (ready && CallerLookup.isAutomatic(c)) CallerLookup.start(c, site, number);
+        else if (ready && CallerLookup.isAutomatic(c) && worthAsking(number, CallStore.allowed(c))) CallerLookup.start(c, site, number);
         MatrixCursor row = new MatrixCursor(ASK_COLUMNS, 1);
         row.addRow(new Object[]{ready ? 1 : 0, text});
         return row;

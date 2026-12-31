@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Choose a folder</string>
+    <string name="ask">Give %1$s access to this folder?</string>
+    <string name="ask_info">%1$s\n\nThe app can see, change and delete everything in it, also what is added later.</string>
+    <string name="allow">Allow</string>
+    <string name="refused">This folder cannot be shared</string>
+    <string name="refused_info">To protect your files, Android does not share the whole storage, Download or Android. Choose a folder inside, or make a new one.</string>
+    <string name="another">Choose another</string>
+</resources>

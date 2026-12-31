@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Data | AES-256 file encryption. It protects you once you set a PIN or password |
+| Data | AES-256 file encryption. It protects you once you set a PIN or password. Content and names are encrypted; sizes, dates and the number of files are not |
 | App keys | Stored in hardware through Keymaster 3.0 |
 | SELinux | Enforcing, no exempt process |
 | Root, `su`, debug build | None |
@@ -18,10 +18,12 @@ Checked on the test phone on 29 December 2026, before it got the December system
 
 - **Public signing keys.** The base ROM is signed with keys that anyone can download, and a zip from `rom/build.sh` still has them unless `SIGN_KEYS` is set, see [signing](../rom/README.md#signing). An app signed with the platform key can get system rights. On the test phone the keys were replaced with private ones: there such an app gets no system rights and cannot replace a system app.
 - **Unlocked bootloader.** Nobody checks the system files at startup, so someone with the phone in hand can change them. Vince notices many such changes later, see [system files](#system-files).
+- **Shizuqu always runs.** Vince needs it, and it has the rights of the shell user. Every other app must ask first. An app you allow there gets more power than the fraud guard can take back, and the guard does not warn about it. Allow only apps you trust, and look at the list in Shizuqu now and then.
+- **WebView does not update itself.** It shows web pages inside apps, and this ROM accepts only its own copy. Someone has to install a new one every month, see [WebView](../rom/README.md#webview).
 - **Old firmware.** Xiaomi no longer updates the modem, other firmware and the closed drivers.
 - **Missing Android patches.** The ROM and a zip from `rom/build.sh` have the patches of August 2026, unless `DECEMBER` is set, see [the ROM scripts](../rom/README.md). The bulletins of September to December fix critical bugs in the system, some of which work from a distance without a tap from the user. On the test phone the system files were replaced with those of the official LineageOS build of 23 December 2026; the patch date it shows is still August. With the plain zip: keep Bluetooth off when it is not used, keep apps and WebView up to date, and install apps only from known sources.
 - **SD Maid takes one order from any app.** Its shortcut that scans and deletes has no permission check. It is off unless you turn it on in SD Maid, and it works only in the paid version.
-- **The Wi-Fi address with an old kernel.** Every network gets its own random address, but only with kernel `vince14` or newer and the overlay, see [the ROM scripts](../rom/README.md#random-mac-address). Without them networks can recognise the phone.
+- **The Wi-Fi address with an old kernel.** Every network gets its own random address, but only with kernel `vince14` or newer and the overlay, see [the ROM scripts](../rom/README.md#random-mac-address). Without them networks can recognise the phone. The address of a network stays the same, so that network knows the phone when it comes back.
 
 These checks lower the risk. They cannot prove that a community ROM is as safe as the maker's own.
 

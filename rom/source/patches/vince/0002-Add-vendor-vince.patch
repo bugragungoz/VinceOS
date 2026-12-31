@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Include vendor/vince and turn data roaming off
+
+---
+ BoardConfig.mk | 3 +++
+ device.mk      | 3 +++
+ vendor.prop    | 3 +++
+ 3 files changed, 9 insertions(+)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 68ab612..d25f931 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -75,6 +75,9 @@ ifneq ($(WITH_GMS),true)
+ BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 943718400 # 900 MB
+ endif
+ 
++# Everything of the vince-lineage repo that is not a patch
++include vendor/vince/BoardConfig.mk
++
+ # Properties
+ TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
+ 
+diff --git a/device.mk b/device.mk
+index 509d2bd..9c0a2f6 100644
+--- a/device.mk
++++ b/device.mk
+@@ -94,5 +94,8 @@ PRODUCT_SOONG_NAMESPACES += \
+     $(LOCAL_PATH) \
+     hardware/xiaomi
+ 
++# Everything of the vince-lineage repo that is not a patch
++$(call inherit-product, vendor/vince/vince.mk)
++
+ # Inherit from vendor blobs
+ $(call inherit-product, vendor/xiaomi/vince/vince-vendor.mk)
+diff --git a/vendor.prop b/vendor.prop
+index a5283e1..600d1b6 100644
+--- a/vendor.prop
++++ b/vendor.prop
+@@ -23,3 +23,6 @@ persist.qfp=false
+ # Xiaomi vince - SoC
+ ro.soc.manufacturer=Qualcomm
+ ro.soc.model=MSM8953
++
++# Xiaomi vince - Data roaming off until the user turns it on
++ro.com.android.dataroaming=false

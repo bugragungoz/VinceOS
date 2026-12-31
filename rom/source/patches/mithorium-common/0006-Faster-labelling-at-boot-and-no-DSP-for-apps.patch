@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Faster labelling at boot, no DSP for apps
+
+---
+ rootdir/etc/ueventd.qcom.rc | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/rootdir/etc/ueventd.qcom.rc b/rootdir/etc/ueventd.qcom.rc
+index dac36cb..5b4217c 100644
+--- a/rootdir/etc/ueventd.qcom.rc
++++ b/rootdir/etc/ueventd.qcom.rc
+@@ -195,7 +195,6 @@ firmware_directories /vendor/firmware_mnt/image/
+ /dev/msm_vidc_dec_sec     0660   system     audio
+ /dev/msm_vidc_enc         0660   system     audio
+ /dev/msm_rotator          0660   system     system
+-/dev/hw_random            0600   root       root
+ /dev/sdsprpc-smd          0660   system     system
+ 
+ #permissions for audio
+@@ -435,3 +434,15 @@ firmware_directories /vendor/firmware_mnt/image/
+ 
+ # socinfo
+ /sys/devices/soc0           serial_number            0000    root    root
++
++# Label /sys with all cores at boot instead of one.
++parallel_restorecon enabled
++parallel_restorecon_dir /sys
++parallel_restorecon_dir /sys/devices
++parallel_restorecon_dir /sys/devices/platform
++parallel_restorecon_dir /sys/devices/platform/soc
++parallel_restorecon_dir /sys/devices/virtual
++
++# The ROM lets every app open the audio DSP. Only system services and the camera need it.
++/dev/adsprpc-smd          0660   system     camera
++/dev/adsprpc-smd-secure   0640   system     system

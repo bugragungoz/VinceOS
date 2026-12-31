@@ -84,6 +84,8 @@ DECEMBER=out SIGN_KEYS=KEYS_DIR rom/build.sh ...
 
 `SIGN_KEYS` is required, because the ROM and the December files are signed with different platform keys. Every file keeps the mode, owner and label it has in the ROM. The security patch date still says August, see [status](../notes/STATUS.md#open).
 
+The script expects the builds of 23 December 2026. For newer ones set `DECEMBER_SHA` and `PHONE_SHA` to the SHA-256 on the download page. The builds of 30 December were tried: they give exactly the same files, so there is no reason to switch.
+
 `PHONE.zip` is optional: the December build is for a tablet and says so in its texts. Apps whose code is the same in the phone build are taken from there, `out/phone.txt` lists them. Nothing else comes from it, because it is made for a newer processor.
 
 The files of 30 December 2026 on the test phone were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/gta4xl-december.md), what was kept and checked: [status](../notes/STATUS.md).

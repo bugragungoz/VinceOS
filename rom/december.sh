@@ -10,10 +10,11 @@ export LC_ALL=C
 
 ROM_SHA=${ROM_SHA:-55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72}
 AUGUST_SHA=37a894e0e346ddc22e24a94d794a9384b9f18ea6a6daba4bd073973fe2f2236b
-DECEMBER_SHA=2fba2eebf95ce02646877bf5489a4ee886efa7fb0f88709456046a8c0c1b0a49
+DECEMBER_SHA=${DECEMBER_SHA:-2fba2eebf95ce02646877bf5489a4ee886efa7fb0f88709456046a8c0c1b0a49}
 PHONE_SHA=${PHONE_SHA:-27c48695a7bc85b0efb7979d3e8e9849a998f892d3a71bc8a5d6d263f32a0dc2}
 
 die() { echo "error: $*" >&2; exit 1; }
+. "$(dirname "$0")/ext4.sh"
 [ $# = 4 ] || [ $# = 5 ] || { sed -n '2,7s/^# //p' "$0"; exit 2; }
 for t in debugfs fsck.erofs brotli unzip strings qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
@@ -31,7 +32,7 @@ check_sha "$december" "$DECEMBER_SHA"
 [ -z "$phone_zip" ] || check_sha "$phone_zip" "$PHONE_SHA"
 
 work=$(mktemp -d "$out/work.XXXXXX")
-trap 'rm -rf "${work:?}"' EXIT
+trap 'wait; rm -rf "${work:?}"' EXIT
 cd "$work"
 
 # image folder: extract ext4 or EROFS
@@ -40,7 +41,7 @@ extract() {
     if [ "$(od -An -tx4 -j1024 -N4 "$1" | tr -d ' ')" = e0f5e1e2 ]; then
         fsck.erofs --extract="$2" --overwrite --no-preserve "$1" > /dev/null
     else
-        debugfs -R "rdump / $2" "$1" > /dev/null 2>&1
+        rdump "$1" "$2"
     fi
     [ -n "$(ls "$2")" ] || die "could not extract $1"
 }
@@ -93,11 +94,11 @@ tree() {
 }
 
 echo "Unpacking"
-tree rom "$rom" & a=$!
-tree august "$august" & b=$!
-tree december "$december" & c=$!
+tree rom "$rom" & job1=$!
+tree august "$august" & job2=$!
+tree december "$december" & job3=$!
 if [ -n "$phone_zip" ]; then partitions phone "$phone_zip"; fi
-wait $a; wait $b; wait $c
+wait $job1; wait $job2; wait $job3
 
 # APK or JAR: entries without signature, pictures and resource table. Those depend on the device.
 entries() {
@@ -219,9 +220,9 @@ extension() {
         --oat-file="/out/$1/boot.oat" --single-image --instruction-set="$1" "${speed[@]}"
 }
 for step in primary extension; do
-    $step arm64 & a=$!
-    $step arm & b=$!
-    wait $a; wait $b
+    $step arm64 & job1=$!
+    $step arm & job2=$!
+    wait $job1; wait $job2
 done
 mkdir -p files/$fw/{arm64,arm}
 for a in arm64 arm; do

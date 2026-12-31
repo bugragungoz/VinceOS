@@ -29,7 +29,7 @@ while read -r name sum path; do
     fi
     # Android unpacks compressed libraries only for apps outside the system. Those of these two are compressed.
     case $name in Shizuqu | MaterialFiles)
-        rm -rf "$name/lib"
+        rm -rf "${name:?}/lib"
         mkdir -p "$name/lib/arm64"
         unzip -qqj "$apk" 'lib/arm64-v8a/*.so' -d "$name/lib/arm64"
     esac

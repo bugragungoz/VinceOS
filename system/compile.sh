@@ -2,7 +2,7 @@
 # apps never get one and run uncompiled, so compile what the user opens.
 sleep "${1:-300}"
 until dumpsys battery | grep -q "powered: true"; do sleep 600; done
-raw=$(dumpsys package dexopt | while read -r a b c; do
+raw=$(dumpsys package dexopt | while read -r a b _; do
     case "$a $b" in
     \[*\]" ") p=${a#\[}; p=${p%\]} ;;
     "arm64: [status=verify]" | "arm64: [status=run-from-apk]") echo "$p" ;;

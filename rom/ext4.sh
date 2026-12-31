@@ -1,4 +1,12 @@
-# Functions of build.sh and sign.sh to change files inside ext4 images. Needs die().
+# shellcheck shell=bash
+# Functions of build.sh, december.sh and sign.sh for ext4 images. Needs die().
+
+# image folder: debugfs always exits 0, so any message is an error, a full disk for example. Only root can set owners.
+rdump() {
+    local err
+    err=$(debugfs -R "rdump / \"$2\"" "$1" 2>&1 | grep -vE '^debugfs [0-9]|while changing ownership of ' || true)
+    [ -z "$err" ] || die "could not extract $1: $err"
+}
 
 free_blocks() { dumpe2fs -h "$1" 2>/dev/null | awk '/^Free blocks:/ {print $3}'; }
 

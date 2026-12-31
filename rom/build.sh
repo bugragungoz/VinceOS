@@ -10,6 +10,7 @@
 #   LAUNCHER_OVERLAY=vince.launcher.hide.apk  home screen without the apps that are opened from Vince, signed, see vendor/launcher-overlay
 #   WALLPAPER_OVERLAY=vince.wallpaper.apk  default wallpaper, signed, see vendor/wallpaper-overlay
 #   MATERIAL_OVERLAYS=folder  Material 3 colours for older system apps, signed, see vendor/material-overlays
+#   PATCHED=folder          patched apps of the ROM, signed with SIGN_KEYS, see rom/README.md#patched-apps
 #   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
@@ -29,7 +30,7 @@ for t in debugfs dumpe2fs e2fsck brotli unzip zip qemu-aarch64-static; do
     command -v $t >/dev/null || die "$t is not installed"
 done
 rom=$(realpath "$1") boot=$(realpath "$2") dialer=$(realpath "$3") app=$(realpath "$4") translations=$(realpath "$5")
-webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay='' material=''
+webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launcher_overlay='' material='' patched=''
 [ -z "${WEBVIEW:-}" ] || webview=$(realpath "$WEBVIEW")
 [ -z "${SIGN_KEYS:-}" ] || sign_keys=$(realpath "$SIGN_KEYS")
 [ -z "${DECEMBER:-}" ] || december=$(realpath "$DECEMBER")
@@ -38,6 +39,7 @@ webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launche
 [ -z "${WALLPAPER_OVERLAY:-}" ] || wallpaper=$(realpath "$WALLPAPER_OVERLAY")
 [ -z "${LAUNCHER_OVERLAY:-}" ] || launcher_overlay=$(realpath "$LAUNCHER_OVERLAY")
 [ -z "${MATERIAL_OVERLAYS:-}" ] || material=$(realpath "$MATERIAL_OVERLAYS")
+[ -z "${PATCHED:-}" ] || patched=$(realpath "$PATCHED")
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/ext4.sh"
@@ -79,6 +81,25 @@ fi
 if [ -n "$material" ]; then
     ls "$material"/vince.material.*.apk >/dev/null || die "no overlays in $material"
     for apk in "$material"/vince.material.*.apk; do unzip -tqq "$apk" || die "broken $apk"; signed "$apk"; done
+fi
+# file, partition, folder, key
+patched_apps='ExactCalculator product /app/ExactCalculator release
+Etar product /app/Etar release
+Launcher3QuickStep system_ext /priv-app/Launcher3QuickStep release
+SystemUI system_ext /priv-app/SystemUI platform'
+if [ -n "$patched" ]; then
+    [ -n "$sign_keys" ] || die "PATCHED needs SIGN_KEYS"
+    for t in apksigner openssl; do command -v $t >/dev/null || die "$t is not installed"; done
+    for apk in "$patched"/*.apk; do
+        n=$(basename "$apk" .apk)
+        role=$(awk -v n="$n" '$1 == n {print $4}' <<< "$patched_apps")
+        [ -n "$role" ] || die "$apk is not one of the patched apps"
+        # Android refuses to start with a system interface that has another key than the platform.
+        signer=$(apksigner verify --print-certs --min-sdk-version 36 "$apk" 2>/dev/null |
+            sed -n 's/^Signer .*certificate SHA-256 digest: //p') || die "$apk is not signed"
+        key=$(openssl x509 -in "$sign_keys/$role.x509.pem" -outform DER | sha256sum | cut -d' ' -f1)
+        [ "$signer" = "$key" ] || die "$apk is not signed with the $role key of SIGN_KEYS"
+    done
 fi
 if [ -n "$apps" ]; then
     [ -n "$launcher_overlay" ] || die "APPS needs LAUNCHER_OVERLAY"
@@ -485,6 +506,31 @@ if [ -n "$apps" ]; then
             check product.img $f "$apps/$src" system_file ${mode#010}
         fi
     done < <(cd "$apps" && find ./* \( -type d -o -name '*.apk' -o -name '*.so' \) | cut -c3- | sort)
+fi
+
+# Patched apps of the ROM. Their compiled code belongs to the original.
+if [ -n "$patched" ]; then
+    while read -r n p d _; do
+        [ -f "$patched/$n.apk" ] || continue
+        f=$d/$n.apk
+        cp "$patched/$n.apk" "in/$n.apk"
+        chmod 644 "in/$n.apk"
+        get $p.img "$f" t/old.apk
+        # The patches leave the manifest alone, so another one means another version.
+        cmp -s <(unzip -p t/old.apk AndroidManifest.xml) <(unzip -p "in/$n.apk" AndroidManifest.xml) ||
+            die "$n.apk was made from another version than the one in the ROM"
+        rm t/old.apk
+        cmd=()
+        for o in odex vdex art; do
+            ! debugfs -R "stat $d/oat/arm64/$n.$o" $p.img 2>/dev/null | grep -q '^Inode' || cmd+=("rm $d/oat/arm64/$n.$o")
+        done
+        [ ${#cmd[@]} = 0 ] || cmd+=("rmdir $d/oat/arm64" "rmdir $d/oat")
+        # DECEMBER has listed the files that are replaced or removed here.
+        awk -v d="/$p$d/" 'index($2, d) != 1' changed.txt > t/changed
+        mv t/changed changed.txt
+        edit $p.img "${cmd[@]}" "rm $f" "write in/$n.apk $f" "$(meta system_file "$f" 0100644)" "set_inode_field $d mtime @$now"
+        check $p.img "$f" "in/$n.apk" system_file
+    done <<< "$patched_apps"
 fi
 
 # WebView, last because it is the biggest file in product. Its compiled code belongs to the old version.

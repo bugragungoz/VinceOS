@@ -17,7 +17,7 @@ Some apps of LineageOS still have fixed colours or no dark theme. These overlays
 | `android` | Android itself | Corners of the sheet that asks which app to use, and the vivid palette for a phone where none was chosen |
 | `files` | Files | Turns on the app's own Material 3 design |
 
-`appcompat`, `buttons` and `font` are shared: the light or dark base theme, button texts in normal letters, and the font of the system instead of Roboto. `font` also goes to Gallery, Music, Calculator, Clock, Camera, the file manager, SD Maid SE and the setup wizard. `list` says which app gets what.
+`manager` gives the file manager, Material Files, the short English name "Files". `appcompat`, `buttons` and `font` are shared: the light or dark base theme, button texts in normal letters, and the font of the system instead of Roboto. `font` also goes to Gallery, Music, Calculator, Clock, Camera, the file manager, SD Maid SE and the setup wizard. `list` says which app gets what.
 
 The moving shapes in `updater/raw` are the animation of the LineageOS Updater (Apache-2.0) with another colour.
 

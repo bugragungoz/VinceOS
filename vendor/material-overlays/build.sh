@@ -26,6 +26,6 @@ EOF
         aapt2 compile --dir "$here/$dir" -o "$d/$dir.zip"
         zips+=("$d/$dir.zip")
     done
-    aapt2 link -I "$jar" --manifest "$d/AndroidManifest.xml" -o "$out/vince.material.$name.apk" "${zips[@]}"
+    aapt2 link --no-resource-removal -I "$jar" --manifest "$d/AndroidManifest.xml" -o "$out/vince.material.$name.apk" "${zips[@]}"
     echo "$out/vince.material.$name.apk"
 done < <(grep -v "^#" "$here/list")

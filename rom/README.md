@@ -111,6 +111,18 @@ These are ordinary system apps without extra rights. Shizuqu gets its shell righ
 
 `MATERIAL_OVERLAYS=folder` adds the [overlays](../vendor/material-overlays) that give older system apps the wallpaper colours. Their APKs must be signed.
 
+## Patched apps
+
+`PATCHED=folder` replaces apps of the ROM with patched ones. The folder may hold:
+
+| File | Made with | Key |
+|---|---|---|
+| `ExactCalculator.apk` | [calculator](../calculator) | `release` |
+| `Etar.apk` | [calendar](../calendar) | `release` |
+| `Launcher3QuickStep.apk`, `SystemUI.apk` | the changes in [source/patches](source/patches), made by hand in the smali code of the ROM's own files | `release`, `platform` |
+
+It needs `SIGN_KEYS`, and the apps must be signed with these keys. The script stops if one has another key or was made from another version than the one in the ROM. With `DECEMBER` that is the December version.
+
 ## Random MAC address
 
 `WIFI_OVERLAY=vince.wifi.mac.apk` adds the [overlay](../vendor/wifi-overlay) that gives every Wi-Fi network its own random MAC address. The file must be signed. The script refuses it with a kernel older than `vince14`, because Wi-Fi would not connect.

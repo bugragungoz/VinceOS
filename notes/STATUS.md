@@ -62,12 +62,6 @@ The owner made it public on 28 December and keeps it so. No keys, passwords or n
 3. Check the complaint site's terms before offering the lookup to others.
 4. Flash the finished zip once on a phone that may be wiped.
 
-## Branches, not merged
-
-| Branch | |
-|---|---|
-| `claude/kernel-vince11`, `claude/kernel-vince12` | One sleep change each on top of `vince10`. Built, not flashed: the expected gain is close to none |
-
 ## Working on the phone
 
 - Android lets a program started from the shell load libraries only from `/data`. The Shizuqu server therefore did not start from `/product/app`; [`shizuku.sh`](../system/shizuku.sh) keeps a copy of its libraries in `/data/local/tmp/vince-shizuku`.
@@ -103,6 +97,7 @@ Still weaker than a phone with a locked bootloader: nobody checks the system fil
 - `debug.sf.latch_unsignaled=0`, which other trees use: no difference (5 to 8 % janky frames on the home screen, 2 % in Settings, before and after).
 - The app freezer works (54 processes frozen) and the Java heap already has the 4 GB values.
 - Play Integrity: the security chip cannot attest, see [security](../docs/SECURITY.md).
+- Kernels `vince11` (smp2p interrupt without `NO_SUSPEND`) and `vince12` (freezable Wi-Fi work queue): built, never flashed, expected gain close to none. The branches are deleted.
 - Rejected by the owner: automatic restart, compacting background apps, thermal HAL change, Rethink, LTE only.
 - Rejected for other reasons: battery capacity patch (does not apply), KCAL (weakens a kernel protection), 3 A charging, stronger touch boost, PASR libraries, swap file on `/data`, Dolby, 1000 Hz timer, hardened_malloc.
 - Mi Remote: uses the normal Android IR interface, gets its codes from Xiaomi's server, and Play Protect blocks it for collecting tracking data. IR Blaster stays the default.

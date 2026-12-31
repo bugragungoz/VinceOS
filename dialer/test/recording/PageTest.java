@@ -4,6 +4,8 @@ import android.content.Context;
 import android.net.Uri;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /** The parts of the recordings page that work without a phone. */
 public class PageTest {
@@ -29,6 +31,12 @@ public class PageTest {
         check("name of a cut", "1_261231_120000000 cut.m4a", cut("1_261231_120000000.m4a", false));
         // Android knows .3gp as video and would add a second ending.
         check("name of a cut, AMR", "1_261231_120000000 cut.3ga", cut("1_261231_120000000.amr", false));
+
+        long start = LocalDateTime.of(2026, 12, 30, 23, 58, 1, 250_000_000).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        check("time of a call", start, Recording.time("+905550000000_261230_235801250", 7));
+        check("time of a cut", start, Recording.time("unknown_261230_235801250 cut (2)", 7));
+        check("time of a renamed recording", 7L, Recording.time("Dentist", 7));
+        check("no such time", 7L, Recording.time("1_269999_999999999", 7));
         if (failed > 0) System.exit(1);
     }
 }

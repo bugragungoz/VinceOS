@@ -19,9 +19,13 @@ import android.util.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,7 +35,7 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
     static final String FOLDER = "Recordings/Call recordings";
     private static final Uri AUDIO = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
     /** The recorder's file names: number, date, time. Copies carry a remark at the end. */
-    private static final Pattern NAME = Pattern.compile("(.+?)_\\d{6}_\\d{9}(.*)");
+    private static final Pattern NAME = Pattern.compile("(.+?)_(\\d{6}_\\d{9})(.*)");
 
     /** Newest first. The Dialer may only see files it recorded itself. Not for the main thread. */
     static List<Recording> all(Context context) {
@@ -43,17 +47,28 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
             while (c != null && c.moveToNext()) {
                 long taken = c.getLong(2);
                 found.add(new Recording(ContentUris.withAppendedId(AUDIO, c.getLong(0)), c.getString(1),
-                        title(context, base(c.getString(1)), names), taken > 0 ? taken : c.getLong(3) * 1000, c.getLong(4), c.getLong(5)));
+                        title(context, base(c.getString(1)), names),
+                        time(base(c.getString(1)), taken > 0 ? taken : c.getLong(3) * 1000), c.getLong(4), c.getLong(5)));
             }
         }
         found.sort((a, b) -> Long.compare(b.time, a.time));
         return found;
     }
 
+    /** When the recording began. Android's own date is the one inside the file: the end of the recording, or when a part was cut out. */
+    static long time(String base, long otherwise) {
+        Matcher m = NAME.matcher(base);
+        if (!m.matches()) return otherwise;
+        SimpleDateFormat format = new SimpleDateFormat("yyMMdd_HHmmssSSS", Locale.ROOT);
+        format.setLenient(false);
+        Date date = format.parse(m.group(2), new ParsePosition(0));
+        return date == null ? otherwise : date.getTime();
+    }
+
     private static String title(Context context, String base, Map<String, String> names) {
         Matcher m = NAME.matcher(base);
         if (!m.matches()) return base;
-        return names.computeIfAbsent(m.group(1), number -> name(context, number)) + m.group(2);
+        return names.computeIfAbsent(m.group(1), number -> name(context, number)) + m.group(3);
     }
 
     private static String name(Context context, String number) {

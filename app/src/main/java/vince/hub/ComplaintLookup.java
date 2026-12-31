@@ -31,7 +31,7 @@ final class ComplaintLookup {
 
     static final String USER_AGENT = "VinceHub (Android)";
     static final long TIMEOUT_MS = 3000;
-    private static final int MAX_BYTES = 2 << 20, MAX_TITLES = 3;
+    private static final int MAX_BYTES = 2 << 20, MAX_TITLES = 3, MAX_BRAND = 80;
     private static final Pattern TITLE = Pattern.compile("title=\"([^\"]+)\"");
     private static final Pattern OWNER = Pattern.compile("href=\"/([^/\"]+)/");
     private static final Pattern HEADLINE = Pattern.compile("\"headline\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*+)\"");
@@ -131,7 +131,7 @@ final class ComplaintLookup {
             cards++;
             String title = first(TITLE, card), owner = first(OWNER, card);
             if (title != null) titles.add(entities(title));
-            if (slug.equals(owner)) own = true; else if (owner != null && brand.isEmpty()) brand = owner;
+            if (slug.equals(owner)) own = true; else if (owner != null && brand.isEmpty()) brand = owner.substring(0, Math.min(MAX_BRAND, owner.length()));
         }
         for (Matcher h = HEADLINE.matcher(html); titles.isEmpty() && h.find(); own = true) titles.add(unescape(h.group(1)).strip());
         String n = first(COUNT, html);

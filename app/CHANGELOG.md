@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.7.2
+
+- The weekly check of the system files tries again if it could not finish. Before, it waited another week.
+- A restore names the website for number lookups when the backup brings another one.
+- The buttons of the backup and the problem report fit with the largest text.
+
 ## 6.7.1
 
 - A restore no longer gives an app a permission when the backup says "empty data" but the phone had refused it.

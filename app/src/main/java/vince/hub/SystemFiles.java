@@ -88,14 +88,15 @@ final class SystemFiles {
         }
     }
 
-    /** For the weekly job. */
-    static void checkAndNotify(Context c, Runnable done) {
+    /** For the weekly job. done gets true if the files could not be compared and it should try again. */
+    static void checkAndNotify(Context c, Consumer<Boolean> done) {
         String list = SecurityJob.prefs(c).getString(LIST, ""), before = SecurityJob.prefs(c).getString(FOUND, "");
         // The same finding with the same list is reported once; a missing or unsigned list every week.
         if (!check(c, now -> {
             if (now != null && now.bad() && !(now.signed && now.id.equals(list) && now.found.equals(before))) report(c, now);
-            done.run();
-        })) done.run();
+            // Without this a phone that was too slow or without Shizuku once would wait another week.
+            done.accept(now == null && Files.exists(Path.of(FileCheck.LIST)));
+        })) done.accept(false);
     }
 
     private static void report(Context c, State now) {

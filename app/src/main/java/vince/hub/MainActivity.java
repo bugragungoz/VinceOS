@@ -7,7 +7,6 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -53,23 +52,9 @@ public class MainActivity extends PageActivity {
         setup = Ui.panel(content);
         link(setup, R.drawable.ic_checklist, 1, R.string.st_title, R.string.st_info, SetupActivity.class);
 
-        LinearLayout card = Ui.card(content, R.string.power_mode), row = new LinearLayout(this);
-        // Otherwise a button with smaller text hangs lower than the others.
-        row.setBaselineAligned(false);
-        for (PowerMode m : PowerMode.values()) {
-            Button button = Ui.button(this, m.label, () -> setMode(m));
-            button.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
-            // Not setSingleLine: it lets the text scroll sideways, and then Android does not shrink it.
-            button.setMaxLines(1);
-            // With large text the longest name would be cut off.
-            button.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 9), Math.max(Ui.dp(this, 10), Math.round(button.getTextSize())), 1, TypedValue.COMPLEX_UNIT_PX);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
-            if (m.ordinal() > 0) p.setMarginStart(Ui.dp(this, 2));
-            row.addView(button, p);
-            modes[m.ordinal()] = button;
-        }
-        Ui.connect(modes);
-        Ui.add(card, row);
+        LinearLayout card = Ui.card(content, R.string.power_mode);
+        for (PowerMode m : PowerMode.values()) modes[m.ordinal()] = Ui.button(this, m.label, () -> setMode(m));
+        Ui.buttons(card, modes);
         readings = Ui.add(card, Ui.muted(this, 0));
 
         card = Ui.card(content, R.string.security);
@@ -88,7 +73,7 @@ public class MainActivity extends PageActivity {
         Ui.icon(Ui.link(card, getString(R.string.charge_info), getString(R.string.charge_link), () -> ChargeDialog.show(this)), R.drawable.ic_bolt, 3);
 
         card = Ui.card(content, R.string.phone);
-        row = Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info));
+        LinearLayout row = Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info));
         Ui.icon(row, R.drawable.ic_screenshot, 2);
         swipe = Ui.toggle(row, getString(R.string.swipe), this::setSwipe);
         link(card, R.drawable.ic_freeze, 2, R.string.fz_title, R.string.fz_link, FreezeActivity.class);

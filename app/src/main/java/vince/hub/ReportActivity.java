@@ -37,18 +37,10 @@ public class ReportActivity extends PageActivity {
         if (b != null) report = b.getString(TEXT);
         LinearLayout content = page(R.string.rp_title), card = Ui.card(content, R.string.rp_report);
         Ui.add(card, Ui.muted(this, R.string.rp_info));
-        LinearLayout row = new LinearLayout(this);
-        row.setBaselineAligned(false);
         actions = new Button[]{Ui.button(this, R.string.rp_read, () -> show(getString(R.string.rp_report), report)),
                 Ui.button(this, R.string.save, this::save), Ui.button(this, R.string.rp_share, this::share)};
-        for (int i = 0; i < actions.length; i++) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
-            if (i > 0) p.setMarginStart(Ui.dp(this, 2));
-            row.addView(actions[i], p);
-            actions[i].setEnabled(false);
-        }
-        Ui.connect(actions);
-        Ui.add(card, row);
+        for (Button x : actions) x.setEnabled(false);
+        Ui.buttons(card, actions);
         card = Ui.card(content, R.string.rp_crashes);
         summary = Ui.add(card, Ui.muted(this, R.string.reading));
         list = Ui.column(this);

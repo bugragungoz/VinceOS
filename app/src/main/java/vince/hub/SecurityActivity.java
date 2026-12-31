@@ -126,7 +126,6 @@ public class SecurityActivity extends PageActivity {
     }
 
     private void checkFiles() {
-        toast(R.string.sf_running);
         SystemFiles.check(getApplicationContext(), s -> { if (s == null && !isDestroyed()) toast(R.string.sf_failed); });
         refresh();
     }

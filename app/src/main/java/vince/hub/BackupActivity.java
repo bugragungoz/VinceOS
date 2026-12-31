@@ -45,14 +45,8 @@ public class BackupActivity extends PageActivity {
         LinearLayout content = page(R.string.bk_title), card = Ui.card(content, R.string.bk_settings);
         Ui.add(card, Ui.muted(this, R.string.bk_settings_info));
         last = Ui.add(card, Ui.muted(this, 0));
-        LinearLayout row = new LinearLayout(this);
-        row.setBaselineAligned(false);
-        row.addView(save = Ui.button(this, R.string.bk_save, () -> verify(R.string.bk_save, this::askNewPassword)), new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1);
-        p.setMarginStart(Ui.dp(this, 2));
-        row.addView(restore = Ui.button(this, R.string.bk_restore, () -> verify(R.string.bk_restore, this::choose)), p);
-        Ui.connect(save, restore);
-        Ui.add(card, row);
+        Ui.buttons(card, save = Ui.button(this, R.string.bk_save, () -> verify(R.string.bk_save, this::askNewPassword)),
+                restore = Ui.button(this, R.string.bk_restore, () -> verify(R.string.bk_restore, this::choose)));
         status = Ui.add(card, Ui.muted(this, 0));
         status.setVisibility(android.view.View.GONE);
 
@@ -209,8 +203,14 @@ public class BackupActivity extends PageActivity {
 
     private void confirm(Map<String, Object> s) {
         long apps = s.keySet().stream().filter(k -> k.startsWith(Backup.APP)).count();
-        dialog = new AlertDialog.Builder(this).setTitle(R.string.bk_restore).setMessage(getString(R.string.bk_confirm, apps))
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.bk_restore).setMessage(getString(R.string.bk_confirm, apps) + site(s))
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.bk_restore, (d, w) -> apply(s)).show();
+    }
+
+    /** The site gets the numbers that are looked up, so another one than on the phone is named before. */
+    private String site(Map<String, Object> s) {
+        String site = (String) s.getOrDefault("lookup/site", "");
+        return site.isEmpty() || site.equals(Reputation.site(this)) ? "" : "\n\n" + getString(R.string.bk_site, ComplaintLookup.host(site));
     }
 
     private void apply(Map<String, Object> s) {

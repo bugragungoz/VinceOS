@@ -62,7 +62,7 @@ public class SecurityJob extends JobService {
     @Override public boolean onStartJob(JobParameters p) {
         if (p.getJobId() >= READERS_ID && WatcherClient.guard(this)) observeReaders(this, 2 * READERS_ID + 1 - p.getJobId());
         BatteryJob.awaitShizuku(20, () -> {
-            if (p.getJobId() == FILES_ID) SystemFiles.checkAndNotify(getApplicationContext(), () -> jobFinished(p, false));
+            if (p.getJobId() == FILES_ID) SystemFiles.checkAndNotify(getApplicationContext(), again -> jobFinished(p, again));
             else if (p.getJobId() == WATCH_ID) Shell.background(() -> SecurityScan.run(this), s -> { compare(this, s); jobFinished(p, false); });
             else if (p.getJobId() >= WATCHER_ID) {
                 // The watcher almost always runs; only a new start needs the phone to stay awake a little longer.

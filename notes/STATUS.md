@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.7.1 with its [apps](../rom/README.md#apps) in the system, its own green wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.7.2 with its [apps](../rom/README.md#apps) in the system, its own green wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -32,6 +32,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - Not translated: one text in IR Blaster.
 - **Decided by the owner on 31 December:** the full build is made on a rented server. The change to the signing layout of `rom/sign.sh`, the data wipe and the first flash of the zip happen on the same day, after a backup.
 - Vince 6.7 was tested on the phone with a right list, a list that did not match one file, an altered list and no list. The comparison takes 12 seconds, 28 right after a start. The first list trusts the phone as it was on 31 December; compare with an independent build when there is one.
+- Android's role for the system document picker has no holder, because three apps answer for files and it wants exactly one. Nothing is lost: DocumentsUI has the permissions of the role through its signature.
 - Vince 6.6 was tested on the phone: backup, wrong password, damaged file, an app with another signature, an app that is not installed, app lock without a screen lock, and a backup before and after with no difference. Not tested: a restore after a data wipe, and backup with the app lock on, which asks for the screen lock.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 

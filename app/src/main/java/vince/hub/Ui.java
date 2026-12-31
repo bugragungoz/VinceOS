@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -249,6 +250,25 @@ final class Ui {
             all[i].setTag(i == 0 ? "left" : i + 1 == all.length ? "right" : "middle");
             select(all[i], false);
         }
+    }
+
+    /** A row of connected buttons with the same width. Large text shrinks until it fits. */
+    static LinearLayout buttons(LinearLayout parent, Button... all) {
+        Context c = parent.getContext();
+        LinearLayout row = new LinearLayout(c);
+        // Otherwise a button with smaller text hangs lower than the others.
+        row.setBaselineAligned(false);
+        for (Button b : all) {
+            b.setPadding(dp(c, 4), 0, dp(c, 4), 0);
+            // Not setSingleLine: it lets the text scroll sideways, and then Android does not shrink it.
+            b.setMaxLines(1);
+            b.setAutoSizeTextTypeUniformWithConfiguration(dp(c, 9), Math.max(dp(c, 10), Math.round(b.getTextSize())), 1, TypedValue.COMPLEX_UNIT_PX);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(c, 48), 1);
+            if (b != all[0]) p.setMarginStart(dp(c, 2));
+            row.addView(b, p);
+        }
+        connect(all);
+        return add(parent, row);
     }
 
     static void select(Button b, boolean selected) {

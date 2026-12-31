@@ -602,6 +602,7 @@
     <string name="bk_not_backup">This is not a backup of Vince, or it is damaged.</string>
     <string name="bk_wrong_password">Wrong password, or the file was changed.</string>
     <string name="bk_confirm">The settings of this backup replace the ones on the phone. The guard, the app lock and the nightly scan stay on if they are on. No app gets a new permission. Apps with own rules: %1$d.</string>
+    <string name="bk_site">Phone numbers will be looked up at %1$s.</string>
     <string name="bk_restored">Settings restored, with rules for apps: %1$d.</string>
     <string name="bk_restored_partly">Not everything could be restored. Rules for apps: %1$d. Try again.</string>
     <string name="bk_lock_skipped">App lock stays off because the phone has no screen lock. Set one, then restore again.</string>

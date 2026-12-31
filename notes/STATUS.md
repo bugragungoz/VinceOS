@@ -67,7 +67,6 @@ The owner made it public on 28 December and keeps it so. No keys, passwords or n
 | Branch | |
 |---|---|
 | `claude/kernel-vince11`, `claude/kernel-vince12` | One sleep change each on top of `vince10`. Built, not flashed: the expected gain is close to none |
-| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi`, `claude/cloud-review` | Replaced or already in the main branch |
 
 ## Working on the phone
 

@@ -24,12 +24,14 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0110 | An attached USB cable stayed dead after USB data was turned off and on |
 | 0111 | More time for the video hardware when several videos run at once |
 | 0112 | With the screen off, Wi-Fi sometimes needed 31 seconds instead of 7 to connect: the first scan missed the network and the next one came 20 seconds later |
+| 0113 | Completes 0042: a socket in its closing state could still get around the check |
+| 0114-0137 | Security and stability fixes, third round: TCP, IPv6, memory, signals, USB storage, serial, network and sound devices, Magic Mouse, ext4 write errors. See [the note](../notes/night-kernel.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 
 0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026, 0028-0039 and 0043-0067 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
 
-0069-0105 come from `cip137..cip138` (1279 commits) and from the newer stable trees up to 7.4, 0106 and 0107 from Qualcomm. Fixes that needed changes for 4.19 say so at the end of their message.
+0069-0105 come from `cip137..cip138` (1279 commits) and from the newer stable trees up to 7.4, 0106 and 0107 from Qualcomm, 0113-0137 from CIP 4.19 `cip135..cip138` and the stable trees up to 7.4. Fixes that needed changes for 4.19 say so at the end of their message.
 
 Looked at and left out, because this kernel cannot hit the bug (the second round is in [the note](../notes/kernel-vince13.md#looked-at-and-left-out)):
 
@@ -62,7 +64,7 @@ The ROM already has `INIT_ON_ALLOC`, zeroed stack variables, `HARDENED_USERCOPY`
 On GitHub, run the `kernel` workflow. On Linux or WSL2, with about 15 GB free:
 
 ```
-sudo apt install lld llvm flex bison bc make libssl-dev libelf-dev python3 patch
+sudo apt install lld llvm flex bison bc make libssl-dev libelf-dev python3 patch cpio
 git init msm-4.19 && git -C msm-4.19 fetch --depth 1 https://github.com/imren0x/msm-4.19 dd9b202f76c4ab65193125bcb330267e4a70ef11
 git clone --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg mkbootimg
 kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg

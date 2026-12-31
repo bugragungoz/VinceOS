@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner.jpg" alt="Redmi 5 Plus on Android 16, based on LineageOS 23.2">
+  <img src="docs/img/banner.jpg" alt="VinceOS: Android 16 for the Redmi 5 Plus, based on LineageOS 23.2">
 </p>
 
 <p align="center">
@@ -107,6 +107,7 @@ You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the 
 - [Mi-Thorium](https://github.com/Mi-Thorium): device and kernel work for MSM8953
 - [LineageOS](https://lineageos.org) and the Android Open Source Project
 - [CIP](https://www.cip-project.org) and the stable kernel maintainers: long-term kernel fixes. Every patch names its author
+- Google: [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0)
 - The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
 
 This project is not affiliated with any of them or with Xiaomi. Please [report problems](https://github.com/bugragungoz/VinceOS/issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.

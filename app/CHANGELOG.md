@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.1
+
+- Material 3 look like the system settings: lists of rounded segments, large titles, a back button, symbols in the colours of the wallpaper, switches with a check mark.
+- New icon: the sun over a valley, which is also a V.
+- The antivirus refuses a list that is older than the app, or one kind of list under the name of another.
+- The second address of the malware lists works again.
+- The service that runs as shell answers only Vince and the shell itself.
+- Needs Android 14.
+
 ## 6.0
 
 - The colours follow the wallpaper, like the rest of the system.

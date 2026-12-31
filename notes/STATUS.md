@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.0 with its [apps](../rom/README.md#apps) in the system, its own wallpaper and first home screen, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.1 with its [apps](../rom/README.md#apps) in the system, its own wallpaper, boot animation and first home screen, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -54,6 +54,8 @@ Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Blue
 - `vince` has no official build newer than August. The builds of 30 December for `gta4xl` and `violet` give the same files as those of 23 December, so there is nothing to do until the January patches.
 
 ## Before the repository could be public
+
+On 31 December it turned out that it has been public since it was made on 28 December. No keys, passwords or numbers of the phone are in the history; point 1 is. The owner decides.
 
 1. The commit history shows the owner's name and private address. Accept that, or publish a fresh repository with one first commit and a `noreply` address.
 2. Do not copy the draft release `rom-boot`: it has the ROM's `boot.img` and Dialer.

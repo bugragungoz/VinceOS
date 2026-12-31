@@ -4,6 +4,9 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 31 December 2026
 
+- The ROM has a name: VinceOS. It starts with its own animation
+- Vince 6.1: Material 3 look and a new icon
+- Shizuqu starts again if Android stops it. Until now the fraud guard and the app lock then stayed off until the next restart
 - Kernel `vince17`: 25 security and stability fixes. One of them closes a gap in the fix for CVE-2026-143204
 - Own wallpaper and a first home screen without gaps. The colours of the system and of Vince follow the wallpaper
 - Vince 6.0: fewer pages. Everything Android or another page already did is gone

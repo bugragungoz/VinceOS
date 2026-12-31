@@ -89,6 +89,7 @@ The kernel log now shows that the calibration is loaded, and the refusals are go
 
 ## Starting took 7 seconds longer than needed *
 
+- If the script that starts Shizuqu was killed, `init` did not start it again, and the fraud guard and app lock stayed off until the next restart. It was marked `oneshot`. Now it is back within 4 seconds.
 - The boot animation was set to play to its end, so the phone waited 5 seconds after it was ready. Now it stops at once.
 - `ueventd` labelled the 20,000 files of `/sys` with one core while everything else waited. Android can use all cores for this, the ROM did not turn it on. Afterwards every label, mode and owner was the same as before.
 

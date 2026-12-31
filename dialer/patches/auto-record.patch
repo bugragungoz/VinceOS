@@ -5,7 +5,7 @@
      :goto_49
      invoke-virtual {v0, v4}, Landroid/media/MediaRecorder;->setAudioEncoder(I)V
 +
-+    invoke-static {v0, v3}, Lvince/dialer/AutoRecord;->setQuality(Landroid/media/MediaRecorder;I)V
++    invoke-static {p0, v0, v3}, Lvince/dialer/AutoRecord;->setQuality(Landroid/content/Context;Landroid/media/MediaRecorder;I)V
      :try_end_4c
      .catch Ljava/lang/IllegalStateException; {:try_start_2b .. :try_end_4c} :catch_f0
      .catchall {:try_start_2b .. :try_end_4c} :catchall_9

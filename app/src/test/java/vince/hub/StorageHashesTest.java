@@ -1,0 +1,55 @@
+package vince.hub;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** A scan that was cut off must go on without leaving a file out. */
+public class StorageHashesTest {
+    @Rule public TemporaryFolder folder = new TemporaryFolder();
+
+    private static List<String> send(List<Path> roots, String after) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        StorageHashes.send(roots, after, new DataOutputStream(o));
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(o.toByteArray()));
+        List<String> all = new ArrayList<>();
+        for (String p; !(p = in.readUTF()).isEmpty(); all.add(p)) for (int i = 0; i < 3; i++) in.readUTF();
+        return all;
+    }
+
+    private Path file(String name) throws IOException {
+        Path p = folder.getRoot().toPath().resolve(name);
+        Files.createDirectories(p.getParent());
+        return Files.write(p, name.getBytes());
+    }
+
+    @Test public void goesOnAfterEveryFile() throws IOException {
+        List<String> all = new ArrayList<>();
+        // "a-b" sorts before "a.apk", and "a" with its contents before both.
+        for (String s : new String[]{"0/a/b/c.apk", "0/a/z.txt", "0/a-b/x.apk", "0/a.apk", "0/z.apk", "card/a.apk"}) all.add(file(s).toString());
+        file("0/a/photo.jpg");
+        Files.createDirectories(folder.getRoot().toPath().resolve("0/empty"));
+        List<Path> roots = List.of(folder.getRoot().toPath().resolve("0"), folder.getRoot().toPath().resolve("card"));
+        assertEquals(all, send(roots, null));
+        for (int i = 0; i < all.size(); i++) assertEquals(all.subList(i + 1, all.size()), send(roots, all.get(i)));
+        // The last file, its folder or its card is gone.
+        Files.delete(Path.of(all.get(1)));
+        assertEquals(all.subList(2, 6), send(roots, all.get(1)));
+        assertEquals(all.subList(2, 6), send(roots, folder.getRoot().toPath().resolve("0/a/zz/y.apk").toString()));
+        all.remove(1);
+        assertEquals(all, send(roots, "/storage/ABCD-1234/a.apk"));
+        assertEquals(all, send(List.of(roots.get(0), folder.getRoot().toPath().resolve("none"), roots.get(1)), null));
+    }
+}

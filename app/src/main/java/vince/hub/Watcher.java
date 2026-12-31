@@ -45,6 +45,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -56,6 +57,8 @@ public class Watcher extends IWatcher.Stub {
     private static final int CALL_SERVICE = 4 | 128;
     private static final Pattern CALL_SCREEN = Pattern.compile(
             "voip|webrtc|incall|incomingcall|callactivity|callingactivity|\\.calling\\.", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SERVICE_APP = Pattern.compile("^\\s*app=ProcessRecord\\{\\S+ (\\d+):[^/]*/(?:u(\\d+)a(\\d+)|(\\d+))\\b"),
+            SERVICE_TYPE = Pattern.compile("^\\s*isForeground=true .*?\\btypes=0x([0-9a-f]+)");
     private static final int PINNED = 2; // WINDOWING_MODE_PINNED: picture in picture
 
     /** status() returns {swipe error, lock error, guard error}; WatcherClient turns them into text. */
@@ -579,6 +582,23 @@ public class Watcher extends IWatcher.Stub {
                 return true;
             }
         });
+        // Only changes are reported, so a call that runs already has to be looked up.
+        inCall.putAll(runningCalls(Shell.exec("dumpsys", "activity", "services")));
+    }
+
+    /** Process and user id of every app with a call service, from the list of Android's services. */
+    static Map<Integer, Integer> runningCalls(String services) {
+        Map<Integer, Integer> calls = new HashMap<>();
+        int pid = 0, uid = 0;
+        for (String line : services.split("\n")) {
+            if (line.contains("* ServiceRecord{")) pid = 0;
+            Matcher a = SERVICE_APP.matcher(line), t = SERVICE_TYPE.matcher(line);
+            if (a.find()) {
+                pid = Integer.parseInt(a.group(1));
+                uid = a.group(4) != null ? Integer.parseInt(a.group(4)) : Integer.parseInt(a.group(2)) * 100_000 + 10_000 + Integer.parseInt(a.group(3));
+            } else if (pid != 0 && t.find() && (Long.parseLong(t.group(1), 16) & CALL_SERVICE) != 0) calls.put(pid, uid);
+        }
+        return calls;
     }
 
     @SuppressLint("MissingPermission")

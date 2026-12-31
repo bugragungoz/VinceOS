@@ -168,10 +168,10 @@ final class Shell {
     }
 
     /** The pipe described in StorageHashes, or null without shell access. Call from a background thread, between begin() and end(). */
-    static ParcelFileDescriptor storageHashes() {
+    static ParcelFileDescriptor storageHashes(String after) {
         try {
             IShell s = shizukuGranted() ? connect() : null;
-            return s == null ? null : s.storageHashes();
+            return s == null ? null : s.storageHashes(after);
         } catch (Exception e) { return null; }
     }
 

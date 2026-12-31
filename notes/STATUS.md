@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.0 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.1 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -52,6 +52,7 @@ Done in four cloud sessions, read, merged and tested on the phone: [Vince](night
 
 - Found while testing: a tap on several notices of the fraud guard opened the first page of Vince and removed them all, and a recording that ended too early left a file that cannot be played. Both are fixed.
 - The dialer was tested with a fake line: a normal call, a conference that one party leaves, two hidden callers, recording stopped by hand.
+- Vince 5.1 and the dialer of the same day: an automatic scan that Android cuts off goes on from the same file (tested: same number of files as a scan without a break), and a recording ends properly before the storage is full, with a message (tested with a very small limit). Also new but not tried in a real call: app lock looks up calls that run already when its service starts.
 - A full build from source needs about 400 GB of disk, so a rented server and the owner's decision. Colab Pro is too small.
 
 ## Branches, not merged

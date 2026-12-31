@@ -7,8 +7,10 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
 import android.net.Uri;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.StatFs;
 import android.provider.MediaStore;
 import android.util.Log;
 
@@ -28,6 +30,9 @@ public final class AutoRecord {
     private static final String FORMAT = "call_recording_format";
     private static final String FORMAT_AAC = "1";
     private static final int MAX_ATTEMPTS = 4;
+    /** Left free for the phone. A recording that hits a full disk cannot be ended and is lost. */
+    private static final long RESERVE = 100L << 20;
+    private static final long SMALLEST = 1L << 20;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Set<DialerCall> stoppedByUser = Collections.newSetFromMap(new WeakHashMap<>());
@@ -80,6 +85,11 @@ public final class AutoRecord {
             // or a hidden caller gives up while another one is on the line. Then this starts the next file.
             if (attemptsLeft <= 0 || retryPending || recorder.getActiveRecording() != null || isStoppedByUser(call)) return;
             if (!isEnabled(recorder.context) || !recorder.canRecordInCurrentCountry()) return;
+            if (room() < SMALLEST) {
+                attemptsLeft = 0;
+                Hub.toast(recorder.context, Hub.text("Storage is full, the call is not recorded", "Depolama dolu, arama kaydedilmiyor"));
+                return;
+            }
             // Without the permission one try is enough to show the Dialer's message.
             boolean allowed = recorder.context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                     == PackageManager.PERMISSION_GRANTED;
@@ -173,8 +183,23 @@ public final class AutoRecord {
         }
     }
 
-    /** The AAC default of 8 kHz and 12 kbit/s is too low for speech. */
-    public static void setQuality(MediaRecorder recorder, int format) {
+    private static long room() {
+        return new StatFs(Environment.getExternalStorageDirectory().getPath()).getAvailableBytes() - RESERVE;
+    }
+
+    /** Android ends the file properly at its largest size. */
+    private static void limitSize(Context context, MediaRecorder recorder) {
+        recorder.setMaxFileSize(Math.max(room(), SMALLEST));
+        recorder.setOnInfoListener((r, what, extra) -> {
+            // The recorder waits with the finished file until the call ends, so no second one is started.
+            if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED)
+                Hub.toast(context, Hub.text("Storage is full, recording has stopped", "Depolama dolu, arama kaydı durdu"));
+        });
+    }
+
+    /** Called by the recorder service, which has a process of its own, while it sets the recorder up. The AAC default of 8 kHz and 12 kbit/s is too low for speech. */
+    public static void setQuality(Context context, MediaRecorder recorder, int format) {
+        limitSize(context, recorder);
         if (format == 0) return;
         recorder.setAudioSamplingRate(16000);
         recorder.setAudioEncodingBitRate(64000);

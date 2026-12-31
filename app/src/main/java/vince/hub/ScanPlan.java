@@ -12,6 +12,9 @@ final class ScanPlan {
 
     private ScanPlan() {}
 
+    /** False also for a time that lies ahead: the clock was set back. */
+    static boolean recent(long then, long now, long age) { return then > 0 && then <= now && now - then <= age; }
+
     /**
      * last: day of the last automatic scan in milliseconds, 0 for none; minute: of the day. A scan missed while the phone was
      * off is made up for half an hour from now, when the phone has settled.

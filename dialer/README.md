@@ -26,11 +26,11 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 - No warning for contacts, emergency numbers or hidden callers, or if Vince takes longer than 1.5 s. Call log entries wait 0.3 s and are remembered for 10 minutes.
 - Recording follows the ROM's country list. Making Google's phone app the default turns all of this off.
 - Two calls in turn give a new file after each change. In a conference the file keeps the number of the call that was recorded first; if that party leaves, a new file starts.
-- When the storage is full, the recording stops or does not start. The Dialer shows a message only if it does not start.
+- When about 100 MB of storage is left, a recording does not start, and a running one is ended properly. The Dialer shows a message in both cases.
 
 ## Status
 
-Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. A full storage was only tested on the computer. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
+Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. With a very small limit a recording ended properly and the message appeared; the storage itself was not filled. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
 
 `test/recording/run.sh` plays these cases against the recording code on the computer. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
 

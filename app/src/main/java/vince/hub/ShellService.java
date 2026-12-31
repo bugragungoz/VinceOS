@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Runs in the process Shizuku starts with shell (or root) access. */
@@ -18,15 +19,16 @@ public class ShellService extends IShell.Stub {
 
     @Override public String run(String command) { return Shell.exec("timeout", "60", "sh", "-c", command); }
 
-    @Override public ParcelFileDescriptor storageHashes() {
+    @Override public ParcelFileDescriptor storageHashes(String after) {
         try {
             ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
             List<Path> roots = new ArrayList<>(List.of(new File("/storage/emulated/0").toPath()));
             File[] cards = new File("/storage").listFiles(f -> f.getName().matches("[0-9A-F]{4}-[0-9A-F]{4}"));
+            if (cards != null) Arrays.sort(cards);
             if (cards != null) for (File f : cards) roots.add(f.toPath());
             new Thread(() -> {
                 try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])))) {
-                    StorageHashes.send(roots.toArray(new Path[0]), out);
+                    StorageHashes.send(roots, after, out);
                 } catch (IOException e) { /* The scan was stopped. */ }
             }, "hashes").start();
             return pipe[0];

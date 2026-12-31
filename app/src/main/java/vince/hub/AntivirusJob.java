@@ -74,10 +74,10 @@ public class AntivirusJob extends JobService {
         return true;
     }
 
-    /** Android starts it again later. A scan that takes longer than Android allows would only start over each time. */
+    /** Android starts it again later. A scan that took too long goes on from there, unless it did not even get through the apps. */
     @Override public boolean onStopJob(JobParameters p) {
         MalwareScan.Stop stop = stops.get(p.getJobId());
         if (stop != null) stop.now = true;
-        return p.getJobId() != FULL_ID || p.getStopReason() != JobParameters.STOP_REASON_TIMEOUT;
+        return p.getJobId() != FULL_ID || p.getStopReason() != JobParameters.STOP_REASON_TIMEOUT || MalwareScan.canContinue();
     }
 }

@@ -27,7 +27,7 @@ adb shell dumpsys carrier_config | grep play_call_recording_tone
 - If the call screen crashes, a hidden unfinished file stays until Android removes it.
 - When recording starts again, it makes a second file.
 
-Ideas, not built: check free space before recording, show a message when a recording ends early.
+Built on 31 December: free space is checked before recording, and a recording ends properly with a message before the storage is full.
 
 ## Test on the phone
 

@@ -3,6 +3,7 @@ package vince.dialer;
 import android.content.Context;
 import android.media.MediaRecorder;
 import android.os.Handler;
+import android.os.StatFs;
 
 import com.android.dialer.callrecord.CallRecording;
 import com.android.incallui.call.CallList;
@@ -156,6 +157,24 @@ public class RecordingTest {
         AutoRecord.finish(context, broken, new CallRecording("1"));
         AutoRecord.finish(context, new MediaRecorder(), new CallRecording("1"));
         check("a file that cannot be played is deleted", List.of(), context.resolver.deleted != 1 || context.resolver.completed != 1);
+
+        begin();
+        StatFs.free = 100L << 20;
+        a = ring("a", "1");
+        activate(a);
+        recorder.onCallListChange();
+        check("a full storage is said once", List.of(), Hub.toasts != 1);
+
+        begin();
+        StatFs.free = 105L << 20;
+        activate(ring("a", "1"));
+        MediaRecorder small = new MediaRecorder();
+        AutoRecord.setQuality(recorder.context, small, 1);
+        check("the file may fill what is free", List.of("1"), small.limit == 5L << 20 && Hub.toasts == 1);
+        small.listener.onInfo(small, MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED, 0);
+        recorder.onCallListChange();
+        check("says that the storage is full", List.of("1"), Hub.toasts == 2);
+        StatFs.free = 1L << 30;
 
         if (failed > 0) System.exit(1);
     }

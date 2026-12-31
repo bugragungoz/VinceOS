@@ -1,0 +1,41 @@
+name: rom
+
+# Checks the scripts, and that the patches of the source recipe fit the commits it pins.
+on:
+  push:
+    paths:
+      - rom/**
+      - system/**
+      - vendor/**
+      - notes/source/vince.xml
+      - .github/workflows/rom.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh
+      # These run on the phone.
+      - run: shellcheck -s ksh -S warning system/*.sh
+
+  recipe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Try the patches
+        run: rom/source/check.sh "$RUNNER_TEMP/trees"

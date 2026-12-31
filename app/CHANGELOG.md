@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1
+
+- An automatic scan that takes longer than Android allows goes on from the same file a little later. Before, the rest waited for the next night and was cut off again.
+- App lock no longer covers a call that was running before its service started.
+- The three-finger screenshot comes back by itself if its service ended.
+
 ## 5.0
 
 - The nightly scan no longer ends when an app is installed or updated while it runs.

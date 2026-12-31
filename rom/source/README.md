@@ -11,6 +11,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 | `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, boot animation |
 | `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
+| `check.sh` | Checks that the patches fit the pinned commits |
 | `sign-build.sh` | Signs the result with your keys |
 
 The patched [Dialer](../../dialer) is made from the finished APK, so it comes in at the signing step.
@@ -78,7 +79,7 @@ Take `product/etc/build-manifest.xml` out of a newer official 23.2 build and use
 rom/source/pins.sh ~/lineage build-manifest.xml > rom/source/pins.xml
 ```
 
-`apply.sh` stops if a patch no longer fits.
+`apply.sh` stops if a patch no longer fits. `check.sh` finds that out without a synced tree; the `rom` workflow runs it after every change here.
 
 ## Checked
 

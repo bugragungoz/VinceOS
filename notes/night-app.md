@@ -43,5 +43,7 @@ Quick settings and the check for access to all files run in a real shell against
 
 ## Ideas for the owner
 
+Both were built in 5.1, and so was the first suspicion above.
+
 - Restart the watcher regularly also when only the three-finger screenshot is on. Today only a failure right at the start is repeated.
 - Continue a full scan that ran out of time instead of waiting for the next night.

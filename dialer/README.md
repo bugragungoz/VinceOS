@@ -41,3 +41,9 @@ adb shell am start -n vince.dialertest/.CallActivity --es number 02120000000
 ```
 
 Without `--es number` the caller is hidden. A second call while the first is answered shows call waiting, and "Merge" on the call screen makes a conference.
+
+## Interface to Vince
+
+- `content://vince.hub.calls/check?number=` returns `level` (0 none, 1 suspect, 2 spam), `label` and `source` from
+  local data. Only the preinstalled `com.android.dialer` may read it.
+- `vince.hub.LOOKUP` with a `tel:` URI opens the lookup screen, `vince.hub.CALL_FILTER` the call filter.

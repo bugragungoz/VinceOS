@@ -26,31 +26,10 @@ enum HiddenFeature {
             "system camera_flash_notification", "1", R.string.details, "com.android.settings", "android.settings.FLASH_NOTIFICATIONS_SETTINGS"),
     HISTORY(Group.NOTIFICATIONS, R.string.hf_history, R.string.hf_history_info,
             "secure notification_history_enabled", "1", R.string.open_history, "com.android.settings", "android.settings.NOTIFICATION_HISTORY"),
-    PROFILES(Group.NOTIFICATIONS, R.string.hf_profiles, R.string.hf_profiles_info,
-            null, null, R.string.open, "org.lineageos.lineageparts", "org.lineageos.lineageparts.PROFILES_SETTINGS"),
-
-    CHARGING(Group.BATTERY, R.string.hf_charging, R.string.hf_charging_info,
-            null, null, R.string.open, "org.lineageos.lineageparts", "org.lineageos.lineageparts.CHARGING_CONTROL_SETTINGS"),
-
-    PRIVATE_SPACE(Group.PRIVACY, R.string.hf_private_space, R.string.hf_private_space_info,
-            null, null, R.string.open, "com.android.settings", "android.settings.SECURITY_SETTINGS"),
-    HIDDEN_APPS(Group.PRIVACY, R.string.hf_hidden_apps, R.string.hf_hidden_apps_info,
-            null, null, R.string.open, "com.android.launcher3", Intent.ACTION_APPLICATION_PREFERENCES),
-    BACKUP(Group.PRIVACY, R.string.hf_backup, R.string.hf_backup_info,
-            null, null, R.string.open, "com.android.settings", "com.android.settings.BACKUP_SETTINGS"),
-
-    EQUALIZER(Group.SOUND, R.string.hf_equalizer, R.string.hf_equalizer_info,
-            null, null, R.string.open, "org.lineageos.audiofx", Intent.ACTION_MAIN),
-    RADIO(Group.SOUND, R.string.hf_radio, R.string.hf_radio_info,
-            null, null, R.string.open, "com.android.fmradio", Intent.ACTION_MAIN),
-    SCREEN_RECORD(Group.SOUND, R.string.hf_record, R.string.hf_record_info,
-            null, null, R.string.show, null, null),
-    LONG_SCREENSHOT(Group.SOUND, R.string.hf_long_screenshot, R.string.hf_long_screenshot_info,
-            null, null, 0, null, null);
-
+    HIDDEN_APPS(Group.NOTIFICATIONS, R.string.hf_hidden_apps, R.string.hf_hidden_apps_info,
+            null, null, R.string.open, "com.android.launcher3", Intent.ACTION_APPLICATION_PREFERENCES);
     enum Group {
-        SCREEN(R.string.hf_group_screen), NOTIFICATIONS(R.string.hf_group_notifications), BATTERY(R.string.battery),
-        PRIVACY(R.string.hf_group_privacy), SOUND(R.string.hf_group_sound);
+        SCREEN(R.string.hf_group_screen), NOTIFICATIONS(R.string.hf_group_notifications);
         final int label;
         Group(int label) { this.label = label; }
     }
@@ -92,8 +71,6 @@ enum HiddenFeature {
     }
 
     Intent intent(Context c) {
-        if (pkg == null) return null;
-        if (Intent.ACTION_MAIN.equals(action)) return c.getPackageManager().getLaunchIntentForPackage(pkg);
         Intent i = new Intent(action).setPackage(pkg);
         if (this == HIDDEN_APPS) i.putExtra(":settings:fragment_args_key", "pref_trust_apps");
         return i;
@@ -103,12 +80,8 @@ enum HiddenFeature {
     boolean available(Context c) {
         PackageManager m = c.getPackageManager();
         switch (this) {
-            case SCREEN_RECORD: case LONG_SCREENSHOT: return true;
             case FLASH: if (!m.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) return false; break;
             case EXTRA_DIM: if (!systemFlag("config_reduceBrightColorsAvailable")) return false; break;
-            case BACKUP: if (!hasPackage(m, "com.stevesoltys.seedvault")) return false; break;
-            // The private space screen is not exported: check that it exists, but open the security page.
-            case PRIVATE_SPACE: if (!hasActivity(m, "com.android.settings", "com.android.settings.privatespace.PrivateSpaceAuthenticationActivity")) return false; break;
             case HIDDEN_APPS: if (!hasActivity(m, "com.android.launcher3", "com.android.launcher3.lineage.trust.TrustAppsActivity")) return false; break;
             default:
         }

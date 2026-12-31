@@ -3,12 +3,9 @@ package vince.hub;
 /** System settings with a one-tap switch. The value is always read from the phone. */
 enum QuickSetting {
     USB_DEBUGGING(R.string.qs_usb, R.string.qs_usb_info, "global", "adb_enabled", "1", "0"),
-    WIRELESS_DEBUGGING(R.string.qs_wireless, R.string.qs_wireless_info, "global", "adb_wifi_enabled", "1", "0"),
-    DEVELOPER_OPTIONS(R.string.qs_developer, R.string.qs_developer_info, "global", "development_settings_enabled", "1", "0"),
     STAY_AWAKE(R.string.qs_awake, R.string.qs_awake_info, "global", "stay_on_while_plugged_in", "7", "0"),
     FAST_ANIMATIONS(R.string.qs_animations, R.string.qs_animations_info, "global", "window_animation_scale", "0.5", "1"),
-    AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic"),
-    AUTO_ROTATE(R.string.qs_rotate, R.string.qs_rotate_info, "system", "accelerometer_rotation", "1", "0");
+    AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic");
 
     private static final String DNS_SERVER = "dns.adguard-dns.com", PREVIOUS_DNS = "vince_previous_dns";
 

@@ -14,7 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Turns apps off and on again. Hail works on the same state, so an app frozen in one is frozen in the other. */
+/** Turns apps off and on again. */
 public class FreezeActivity extends PageActivity {
     private LinearLayout frozen, others;
     private TextView note;
@@ -26,8 +26,6 @@ public class FreezeActivity extends PageActivity {
         note = Ui.add(content, Ui.muted(this, R.string.reading));
         frozen = Ui.card(content, R.string.fz_frozen);
         others = Ui.card(content, R.string.apps);
-        Ui.link(Ui.panel(content), getString(R.string.fz_hail), getString(R.string.fz_hail_info),
-                () -> ToolsActivity.openApp(this, BundledApp.HAIL));
     }
 
     @Override protected void onResume() { super.onResume(); refresh(); }

@@ -5,7 +5,6 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Feature | What it does | Needs |
 | --- | --- | --- |
 | Power mode | Three CPU limits, also as a quick settings tile | Shizuku, `init.vince.power.rc` in the ROM |
-| Quick settings | USB and wireless debugging, ad-blocking DNS, animations and others | Shizuku |
 | Battery protection | Restricts background work per app; Normal restores the original state | Shizuku |
 | Charging info | Current, power, temperature, time left; level and heat alerts | Shizuku to turn on |
 | Three-finger screenshot | Swipe down with three fingers | Shizuku |
@@ -15,12 +14,12 @@ Companion app of the ROM (`vince.hub`, Android 13+). Java only, no root needed. 
 | Internet access | One switch per app, for Wi-Fi and mobile data | Shizuku, LineageOS |
 | Call filter | Silences or rejects calls by your own rules | Call screening role |
 | Number lookup | Complaints from a Turkish complaint site, one request per tap | Internet |
-| Security | Phone check, camera, microphone and USB block, risky app permissions, new-permission warning, idle Wi-Fi and Bluetooth off | Shizuku |
+| Security | Phone check, camera, microphone and USB block, apps that look like malware, warning for new root certificates, idle Wi-Fi and Bluetooth off | Shizuku |
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
-| Hidden features | Shortcuts to settings that are hard to find | - |
+| More settings | One-handed mode, extra dim, network speed, ad-blocking DNS, faster animations and other settings that are hard to find | Shizuku |
 | Apps with calls | Shows what voice and video calls in a chat app miss (microphone, camera, notifications, headset, the page of an incoming call) and gives it in one step | Shizuku |
-| Freeze apps | Turns off apps you rarely use until you need them; shares its state with [Hail](https://github.com/aistra0528/Hail), which adds groups and automatic freezing | Shizuku |
+| Freeze apps | Turns off apps you rarely use until you need them | Shizuku |
 | System parts | Switches for parts of the ROM few people need. Vince turns them off once after a fresh setup | Shizuku |
 
 ## Malware lists
@@ -36,7 +35,7 @@ The scanner is our own code. It downloads the lists and sends nothing about the 
 ## Bundled apps
 
 Part of the ROM and opened from Vince. [`rom/apps.sh`](../rom/apps.sh) downloads the official releases and checks their
-SHA-256; they are shipped unmodified. Shizuqu, SD Maid and Hail have no icon on the home screen.
+SHA-256; they are shipped unmodified. Shizuqu and SD Maid have no icon on the home screen.
 
 | App | Version | Licence |
 | --- | --- | --- |
@@ -44,7 +43,6 @@ SHA-256; they are shipped unmodified. Shizuqu, SD Maid and Hail have no icon on 
 | [SD Maid SE](https://github.com/d4rken-org/sdmaid-se) (FOSS) | 2.3.0-rc0 | GPL-3.0 |
 | [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
 | [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
-| [Hail](https://github.com/aistra0528/Hail) | 1.11.0 | GPL-3.0 |
 | [IR Blaster](https://github.com/iodn/android-ir-blaster) | 3.5.0 | GPL-3.0 |
 
 ## Build
@@ -57,12 +55,6 @@ Needs JDK 17 or later and Android SDK 36 (`ANDROID_HOME`).
 The APK is in `build/outputs/apk/release/`. It is unsigned unless these are set as environment variables or in
 `~/.gradle/gradle.properties`: `VINCE_KEYSTORE`, `VINCE_KEYSTORE_PASSWORD`, `VINCE_KEY_ALIAS` and, if different,
 `VINCE_KEY_PASSWORD`. Keep the key: without it, installed copies cannot be updated.
-
-## Dialer interface
-
-- `content://vince.hub.calls/check?number=` returns `level` (0 none, 1 suspect, 2 spam), `label` and `source` from
-  local data. Only the preinstalled `com.android.dialer` may read it.
-- `vince.hub.LOOKUP` with a `tel:` URI opens the lookup screen, `vince.hub.CALL_FILTER` the call filter.
 
 ## Limits
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.0
+
+- The colours follow the wallpaper, like the rest of the system.
+- Quick settings and Hidden features are one page, More settings, with only what is hard to reach otherwise.
+- The security page lists an app only if it looks like malware. The list of apps with risky permissions is gone, because the fraud guard and the permission manager show the same.
+- The fraud guard now also warns about new root certificates and apps signed with the system key. This was a separate switch.
+- Removed: the list of apps that may install others (part of the fraud guard), the button that compiles apps (the ROM does it by itself) and Hail (Vince freezes apps itself).
+
 ## 5.3
 
 - Light theme: the clock and icons in the status bar can be read again.
@@ -82,7 +90,7 @@
 - Dragging a switch works like tapping it.
 - Battery protection keeps the original setting of an app if Shizuqu stops halfway.
 - Text no longer runs under the status bar.
-- Dialer: an error in the lookup button cannot stop the call notification.
+- Phone app: an error in the lookup button cannot stop the call notification.
 
 ## 3.1
 
@@ -101,7 +109,7 @@
 ## 2.3
 
 - System parts page: eSIM, mobile TV, equalizer and other parts can be turned off.
-- Vince and the dialer are system apps and survive a data wipe.
+- Vince and the phone app are system apps and survive a data wipe.
 - Fixes from a code review: app lock with several visible tasks, file access of apps, one lookup per number.
 
 ## 2.2

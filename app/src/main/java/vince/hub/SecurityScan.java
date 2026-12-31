@@ -32,8 +32,6 @@ final class SecurityScan {
     final List<App> apps = new ArrayList<>();
     /** Root certificates added by a user or app; -1 if unreadable. */
     final int userCertificates;
-    /** Default SMS app; it reads every code. */
-    private String smsApp;
 
     private SecurityScan(SecurityRules.Table table, int userCertificates) { this.table = table; this.userCertificates = userCertificates; }
 
@@ -46,7 +44,7 @@ final class SecurityScan {
         Set<String> admins = new HashSet<>();
         List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
         if (active != null) for (ComponentName a : active) admins.add(a.getPackageName());
-        String smsApp = s.smsApp = Telephony.Sms.getDefaultSmsPackage(c);
+        String smsApp = Telephony.Sms.getDefaultSmsPackage(c);
         for (PackageInfo p : m.getInstalledPackages(PackageManager.GET_PERMISSIONS)) {
             if (p.applicationInfo == null || p.packageName.equals(c.getPackageName())) continue;
             boolean system = (p.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
@@ -94,14 +92,10 @@ final class SecurityScan {
         } catch (Exception e) { return -1; }
     }
 
-    /** What the watch compares between two scans. Powers that honest apps gain often are left out; SMS counts only outside the Play Store. */
+    /** What the job compares between two scans. The fraud guard watches everything else. */
     Set<String> fingerprint() {
         Set<String> k = new HashSet<>();
-        for (App a : apps) for (SecurityRules.Power p : a.powers)
-            if (p == SecurityRules.Power.SYSTEM_KEY || p == SecurityRules.Power.ACCESSIBILITY || p == SecurityRules.Power.ADMIN || p == SecurityRules.Power.NOTIFICATIONS
-                    || p == SecurityRules.Power.SMS && !a.fromStore)
-                k.add(a.pkg + "|" + p.name());
-        k.add("smsapp|" + smsApp);
+        for (App a : apps) if (a.powers.contains(SecurityRules.Power.SYSTEM_KEY)) k.add(a.pkg + "|" + SecurityRules.Power.SYSTEM_KEY.name());
         if (userCertificates != 0) k.add("certificates|" + userCertificates);
         return k;
     }

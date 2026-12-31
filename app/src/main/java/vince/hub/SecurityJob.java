@@ -19,9 +19,9 @@ import android.provider.Settings;
 
 import java.util.Set;
 
-/** Optional periodic checks: new risky app permissions, radios left on without a connection, and the watcher process. */
+/** Periodic checks: apps with the system key and new root certificates while the fraud guard is on, radios left on without a connection, and the watcher process. */
 public class SecurityJob extends JobService {
-    static final String WATCH = "watch", WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
+    static final String WIFI = "wifi_off", BLUETOOTH = "bluetooth_off";
     private static final int WATCH_ID = 75, RADIO_ID = 76, WATCHER_ID = 77, READERS_ID = 78, NOTIFICATION = 73;
     private static final String CHANNEL = "security", KNOWN = "known";
 
@@ -29,14 +29,14 @@ public class SecurityJob extends JobService {
 
     static void set(Context c, String key, boolean on) {
         SharedPreferences.Editor e = prefs(c).edit().putBoolean(key, on);
-        if (key.equals(WATCH)) e.remove(KNOWN); else e.remove("idle_" + key);
+        e.remove("idle_" + key);
         e.apply();
         schedule(c);
     }
 
     static void schedule(Context c) {
         SharedPreferences p = prefs(c);
-        plan(c, WATCH_ID, p.getBoolean(WATCH, false), 6 * 60 * 60 * 1000L);
+        plan(c, WATCH_ID, WatcherClient.guard(c), 6 * 60 * 60 * 1000L);
         plan(c, RADIO_ID, p.getBoolean(WIFI, false) || p.getBoolean(BLUETOOTH, false), JobInfo.getMinPeriodMillis());
         plan(c, WATCHER_ID, WatcherClient.swipe(c) || WatcherClient.lock(c) || WatcherClient.guard(c) || MalwareScan.automatic(c), JobInfo.getMinPeriodMillis());
         if (!WatcherClient.guard(c)) for (int i = 0; i < 2; i++) c.getSystemService(JobScheduler.class).cancel(READERS_ID + i);
@@ -75,7 +75,7 @@ public class SecurityJob extends JobService {
 
     /** The first scan is only remembered. A failed scan changes nothing. */
     private static void compare(Context c, SecurityScan s) {
-        if (s == null || !prefs(c).getBoolean(WATCH, false)) return;
+        if (s == null || !WatcherClient.guard(c)) return;
         Set<String> known = prefs(c).getStringSet(KNOWN, null), now = s.fingerprint();
         prefs(c).edit().putStringSet(KNOWN, now).apply();
         if (known == null) return;
@@ -85,7 +85,6 @@ public class SecurityJob extends JobService {
         for (SecurityScan.App a : s.apps) for (SecurityRules.Power w : a.powers)
             if (added.contains(a.pkg + "|" + w.name())) line(text, c.getString(R.string.sec_new_power, a.label, c.getString(SecurityScan.label(w))));
         for (String a : added) if (a.startsWith("certificates|")) line(text, c.getString(R.string.sec_certificates_found, s.userCertificates));
-        for (String a : added) if (a.startsWith("smsapp|")) line(text, c.getString(R.string.sec_new_sms_app));
         if (text.length() == 0) return;
         notify(c, null, c.getString(R.string.sec_new_title), text, SecurityActivity.class);
     }
@@ -115,7 +114,7 @@ public class SecurityJob extends JobService {
 
     /** Called with a fresh scan while the user looks at the page, so the same change is not reported again. */
     static void seen(Context c, SecurityScan s) {
-        if (prefs(c).getBoolean(WATCH, false)) prefs(c).edit().putStringSet(KNOWN, s.fingerprint()).apply();
+        if (WatcherClient.guard(c)) prefs(c).edit().putStringSet(KNOWN, s.fingerprint()).apply();
     }
 
     /** Turns a radio off when two checks in a row find it idle and the screen is off. */

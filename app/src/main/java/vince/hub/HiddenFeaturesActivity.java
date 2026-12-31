@@ -12,7 +12,7 @@ import java.util.Map;
 public class HiddenFeaturesActivity extends PageActivity {
     private final Map<HiddenFeature, Switch> switches = new EnumMap<>(HiddenFeature.class);
     private TextView note;
-    private Button recordButton;
+    private final Switch[] system = new Switch[QuickSetting.values().length];
     private boolean writing;
 
     @Override protected void onCreate(Bundle b) {
@@ -35,20 +35,24 @@ public class HiddenFeaturesActivity extends PageActivity {
                     p.topMargin = Ui.dp(this, 8);
                     ((LinearLayout) row.getChildAt(0)).addView(button, p);
                 } else if (f.button != 0) {
-                    Button button = Ui.rowButton(row, getString(f.label), f.button, () -> open(f));
-                    if (f == HiddenFeature.SCREEN_RECORD) recordButton = button;
+                    Ui.rowButton(row, getString(f.label), f.button, () -> open(f));
                 }
             }
+        }
+        LinearLayout card = Ui.card(content, R.string.hf_group_system);
+        for (QuickSetting q : QuickSetting.values()) {
+            Switch s = system[q.ordinal()] = Ui.toggle(Ui.row(card, getString(q.label), getString(q.info)), getString(q.label), on -> change(q, on));
+            s.setEnabled(false);
         }
     }
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
     private void refresh() {
+        refreshSystem();
         Shell.run(HiddenFeature.readAll(), output -> {
             if (writing || isDestroyed()) return;
             note.setText(output == null ? R.string.hidden_features_no_shizuku : R.string.hidden_features_info);
-            if (recordButton != null) recordButton.setEnabled(output != null);
             switches.forEach((f, s) -> {
                 Boolean on = f.parse(output);
                 s.setEnabled(on != null);
@@ -57,10 +61,37 @@ public class HiddenFeaturesActivity extends PageActivity {
         });
     }
 
-    /** Writes the setting, then sets every switch to the real value on the phone. */
-    private void change(HiddenFeature f, boolean on) {
+    private void refreshSystem() {
+        Shell.run(QuickSetting.readAll(), output -> {
+            if (writing || isDestroyed()) return;
+            boolean[] on = QuickSetting.parse(output);
+            for (int i = 0; i < system.length; i++) {
+                system[i].setEnabled(on != null);
+                if (on != null) system[i].setChecked(on[i]);
+            }
+        });
+    }
+
+    private void change(QuickSetting q, boolean on) {
+        lock();
+        Shell.run(q.writeCommand(on) + QuickSetting.readAll(), output -> {
+            writing = false;
+            if (isDestroyed()) return;
+            boolean[] now = QuickSetting.parse(output);
+            if (now == null || now[q.ordinal()] != on) toast(R.string.change_failed_named, getString(q.label));
+            refresh();
+        });
+    }
+
+    private void lock() {
         writing = true;
         for (Switch s : switches.values()) s.setEnabled(false);
+        for (Switch s : system) s.setEnabled(false);
+    }
+
+    /** Writes the setting, then sets every switch to the real value on the phone. */
+    private void change(HiddenFeature f, boolean on) {
+        lock();
         Shell.run(f.writeCommand(on) + HiddenFeature.readAll(), output -> {
             writing = false;
             if (isDestroyed()) return;
@@ -71,7 +102,6 @@ public class HiddenFeaturesActivity extends PageActivity {
     }
 
     private void open(HiddenFeature f) {
-        if (f == HiddenFeature.SCREEN_RECORD) Shell.run("cmd statusbar expand-settings", output -> { if (output == null) toast(R.string.shizuku_not_running); });
-        else if (!HiddenFeature.open(this, f.intent(this))) toast(R.string.open_failed, getString(f.label));
+        if (!HiddenFeature.open(this, f.intent(this))) toast(R.string.open_failed, getString(f.label));
     }
 }

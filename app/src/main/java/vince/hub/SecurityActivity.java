@@ -1,11 +1,9 @@
 package vince.hub;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,14 +16,13 @@ import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Security check, switches and apps with risky permissions. */
+/** Security check and switches. */
 public class SecurityActivity extends PageActivity {
     private final Map<SecurityRules.Toggle, Switch> toggles = new EnumMap<>(SecurityRules.Toggle.class);
-    private LinearLayout checks, apps;
-    private TextView summary, appsNote;
+    private LinearLayout checks;
+    private TextView summary;
     private int problems;
     private boolean writing;
-    private Switch watch;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -42,33 +39,15 @@ public class SecurityActivity extends PageActivity {
         }
         option(card, SecurityJob.WIFI, R.string.sec_wifi, R.string.sec_wifi_info);
         option(card, SecurityJob.BLUETOOTH, R.string.sec_bluetooth, R.string.sec_bluetooth_info);
-
-        card = Ui.card(content, R.string.sec_apps);
-        appsNote = Ui.add(card, Ui.muted(this, R.string.sec_checking));
-        watch = option(card, SecurityJob.WATCH, R.string.sec_watch, R.string.sec_watch_info);
-        apps = Ui.column(this);
-        card.addView(apps);
     }
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
-    /** Without notifications the warning would be recorded as given but never shown. */
-    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
-        SecurityJob.set(this, SecurityJob.WATCH, false);
-        watch.setChecked(false);
-        toast(R.string.sec_watch_permission);
-    }
-
-    private Switch option(LinearLayout card, String key, int label, int info) {
+    private void option(LinearLayout card, String key, int label, int info) {
         Switch s = Ui.toggle(Ui.row(card, getString(label), getString(info)), getString(label), on -> {
-            if (on && key.equals(SecurityJob.WATCH) && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             SecurityJob.set(this, key, on);
-            if (on) refresh();
         });
         s.setChecked(SecurityJob.prefs(this).getBoolean(key, false));
-        return s;
     }
 
     private void refresh() {
@@ -77,7 +56,6 @@ public class SecurityActivity extends PageActivity {
             if (s != null) SecurityJob.seen(this, s);
             toggles.forEach((t, v) -> { v.setEnabled(s != null); v.setChecked(s != null && s.table.on.contains(t)); });
             showChecks(s);
-            showApps(s);
         });
     }
 
@@ -112,9 +90,7 @@ public class SecurityActivity extends PageActivity {
                 R.string.open, new Intent("com.android.settings.TRUSTED_CREDENTIALS_USER"));
         if (s.table.adbWifi) problem(R.string.sec_adb_wifi, getString(R.string.sec_adb_wifi_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         if (s.table.adb) problem(R.string.sec_adb, getString(R.string.sec_adb_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
-        int risky = 0;
-        for (SecurityScan.App a : s.apps) if (a.risk() == SecurityRules.DANGER) risky++;
-        problems += risky;
+        for (SecurityScan.App a : s.apps) if (a.risk() == SecurityRules.DANGER) danger(a);
         summary.setText(problems == 0 ? getString(R.string.sec_fine) : getResources().getQuantityString(R.plurals.sec_problems, problems, problems));
         Ui.row(checks, getString(R.string.sec_bootloader), getString(R.string.sec_bootloader_info));
     }
@@ -125,24 +101,17 @@ public class SecurityActivity extends PageActivity {
         if (button != 0) Ui.rowButton(row, getString(title), button, () -> open(target));
     }
 
-    private void showApps(SecurityScan s) {
-        apps.removeAllViews();
-        appsNote.setText(s == null ? R.string.sec_no_shizuku : s.apps.isEmpty() ? R.string.sec_apps_none : R.string.sec_apps_info);
-        if (s == null) return;
-        for (SecurityScan.App a : s.apps) {
-            StringBuilder powers = new StringBuilder();
-            for (SecurityRules.Power p : a.powers) powers.append(powers.length() == 0 ? "" : ", ").append(getString(SecurityScan.label(p)));
-            if (!a.fromStore) powers.append("\n").append(getString(R.string.sec_not_store));
-            int risk = a.risk();
-            String title = risk == SecurityRules.DANGER ? getString(R.string.sec_danger, a.label)
-                    : risk == SecurityRules.CHECK ? getString(R.string.sec_look, a.label) : a.label;
-            Ui.rowButton(Ui.row(apps, title, powers), a.label, R.string.details, () -> details(a));
-        }
+    /** The fraud guard and the permission manager list what every app may do; here only what looks like malware. */
+    private void danger(SecurityScan.App a) {
+        problems++;
+        StringBuilder powers = new StringBuilder();
+        for (SecurityRules.Power p : a.powers) powers.append(powers.length() == 0 ? "" : ", ").append(getString(SecurityScan.label(p)));
+        if (!a.fromStore) powers.append("\n").append(getString(R.string.sec_not_store));
+        Ui.rowButton(Ui.row(checks, getString(R.string.sec_danger, a.label), powers), a.label, R.string.details, () -> details(a));
     }
 
     private void details(SecurityScan.App a) {
         Intent page = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", a.pkg, null));
-        if (a.risk() != SecurityRules.DANGER) { open(page); return; }
         new AlertDialog.Builder(this).setTitle(a.label).setMessage(a.powers.contains(SecurityRules.Power.SYSTEM_KEY) ? R.string.sec_system_key_info : R.string.sec_danger_info)
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.open, (d, w) -> open(page)).show();
     }

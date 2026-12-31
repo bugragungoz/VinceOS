@@ -3,9 +3,7 @@
     <!-- Common -->
     <string name="ok">Tamam</string>
     <string name="cancel">Vazgeç</string>
-    <string name="start">Başlat</string>
     <string name="open">Aç</string>
-    <string name="show">Göster</string>
     <string name="save">Kaydet</string>
     <string name="remove">Kaldır</string>
     <string name="apply">Uygula</string>
@@ -49,29 +47,18 @@
     <string name="battery_reading">Pil %%%1$d, %2$.1f °C</string>
 
     <!-- Quick settings -->
-    <string name="quick_settings">Hızlı ayarlar</string>
     <string name="qs_usb">USB hata ayıklama</string>
     <string name="qs_usb_info">Bilgisayardan adb. Bankaya girerken kapalı olsun.</string>
-    <string name="qs_wireless">Kablosuz hata ayıklama</string>
-    <string name="qs_wireless_info">Aynı Wi-Fi ağından adb. Android onay ister.</string>
-    <string name="qs_developer">Geliştirici seçenekleri</string>
-    <string name="qs_developer_info">Ayarlar menüsünde görünür</string>
     <string name="qs_awake">Şarjda ekran açık kalsın</string>
     <string name="qs_awake_info">Kablo takılıyken ekran sönmez</string>
     <string name="qs_animations">Hızlı animasyon</string>
     <string name="qs_animations_info">Geçişler yarı sürede biter</string>
     <string name="qs_dns">Reklam engelleyen DNS</string>
     <string name="qs_dns_info">Adres sorguları AdGuard\'a gider</string>
-    <string name="qs_rotate">Otomatik döndürme</string>
-    <string name="qs_rotate_info">Ekran telefonla birlikte döner</string>
-    <string name="install_sources">APK yükleyebilen uygulamalar</string>
-    <string name="sources_title">APK yükleyebilenler</string>
-    <string name="sources_none">APK yüklemek isteyen uygulama yok</string>
-    <string name="sources_unreadable">İzinler okunamadı</string>
 
     <!-- Bundled apps -->
     <string name="version">Sürüm %1$s</string>
-    <string name="app_shizuku_info">Root\'suz yetki verir; güç modları ve hızlı ayarlar bunu kullanır</string>
+    <string name="app_shizuku_info">Root\'suz yetki verir; Vince\'in çoğu özelliği buna ihtiyaç duyar</string>
     <string name="app_sdmaid_info">Gereksiz dosya temizliği</string>
     <string name="app_files_info">Dosya yöneticisi</string>
     <string name="app_camera">Kamera</string>
@@ -166,15 +153,14 @@
     <string name="battery_minutes_left">Pil %%%1$d, dolmasına yaklaşık %2$d dk</string>
 
     <!-- Hidden features -->
-    <string name="hidden_features">Gizli özellikler</string>
+    <string name="hidden_features">Ek ayarlar</string>
     <string name="hidden_features_info">Telefonda zaten var olan, menülerde zor bulunan özellikler.</string>
     <string name="hidden_features_no_shizuku">Anahtarlar için Shizuqu çalışmalı. Düğmeler yine de çalışır.</string>
     <string name="status_bar_settings">Durum çubuğu ayarları</string>
     <string name="open_history">Geçmişi aç</string>
+    <string name="hf_group_system">Sistem</string>
     <string name="hf_group_screen">Ekran ve tuşlar</string>
-    <string name="hf_group_notifications">Bildirim ve profil</string>
-    <string name="hf_group_privacy">Gizlilik ve yedek</string>
-    <string name="hf_group_sound">Ses ve kayıt</string>
+    <string name="hf_group_notifications">Bildirim ve gizlilik</string>
     <string name="hf_one_handed">Tek el modu</string>
     <string name="hf_one_handed_info">Alt kenardan aşağı kaydırınca ekranın üstü başparmağına iner</string>
     <string name="hf_extra_dim">Ekstra loş</string>
@@ -188,24 +174,8 @@
     <string name="hf_flash_info">Arama, bildirim ve alarmda kamera ışığı yanıp söner</string>
     <string name="hf_history">Bildirim geçmişi</string>
     <string name="hf_history_info">Yanlışlıkla sildiğin bildirimleri 24 saat boyunca görebilirsin</string>
-    <string name="hf_profiles">Sistem profilleri</string>
-    <string name="hf_profiles_info">Ev, iş, gece gibi durumlara göre ses ve bağlantı ayarları birlikte değişir</string>
-    <string name="hf_charging">Şarj kontrolü</string>
-    <string name="hf_charging_info" formatted="false">Şarjı örneğin %80\'de durdurup pilin ömrünü uzatır</string>
-    <string name="hf_private_space">Özel alan</string>
-    <string name="hf_private_space_info">Ayrı kilitli, gizlenebilen ikinci uygulama bölümü. Açılan sayfada Özel alan\'a dokun.</string>
     <string name="hf_hidden_apps">Gizli ve korunan uygulamalar</string>
     <string name="hf_hidden_apps_info">Uygulamayı menüden gizler ya da açılırken kilit sorar. Açılan sayfada aynı adlı satıra dokun.</string>
-    <string name="hf_backup">Seedvault yedekleme</string>
-    <string name="hf_backup_info">Uygulamaları ve verilerini şifreli olarak USB belleğe ya da buluta yedekler</string>
-    <string name="hf_equalizer">AudioFX ekolayzer</string>
-    <string name="hf_equalizer_info">Hoparlör, kulaklık ve Bluetooth için ayrı ses ayarı</string>
-    <string name="hf_radio">FM radyo</string>
-    <string name="hf_radio_info">İnternetsiz çalışır; anten olarak kablolu kulaklık ister</string>
-    <string name="hf_record">Ekran kaydı</string>
-    <string name="hf_record_info">Hızlı ayarlarda \"Ekran kaydı\" kutusu. Telefonun sesi için başlatırken \"Cihaz sesi\"ni seç.</string>
-    <string name="hf_long_screenshot">Kayan ekran görüntüsü</string>
-    <string name="hf_long_screenshot_info">Güç + ses kısma ile görüntü al, çıkan önizlemede \"Alanı genişlet\"e dokun. Uygulama desteklemiyorsa düğme çıkmaz.</string>
 
     <!-- Calls -->
     <string name="calls_info">İstenmeyen aramaları kendi kurallarınla sustur veya reddet</string>
@@ -317,14 +287,6 @@
     <string name="lookup_cannot_block">Bu numara engellenemez</string>
 
     <!-- Maintenance -->
-    <string name="maintenance">Bakım</string>
-    <string name="compile">Uygulamaları hızlandır</string>
-    <string name="compile_info">Uygulamaları kullanımına göre yeniden derler, açılışlar hızlanır. Birkaç dakika sürer.</string>
-    <string name="compile_running">Derleniyor. Uygulamadan çıkabilirsin.</string>
-    <string name="compile_done">Tamamlandı.</string>
-    <string name="compile_failed">Tamamlanamadı. Shizuqu çalışıyorsa yeniden dene.</string>
-    <string name="compile_confirm">Uygulamalar hızlandırılsın mı?</string>
-    <string name="compile_confirm_info">Telefon birkaç dakika ısınabilir ve yavaşlayabilir. Şarjdayken yapman daha iyi olur.</string>
 
     <!-- Security -->
     <string name="security">Güvenlik</string>
@@ -364,17 +326,11 @@
     <string name="sec_wifi_info">Ekran kapalıyken yarım saat kadar bağlantı yoksa kapanır. Kendin açarsın.</string>
     <string name="sec_bluetooth">Boştaki Bluetooth\'u kapat</string>
     <string name="sec_bluetooth_info">Aynı kural. Bazı akıllı bileklikler bağlı sayılmaz; kullanıyorsan açma.</string>
-    <string name="sec_apps">Uygulama izinleri</string>
-    <string name="sec_apps_none">Riskli izni olan uygulama yok.</string>
-    <string name="sec_apps_info">Sahte banka ve kargo uygulamaları bu izinleri ister. Listede olmak kötü demek değil; tanıdığından emin ol.</string>
-    <string name="sec_watch">Yeni izinde uyar</string>
-    <string name="sec_watch_info">Birkaç saatte bir bakar: ekranı veya bildirimleri okuyabilen ya da telefonu yönetebilen, veya Play Store dışından gelip SMS okuyan yeni uygulama var mı</string>
     <string name="sec_new_title">Yeni riskli izin</string>
     <string name="sec_new_power">%1$s: %2$s</string>
     <string name="sec_permissions">Kamerayı, mikrofonu ve konumu kim kullandı</string>
     <string name="sec_not_store">Play Store\'dan yüklenmemiş</string>
     <string name="sec_danger">Tehlikeli: %1$s</string>
-    <string name="sec_look">Kontrol et: %1$s</string>
     <string name="sec_danger_info">Bu uygulama ekranı okuyup yönetebiliyor ve bir güçlü izni daha var; bilinen banka truva atları gibi. Tanımıyorsan izinlerini al, sonra kaldır. O zamana dek banka uygulaması açma.</string>
     <string name="power_accessibility">ekranı okuyup yönetir</string>
     <string name="power_admin">cihaz yöneticisi</string>
@@ -386,7 +342,6 @@
     <string name="vibration_weak">Hafif</string>
     <string name="vibration_normal">Normal</string>
     <string name="vibration_strong">Güçlü</string>
-    <string name="app_hail_info">Az kullandığın uygulamaları dondurur. Donan uygulamaya bildirim gelmez; banka uygulamasını dondurma.</string>
     <plurals name="sec_problems">
         <item quantity="one">Bakılacak %1$d konu var</item>
         <item quantity="other">Bakılacak %1$d konu var</item>
@@ -442,7 +397,7 @@
     <string name="part_messaging">Eski SMS uygulaması</string>
     <string name="part_messaging_info">Google Mesajlar varken gerekmez</string>
     <string name="part_equalizer">Ekolayzer (AudioFX)</string>
-    <string name="part_equalizer_info">Müziğin sesini ayarlar. Açıkken gizli özelliklerde de görünür.</string>
+    <string name="part_equalizer_info">Müziğin sesini ayarlar</string>
     <string name="part_profiles">Sistem profilleri</string>
     <string name="part_profiles_info">Sesi ve bağlantıları yere ya da saate göre değiştirir</string>
     <string name="part_extras">Küçük ekler</string>
@@ -451,7 +406,6 @@
     <string name="part_play_sensors_info">Google\'ın kendi ekranlarında kod okutmak ve sesli özellikler için gerekir. Diğer uygulamaların izinleri değişmez.</string>
     <string name="part_play_calls">Arama geçmişi</string>
     <string name="part_play_calls_info">Arama geçmişini Google\'a yedeklemek için gerekir</string>
-    <string name="sec_watch_permission">Uyarı için bildirim izni gerekli</string>
     <string name="unit_days">%1$s gün</string>
     <string name="unit_hours">%1$s sa</string>
     <string name="unit_minutes">%1$s dk</string>
@@ -459,25 +413,22 @@
 
     <!-- Home and the page for internet access -->
     <string name="phone">Telefon</string>
-    <string name="tools">Uygulamalar ve bakım</string>
-    <string name="tools_info">Dosya yöneticisi, temizlik, kamera, kumanda, hızlandırma</string>
+    <string name="tools">Hazır uygulamalar</string>
+    <string name="tools_info">Dosya yöneticisi, temizlik, kamera, kumanda</string>
     <string name="sec_title">Telefon denetimi</string>
-    <string name="sec_title_info">Sorunlar, kamera, mikrofon ve USB engeli, riskli uygulamalar</string>
+    <string name="sec_title_info">Sorunlar; kamera, mikrofon ve USB engeli</string>
     <string name="sec_permissions_info">Son 24 saatte olanlar</string>
-    <string name="install_sources_info">Sahte uygulamalar çoğunlukla bu yolla girer</string>
     <string name="pm_link">Her uygulamanın her izni; izin ver, reddet ya da boş veri ver</string>
     <string name="lock_link">Seçtiğin uygulamalardan önce parmak izi ya da PIN sorar</string>
     <string name="battery_link">Arka planda pil harcayan uygulamaları kısar</string>
     <string name="charge_link">Akım, sıcaklık, doluluk ve ısınma uyarısı</string>
-    <string name="qs_link">Hata ayıklama, animasyon, reklam engelleyen DNS, döndürme</string>
     <string name="vibration_info">Hafif, normal ya da güçlü</string>
-    <string name="hf_link">Tek el modu, ekstra loş, bildirim geçmişi ve diğerleri</string>
+    <string name="hf_link">Tek el modu, ekstra loş, reklam engelleyen DNS, hızlı animasyon</string>
     <string name="parts_link">ROM\'un kullanmadığın parçalarını kapat</string>
     <string name="net_title">İnternet erişimi</string>
     <string name="net_link">Uygulamanın internetini tek tuşla kes</string>
     <string name="net_info">Kapattığın uygulama ne Wi-Fi ne de mobil veri kullanabilir.</string>
     <string name="net_system_info">Bunları kapatmak bildirimleri ve güncellemeleri durdurabilir</string>
-    <string name="sec_new_sms_app">Varsayılan SMS uygulaması değişti. Bütün kodları o okur.</string>
 
     <!-- Fraud guard -->
     <string name="guard_title">Dolandırıcılık koruması</string>
@@ -575,8 +526,6 @@
     <string name="fz_thaw">Çöz</string>
     <string name="fz_confirm">%1$s dondurulsun mu?</string>
     <string name="fz_confirm_info">Hemen durur ve buradan çözene kadar ana ekranda görünmez.</string>
-    <string name="fz_hail">Gruplar ve otomatik dondurma</string>
-    <string name="fz_hail_info">Hail\'i açar. Ekran kilitlenince uygulamayı yeniden dondurabilir, ama yalnızca uygulamayı Hail\'den açtıysan.</string>
     <string name="cn_title">Arama yapan uygulamalar</string>
     <string name="cn_link">Mesajlaşma uygulamalarına sesli ve görüntülü aramanın gerektirdiği izinleri verir</string>
     <string name="cn_info">Sesli ve görüntülü arama bu izinler olmadan çalışmaz. Burada izin verdiklerine dolandırıcılık koruması dokunmaz.</string>

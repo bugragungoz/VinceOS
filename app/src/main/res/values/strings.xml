@@ -4,9 +4,7 @@
     <string name="app_name" translatable="false">Vince</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="start">Start</string>
     <string name="open">Open</string>
-    <string name="show">Show</string>
     <string name="save">Save</string>
     <string name="remove">Remove</string>
     <string name="apply">Apply</string>
@@ -50,30 +48,19 @@
     <string name="battery_reading">Battery %1$d%%, %2$.1f °C</string>
 
     <!-- Quick settings -->
-    <string name="quick_settings">Quick settings</string>
     <string name="qs_usb">USB debugging</string>
     <string name="qs_usb_info">adb from a computer. Turn off before using a banking app.</string>
-    <string name="qs_wireless">Wireless debugging</string>
-    <string name="qs_wireless_info">adb over the same Wi-Fi. Android asks for approval.</string>
-    <string name="qs_developer">Developer options</string>
-    <string name="qs_developer_info">Shown in the Settings menu</string>
     <string name="qs_awake">Stay awake while charging</string>
     <string name="qs_awake_info">The screen stays on while plugged in</string>
     <string name="qs_animations">Fast animations</string>
     <string name="qs_animations_info">Transitions take half the time</string>
     <string name="qs_dns">Ad-blocking DNS</string>
     <string name="qs_dns_info">Address lookups go to AdGuard</string>
-    <string name="qs_rotate">Auto-rotate</string>
-    <string name="qs_rotate_info">The screen turns with the phone</string>
-    <string name="install_sources">Apps that can install APKs</string>
-    <string name="sources_title">Can install APKs</string>
-    <string name="sources_none">No app asks to install APKs</string>
-    <string name="sources_unreadable">Could not read the permissions</string>
 
     <!-- Bundled apps -->
     <string name="version">Version %1$s</string>
     <string name="app_shizuku" translatable="false">Shizuqu</string>
-    <string name="app_shizuku_info">Gives access without root; power modes and quick settings use it</string>
+    <string name="app_shizuku_info">Gives access without root; most of Vince needs it</string>
     <string name="app_sdmaid" translatable="false">SD Maid SE</string>
     <string name="app_sdmaid_info">Cleans up unneeded files</string>
     <string name="app_files" translatable="false">Material Files</string>
@@ -175,15 +162,14 @@
     <string name="battery_minutes_left">Battery %1$d%%, full in about %2$d min</string>
 
     <!-- Hidden features -->
-    <string name="hidden_features">Hidden features</string>
+    <string name="hidden_features">More settings</string>
     <string name="hidden_features_info">Features already on this phone that are hard to find in the menus.</string>
     <string name="hidden_features_no_shizuku">The switches need Shizuqu. The buttons still work.</string>
     <string name="status_bar_settings">Status bar settings</string>
     <string name="open_history">Open history</string>
+    <string name="hf_group_system">System</string>
     <string name="hf_group_screen">Screen and buttons</string>
-    <string name="hf_group_notifications">Notifications and profiles</string>
-    <string name="hf_group_privacy">Privacy and backup</string>
-    <string name="hf_group_sound">Sound and recording</string>
+    <string name="hf_group_notifications">Notifications and privacy</string>
     <string name="hf_one_handed">One-handed mode</string>
     <string name="hf_one_handed_info">Swipe down at the bottom edge to bring the top of the screen to your thumb</string>
     <string name="hf_extra_dim">Extra dim</string>
@@ -198,24 +184,8 @@
     <string name="hf_flash_info">The camera light blinks for calls, notifications and alarms</string>
     <string name="hf_history">Notification history</string>
     <string name="hf_history_info">See notifications you dismissed in the last 24 hours</string>
-    <string name="hf_profiles">System profiles</string>
-    <string name="hf_profiles_info">Change sound and connection settings together for home, work or night</string>
-    <string name="hf_charging">Charging control</string>
-    <string name="hf_charging_info" formatted="false">Stops charging at a level such as 80% to extend battery life</string>
-    <string name="hf_private_space">Private space</string>
-    <string name="hf_private_space_info">A second, separately locked app area that can be hidden. Tap Private space on the page that opens.</string>
     <string name="hf_hidden_apps">Hidden and protected apps</string>
     <string name="hf_hidden_apps_info">Hides an app from the menu or asks for the lock when it opens. Tap the row with the same name on the page that opens.</string>
-    <string name="hf_backup">Seedvault backup</string>
-    <string name="hf_backup_info">Encrypted backup of apps and data to a USB drive or the cloud</string>
-    <string name="hf_equalizer">AudioFX equalizer</string>
-    <string name="hf_equalizer_info">Separate sound settings for speaker, headphones and Bluetooth</string>
-    <string name="hf_radio">FM radio</string>
-    <string name="hf_radio_info">Works without internet; needs wired headphones as the antenna</string>
-    <string name="hf_record">Screen recording</string>
-    <string name="hf_record_info">The \"Screen record\" tile in quick settings. For the phone\'s sound, choose \"Device audio\" when starting.</string>
-    <string name="hf_long_screenshot">Scrolling screenshot</string>
-    <string name="hf_long_screenshot_info">Take a screenshot with power + volume down, then tap \"Capture more\" in the preview. The button is missing if the app does not support it.</string>
 
     <!-- Calls -->
     <string name="calls_info">Silence or reject unwanted calls with your own rules</string>
@@ -328,17 +298,8 @@
     <string name="lookup_cannot_block">This number cannot be blocked</string>
 
     <!-- Maintenance -->
-    <string name="maintenance">Maintenance</string>
-    <string name="compile">Speed up apps</string>
-    <string name="compile_info">Recompiles apps based on how you use them so they open faster. Takes a few minutes.</string>
-    <string name="compile_running">Compiling. You can leave the app.</string>
-    <string name="compile_done">Done.</string>
-    <string name="compile_failed">Not finished. If Shizuqu is running, try again.</string>
-    <string name="compile_confirm">Speed up apps?</string>
-    <string name="compile_confirm_info">The phone may get warm and slow for a few minutes. It is better to do this while charging.</string>
 
     <!-- Security -->
-    <string name="app_hail" translatable="false">Hail</string>
     <string name="security">Security</string>
     <string name="sec_check">Check</string>
     <string name="sec_checking">Checking…</string>
@@ -376,17 +337,11 @@
     <string name="sec_wifi_info">After about half an hour without a connection, screen off. You turn it back on.</string>
     <string name="sec_bluetooth">Turn off idle Bluetooth</string>
     <string name="sec_bluetooth_info">Same rule. Some smart bands do not count as connected; leave it off if you use one.</string>
-    <string name="sec_apps">App permissions</string>
-    <string name="sec_apps_none">No installed app has a risky permission.</string>
-    <string name="sec_apps_info">Fake bank and parcel apps ask for these permissions. An app here is not bad by itself; check that you know it.</string>
-    <string name="sec_watch">Warn about new permissions</string>
-    <string name="sec_watch_info">Looks every few hours for a new app that can read the screen, read notifications or manage the phone, and for one from outside the Play Store that reads SMS</string>
     <string name="sec_new_title">New risky permission</string>
     <string name="sec_new_power">%1$s: %2$s</string>
     <string name="sec_permissions">Who used the camera, microphone, location</string>
     <string name="sec_not_store">not installed from the Play Store</string>
     <string name="sec_danger">Danger: %1$s</string>
-    <string name="sec_look">Check: %1$s</string>
     <string name="sec_danger_info">This app can read and control the screen and has another strong permission, like known banking trojans. If you do not know it, take away its permissions, then uninstall it. Do not open bank apps before that.</string>
     <string name="power_accessibility">reads and controls the screen</string>
     <string name="power_admin">device administrator</string>
@@ -398,7 +353,6 @@
     <string name="vibration_weak">Weak</string>
     <string name="vibration_normal">Normal</string>
     <string name="vibration_strong">Strong</string>
-    <string name="app_hail_info">Freezes apps you rarely use. A frozen app gets no notifications; do not freeze bank apps.</string>
     <plurals name="sec_problems">
         <item quantity="one">%1$d thing to look at</item>
         <item quantity="other">%1$d things to look at</item>
@@ -454,7 +408,7 @@
     <string name="part_messaging">Old SMS app</string>
     <string name="part_messaging_info">Not needed next to Google Messages</string>
     <string name="part_equalizer">Equalizer (AudioFX)</string>
-    <string name="part_equalizer_info">Changes the sound of music. It also appears under hidden features when on.</string>
+    <string name="part_equalizer_info">Changes the sound of music</string>
     <string name="part_profiles">System profiles</string>
     <string name="part_profiles_info">Changes sound and connections by place or time</string>
     <string name="part_extras">Small extras</string>
@@ -463,7 +417,6 @@
     <string name="part_play_sensors_info">Needed for scanning codes and voice features inside Google\'s own screens. Other apps keep their own permissions.</string>
     <string name="part_play_calls">Call history</string>
     <string name="part_play_calls_info">Needed to back up the call history to Google</string>
-    <string name="sec_watch_permission">The warning needs the notification permission</string>
     <string name="unit_days">%1$s d</string>
     <string name="unit_hours">%1$s h</string>
     <string name="unit_minutes">%1$s min</string>
@@ -471,25 +424,22 @@
 
     <!-- Home and the page for internet access -->
     <string name="phone">Phone</string>
-    <string name="tools">Apps and maintenance</string>
-    <string name="tools_info">File manager, cleaner, camera, remote, faster starts</string>
+    <string name="tools">Included apps</string>
+    <string name="tools_info">File manager, cleaner, camera, remote</string>
     <string name="sec_title">Phone check</string>
-    <string name="sec_title_info">Problems, camera, microphone and USB blocks, risky apps</string>
+    <string name="sec_title_info">Problems, camera, microphone and USB blocks</string>
     <string name="sec_permissions_info">What happened in the last 24 hours</string>
-    <string name="install_sources_info">Fake apps usually arrive this way</string>
     <string name="pm_link">Every permission of every app; allow, deny or give empty data</string>
     <string name="lock_link">Asks for your fingerprint or PIN before chosen apps</string>
     <string name="battery_link">Limits apps that drain the battery in the background</string>
     <string name="charge_link">Current, temperature, full and heat alerts</string>
-    <string name="qs_link">Debugging, animations, ad-blocking DNS, rotation</string>
     <string name="vibration_info">Weak, normal or strong</string>
-    <string name="hf_link">One-handed mode, extra dim, notification history and others</string>
+    <string name="hf_link">One-handed mode, extra dim, ad-blocking DNS, faster animations</string>
     <string name="parts_link">Turn off parts of the ROM you do not use</string>
     <string name="net_title">Internet access</string>
     <string name="net_link">Turn off the internet for single apps</string>
     <string name="net_info">An app that is off gets neither Wi-Fi nor mobile data.</string>
     <string name="net_system_info">Turning these off can stop notifications and updates</string>
-    <string name="sec_new_sms_app">The default SMS app changed. It reads every code.</string>
 
     <!-- Fraud guard -->
     <string name="guard_title">Fraud guard</string>
@@ -587,8 +537,6 @@
     <string name="fz_thaw">Unfreeze</string>
     <string name="fz_confirm">Freeze %1$s?</string>
     <string name="fz_confirm_info">It stops now and disappears from the home screen until you unfreeze it here.</string>
-    <string name="fz_hail">Groups and automatic freezing</string>
-    <string name="fz_hail_info">Opens Hail. It freezes an app again when the screen locks, but only if you opened the app from Hail.</string>
     <string name="cn_title">Apps with calls</string>
     <string name="cn_link">Gives chat apps what voice and video calls need</string>
     <string name="cn_info">Voice and video calls fail without these permissions. The fraud guard leaves alone what you allow here.</string>

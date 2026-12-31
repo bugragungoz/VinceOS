@@ -20,7 +20,6 @@
         <package android:name="me.zhanghai.android.files" />
         <package android:name="app.grapheneos.camera" />
         <package android:name="org.nslabs.ir_blaster" />
-        <package android:name="com.aistra.hail" />
     </queries>
     <application android:name=".VinceApp" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Vince" android:allowBackup="false" android:usesCleartextTraffic="false"
@@ -92,7 +91,6 @@
         <activity android:name=".FreezeActivity" android:exported="false" android:label="@string/fz_title" />
         <activity android:name=".SystemPartsActivity" android:exported="false" android:label="@string/parts" />
         <activity android:name=".HiddenFeaturesActivity" android:exported="false" android:label="@string/hidden_features" />
-        <activity android:name=".QuickSettingsActivity" android:exported="false" android:label="@string/quick_settings" />
         <activity android:name=".ToolsActivity" android:exported="false" android:label="@string/tools" />
         <activity android:name=".InternetActivity" android:exported="false" android:label="@string/net_title" />
         <activity android:name=".GuardActivity" android:exported="false" android:label="@string/guard_title" />

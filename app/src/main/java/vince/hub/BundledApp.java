@@ -13,7 +13,6 @@ enum BundledApp {
     SD_MAID(R.string.app_sdmaid, R.string.app_sdmaid_info, "eu.darken.sdmse", "d4rken-org/sdmaid-se"),
     MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "zhanghai/MaterialFiles"),
     CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "GrapheneOS/Camera"),
-    HAIL(R.string.app_hail, R.string.app_hail_info, "com.aistra.hail", "aistra0528/Hail"),
     IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "iodn/android-ir-blaster");
 
     final int label, info;

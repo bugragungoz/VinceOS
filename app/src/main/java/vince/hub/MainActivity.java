@@ -76,7 +76,6 @@ public class MainActivity extends PageActivity {
         link(card, R.string.app_lock, R.string.lock_link, LockSettingsActivity.class);
         link(card, R.string.call_filter, R.string.calls_info, CallFilterActivity.class);
         Ui.link(card, getString(R.string.sec_permissions), getString(R.string.sec_permissions_info), this::openPrivacyDashboard);
-        Ui.link(card, getString(R.string.install_sources), getString(R.string.install_sources_info), () -> InstallSources.show(this));
 
         card = Ui.card(content, R.string.battery);
         link(card, R.string.battery_protection, R.string.battery_link, BatteryActivity.class);
@@ -85,7 +84,6 @@ public class MainActivity extends PageActivity {
         card = Ui.card(content, R.string.phone);
         swipe = Ui.toggle(Ui.row(card, getString(R.string.swipe), getString(R.string.swipe_info)), getString(R.string.swipe), this::setSwipe);
         link(card, R.string.fz_title, R.string.fz_link, FreezeActivity.class);
-        link(card, R.string.quick_settings, R.string.qs_link, QuickSettingsActivity.class);
         Ui.link(card, getString(R.string.vibration), getString(R.string.vibration_info), () -> Vibration.show(this));
         link(card, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);
         link(card, R.string.parts, R.string.parts_link, SystemPartsActivity.class);

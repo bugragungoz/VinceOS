@@ -90,7 +90,10 @@ partitions() {
 tree() {
     local f n
     partitions "$1" "$2"
-    for f in "$1"/system/apex/*apex; do n=${f##*/}; unapex "$f" "$1/apex/${n%.*}"; done
+    for f in "$1"/{system,system_ext,product}/apex/*apex; do
+        [ -f "$f" ] || continue
+        n=${f##*/}; unapex "$f" "$1/apex/${n%.*}"
+    done
 }
 
 echo "Unpacking"
@@ -121,7 +124,10 @@ same() {
     ! cmp -s "$1/$3" "$2/$3" || return 0
     case $3 in
         *.apk|*.jar) [ "$(entries "$1/$3")" = "$(entries "$2/$3")" ] ;;
-        *apex) [ "$(content "$1/apex/${n%.*}")" = "$(content "$2/apex/${n%.*}")" ] ;;
+        *apex)
+            # Two missing folders would look equal.
+            [ -d "$1/apex/${n%.*}" ] && [ -d "$2/apex/${n%.*}" ] || die "$3 was not unpacked"
+            [ "$(content "$1/apex/${n%.*}")" = "$(content "$2/apex/${n%.*}")" ] ;;
         *) return 1 ;;
     esac
 }

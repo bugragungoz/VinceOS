@@ -7,7 +7,8 @@
   <a href="docs/FIXES.md">Fixes</a> ·
   <a href="docs/SECURITY.md">Security</a> ·
   <a href="kernel">Kernel</a> ·
-  <a href="app">Vince app</a>
+  <a href="app">Vince app</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -39,6 +40,7 @@ A patched version of the community LineageOS build for `vince`. It fixes the enc
 - `/data` is encrypted with AES-256, and app keys are kept in hardware
 - Fraud guard: only the apps you choose can read SMS, notifications or the screen, draw over other apps, act as keyboard or install apps
 - Permission manager: allow, deny, or allow but give empty data
+- Antivirus that scans apps and files every night, with no data sent from the phone
 - Internet switch per app, app lock, camera and microphone block, USB block while locked
 
 **Phone**
@@ -57,7 +59,7 @@ The full list with causes and measurements is in [fixes](docs/FIXES.md).
 
 | | |
 |---|---|
-| Works | Wi-Fi, hotspot, Bluetooth on/off, both cameras, 4K video, flashlight, sensors, encryption, keystore |
+| Works | Wi-Fi, hotspot, random MAC address, Bluetooth on/off, both cameras, 4K video, flashlight, sensors, encryption, keystore |
 | Not tested | SIM calls, SMS and mobile data, recording of a real call, fingerprint, GPS fix, headset microphone, battery life |
 | Does not work | Play Integrity, so contactless payment and some apps may refuse the phone |
 
@@ -106,7 +108,7 @@ Sign `vince.apk` and the files in `translations-out` first; Android ignores unsi
 - The authors of the [bundled apps](app/README.md#bundled-apps) and the [malware lists](app/README.md#malware-lists)
 - [smali](https://github.com/baksmali/smali), which the dialer build uses
 
-This project is not affiliated with any of them or with Xiaomi. Please report problems here, not to them. Most of the code and text was written with Claude and tested on a real phone.
+This project is not affiliated with any of them or with Xiaomi. Please [report problems](../../issues/new/choose) here, not to them. Most of the code and text was written with Claude and tested on a real phone.
 
 ## License
 

@@ -1,6 +1,6 @@
 # vince17: security and stability fixes, third round
 
-`vince16` plus patches 0113-0137. Built locally and by the `kernel` workflow with clang r563880c. **Not tested on the phone.** Only the boot image changes.
+`vince16` plus patches 0113-0137, built with clang r563880c. On the phone since 31 December 2026; what was tested is in [STATUS](STATUS.md). Only the boot image changes.
 
 The one to have: 0113. The fix for CVE-2026-143204 (any app could become root, 0042) had a hole of its own, closed upstream in September 2026.
 

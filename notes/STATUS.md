@@ -2,24 +2,24 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.1 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.2 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
 ## Bug scans
 
-- First: 484 screens opened one after another. The crashes left are in [fixes](../docs/FIXES.md#still-open).
-- Second: all Settings sections and the main apps tapped through, kernel log read, 8761 ROM files checked for missing libraries, symbols and broken XML, apps and cameras opened in a row. No crash. What was found is fixed and listed in [fixes](../docs/FIXES.md): Wi-Fi with the screen off, speaker calibration, camera settings, VP9, data roaming.
-- Third: logs of a normal start. The phone now starts 7 seconds faster, see [fixes](../docs/FIXES.md).
-- Fifth: bugs reported for vince ROMs, for LineageOS 23.2 until 30 December, and fixes in the source trees of related phones. About 35 candidates checked in the source or on the phone. Fixed: BPF memory corruption (0109), Wi-Fi delay (0112), random seed service, camera and graphics memory, the Goodix driver. Not present here: bad frames from the VP8 encoder (180 frames compared), restarts, blocked apps, missing swap.
-- Fourth: known flaws and reported bugs of LineageOS 23.2, this kernel and other vince ROMs, checked on this phone. Found and fixed: CVE-2026-143204, open audio DSP, double tap to wake, stale WebView data. Not present here: navigation gesture freeze, files shortcut crash, time zone, notification light, vibration, double photos, silence with reverb and virtualizer together, hotspot.
+Five scans in December: 484 screens opened one by one, all Settings sections and main apps tapped through, 8761 ROM files checked for missing libraries, symbols and broken XML, the logs of a normal start read, and the bugs reported for vince ROMs, LineageOS 23.2, this kernel and related phones checked in the source or on the phone. What was found is in [fixes](../docs/FIXES.md), with what is [still open](../docs/FIXES.md#still-open).
+
+A sixth look at the log on 31 December, 23 minutes after a start, found nothing new that a user would notice.
+
+Reported elsewhere, not present here: bad frames from the VP8 encoder, restarts, blocked apps, missing swap, navigation gesture freeze, files shortcut crash, time zone, notification light, vibration, double photos, silence with reverb and virtualizer together, hotspot.
 
 While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the setting says; the radio cannot do both.
 
 ## Open
 
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
-  - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](gta4xl-december.md). The result was signed with our keys on the owner's computer.
+  - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](december-patches.md). The result was signed with our keys on the owner's computer.
   - 392 files replaced, 6 root certificates added, 36 removed. SELinux policy, `init`, `libui`, vendor and kernel are ours. Also ours: `vold`, `libfs_mgr`, `libsnapshot`, `gsid` and `abb`, because their source did not change.
   - `gta4xl` is a tablet, so its texts say "tablet". 30 apps with the same code were taken by hand from the `violet` build of the same day, which is a phone. `rom/december.sh` can now do this itself.
   - The new files come from a `userdebug` build. `ro.debuggable` is 0 and `adb root` is refused.
@@ -32,7 +32,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
-- `vince17` is new since 31 December: 25 security and stability fixes, see [the report](night-kernel.md). Tested: starts, SELinux enforcing, encryption, 11 of 12 Wi-Fi restarts within 14 seconds (one took over 25, while 600 MB were written at the same time), a 600 MB file copied without an error, three of three reconnects with the screen off in 6 seconds, hotspot next to Wi-Fi, 11 apps opened, 4K video at 30 frames, Bluetooth on/off, no crash. Not tested: USB sticks, sound cards and network adapters (patches 0118 to 0121, 0129, 0130, 0134), IPv6, VPN, a full day of use. To go back, write the `vince16` image; no wipe is needed.
+- `vince17` is new since 31 December: 25 security and stability fixes, see [the report](kernel-vince17.md). Tested: starts, SELinux enforcing, encryption, 11 of 12 Wi-Fi restarts within 14 seconds (one took over 25, while 600 MB were written at the same time), a 600 MB file copied without an error, three of three reconnects with the screen off in 6 seconds, hotspot next to Wi-Fi, 11 apps opened, 4K video at 30 frames, Bluetooth on/off, no crash. Not tested: USB sticks, sound cards and network adapters (patches 0118 to 0121, 0129, 0130, 0134), IPv6, VPN, a full day of use. To go back, write the `vince16` image; no wipe is needed.
 - With the screen off, the first network search of the Wi-Fi chip often finds nothing, although the access point is close. `vince16` repeats it after 5 seconds, so Wi-Fi is back in 5 to 16 seconds; once, right after a restart, it took 37. Earlier tests waited 14 to 25 seconds and called this a failure. The cause is in the chip firmware.
 - The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect.
 
@@ -46,14 +46,19 @@ Not planned on this phone: standby drain (worn battery), calls and recording ove
 
 Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Bluetooth off, the first start of the embedded apps after a data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 
-## Work of the night of 31 December
+## Known limits, not changed
 
-Done in four cloud sessions, read, merged and tested on the phone: [Vince](night-app.md), [kernel](night-kernel.md), [source build](night-rom.md), [dialer and documents](night-dialer-docs.md). The steps for the phone in those reports are done, except USB devices and what needs a SIM card.
+- App lock: a screen with "CallActivity" in its name is never locked, and a locked app's last picture stays visible in the recent apps. It finds calls that run already when its service starts, but this was only tested on the computer.
+- Dialer: starting a recording runs on the main thread, as in the original. If the call screen crashes, a hidden unfinished file stays until Android removes it. The dialer was tested with a fake line only.
+- Source build: nobody has built it. It needs about 400 GB of disk, so a rented server and the owner's decision; Colab Pro is too small. Open: Mi-Thorium code against the newer LineageOS, the size of `/product`, the keystore on the first encrypted start, and whether to keep the Pixel 2 fingerprint of the device tree.
+- `vince` has no official build newer than August. The builds of 30 December for `gta4xl` and `violet` give the same files as those of 23 December, so there is nothing to do until the January patches.
 
-- Found while testing: a tap on several notices of the fraud guard opened the first page of Vince and removed them all, and a recording that ended too early left a file that cannot be played. Both are fixed.
-- The dialer was tested with a fake line: a normal call, a conference that one party leaves, two hidden callers, recording stopped by hand.
-- Vince 5.1 and the dialer of the same day: an automatic scan that Android cuts off goes on from the same file (tested: same number of files as a scan without a break), and a recording ends properly before the storage is full, with a message (tested with a very small limit). Also new but not tried in a real call: app lock looks up calls that run already when its service starts.
-- A full build from source needs about 400 GB of disk, so a rented server and the owner's decision. Colab Pro is too small.
+## Before the repository could be public
+
+1. The commit history shows the owner's name and private address. Accept that, or publish a fresh repository with one first commit and a `noreply` address.
+2. Do not copy the draft release `rom-boot`: it has the ROM's `boot.img` and Dialer.
+3. Check the complaint site's terms before offering the lookup to others.
+4. Flash the finished zip once on a phone that may be wiped.
 
 ## Branches, not merged
 

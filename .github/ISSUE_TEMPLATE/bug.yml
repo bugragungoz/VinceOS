@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in the ROM, the kernel or the Vince app does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please look at [known problems](../blob/HEAD/docs/FIXES.md#still-open) first. Remove phone numbers, names and network names from logs.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what happened instead
+    validations:
+      required: true
+  - type: input
+    id: kernel
+    attributes:
+      label: Kernel
+      description: Output of `adb shell uname -r`
+      placeholder: 4.19.325-...-vince17
+    validations:
+      required: true
+  - type: input
+    id: vince
+    attributes:
+      label: Version of the Vince app
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often
+      options: [Every time, Sometimes, Once]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Output of `adb logcat -d -b main,system,crash` right after the problem
+      render: text

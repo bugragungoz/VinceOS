@@ -25,7 +25,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0111 | More time for the video hardware when several videos run at once |
 | 0112 | With the screen off, Wi-Fi sometimes needed 31 seconds instead of 7 to connect: the first scan missed the network and the next one came 20 seconds later |
 | 0113 | Completes 0042: a socket in its closing state could still get around the check |
-| 0114-0137 | Security and stability fixes, third round: TCP, IPv6, memory, signals, USB storage, serial, network and sound devices, Magic Mouse, ext4 write errors. See [the note](../notes/night-kernel.md) |
+| 0114-0137 | Security and stability fixes, third round: TCP, IPv6, memory, signals, USB storage, serial, network and sound devices, Magic Mouse, ext4 write errors. See [the note](../notes/kernel-vince17.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

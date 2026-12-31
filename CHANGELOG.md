@@ -1,0 +1,30 @@
+# Changelog
+
+Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and measurements are in [fixes](docs/FIXES.md).
+
+## 31 December 2026
+
+- Kernel `vince17`: 25 security and stability fixes. One of them closes a gap in the fix for CVE-2026-143204
+- Vince 5.2: apps with calls, freezing apps, an antivirus scan that continues where Android stopped it
+- Dialer: recording goes on in conferences and with hidden callers, and ends properly before the storage is full
+
+## 30 December 2026
+
+- System files of the official LineageOS build of 23 December (optional in the build)
+- Kernel `vince13` to `vince16`: second round of security fixes, random MAC addresses on Wi-Fi, BPF memory corruption, faster reconnect with the screen off, Goodix fingerprint driver
+- Vince 4.0: own antivirus. File manager, cleaner, camera, IR remote and Shizuqu are part of the ROM
+- The ROM can be signed with your own keys
+- The ROM's own apps are compiled, so they start faster
+- Random seed service and the camera's graphics memory work again
+
+## 29 December 2026
+
+- Kernel `vince10`: CVE-2026-143204, which let any app become root, and 25 more fixes. Double tap to wake can be turned off
+- Wi-Fi reconnects while the screen is off
+- Apps can no longer open the audio DSP
+- Starts 7 seconds faster
+- Hardware VP9 video, speaker calibration, camera settings, data roaming off by default
+
+## 28 December 2026
+
+- First version: encrypted `/data`, hardware keystore, Wi-Fi settings, headset microphone in internet calls, patched kernel, Vince app, call recording and caller warning in the dialer, Turkish texts

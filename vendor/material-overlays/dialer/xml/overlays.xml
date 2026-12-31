@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every name this overlay shares with the app. Without the list Android does not match the attributes in the styles. -->
+<overlay>
+    <item target="attr/thumbTint" value="@attr/thumbTint" />
+    <item target="attr/track" value="@attr/track" />
+    <item target="bool/abc_config_actionMenuItemAllCaps" value="@bool/abc_config_actionMenuItemAllCaps" />
+    <item target="color/cardBackgroundColor" value="@color/cardBackgroundColor" />
+    <item target="color/dialer_background_color" value="@color/dialer_background_color" />
+    <item target="color/dialer_background_floating" value="@color/dialer_background_floating" />
+    <item target="color/dialer_pill_color" value="@color/dialer_pill_color" />
+    <item target="color/dialer_primary_color" value="@color/dialer_primary_color" />
+    <item target="color/dialer_search_bar_color" value="@color/dialer_search_bar_color" />
+    <item target="color/dialer_theme_color_dark" value="@color/dialer_theme_color_dark" />
+    <item target="color/nav_item" value="@color/nav_item" />
+    <item target="color/rounded_dialpad_bg_color" value="@color/rounded_dialpad_bg_color" />
+    <item target="color/searchbar_icon_color" value="@color/searchbar_icon_color" />
+    <item target="color/track_off_color" value="@color/track_off_color" />
+    <item target="drawable/selectable_primary_flat_button" value="@drawable/selectable_primary_flat_button" />
+    <item target="drawable/switch_thumb" value="@drawable/switch_thumb" />
+    <item target="drawable/switch_track" value="@drawable/switch_track" />
+    <item target="string/m3_ref_typeface_brand_medium" value="@string/m3_ref_typeface_brand_medium" />
+    <item target="string/m3_ref_typeface_brand_regular" value="@string/m3_ref_typeface_brand_regular" />
+    <item target="string/m3_ref_typeface_plain_medium" value="@string/m3_ref_typeface_plain_medium" />
+    <item target="string/m3_ref_typeface_plain_regular" value="@string/m3_ref_typeface_plain_regular" />
+    <item target="style/Base.TextAppearance.AppCompat.Body1" value="@style/Base.TextAppearance.AppCompat.Body1" />
+    <item target="style/Base.TextAppearance.AppCompat.Body2" value="@style/Base.TextAppearance.AppCompat.Body2" />
+    <item target="style/Base.TextAppearance.AppCompat.Button" value="@style/Base.TextAppearance.AppCompat.Button" />
+    <item target="style/Base.TextAppearance.AppCompat.Caption" value="@style/Base.TextAppearance.AppCompat.Caption" />
+    <item target="style/Base.TextAppearance.AppCompat.Subhead" value="@style/Base.TextAppearance.AppCompat.Subhead" />
+    <item target="style/Base.TextAppearance.AppCompat.Title" value="@style/Base.TextAppearance.AppCompat.Title" />
+    <item target="style/Base.TextAppearance.AppCompat.Widget.ActionBar.Title" value="@style/Base.TextAppearance.AppCompat.Widget.ActionBar.Title" />
+    <item target="style/Base.TextAppearance.AppCompat.Widget.Button" value="@style/Base.TextAppearance.AppCompat.Widget.Button" />
+    <item target="style/Dialer.Switch" value="@style/Dialer.Switch" />
+    <item target="style/DialerPrimaryFlatButtonStyle" value="@style/DialerPrimaryFlatButtonStyle" />
+    <item target="id/switchWidget" value="@id/switchWidget" />
+    <item target="layout/widget_switch_compat" value="@layout/widget_switch_compat" />
+</overlay>

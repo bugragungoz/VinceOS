@@ -79,6 +79,10 @@
     <item target="id/toolbar_parent" value="@id/toolbar_parent" />
     <item target="layout/contact_editor_activity" value="@layout/contact_editor_activity" />
     <item target="layout/people_activity_toolbar" value="@layout/people_activity_toolbar" />
+    <item target="string/m3_ref_typeface_brand_medium" value="@string/m3_ref_typeface_brand_medium" />
+    <item target="string/m3_ref_typeface_brand_regular" value="@string/m3_ref_typeface_brand_regular" />
+    <item target="string/m3_ref_typeface_plain_medium" value="@string/m3_ref_typeface_plain_medium" />
+    <item target="string/m3_ref_typeface_plain_regular" value="@string/m3_ref_typeface_plain_regular" />
     <item target="style/AddContactsButtonStyle" value="@style/AddContactsButtonStyle" />
     <item target="style/Base.TextAppearance.AppCompat.Button" value="@style/Base.TextAppearance.AppCompat.Button" />
     <item target="style/Base.TextAppearance.AppCompat.Widget.Button" value="@style/Base.TextAppearance.AppCompat.Widget.Button" />
@@ -88,4 +92,15 @@
     <item target="style/EmptyStateTextStyle" value="@style/EmptyStateTextStyle" />
     <item target="style/NoAccountViewButtonStyle" value="@style/NoAccountViewButtonStyle" />
     <item target="style/Platform.V25.AppCompat.Light" value="@style/Platform.V25.AppCompat.Light" />
+    <item target="style/Base.TextAppearance.AppCompat.Body1" value="@style/Base.TextAppearance.AppCompat.Body1" />
+    <item target="style/Base.TextAppearance.AppCompat.Body2" value="@style/Base.TextAppearance.AppCompat.Body2" />
+    <item target="style/Base.TextAppearance.AppCompat.Caption" value="@style/Base.TextAppearance.AppCompat.Caption" />
+    <item target="style/Base.TextAppearance.AppCompat.Subhead" value="@style/Base.TextAppearance.AppCompat.Subhead" />
+    <item target="style/Base.TextAppearance.AppCompat.Title" value="@style/Base.TextAppearance.AppCompat.Title" />
+    <item target="style/Base.TextAppearance.AppCompat.Widget.ActionBar.Title" value="@style/Base.TextAppearance.AppCompat.Widget.ActionBar.Title" />
+    <item target="id/drawer_layout" value="@id/drawer_layout" />
+    <item target="id/content_frame" value="@id/content_frame" />
+    <item target="id/drawer" value="@id/drawer" />
+    <item target="layout/contacts_drawer_activity" value="@layout/contacts_drawer_activity" />
+    <item target="dimen/drawer_width" value="@dimen/drawer_width" />
 </overlay>

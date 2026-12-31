@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Attributes of the app that the styles here set. -->
+<resources>
+    <attr name="thumbTint" format="color" />
+    <attr name="track" format="reference" />
+</resources>

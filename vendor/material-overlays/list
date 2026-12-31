@@ -1,10 +1,19 @@
 # folders with the resources, package of the app, extra attributes of <overlay>
-contacts,appcompat,buttons com.android.contacts android:resourcesMap="@xml/overlays"
-emergency,appcompat,buttons com.android.emergency
-calendar,buttons org.lineageos.etar
+contacts,appcompat,buttons,font com.android.contacts android:resourcesMap="@xml/overlays"
+emergency,appcompat,buttons,font com.android.emergency
+calendar,buttons,font org.lineageos.etar
 launcher com.android.launcher3
 systemui com.android.systemui
-dialer,buttons com.android.dialer
+dialer,buttons,font com.android.dialer android:resourcesMap="@xml/overlays"
 fmradio com.android.fmradio
 updater org.lineageos.updater
 files com.android.documentsui android:targetName="DocumentsUICustomization"
+gallery,font org.lineageos.glimpse
+music,font org.lineageos.twelve
+recorder,font org.lineageos.recorder
+calculator,font com.android.calculator2
+clock,font com.android.deskclock
+camera,font app.grapheneos.camera
+manager,font me.zhanghai.android.files
+cleaner,font eu.darken.sdmse
+setup,font org.lineageos.setupwizard

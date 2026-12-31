@@ -54,6 +54,7 @@ p=$here/patches
 apply build/make "$top"/vince-manifesto/build/make/*.patch
 apply device/xiaomi/mithorium-common "$p"/mithorium-common/*.patch
 apply device/xiaomi/vince "$p"/vince/*.patch
+apply frameworks/base "$p"/systemui/*.patch
 apply packages/apps/Launcher3 "$p"/launcher3/*.patch
 apply kernel/xiaomi/msm8953 "$repo"/kernel/patches/*.patch
 
@@ -96,7 +97,7 @@ overlay vince.wifi.mac 36 'android:targetPackage="com.android.wifi.resources" an
 while read -r dirs pkg extra; do
     n=vince.material.${dirs%%,*}
     for d in ${dirs//,/ }; do
-        [ ! -d "$repo/vendor/material-overlays/$d" ] || (cd "$repo/vendor/material-overlays/$d" && find . -name '*.xml') |
+        [ ! -d "$repo/vendor/material-overlays/$d" ] || (cd "$repo/vendor/material-overlays/$d" && find . -type f) |
             while read -r f; do
                 overlay "$n" 36 "android:targetPackage=\"$pkg\" $extra" \
                     "$repo/vendor/material-overlays/$d/$f" "$(dirname "$f")" "$(basename "$f")"

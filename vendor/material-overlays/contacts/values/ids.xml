@@ -5,4 +5,7 @@
     <item name="toolbar_parent" type="id" />
     <item name="fragment_container" type="id" />
     <item name="contact_editor_fragment" type="id" />
+    <item name="drawer_layout" type="id" />
+    <item name="content_frame" type="id" />
+    <item name="drawer" type="id" />
 </resources>

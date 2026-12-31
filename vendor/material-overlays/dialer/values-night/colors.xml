@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="dialer_background_color">@android:color/system_surface_dark</color>
+    <color name="dialer_theme_color_dark">@android:color/system_surface_dark</color>
+    <color name="dialer_primary_color">@android:color/system_surface_dark</color>
+    <color name="dialer_background_floating">@android:color/system_surface_container_dark</color>
+    <color name="cardBackgroundColor">@android:color/system_surface_container_dark</color>
+    <color name="dialer_search_bar_color">@android:color/system_surface_container_high_dark</color>
+    <color name="rounded_dialpad_bg_color">@android:color/system_surface_container_dark</color>
+    <color name="dialer_pill_color">@android:color/system_secondary_container_dark</color>
+    <color name="nav_item">@android:color/system_on_surface_variant_dark</color>
+    <color name="searchbar_icon_color">@android:color/system_on_surface_variant_dark</color>
+    <color name="track_off_color">@android:color/system_surface_container_highest_dark</color>
     <color name="filled_button">@android:color/system_primary_dark</color>
     <color name="filled_button_text">@android:color/system_on_primary_dark</color>
+    <color name="switch_outline">@android:color/system_outline_dark</color>
+    <color name="switch_thumb_on">@android:color/system_on_primary_dark</color>
+    <color name="switch_track_on">@android:color/system_primary_dark</color>
 </resources>

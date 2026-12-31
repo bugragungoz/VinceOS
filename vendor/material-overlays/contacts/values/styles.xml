@@ -2,14 +2,17 @@
 <resources>
     <style name="ContactsActionBarTitleText" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
         <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">google-sans</item>
         <item name="android:textColor">@color/actionbar_text_color_black</item>
     </style>
     <style name="ContactsActionBarTitleTextAppCompat" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
         <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">google-sans</item>
         <item name="android:textColor">@color/actionbar_text_color_black</item>
     </style>
     <style name="EmptyStateTextStyle">
         <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">google-sans-text</item>
         <item name="android:textColor">@color/secondary_text_color</item>
     </style>
     <style name="DrawerArrowStyle">
@@ -26,12 +29,32 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/primary_color</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">google-sans-text-medium</item>
     </style>
     <style name="AddContactsButtonStyle" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/primary_color</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">google-sans-text-medium</item>
+    </style>
+
+    <!-- The font of the system instead of Roboto. -->
+    <style name="Base.TextAppearance.AppCompat.Body1" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:fontFamily">google-sans-text</item>
+    </style>
+    <style name="Base.TextAppearance.AppCompat.Body2" parent="@android:style/TextAppearance.Material.Body2">
+        <item name="android:fontFamily">google-sans-text-medium</item>
+    </style>
+    <style name="Base.TextAppearance.AppCompat.Caption" parent="@android:style/TextAppearance.Material.Caption">
+        <item name="android:fontFamily">google-sans-text</item>
+    </style>
+    <style name="Base.TextAppearance.AppCompat.Subhead" parent="@android:style/TextAppearance.Material.Subhead">
+        <item name="android:fontFamily">google-sans-text</item>
+    </style>
+    <style name="Base.TextAppearance.AppCompat.Title" parent="@android:style/TextAppearance.Material.Title">
+        <item name="android:fontFamily">google-sans-medium</item>
+    </style>
+    <style name="Base.TextAppearance.AppCompat.Widget.ActionBar.Title" parent="@android:style/TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:fontFamily">google-sans</item>
     </style>
 </resources>

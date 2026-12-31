@@ -27,6 +27,8 @@ public class PageTest {
     public static void main(String[] args) {
         check("Android refuses a new file: no crash", "refused", cut("1_261231_120000000.m4a", true));
         check("name of a cut", "1_261231_120000000 cut.m4a", cut("1_261231_120000000.m4a", false));
+        // Android knows .3gp as video and would add a second ending.
+        check("name of a cut, AMR", "1_261231_120000000 cut.3ga", cut("1_261231_120000000.amr", false));
         if (failed > 0) System.exit(1);
     }
 }

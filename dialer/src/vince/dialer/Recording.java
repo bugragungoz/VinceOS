@@ -108,7 +108,7 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
     void cut(Context context, long from, long to) throws IOException {
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();
-        values.put("_display_name", cutName(base(file), Hub.text(" cut", " kesit")) + (amr() ? ".3gp" : ".m4a"));
+        values.put("_display_name", cutName(base(file), Hub.text(" cut", " kesit")) + (amr() ? ".3ga" : ".m4a"));
         values.put("mime_type", amr() ? "audio/3gpp" : "audio/mp4");
         values.put("relative_path", FOLDER);
         values.put("datetaken", time);

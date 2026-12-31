@@ -6,6 +6,7 @@
 - The page of an incoming call over the lock screen can be allowed again after it was refused in Android's settings.
 - Frozen apps keep their access when the fraud guard is switched on, and its page shows them.
 - Without Shizuqu a refused change no longer leaves the app on the allowed list of the fraud guard.
+- A tap on several notices of the fraud guard at once opens its page and keeps them. Before, it opened the first page and removed them all.
 - The question behind a notice of the fraud guard stays when the phone is turned.
 - The fraud guard asks Android about fewer apps when it looks for access to all files.
 - Large text: the names of the power modes and long button texts are no longer cut off.

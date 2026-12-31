@@ -151,6 +151,12 @@ public class RecordingTest {
         AutoRecord.finish(full, new MediaRecorder(), null);
         check("a full disk frees the microphone", List.of(), !broken.released);
 
+        begin();
+        Context context = new Context();
+        AutoRecord.finish(context, broken, new CallRecording("1"));
+        AutoRecord.finish(context, new MediaRecorder(), new CallRecording("1"));
+        check("a file that cannot be played is deleted", List.of(), context.resolver.deleted != 1 || context.resolver.completed != 1);
+
         if (failed > 0) System.exit(1);
     }
 }

@@ -67,7 +67,8 @@ put() {
     awk -v path="$path" '$4 == "Uninit" {print "extent_open \"" path "\"\ngoto_block " $1 "\nreplace_node " $1, $3, $2 "\nextent_close"}' \
         "$t/map" > "$t/cmd"
     run_debugfs "$t" "$img"
-    ! extents "$img" "$path" | grep -q Uninit || die "unwritten blocks in $path"
+    # Not "grep -q": it ends early, and with pipefail a long list would then pass.
+    [ "$(extents "$img" "$path" | grep -c Uninit)" = 0 ] || die "unwritten blocks in $path"
 
     cp "$new" "$t/new"
     truncate -s $((blocks * 4096)) "$t/new"

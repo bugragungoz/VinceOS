@@ -1,8 +1,8 @@
-# Status, 30 December 2026
+# Status, 31 December 2026
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 4.9 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince16`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 5.0 with its [apps](../rom/README.md#apps) in the system, the matching dialer, kernel `perf-vince17`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -32,7 +32,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 - Not translated: one text in IR Blaster.
 - Two wake-up sources have no SELinux label, so battery statistics cannot name them. Sleep is not affected.
 
-- `vince16` is new since 30 December. Tested: 14 of 14 reconnects with the screen off, all apps opened, camera, hotspot, random MAC address, Bluetooth on/off, no crash. Router restart, VPN and USB devices were not tested again after `vince15`.
+- `vince17` is new since 31 December: 25 security and stability fixes, see [the report](night-kernel.md). Tested: starts, SELinux enforcing, encryption, 11 of 12 Wi-Fi restarts within 14 seconds (one took over 25, while 600 MB were written at the same time), a 600 MB file copied without an error, 11 apps opened, camera, Bluetooth on/off, no crash. Not tested: USB sticks, sound cards and network adapters (patches 0118 to 0121, 0129, 0130, 0134), IPv6, hotspot, VPN, a full day of use. To go back, write the `vince16` image; no wipe is needed.
 - With the screen off, the first network search of the Wi-Fi chip often finds nothing, although the access point is close. `vince16` repeats it after 5 seconds, so Wi-Fi is back in 5 to 16 seconds; once, right after a restart, it took 37. Earlier tests waited 14 to 25 seconds and called this a failure. The cause is in the chip firmware.
 - The random MAC address needs kernel patch 0108. Delete `/product/overlay/vince.wifi.mac.apk` before going back to `vince13` or older, or Wi-Fi does not connect.
 
@@ -46,13 +46,20 @@ Not planned on this phone: standby drain (worn battery), calls and recording ove
 
 Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Bluetooth off, the first start of the embedded apps after a data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 
+## Work of the night of 31 December
+
+Done in four cloud sessions, read, merged and tested on the phone: [Vince](night-app.md), [kernel](night-kernel.md), [source build](night-rom.md), [dialer and documents](night-dialer-docs.md). The steps for the phone in those reports are done, except USB devices and what needs a SIM card.
+
+- Found while testing: a tap on several notices of the fraud guard opened the first page of Vince and removed them all, and a recording that ended too early left a file that cannot be played. Both are fixed.
+- The dialer was tested with a fake line: a normal call, a conference that one party leaves, two hidden callers, recording stopped by hand.
+- A full build from source needs about 400 GB of disk, so a rented server and the owner's decision. Colab Pro is too small.
+
 ## Branches, not merged
 
 | Branch | |
 |---|---|
-| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi` | Replaced by the two branches below |
 | `claude/kernel-vince11`, `claude/kernel-vince12` | One sleep change each on top of `vince10`. Built, not flashed: the expected gain is close to none |
-| `claude/cloud-review` | Code review, all findings are fixed |
+| `claude/cloud-kernel-smp2p`, `claude/cloud-kernel-wifi`, `claude/cloud-review` | Replaced or already in the main branch |
 
 ## Working on the phone
 
@@ -66,6 +73,7 @@ Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Blue
 - The empty-data setting needs `cmd appops set --uid PKG OP ignore`; without `--uid` Android 16 ignores it.
 - The shell process cannot observe settings (`Failed to find PID`), so a job in Vince does it.
 - Shizuqu has the package name of Shizuku but another signature: uninstall the old one first. Its own "Start on boot" stays off because it turns on wireless debugging.
+- After a restart the fraud guard is ready about 10 seconds after the home screen. What an app got before that is taken back then.
 - The fraud guard is on. Allowed for SMS: Messages, Play services, Play Store, Phone. Allowed for notifications and the screen: none.
 
 ## Signing keys

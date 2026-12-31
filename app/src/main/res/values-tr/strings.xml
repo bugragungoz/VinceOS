@@ -242,7 +242,7 @@
     <string name="blocklist">Engel listesi</string>
     <string name="blocklist_info">Tam numara yaz veya ön ek için sonuna * koy: 0850*</string>
     <string name="blocklist_hint">Numara veya ön ek</string>
-    <string name="pattern_invalid">Geçersiz veya fazla geniş. Örnek: 05321234567 ya da 0850*</string>
+    <string name="pattern_invalid">Geçersiz veya fazla geniş. Örnek: 02120000000 ya da 0850*</string>
     <string name="list_empty">Liste boş.</string>
     <string name="allowed_numbers">İzin verilen numaralar</string>
     <string name="recent_calls">Son aramalar</string>

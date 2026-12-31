@@ -252,7 +252,7 @@
     <string name="blocklist">Blocklist</string>
     <string name="blocklist_info">Enter a full number, or end a prefix with *: 0850*</string>
     <string name="blocklist_hint">Number or prefix</string>
-    <string name="pattern_invalid">Invalid or too broad. Example: 05321234567 or 0850*</string>
+    <string name="pattern_invalid">Invalid or too broad. Example: 02120000000 or 0850*</string>
     <string name="list_empty">The list is empty.</string>
     <string name="allowed_numbers">Allowed numbers</string>
     <string name="recent_calls">Recent calls</string>

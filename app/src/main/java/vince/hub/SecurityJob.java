@@ -97,9 +97,18 @@ public class SecurityJob extends JobService {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(CHANNEL, c.getString(R.string.security), NotificationManager.IMPORTANCE_HIGH));
         PendingIntent open = PendingIntent.getActivity(c, NOTIFICATION, page, PendingIntent.FLAG_IMMUTABLE);
-        m.notify(tag, NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
+        Notification.Builder b = new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
                 .setContentTitle(title).setContentText(text)
-                .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build());
+                .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true);
+        if (tag != null) {
+            // Android would group them by itself, and a tap on such a group opens the first page and removes them all.
+            String group = page.getComponent().getClassName();
+            b.setGroup(group);
+            m.notify(group, NOTIFICATION, new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_shield)
+                    .setContentTitle(title).setGroup(group).setGroupSummary(true).setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
+                    .setContentIntent(PendingIntent.getActivity(c, NOTIFICATION, new Intent().setComponent(page.getComponent()), PendingIntent.FLAG_IMMUTABLE)).build());
+        }
+        m.notify(tag, NOTIFICATION, b.build());
     }
 
     private static void line(StringBuilder s, String t) { if (s.length() > 0) s.append('\n'); s.append(t); }

@@ -30,7 +30,7 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 
 ## Status
 
-Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. The changes of 30 December for conferences, hidden callers and a full storage are not tested on the phone. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
+Tested on the phone on 28 December 2026 with a fake phone line: warning on the call screen and in the call log, lookup from the notification and the call log, automatic recording. On 31 December also: a conference that one party leaves, two hidden callers, recording stopped by hand. A full storage was only tested on the computer. A real SIM call has not been tested, so both voices in the recording are not confirmed yet.
 
 `test/recording/run.sh` plays these cases against the recording code on the computer. `test/build.sh OUT.apk` does the same and builds the fake call app. Register its line once, then ring:
 

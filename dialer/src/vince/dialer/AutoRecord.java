@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
@@ -146,24 +147,27 @@ public final class AutoRecord {
 
     /** Ends a recording. Nothing here may throw: it runs when the user hangs up. */
     public static void finish(Context context, MediaRecorder recorder, CallRecording recording) {
-        stop(recorder);
+        boolean ended = stop(recorder);
         // Null if the start failed halfway.
         if (recording == null) return;
+        Uri file = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, recording.mediaId);
         try {
-            context.getContentResolver().update(
-                    ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, recording.mediaId),
-                    CallRecording.generateCompletedValues(), null, null);
+            // A file that was not ended cannot be played.
+            if (ended) context.getContentResolver().update(file, CallRecording.generateCompletedValues(), null, null);
+            else context.getContentResolver().delete(file, null, null);
         } catch (RuntimeException e) {
             Log.e(TAG, "could not complete the entry", e);
         }
     }
 
     /** stop() fails after a full disk or a call without sound; the microphone must be free anyway. */
-    static void stop(MediaRecorder recorder) {
+    static boolean stop(MediaRecorder recorder) {
         try {
             recorder.stop();
+            return true;
         } catch (RuntimeException e) {
             Log.e(TAG, "could not end the file", e);
+            return false;
         } finally {
             recorder.release();
         }

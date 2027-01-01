@@ -46,14 +46,15 @@ Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0147
  	err = vfs_rmdir2(lower_mnt, d_inode(lower_dir_dentry), lower_dentry);
  	if (err)
  		goto out;
-@@ -430,6 +445,13 @@
+@@ -430,6 +445,14 @@
  	lower_new_dir_dentry = dget_parent(lower_new_dentry);
  
  	trap = lock_rename(lower_old_dir_dentry, lower_new_dir_dentry);
 +	/* the lower files may have been moved or removed without us */
 +	if (lower_old_dentry->d_parent != lower_old_dir_dentry ||
 +	    lower_new_dentry->d_parent != lower_new_dir_dentry ||
-+	    d_unhashed(lower_old_dentry)) {
++	    d_unhashed(lower_old_dentry) ||
++	    (d_inode(lower_new_dentry) && d_unhashed(lower_new_dentry))) {
 +		err = -ENOENT;
 +		goto out;
 +	}

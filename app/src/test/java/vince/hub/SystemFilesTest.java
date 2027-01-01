@@ -25,4 +25,16 @@ public class SystemFilesTest {
         assertTrue(new SystemFiles.State(true, false, 9, "1", 0, "").bad());
         assertTrue(new SystemFiles.State(false, false, 0, "", 0, "").bad());
     }
+
+    @Test public void findingIsToldOnce() {
+        SystemFiles.State s = new SystemFiles.State(true, true, 9, "1", 1, "Changed\n/a");
+        // Checked, but nobody has seen it.
+        assertTrue(s.toTell(""));
+        assertFalse(s.toTell(s.key()));
+        assertTrue(new SystemFiles.State(true, true, 9, "2", 1, "Changed\n/a").toTell(s.key()));
+        assertTrue(new SystemFiles.State(true, true, 9, "1", 1, "Changed\n/a\n/b").toTell(s.key()));
+        assertFalse(new SystemFiles.State(true, true, 9, "1", 1, "").toTell(""));
+        SystemFiles.State unsigned = new SystemFiles.State(true, false, 9, "1", 0, "");
+        assertTrue(unsigned.toTell(unsigned.key()));
+    }
 }

@@ -12,6 +12,13 @@ final class ScanPlan {
 
     private ScanPlan() {}
 
+    enum Result { NEVER, FOUND, APPS_ONLY, CLEAN }
+
+    /** What may be said about the last scan. appsOnly: the files could not be read, so it is not clean. */
+    static Result result(long last, int hits, boolean appsOnly) {
+        return hits > 0 ? Result.FOUND : last == 0 ? Result.NEVER : appsOnly ? Result.APPS_ONLY : Result.CLEAN;
+    }
+
     /** False also for a time that lies ahead: the clock was set back. */
     static boolean recent(long then, long now, long age) { return then > 0 && then <= now && now - then <= age; }
 

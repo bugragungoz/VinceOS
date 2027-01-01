@@ -45,7 +45,11 @@ public class SecurityActivity extends PageActivity {
         option(card, SecurityJob.BLUETOOTH, R.string.sec_bluetooth, R.string.sec_bluetooth_info);
     }
 
-    @Override protected void onResume() { super.onResume(); refresh(); }
+    private boolean visible;
+
+    @Override protected void onResume() { super.onResume(); visible = true; refresh(); }
+
+    @Override protected void onPause() { visible = false; super.onPause(); }
 
     private void option(LinearLayout card, String key, int label, int info) {
         Switch s = Ui.toggle(Ui.row(card, getString(label), getString(info)), getString(label), on -> {
@@ -107,6 +111,7 @@ public class SecurityActivity extends PageActivity {
         if (files != null && files.bad() && !SystemFiles.running()) {
             problems++;
             Ui.rowButton(Ui.row(checks, getString(R.string.sf_bad), SystemFiles.summary(this, files)), getString(R.string.sf_title), R.string.details, this::showFiles);
+            if (visible) SystemFiles.seen(this, files);
         }
         summary.setText(problems == 0 ? getString(R.string.sec_fine) : getResources().getQuantityString(R.plurals.sec_problems, problems, problems));
         boolean busy = SystemFiles.running();
@@ -144,7 +149,11 @@ public class SecurityActivity extends PageActivity {
     }
 
     private void checkFiles() {
-        SystemFiles.check(getApplicationContext(), s -> { if (s == null && !isDestroyed()) toast(R.string.sf_failed); });
+        android.content.Context c = getApplicationContext();
+        SystemFiles.check(c, s -> {
+            if (s == null) { if (!isDestroyed()) toast(R.string.sf_failed); }
+            else if (!visible) SystemFiles.tell(c, s);
+        });
         refresh();
     }
 

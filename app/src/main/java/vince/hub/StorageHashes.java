@@ -33,6 +33,8 @@ final class StorageHashes {
         Path last = after == null ? null : new File(after).toPath();
         int first = 0;
         for (int i = 0; last != null && i < roots.size(); i++) if (last.startsWith(roots.get(i))) first = i;
+        // Without this an unreadable phone would count as one without files. A card may be gone.
+        if (roots.get(0).toFile().listFiles() == null) throw new IOException("cannot read " + roots.get(0));
         for (int i = first; i < roots.size(); i++) {
             Path root = roots.get(i);
             walk(root, last != null && last.startsWith(root) ? root.relativize(last) : null, out);

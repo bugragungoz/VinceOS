@@ -2,6 +2,7 @@ package vince.hub;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -64,6 +65,15 @@ enum Guard {
 
     /** Flags of a permission that nobody but the system (1 << 4) or a device policy (1 << 2) can take back, see PackageManager. */
     static boolean fixed(int flags) { return (flags & (1 << 4 | 1 << 2)) != 0; }
+
+    /** Asked right before an access is taken back: the user may have allowed the app while the list was read. */
+    static boolean refuses(Map<Guard, Set<String>> allowed, Guard g, String pkg) {
+        Set<String> keep = allowed == null ? null : allowed.get(g);
+        return keep != null && !keep.contains(pkg);
+    }
+
+    /** The command did not start. That is not the same as an empty list. */
+    static boolean unread(String output) { return output == null || output.startsWith("ERROR: "); }
 
     static Guard ofOp(String op) {
         for (Guard g : values()) if (op.equals(g.op)) return g;

@@ -82,4 +82,10 @@ public class StorageHashesTest {
             }
         })), null));
     }
+
+    @Test public void unreadableStorageIsNotAnEmptyOne() throws IOException {
+        Path none = folder.getRoot().toPath().resolve("none");
+        file("a.apk");
+        org.junit.Assert.assertThrows(IOException.class, () -> send(List.of(none, folder.getRoot().toPath()), null));
+    }
 }

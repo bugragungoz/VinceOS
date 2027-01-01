@@ -101,4 +101,19 @@ public class GuardTest {
     @Test public void similarNameIsAnotherApp() {
         assertEquals(Set.of("a.b.c/.S"), Guard.components("a.b.c/.S", Set.of("a.b"), false));
     }
+
+    /** The list is asked again for every app, so a choice made meanwhile counts. */
+    @Test public void refusesOnlyWhatIsNotAllowedNow() {
+        assertTrue(Guard.refuses(java.util.Map.of(Guard.FILES, Set.of("a.b")), Guard.FILES, "c.d"));
+        assertFalse(Guard.refuses(java.util.Map.of(Guard.FILES, Set.of("a.b", "c.d")), Guard.FILES, "c.d"));
+        // Switched off meanwhile, or no list for this power yet.
+        assertFalse(Guard.refuses(null, Guard.FILES, "c.d"));
+        assertFalse(Guard.refuses(java.util.Map.of(), Guard.FILES, "c.d"));
+    }
+
+    @Test public void failureIsNotAnEmptyList() {
+        assertTrue(Guard.unread(null));
+        assertTrue(Guard.unread("ERROR: Cannot run program"));
+        for (String s : new String[]{"", "null\n", "No operations.\n"}) assertFalse(Guard.unread(s));
+    }
 }

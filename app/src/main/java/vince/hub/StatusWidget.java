@@ -28,8 +28,12 @@ public class StatusWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_status);
         v.setTextViewText(R.id.power_value, c.getString(PowerMode.saved(c).label));
         int found = MalwareScan.hits(c).size();
-        v.setTextViewText(R.id.scan_value, found > 0 ? c.getResources().getQuantityString(R.plurals.widget_found, found, found)
-                : c.getString(MalwareScan.lastScan(c) == 0 ? R.string.widget_not_scanned : R.string.widget_clean));
+        v.setTextViewText(R.id.scan_value, switch (MalwareScan.result(c)) {
+            case FOUND -> c.getResources().getQuantityString(R.plurals.widget_found, found, found);
+            case NEVER -> c.getString(R.string.widget_not_scanned);
+            case APPS_ONLY -> c.getString(R.string.widget_apps_only);
+            case CLEAN -> c.getString(R.string.widget_clean);
+        });
         v.setTextViewText(R.id.storage_value, Formatter.formatShortFileSize(c, Environment.getDataDirectory().getUsableSpace()));
         v.setOnClickPendingIntent(R.id.power, open(c, 1, new Intent(c, MainActivity.class)));
         v.setOnClickPendingIntent(R.id.scan, open(c, 2, new Intent(c, AntivirusActivity.class)));

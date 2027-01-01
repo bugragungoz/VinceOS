@@ -173,6 +173,7 @@ public class GuardActivity extends PageActivity {
     private void change(Guard g, App a, boolean on) {
         // Only another app can take over, so the user chooses it in Android.
         if (g == Guard.ROLES && a.on && !on) { open(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)); return; }
+        boolean before = WatcherClient.allowed(this, g).contains(a.pkg);
         // The guard must know the choice before the access changes.
         WatcherClient.allow(this, g, a.pkg, on);
         // Android explains what such an app can do, so the user switches it on there. Only the guard can remove an administrator.
@@ -213,15 +214,16 @@ public class GuardActivity extends PageActivity {
             }
             if (g.op != null) return Shell.runNow(g.set(a.pkg, on));
             String now = Shell.runNow("settings get secure " + g.setting);
-            if (now == null) return null;
+            if (Guard.unread(now)) return now;
             Set<String> keep = Guard.packages(now);
             return keep.remove(a.pkg) ? Shell.runNow(g.off(now, keep, components(this, g, Set.of(a.pkg)))) : "";
         }, output -> {
             writing = false;
             // Nothing changed, so the guard must not leave the app a way in.
-            if (output == null && on) WatcherClient.allow(this, g, a.pkg, false);
+            if (AppAccess.failed(output) && on) WatcherClient.allow(this, g, a.pkg, before);
             if (isDestroyed()) return;
             if (output == null) toast(R.string.shizuku_not_running);
+            else if (AppAccess.failed(output)) toast(R.string.change_failed);
             refresh();
         });
     }
@@ -236,14 +238,14 @@ public class GuardActivity extends PageActivity {
             if (g == Guard.SMS) l = smsApps(c, m);
             else if (g.op != null) {
                 String now = Shell.runNow(g.readHolders(g == Guard.FILES ? asking(c, g) : List.of()));
-                if (now == null) return null;
+                if (Guard.unread(now)) return null;
                 on = Guard.holders(now);
                 l = g.service != null ? readers(c, m, g, on) : powerApps(c, m, g, on);
             } else if (g == Guard.ROLES) {
                 StringBuilder read = new StringBuilder();
                 for (String r : Guard.ROLE_NAMES) read.append("cmd role get-role-holders ").append(r).append("; ");
                 String now = Shell.runNow(read.toString());
-                if (now == null) return null;
+                if (Guard.unread(now)) return null;
                 l = roleApps(c, m, Guard.holders(now.replace(';', '\n')));
             } else if (g == Guard.SHELL) {
                 on.addAll(shellApps(c));
@@ -254,7 +256,7 @@ public class GuardActivity extends PageActivity {
                 l = readers(c, m, g, on);
             } else {
                 String now = Shell.runNow("settings get secure " + g.setting);
-                if (now == null) return null;
+                if (Guard.unread(now)) return null;
                 on = Guard.packages(now);
                 l = readers(c, m, g, on);
             }

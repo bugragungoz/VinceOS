@@ -396,8 +396,10 @@ public class Watcher extends IWatcher.Stub {
             checkVpn();
             for (Guard g : all.keySet()) {
                 if (g.op == null) continue;
-                for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
-                    if (all.get(g).contains(p) || system(p)) continue;
+                String read = Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of()));
+                if (Guard.unread(read)) throw new IllegalStateException(read);
+                for (String p : Guard.holders(read)) {
+                    if (!Guard.refuses(allowed, g, p) || system(p)) continue;
                     Shell.exec("sh", "-c", g.set(p, false));
                     tell(g, p);
                     if (g == Guard.VPN) endVpn(p);
@@ -448,7 +450,7 @@ public class Watcher extends IWatcher.Stub {
             for (String r : Guard.ROLE_NAMES) {
                 String now = roleHolder(r);
                 if (now == null) continue;
-                if (keep.contains(now) || system(now)) { lastRole.put(r, now); continue; }
+                if (!Guard.refuses(allowed, Guard.ROLES, now) || system(now)) { lastRole.put(r, now); continue; }
                 Set<String> next = new LinkedHashSet<>();
                 if (lastRole.get(r) != null) next.add(lastRole.get(r));
                 next.addAll(keep);
@@ -498,7 +500,7 @@ public class Watcher extends IWatcher.Stub {
             DevicePolicyManager m = c.getSystemService(DevicePolicyManager.class);
             List<ComponentName> admins = m.getActiveAdmins();
             if (admins != null) for (ComponentName a : admins) {
-                if (keep.contains(a.getPackageName()) || system(a.getPackageName())) continue;
+                if (!Guard.refuses(allowed, Guard.ADMIN, a.getPackageName()) || system(a.getPackageName())) continue;
                 m.removeActiveAdmin(a);
                 tell(Guard.ADMIN, a.getPackageName());
             }
@@ -528,7 +530,7 @@ public class Watcher extends IWatcher.Stub {
         Set<String> stuck = new HashSet<>();
         try {
             for (String p : GuardActivity.shellApps(c)) {
-                if (keep.contains(p) || system(p)) continue;
+                if (!Guard.refuses(allowed, Guard.SHELL, p) || system(p)) continue;
                 // Ending the server would not help if Android keeps the permission, and as a new server brings a new watcher, that one
                 // would end it again, without an end. Only the flags tell: an app that gives itself the permission back looks the same.
                 if (Guard.fixed(shellFlags(p))) { stuck.add(p); continue; }
@@ -556,6 +558,7 @@ public class Watcher extends IWatcher.Stub {
                 boolean reads = !granted.isEmpty() && SmsRules.reads(granted, AppAccess.parse(Shell.exec("cmd", "appops", "get", p.packageName)));
                 // An app that was given empty data in the permission manager keeps it.
                 if (!reads && (!granted.isEmpty() || !first && smsHandled.contains(p.packageName))) continue;
+                if (!Guard.refuses(allowed, Guard.SMS, p.packageName)) continue;
                 Shell.exec("sh", "-c", SmsRules.block(p.packageName, asked));
                 if (reads || !first) tell(Guard.SMS, p.packageName);
             }
@@ -575,13 +578,17 @@ public class Watcher extends IWatcher.Stub {
             for (Guard g : all.keySet()) {
                 if (g.setting == null) continue;
                 String now = Shell.exec("settings", "get", "secure", g.setting);
+                if (Guard.unread(now)) throw new IllegalStateException(now);
                 Set<String> keep = new HashSet<>(all.get(g));
                 if (!g.watchesSystem()) for (String p : Guard.packages(now)) if (system(p)) keep.add(p);
                 Set<String> refused = Guard.components(now, keep, false);
                 if (refused.isEmpty()) continue;
                 Set<String> told = new LinkedHashSet<>();
                 for (String x : refused) told.add(Guard.pkg(x));
-                Shell.exec("sh", "-c", g.off(now, keep, GuardActivity.components(c, g, told)));
+                List<String> off = GuardActivity.components(c, g, told);
+                // All of them change in one step, so look again if the user allowed one meanwhile.
+                if (!told.stream().allMatch(p -> Guard.refuses(allowed, g, p))) { readerCheck.run(); continue; }
+                Shell.exec("sh", "-c", g.off(now, keep, off));
                 for (String p : told) tell(g, p);
             }
             readerError = null;

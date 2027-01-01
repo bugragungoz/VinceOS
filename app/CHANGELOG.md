@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.12.2
+
+- Antivirus: a scan that could not read the files says so for as long as it is the last one, on the page and in the widget. Before, it counted as clean after a while.
+- A changed system file is also reported if the page was left during the check.
+- Fraud guard: allowing two accesses of an app right after each other no longer takes the second one back, and a change that Android refuses no longer leaves the app on the list.
+- Antivirus: a file that could not be deleted stays in the list, whatever its name.
+
 ## 6.12.1
 
 - Old version checks and a needless layer in the clock widget removed. Nothing looks or works differently.

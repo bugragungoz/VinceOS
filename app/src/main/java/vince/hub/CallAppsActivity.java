@@ -111,10 +111,10 @@ public class CallAppsActivity extends PageActivity {
         Shell.run(s + "echo @done", output -> {
             writing = false;
             // Nothing changed, so the guard must not leave the app a way in.
-            if (output == null && !before) WatcherClient.allow(c, Guard.OVERLAY, a.pkg, false);
+            if (AppAccess.failed(output) && !before) WatcherClient.allow(c, Guard.OVERLAY, a.pkg, false);
             if (isDestroyed()) return;
             if (output == null) toast(R.string.shizuku_not_running);
-            else if (output.contains("Exception") || output.contains("Error")) toast(R.string.change_failed);
+            else if (AppAccess.failed(output)) toast(R.string.change_failed);
             refresh();
         });
     }

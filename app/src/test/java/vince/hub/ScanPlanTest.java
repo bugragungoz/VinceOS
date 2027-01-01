@@ -36,4 +36,12 @@ public class ScanPlanTest {
         // 02:30 does not exist on the day summer time starts.
         next("2027-03-28T03:30", at("2027-03-27T02:30"), "2027-03-27T12:00", 1, 150);
     }
+
+    @Test public void onlyAFullScanIsClean() {
+        assertEquals(ScanPlan.Result.NEVER, ScanPlan.result(0, 0, false));
+        assertEquals(ScanPlan.Result.APPS_ONLY, ScanPlan.result(5, 0, true));
+        assertEquals(ScanPlan.Result.CLEAN, ScanPlan.result(5, 0, false));
+        // Also from a look at new apps, before any full scan.
+        for (long last : new long[]{0, 5}) for (boolean apps : new boolean[]{true, false}) assertEquals(ScanPlan.Result.FOUND, ScanPlan.result(last, 1, apps));
+    }
 }

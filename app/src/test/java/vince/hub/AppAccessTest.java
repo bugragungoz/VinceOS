@@ -50,4 +50,9 @@ public class AppAccessTest {
     @Test(expected = IllegalArgumentException.class) public void refusesShellCharacters() {
         AppAccess.specialCommand("a.b;reboot", "READ_CLIPBOARD", false);
     }
+
+    @Test public void tellsFailure() {
+        for (String s : new String[]{null, "Exception occurred while executing 'set':", "Error: Unknown operation", "ERROR: null"}) assertTrue(AppAccess.failed(s));
+        for (String s : new String[]{"", "@done\n"}) assertFalse(AppAccess.failed(s));
+    }
 }

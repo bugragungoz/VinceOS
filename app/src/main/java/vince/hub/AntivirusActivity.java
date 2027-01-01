@@ -72,7 +72,7 @@ public class AntivirusActivity extends PageActivity {
             MalwareScan.Outcome o = MalwareScan.outcome;
             if (o == MalwareScan.Outcome.NO_LISTS) s = getString(R.string.av_no_lists);
             else if (o == MalwareScan.Outcome.STOPPED) s = getString(R.string.av_stopped);
-            else if (o == MalwareScan.Outcome.NO_STORAGE) s += "\n" + getString(R.string.av_no_storage);
+            else if (MalwareScan.lastAppsOnly(this)) s += "\n" + getString(R.string.av_no_storage);
             status.setText(s);
         }
         boolean auto = MalwareScan.automatic(this);
@@ -143,8 +143,9 @@ public class AntivirusActivity extends PageActivity {
 
     private void delete(MalwareScan.Hit h) {
         String path = Guard.quote(h.name);
-        Shell.run("rm -f " + path + "; [ -e " + path + " ] || echo gone", output -> {
-            if (output == null || !output.contains("gone")) { toast(R.string.av_delete_failed); return; }
+        Shell.run("rm -f " + path + " 2>/dev/null; [ -e " + path + " ] || echo gone", output -> {
+            // The name of the file must not be able to answer.
+            if (output == null || !output.trim().equals("gone")) { toast(R.string.av_delete_failed); return; }
             MalwareScan.forget(this, h);
             if (isDestroyed()) return;
             refresh();

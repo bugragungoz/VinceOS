@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * change here. It reports and cannot prevent: whoever controls the whole system can also change what this check sees.
  */
 final class SystemFiles {
-    private static final String LIST = "files_list", TIME = "files_time", FOUND = "files_found";
+    private static final String LIST = "files_list", TIME = "files_time", FOUND = "files_found", TOLD = "files_told";
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
 
     private SystemFiles() {}
@@ -32,6 +32,9 @@ final class SystemFiles {
     /** count: entries in the list. time: last check with this list, 0 for none. found: differences as text, empty for none. */
     record State(boolean listed, boolean signed, int count, String id, long time, String found) {
         boolean bad() { return !signed || !found.isEmpty(); }
+        /** Names one finding. Empty for a missing or unsigned list: that is told every week. */
+        String key() { return signed && !found.isEmpty() ? id + "\n" + found : ""; }
+        boolean toTell(String told) { return bad() && (key().isEmpty() || !key().equals(told)); }
     }
 
     static boolean running() { return RUNNING.get(); }
@@ -88,18 +91,21 @@ final class SystemFiles {
 
     /** For the weekly job. done gets true if the files could not be compared and it should try again. */
     static void checkAndNotify(Context c, Consumer<Boolean> done) {
-        String list = SecurityJob.prefs(c).getString(LIST, ""), before = SecurityJob.prefs(c).getString(FOUND, "");
-        // The same finding with the same list is reported once; a missing or unsigned list every week.
         if (!check(c, now -> {
-            if (now != null && now.bad() && !(now.signed && now.id.equals(list) && now.found.equals(before))) report(c, now);
+            if (now != null) tell(c, now);
             // Without this a phone that was too slow or without Shizuku once would wait another week.
             done.accept(now == null && Files.exists(Path.of(FileCheck.LIST)));
         })) done.accept(false);
     }
 
-    private static void report(Context c, State now) {
+    /** The same finding with the same list is told once, by a page or a notification. A check alone does not count as told. */
+    static void tell(Context c, State now) {
+        if (!now.toTell(SecurityJob.prefs(c).getString(TOLD, ""))) return;
         SecurityJob.notify(c, "files", c.getString(R.string.sf_bad), summary(c, now), SecurityActivity.class);
+        seen(c, now);
     }
+
+    static void seen(Context c, State now) { SecurityJob.prefs(c).edit().putString(TOLD, now.key()).apply(); }
 
     static String summary(Context c, State s) {
         if (!s.listed) return c.getString(R.string.sf_no_list);

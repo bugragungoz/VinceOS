@@ -117,7 +117,7 @@ public class AppAccessDetailActivity extends PageActivity {
                         if (g != null) WatcherClient.allow(c, g, pkg, !allowed);
                         Shell.run(AppAccess.specialCommand(pkg, (String) s[0], !allowed) + "echo @done", result -> {
                             // Nothing changed, so the guard must not leave the app a way in.
-                            if (failed(result) && g != null && !allowed) WatcherClient.allow(c, g, pkg, before);
+                            if (AppAccess.failed(result) && g != null && !allowed) WatcherClient.allow(c, g, pkg, before);
                             applied(result);
                         });
                     });
@@ -178,9 +178,8 @@ public class AppAccessDetailActivity extends PageActivity {
     private void applied(String output) {
         // Also after the page was left: the user should know that nothing changed.
         if (output == null) { toast(R.string.shizuku_not_running); return; }
-        if (failed(output)) toast(R.string.change_failed);
+        if (AppAccess.failed(output)) toast(R.string.change_failed);
         if (!isDestroyed()) refresh();
     }
 
-    private static boolean failed(String output) { return output == null || output.contains("Exception") || output.contains("Error"); }
 }

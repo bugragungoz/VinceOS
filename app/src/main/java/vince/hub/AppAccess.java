@@ -19,6 +19,9 @@ final class AppAccess {
 
     private AppAccess() {}
 
+    /** The command changed nothing, as far as its output tells. Null: it could not run. */
+    static boolean failed(String output) { return output == null || output.contains("Exception") || output.contains("Error") || output.startsWith("ERROR: "); }
+
     static final class Op {
         /** First mode listed: the app id's mode if set, else the package's. */
         String mode;

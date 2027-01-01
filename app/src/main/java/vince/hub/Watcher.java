@@ -197,7 +197,7 @@ public class Watcher extends IWatcher.Stub {
 
     @Override public String[] status() {
         enforceCaller(false);
-        // Nothing tells when the user ends the VPN by hand. The page that shows the warning asks again soon.
+        // Nothing tells when the user ends the VPN by hand. The main page asks again the next time it opens.
         if (vpnLeft != null) vpnCheck.run();
         return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
             : powerError != null ? powerError : roleError != null ? roleError : adminError};

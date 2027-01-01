@@ -9,9 +9,9 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -209,7 +209,6 @@ final class Backup {
         }
     }
 
-    /** On for every app unless refused; the others are off until the user allows them. */
     /** Joins commands for the shell. All in one could be longer than Linux allows (128 KB) or take more than the minute it gets. */
     static List<String> parts(List<String> commands) {
         List<String> l = new ArrayList<>();
@@ -222,5 +221,6 @@ final class Backup {
         return l;
     }
 
+    /** On for every app unless refused; the others are off until the user allows them. */
     static final Set<String> REFUSABLE = Set.of("READ_CLIPBOARD", "WAKE_LOCK");
 }

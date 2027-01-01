@@ -39,7 +39,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 **Low**
 
 9. The size of the images is an estimate, with about 310 MB to spare, see [below](#size). If they do not fit, the build stops with a clear message.
-10. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open).
+10. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open). Without it Google will probably call the phone uncertified, and the Play Store may refuse the account until the owner registers the phone with Google.
 
 ### Checked without a build
 
@@ -305,7 +305,7 @@ sha256sum *.img
 1. In OrangeFox, put `vince.zip` on an SD card, and the NikGapps Core zip (Android 16, arm64) if Google apps are wanted. Without a card use "ADB sideload" for one after the other. `/tmp` is in memory: use it only if `adb shell df -h /tmp` shows clearly more free space than both files need. Compare `sha256sum` on the phone with the computer.
 2. Turn off everything in the settings of OrangeFox that changes the boot image or itself after a flash (Magisk, "disable verity", "disable forced encryption", reinstalling OrangeFox).
 3. Flash `vince.zip`. If it ends with an error, do not restart; read `/tmp/recovery.log`, then see [Go back](#go-back).
-4. Flash NikGapps right after it. It cannot be added after the first start. An "out of space" error leaves the ROM intact; use a smaller package.
+4. Flash NikGapps right after it. It cannot be added after the first start. An "out of space" error leaves the ROM intact; use a smaller package. Core takes about 280 MB, nearly all of it in `product`, where 629 MB are kept free. Make the list of system files (`system.sum`) only after this, or Vince reports the Google files as added.
 5. Wipe, Format Data, type `yes`.
 6. Old key records and the encryption features, still in OrangeFox:
 

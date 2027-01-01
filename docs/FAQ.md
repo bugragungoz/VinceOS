@@ -19,7 +19,9 @@ No. Vince works through [Shizuqu](https://github.com/bugragungoz/shizuqu), which
 Not with what is in this repo. The kernel has no KernelSU, `KPROBES` is off and [`kernel/build.sh`](../kernel) stops if root code is turned on. You can change that in your own copy. KernelSU supports kernels like this 4.19 only up to version 0.9.5, so plan for manual work. It has not been tried on VinceOS, and with root the protections described in [security](SECURITY.md) no longer hold.
 
 **Are Google apps included?**
-No. Flash them right after the ROM, before the first start, see [install](INSTALL.md#flash).
+No. Flash NikGapps Core right after the ROM, before the first start, see [install](INSTALL.md#flash). It holds only the Play Store, Play services and the sync of contacts and calendar, about 280 MB. Larger packages bring apps that the ROM already has. Google then updates its parts itself.
+
+The Play Store and push messages work with it. Apps that insist on Play Integrity do not, see [security](SECURITY.md).
 
 **Can I update without a wipe?**
 From a zip made by `build.sh` to a newer one it should work, but this has not been tested. The original ROM's own updates undo every change, and your encrypted data will not open.

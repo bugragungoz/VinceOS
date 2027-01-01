@@ -27,6 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: shellcheck -x -S warning dialer/*.sh dialer/test/*.sh dialer/test/recording/*.sh
       - name: Get the stock Dialer and smali
         env:
           GH_TOKEN: ${{ github.token }}

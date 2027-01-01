@@ -19,7 +19,8 @@ cp -r "$here/src" "$here/AndroidManifest.xml" "$work"
 cp "$android" "$work/android.jar"
 cd "$work"
 
-javac -nowarn -encoding UTF-8 --release 17 -cp android.jar -d classes $(find src -name '*.java')
+find src -name '*.java' > sources.txt
+javac -nowarn -encoding UTF-8 --release 17 -cp android.jar -d classes @sources.txt
 find classes -name '*.class' > classes.txt
 java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 36 --lib android.jar --output . @classes.txt
 "$tools/aapt2" link -I android.jar --manifest AndroidManifest.xml -o test.apk

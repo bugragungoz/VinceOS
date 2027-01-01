@@ -10,6 +10,7 @@ on:
       - calculator/**
       - calendar/**
       - folders/**
+      - kernel/build.sh
       - translations/**
       - '**.md' # the links between them
       - notes/source/vince.xml
@@ -31,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh translations/*.sh
+      - run: shellcheck -x -S warning rom/*.sh rom/source/*.sh vendor/*/*.sh calculator/*.sh calendar/*.sh folders/*.sh translations/*.sh kernel/*.sh
       - run: shellcheck -S warning rom/test/*.sh
       - name: Test and build the folder picker
         run: folders/build.sh "$RUNNER_TEMP/VinceFolders.apk"

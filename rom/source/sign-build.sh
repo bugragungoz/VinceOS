@@ -29,7 +29,8 @@ for t in sign_target_files_apks ota_from_target_files; do [ -x "$tools/bin/$t" ]
 roles='release platform media shared networkstack bluetooth sdk_sandbox nfc apex'
 for r in $roles; do
     for f in "$keys/$r.pk8" "$keys/$r.x509.pem"; do [ -s "$f" ] || die "$f is missing"; done
-    cmp -s <(openssl pkey -inform DER -in "$keys/$r.pk8" -pubout) <(openssl x509 -in "$keys/$r.x509.pem" -noout -pubkey) ||
+    pub=$(openssl pkey -inform DER -in "$keys/$r.pk8" -pubout) || die "$r.pk8 is not a key in DER format"
+    [ "$pub" = "$(openssl x509 -in "$keys/$r.x509.pem" -noout -pubkey)" ] ||
         die "$r.pk8 and $r.x509.pem do not belong together"
 done
 

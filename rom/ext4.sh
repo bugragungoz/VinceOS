@@ -22,7 +22,7 @@ put() {
     local img=$1 path=$2 new=$3 grow=${4:-} blocks old_size need a b p n
     local t=$img.put
     rm -rf "$t"; mkdir "$t"
-    debugfs -R "dump \"$path\" $t/old" "$img" > /dev/null 2>&1
+    debugfs -R "dump \"$path\" \"$t/old\"" "$img" > /dev/null 2>&1
     old_size=$(stat -c %s "$t/old")
     blocks=$((($(stat -c %s "$new") + 4095) / 4096))
     extents "$img" "$path" > "$t/map"
@@ -81,7 +81,7 @@ put() {
     while read -r a p n; do
         dd if="$t/new" of="$img" bs=4096 skip="$a" seek="$p" count="$n" conv=notrunc status=none
     done < "$t/runs"
-    debugfs -R "dump \"$path\" $t/back" "$img" > /dev/null 2>&1
+    debugfs -R "dump \"$path\" \"$t/back\"" "$img" > /dev/null 2>&1
     cmp "$t/back" "$new" || die "$path is wrong after writing"
     rm -r "$t"
 }

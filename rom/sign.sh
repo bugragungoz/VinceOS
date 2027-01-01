@@ -67,7 +67,7 @@ signer() {
         # reads only the certificate of a system app. The new signature replaces the block.
         [[ $1 = */priv-app/Dialer/Dialer.apk ]] || die "no valid signature: ${1#"$work"/}"
         out="Signer #1 certificate SHA-256 digest: $(unzip -p "$1" META-INF/CERT.RSA | openssl pkcs7 -inform DER -print_certs |
-            openssl x509 -outform DER | sha256sum | cut -d' ' -f1)"
+            openssl x509 -outform DER | sha256sum | cut -d' ' -f1)" || die "no certificate: ${1#"$work"/}"
     fi
     sum=$(sed -n 's/^Signer .*certificate SHA-256 digest: //p' <<< "$out" | sort -u)
     [ "$(wc -w <<< "$sum")" = 1 ] || die "more than one signer: ${1#"$work"/}"
@@ -127,7 +127,7 @@ write_back() {
     while read -r role f; do
         put "$2" "/$f" "$1/$f" $grow && continue
         if [[ $f = *.apk ]]; then
-            debugfs -R "dump \"/$f\" $log.old" "$2" > /dev/null 2>&1
+            debugfs -R "dump \"/$f\" \"$log.old\"" "$2" > /dev/null 2>&1
             for v1 in true false; do
                 # From the old file, because apksigner keeps the padding of an earlier try.
                 replace "$1/$f" "$log.old"

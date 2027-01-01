@@ -60,6 +60,7 @@ names() { unzip -p "$1" AndroidManifest.xml | tr -d '\0' | grep -acF "$2" || tru
 # Android ignores a system app without a signature.
 signed() { grep -aqF 'APK Sig Block 42' "$1" || unzip -l "$1" 'META-INF/*.RSA' > /dev/null || die "$1 is not signed"; }
 signed "$app"
+signed "$dialer"
 ls "$translations"/*.turkish.apk >/dev/null || die "no translations; see translations/build.sh"
 for apk in "$translations"/*.turkish.apk; do unzip -tqq "$apk" || die "broken $apk"; signed "$apk"; done
 
@@ -419,7 +420,7 @@ if [ -n "$december" ]; then
         new=$december/files/$f
         metadata $img $path > dec/before
         if [ ! -s dec/before ] && [[ $f = system/etc/security/cacerts/* ]]; then
-            edit $img "write $new $path" "$(meta system_security_cacerts_file $path 0100644)"
+            edit $img "write \"$new\" $path" "$(meta system_security_cacerts_file $path 0100644)"
             check $img $path "$new" system_security_cacerts_file
             continue
         fi
@@ -526,7 +527,7 @@ if [ -n "$apps" ]; then
             mode=0100644
             # Shizuqu starts one of its libraries as a program.
             [[ $src != *.so ]] || mode=0100755
-            edit product.img "write $apps/$src $f" "$(meta system_file $f $mode)"
+            edit product.img "write \"$apps/$src\" $f" "$(meta system_file $f $mode)"
             check product.img $f "$apps/$src" system_file ${mode#010}
         fi
     done < <(cd "$apps" && find ./* \( -type d -o -name '*.apk' -o -name '*.so' \) | cut -c3- | sort)

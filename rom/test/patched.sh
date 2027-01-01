@@ -1,0 +1,30 @@
+#!/bin/bash
+# Tests that rom/source/sign-build.sh takes a patched app only if it was made from the app of the same build.
+# Runs only that step, on small files. Needs unzip and zip.
+# shellcheck disable=SC2034 # the step of sign-build.sh uses these variables
+set -euo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+die() { echo "error: $*" >&2; exit 1; }
+fail() { echo "failed: $*" >&2; exit 1; }
+step=$(sed -n '/^for apk in \${patched/,/^done$/p' "$here/source/sign-build.sh")
+[[ $step = *resources.arsc* ]] || fail "the step does not compare resources.arsc any more"
+cd "$t"
+# file resources
+app() { rm -rf new; mkdir new; [ -z "$2" ] || echo "$2" > new/resources.arsc; echo code > new/classes.dex; mkdir -p "$(dirname "$1")"; rm -f "$1"; (cd new && zip -q - ./*) > "$1"; }
+app PRODUCT/priv-app/Dialer/Dialer.apk december
+mkdir -p PRODUCT/priv-app/Dialer/oat/arm64; echo old > PRODUCT/priv-app/Dialer/oat/arm64/Dialer.odex
+zip -qr in.zip PRODUCT; rm -r PRODUCT
+in=$t/in.zip patched=$t/patched
+run() { rm -rf PRODUCT; cp in.zip files.zip; (set -e; eval "$step") 2>&1; }
+
+app patched/Dialer.apk december; echo more > classes2.dex; zip -q patched/Dialer.apk classes2.dex
+run > log || fail "an app of this build: $(cat log)"
+unzip -p files.zip PRODUCT/priv-app/Dialer/Dialer.apk | cmp -s - patched/Dialer.apk || fail "the patched app is not in the build"
+! unzip -l files.zip 'PRODUCT/priv-app/Dialer/oat/*' > /dev/null || fail "the compiled code of the old app stays"
+for r in august ''; do
+    app patched/Dialer.apk "$r"
+    ! run > log || fail "an app of another build was taken"
+    grep -q 'was not made from the app of this build' log || fail "another error: $(cat log)"
+done
+echo ok

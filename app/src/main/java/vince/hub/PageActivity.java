@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Insets;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Bundle;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -15,6 +16,12 @@ import android.widget.Toast;
 
 /** A scrolling page with a title. */
 abstract class PageActivity extends Activity {
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        // Nothing may lie over a password or a switch of the guard. This also covers the dialogs of the page.
+        getWindow().setHideOverlayWindows(true);
+    }
+
     ScrollView scroll;
 
     LinearLayout page(int title) {

@@ -58,6 +58,10 @@ for apk in ${patched:+"$patched"/*}; do
     app=$(basename "$apk" .apk)
     case $app in Dialer) d=PRODUCT/priv-app/$app ;; *) d=PRODUCT/app/$app ;; esac
     unzip -l "$in" "$d/$app.apk" > /dev/null || die "the build has no $d/$app.apk"
+    # The patches name resources by number and leave resources.arsc as it is, so another one means another build of the app.
+    unzip -p "$in" "$d/$app.apk" > old.apk
+    unzip -p old.apk resources.arsc > old.arsc && unzip -p "$apk" resources.arsc | cmp -s - old.arsc ||
+        die "$app.apk was not made from the app of this build"
     echo "Replacing $app"
     mkdir -p "$d"
     cp "$apk" "$d/$app.apk"

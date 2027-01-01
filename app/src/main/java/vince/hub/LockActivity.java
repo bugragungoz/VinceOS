@@ -27,6 +27,7 @@ public class LockActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        getWindow().setHideOverlayWindows(true);
         setRecentsScreenshotEnabled(false);
         LinearLayout content = Ui.column(this);
         content.setGravity(Gravity.CENTER);

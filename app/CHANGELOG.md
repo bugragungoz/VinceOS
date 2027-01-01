@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.8.3
+
+- Backup: the date of the last backup is also kept when the page is closed while the file is written.
+
 ## 6.8.2
 
 - Fraud guard: Shizuqu no longer restarts again and again when Android keeps the permission of an app, a VPN that could not be ended is named on the main page, and the page shows the right state after an app lost Shizuqu.

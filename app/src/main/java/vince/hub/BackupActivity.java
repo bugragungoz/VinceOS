@@ -141,6 +141,7 @@ public class BackupActivity extends PageActivity {
     private void create(char[] password) {
         busy(R.string.bk_saving);
         Context c = getApplicationContext();
+        Kept kept = this.kept;
         Shell.background(() -> {
             try {
                 Map<String, Object> s = BackupStore.read(c);
@@ -171,34 +172,40 @@ public class BackupActivity extends PageActivity {
         byte[] b = file;
         if (request == SAVE) file = null;
         if (u == null) return;
-        if (request == SAVE && b != null) in(() -> store(u, b), (page, done) -> {
-            if (done) { page.finished(); page.say(page.getString(R.string.bk_saved)); } else page.say(page.getString(R.string.bk_save_failed));
+        Context c = getApplicationContext();
+        if (request == SAVE && b != null) in(() -> {
+            boolean done = store(c, u, b);
+            // Also when the page was closed meanwhile.
+            if (done) saveLast(c);
+            return done;
+        }, (page, done) -> {
+            if (done) { page.showLast(); page.say(page.getString(R.string.bk_saved)); } else page.say(page.getString(R.string.bk_save_failed));
         });
-        if (request == OPEN) in(() -> load(u), (page, read) -> {
+        if (request == OPEN) in(() -> load(c, u), (page, read) -> {
             if (read == null || !Backup.isBackup(read)) page.say(page.getString(R.string.bk_not_backup)); else page.askPassword(read);
         });
     }
 
     private <T> void in(java.util.function.Supplier<T> task, BiConsumer<BackupActivity, T> then) {
         busy(R.string.bk_working);
+        // Not the page itself: the work must not keep a page that was closed or turned.
+        Kept kept = this.kept;
         Shell.background(task, x -> { if (!kept.page.isDestroyed()) { kept.page.busy(0); then.accept(kept.page, x); } });
     }
 
     private static void saveLast(Context c) { prefs(c).edit().putLong(LAST, System.currentTimeMillis()).apply(); }
 
-    private void finished() { saveLast(this); showLast(); }
-
     /** Reads the file again: a backup that cannot be read is found out now and not after the phone was wiped. */
-    private boolean store(Uri u, byte[] b) {
-        try (OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
+    private static boolean store(Context c, Uri u, byte[] b) {
+        try (OutputStream out = c.getContentResolver().openOutputStream(u, "wt")) {
             if (out == null) return false;
             out.write(b);
         } catch (IOException | RuntimeException e) { return false; }
-        return Arrays.equals(b, load(u));
+        return Arrays.equals(b, load(c, u));
     }
 
-    private byte[] load(Uri u) {
-        try (InputStream in = getContentResolver().openInputStream(u)) { return in == null ? null : in.readNBytes(Backup.MAX_SIZE + 1); }
+    private static byte[] load(Context c, Uri u) {
+        try (InputStream in = c.getContentResolver().openInputStream(u)) { return in == null ? null : in.readNBytes(Backup.MAX_SIZE + 1); }
         catch (IOException | RuntimeException e) { return null; }
     }
 
@@ -234,6 +241,7 @@ public class BackupActivity extends PageActivity {
         Context c = getApplicationContext();
         boolean secure = getSystemService(KeyguardManager.class).isDeviceSecure();
         busy(R.string.bk_restoring);
+        Kept kept = this.kept;
         Shell.background(() -> BackupStore.write(c, s, secure), r -> {
             // Also when the page was closed meanwhile.
             if (r != null) {
@@ -247,11 +255,11 @@ public class BackupActivity extends PageActivity {
             page.busy(0);
             if (r == null) { page.say(c.getString(R.string.shizuku_no_access)); return; }
             page.showLast();
-            StringBuilder t = new StringBuilder(getString(r.failed ? R.string.bk_restored_partly : R.string.bk_restored, r.apps));
-            if (r.lockSkipped) t.append("\n\n").append(getString(R.string.bk_lock_skipped));
-            if (!r.missing.isEmpty()) t.append("\n\n").append(getString(R.string.bk_missing, BackupStore.names(r.missing)));
-            if (!r.changed.isEmpty()) t.append("\n\n").append(getString(R.string.bk_changed, BackupStore.names(r.changed)));
-            if (!r.refused.isEmpty()) t.append("\n\n").append(getString(R.string.bk_refused, BackupStore.names(r.refused)));
+            StringBuilder t = new StringBuilder(page.getString(r.failed ? R.string.bk_restored_partly : R.string.bk_restored, r.apps));
+            if (r.lockSkipped) t.append("\n\n").append(page.getString(R.string.bk_lock_skipped));
+            if (!r.missing.isEmpty()) t.append("\n\n").append(page.getString(R.string.bk_missing, BackupStore.names(r.missing)));
+            if (!r.changed.isEmpty()) t.append("\n\n").append(page.getString(R.string.bk_changed, BackupStore.names(r.changed)));
+            if (!r.refused.isEmpty()) t.append("\n\n").append(page.getString(R.string.bk_refused, BackupStore.names(r.refused)));
             page.say(t);
         });
     }

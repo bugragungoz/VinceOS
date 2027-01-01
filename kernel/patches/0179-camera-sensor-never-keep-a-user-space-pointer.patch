@@ -1,0 +1,203 @@
+camera: sensor: never keep a user space pointer
+
+The driver stores the register list that stops the stream. A 64-bit
+caller that set a list with length 0 left its own address in that place,
+and the next power down passed the address to kfree(). The caller could
+free any kernel address.
+
+Build the new list first and store it only when it is complete. This also
+frees the old list when a new one is set, and a failed call keeps the old
+one. Without a list nothing is written when the stream stops.
+
+The result of CFG_SLAVE_READ_I2C was written straight to user space. With
+PAN emulation, which this kernel uses, that is a crash. Use
+copy_to_user(), as newer Qualcomm kernels do.
+
+Used by the camera service. The paths are for techpack/camera-legacy,
+the camera driver that vince starts.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0178
+
+--- a/techpack/camera-legacy/sensor/msm_sensor.c
++++ b/techpack/camera-legacy/sensor/msm_sensor.c
+@@ -291,8 +291,10 @@
+ 
+ 	mutex_lock(s_ctrl->msm_sensor_mutex);
+ 	if (s_ctrl->sensor_state == MSM_SENSOR_POWER_UP) {
+-		s_ctrl->sensor_i2c_client->i2c_func_tbl->i2c_write_table(
+-			s_ctrl->sensor_i2c_client, &s_ctrl->stop_setting);
++		if (s_ctrl->stop_setting.reg_setting)
++			s_ctrl->sensor_i2c_client->i2c_func_tbl->i2c_write_table(
++				s_ctrl->sensor_i2c_client,
++				&s_ctrl->stop_setting);
+ 		kfree(s_ctrl->stop_setting.reg_setting);
+ 		s_ctrl->stop_setting.reg_setting = NULL;
+ 
+@@ -316,6 +318,40 @@
+ 	return;
+ }
+ 
++/*
++ * Take over the register list that stops the stream. The list in
++ * new_setting is still a user space pointer. Keep the old list if the new
++ * one cannot be used, so that stop_setting only ever holds kernel memory.
++ */
++static int msm_sensor_set_stop_setting(struct msm_sensor_ctrl_t *s_ctrl,
++	struct msm_camera_i2c_reg_setting *new_setting)
++{
++	struct msm_camera_i2c_reg_array *reg_setting;
++
++	if (!new_setting->size) {
++		pr_err("%s:%d failed\n", __func__, __LINE__);
++		return -EFAULT;
++	}
++
++	reg_setting = kcalloc(new_setting->size, sizeof(*reg_setting),
++		GFP_KERNEL);
++	if (!reg_setting)
++		return -ENOMEM;
++
++	if (copy_from_user(reg_setting,
++		(void __user *)new_setting->reg_setting,
++		new_setting->size * sizeof(*reg_setting))) {
++		pr_err("%s:%d failed\n", __func__, __LINE__);
++		kfree(reg_setting);
++		return -EFAULT;
++	}
++
++	new_setting->reg_setting = reg_setting;
++	kfree(s_ctrl->stop_setting.reg_setting);
++	s_ctrl->stop_setting = *new_setting;
++	return 0;
++}
++
+ static int msm_sensor_get_af_status(struct msm_sensor_ctrl_t *s_ctrl,
+ 			void __user *argp)
+ {
+@@ -585,7 +621,9 @@
+ 			pr_err("%s:%d: i2c_read failed\n", __func__, __LINE__);
+ 			break;
+ 		}
+-		read_config_ptr->data = local_data;
++		if (copy_to_user((void __user *)&read_config_ptr->data,
++			&local_data, sizeof(local_data)))
++			rc = -EFAULT;
+ 		break;
+ 	}
+ 	case CFG_SLAVE_WRITE_I2C_ARRAY: {
+@@ -814,9 +852,7 @@
+ 		break;
+ 	case CFG_SET_STOP_STREAM_SETTING: {
+ 		struct msm_camera_i2c_reg_setting32 stop_setting32;
+-		struct msm_camera_i2c_reg_setting *stop_setting =
+-			&s_ctrl->stop_setting;
+-		struct msm_camera_i2c_reg_array *reg_setting = NULL;
++		struct msm_camera_i2c_reg_setting stop_setting;
+ 
+ 		if (s_ctrl->is_csid_tg_mode)
+ 			goto DONE;
+@@ -829,36 +865,14 @@
+ 			break;
+ 		}
+ 
+-		stop_setting->addr_type = stop_setting32.addr_type;
+-		stop_setting->data_type = stop_setting32.data_type;
+-		stop_setting->delay = stop_setting32.delay;
+-		stop_setting->size = stop_setting32.size;
+-
+-		reg_setting = compat_ptr(stop_setting32.reg_setting);
++		stop_setting.addr_type = stop_setting32.addr_type;
++		stop_setting.data_type = stop_setting32.data_type;
++		stop_setting.delay = stop_setting32.delay;
++		stop_setting.size = stop_setting32.size;
++		stop_setting.reg_setting =
++			compat_ptr(stop_setting32.reg_setting);
+ 
+-		if (!stop_setting->size) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			rc = -EFAULT;
+-			break;
+-		}
+-		stop_setting->reg_setting = kzalloc(stop_setting->size *
+-			(sizeof(struct msm_camera_i2c_reg_array)), GFP_KERNEL);
+-		if (!stop_setting->reg_setting) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			rc = -ENOMEM;
+-			break;
+-		}
+-		if (copy_from_user(stop_setting->reg_setting,
+-			(void *)reg_setting,
+-			stop_setting->size *
+-			sizeof(struct msm_camera_i2c_reg_array))) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			kfree(stop_setting->reg_setting);
+-			stop_setting->reg_setting = NULL;
+-			stop_setting->size = 0;
+-			rc = -EFAULT;
+-			break;
+-		}
++		rc = msm_sensor_set_stop_setting(s_ctrl, &stop_setting);
+ 		break;
+ 	}
+ 
+@@ -1099,7 +1113,9 @@
+ 			pr_err("%s:%d: i2c_read failed\n", __func__, __LINE__);
+ 			break;
+ 		}
+-		read_config_ptr->data = local_data;
++		if (copy_to_user((void __user *)&read_config_ptr->data,
++			&local_data, sizeof(local_data)))
++			rc = -EFAULT;
+ 		break;
+ 	}
+ 	case CFG_SLAVE_WRITE_I2C_ARRAY: {
+@@ -1301,14 +1317,12 @@
+ 		break;
+ 
+ 	case CFG_SET_STOP_STREAM_SETTING: {
+-		struct msm_camera_i2c_reg_setting *stop_setting =
+-			&s_ctrl->stop_setting;
+-		struct msm_camera_i2c_reg_array *reg_setting = NULL;
++		struct msm_camera_i2c_reg_setting stop_setting;
+ 
+ 		if (s_ctrl->is_csid_tg_mode)
+ 			goto DONE;
+ 
+-		if (copy_from_user(stop_setting,
++		if (copy_from_user(&stop_setting,
+ 			(void *)cdata->cfg.setting,
+ 			sizeof(struct msm_camera_i2c_reg_setting))) {
+ 			pr_err("%s:%d failed\n", __func__, __LINE__);
+@@ -1316,31 +1330,7 @@
+ 			break;
+ 		}
+ 
+-		reg_setting = stop_setting->reg_setting;
+-
+-		if (!stop_setting->size) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			rc = -EFAULT;
+-			break;
+-		}
+-		stop_setting->reg_setting = kzalloc(stop_setting->size *
+-			(sizeof(struct msm_camera_i2c_reg_array)), GFP_KERNEL);
+-		if (!stop_setting->reg_setting) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			rc = -ENOMEM;
+-			break;
+-		}
+-		if (copy_from_user(stop_setting->reg_setting,
+-			(void *)reg_setting,
+-			stop_setting->size *
+-			sizeof(struct msm_camera_i2c_reg_array))) {
+-			pr_err("%s:%d failed\n", __func__, __LINE__);
+-			kfree(stop_setting->reg_setting);
+-			stop_setting->reg_setting = NULL;
+-			stop_setting->size = 0;
+-			rc = -EFAULT;
+-			break;
+-		}
++		rc = msm_sensor_set_stop_setting(s_ctrl, &stop_setting);
+ 		break;
+ 	}
+ 

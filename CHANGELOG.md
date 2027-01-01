@@ -6,7 +6,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 - Recordings tab: cuts and recordings show the time of the call, Back closes the dialpad first, the tab stays open after a rotation, and a cut that Android refuses no longer closes the phone app
 - Folder picker begins on the SD card if the app asks for it
-- Turkish: five missing texts and two wrong words in the gallery, calendar, updater and sound settings
+- Turkish: six missing texts and two wrong words in the gallery, calendar, updater, button and sound settings
 - Kernel `vince18`: SCTP and other unused network and USB drivers are off, only signed modules load, and SELinux cannot be turned off any more
 - Vince 6.8.1: three ways past the fraud guard closed, and fixes for the antivirus and the number lookup
 - Vince 6.8: the fraud guard also takes back access to Shizuqu

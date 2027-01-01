@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="hardware_keys_action_partial_screenshot">Kısmi ekran görüntüsü</string>
     <string name="live_display_color_profile_preview">Renk önizleme</string>
     <string name="manage_windows_icon_text">%1$d numaralı pencereyi aç</string>
     <string name="mtrl_button_collapsed_content_description">Daraltıldı</string>

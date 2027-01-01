@@ -5,7 +5,7 @@
 - Fraud guard: Shizuqu no longer restarts again and again when Android keeps the permission of an app, a VPN that could not be ended is named on the main page, and the page shows the right state after an app lost Shizuqu.
 - The phone check reports a new root certificate also when the check before it could not read them.
 - Antivirus: a slow server no longer holds up every scan, and Stop also works while the lists are fetched.
-- Backup: works with well over a hundred apps, and its result stays when the phone is turned. A restore keeps your own DNS server and animation speed when the backup has the switch off.
+- Backup: works with well over a hundred apps, also when it is restored, and its result stays when the phone is turned. A restore keeps your own DNS server and animation speed when the backup has the switch off.
 - A problem report also leaves out the names of files in an app's own folder.
 - The dialogs for the charging info and the backup password scroll with the largest text, the clock widget shows the next alarm in the new time zone, a typed lookup address stays when the phone is turned, and a screen reader names the buttons of the scan plan.
 

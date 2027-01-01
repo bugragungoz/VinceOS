@@ -89,17 +89,22 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
     private boolean amr() { return !extension().equalsIgnoreCase(".m4a"); }
 
     boolean rename(Context context, String name) {
-        String clean = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").strip();
-        while (clean.startsWith(".")) clean = clean.substring(1);
+        String clean = clean(name);
         if (clean.isEmpty()) return false;
-        clean = shorten(clean);
         ContentValues values = new ContentValues();
         values.put("_display_name", clean + extension());
         try { return context.getContentResolver().update(uri, values, null, null) == 1; }
         catch (RuntimeException e) { return false; }
     }
 
-    private static String shorten(String name) { return name.length() > 80 ? name.substring(0, 80).strip() : name; }
+    /** A name without signs that files may not have, or an empty one. Dots at the start would hide the file. */
+    static String clean(String name) { return shorten(name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceFirst("^[.\\s]+", "").strip()); }
+
+    private static String shorten(String name) {
+        if (name.length() <= 80) return name;
+        // An emoji takes two places and must not be cut in half.
+        return name.substring(0, Character.isHighSurrogate(name.charAt(79)) ? 79 : 80).strip();
+    }
 
     boolean delete(Context context) {
         try { return context.getContentResolver().delete(uri, null, null) == 1; }

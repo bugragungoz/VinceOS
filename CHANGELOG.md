@@ -9,6 +9,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 - The question for a permission has the colours of the wallpaper in the dark theme too
 - Kernel `vince21`: reading from memory takes about a quarter less time while the screen is on
 - Kernel `vince20`: a small round, checks on values from the camera service and the sound processor
+- Recordings tab: a new name that began with dots and spaces could come out as spaces only, and an emoji at the longest length was cut in half
 - Recordings tab: cuts and recordings show the time of the call, Back closes the dialpad first, the tab stays open after a rotation, and a cut that Android refuses no longer closes the phone app
 - Folder picker begins on the SD card if the app asks for it
 - Turkish: six missing texts and two wrong words in the gallery, calendar, updater, button and sound settings

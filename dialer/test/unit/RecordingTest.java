@@ -19,6 +19,15 @@ public class RecordingTest {
         same("5551_261103_141500123 cut", cut("5551_261103_141500123 cut (2)"));
         same("x".repeat(80) + " cut", cut("x".repeat(100)));
 
+        same("a b", Recording.clean(" a/b "));
+        same("Ayşe'nin araması", Recording.clean("Ayşe'nin araması"));
+        same("x", Recording.clean(". . x"));
+        same("", Recording.clean(". ."));
+        same("", Recording.clean("/:\n"));
+        same("", Recording.clean(""));
+        same("x".repeat(79), Recording.clean("x".repeat(79) + "\uD83D\uDE00"));
+        same("x".repeat(78) + "\uD83D\uDE00", Recording.clean("x".repeat(78) + "\uD83D\uDE00y"));
+
         long time = java.time.LocalDateTime.of(2026, 11, 3, 14, 15, 0, 123_000_000).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
         same(time, Recording.time("5551_261103_141500123", 7));
         same(time, Recording.time("unknown_261103_141500123 cut", 7));

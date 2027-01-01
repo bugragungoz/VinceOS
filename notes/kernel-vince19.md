@@ -1,6 +1,6 @@
 # vince19: security fixes, fourth round
 
-`vince18` plus patches 0138-0180, and 11 drivers off. Built with clang r563880c. Not tested on the phone. Only the boot image changes.
+`vince18` plus patches 0138-0180, and 11 drivers off. Built with clang r563880c. On the phone since 1 January 2027; what was tested is in [STATUS](STATUS.md). Only the boot image changes.
 
 The ones to have:
 

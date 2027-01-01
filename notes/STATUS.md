@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.12.4 with its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.12.5 as an update over the 6.12.4 in the system, its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -53,8 +53,13 @@ Newest first. What is running now is at the top of this page.
   - Internet switch: a browser cannot load a page while it is off, and can again afterwards.
   - App lock and USB with a PIN: see the [lock test](../docs/SECURITY.md#lock-test).
 
+### First start
+
+- On 1 January all 23 apps of the ROM with an icon, except the Play Store, were opened with empty data, in a temporary second user that was removed afterwards. None crashed. This is not a data wipe: the setup wizard was skipped, and Shizuku, encryption and the first start of the system were not part of it.
+
 ### Vince
 
+- Vince 6.12.5 turns Aperture off next to GrapheneOS Camera. Tested: with Aperture as the only camera it stays on, with both it is off after 3 seconds, and when it is turned on again it stays on after a restart of Vince.
 - Vince 6.12.4 is in the system. The app lock did not lock again after the screen was off. Android holds display events back from processes it counts as cached and judges by the user id. Its own `com.android.shell` runs for a moment at every start, and when it is idle, our background process, which has the same id, hears nothing any more (`dumpsys display`: `cached=true pendingDisplayEvents=20`). Vince now looks at the screen itself whenever the keyguard, an app or a task changes. Tested in that state: 2, 3 and 6 seconds off, also with a keyguard that comes only after 30 minutes.
 - The switch for USB only sets `deny_new_usb`, which the kernel checks for devices plugged into the phone. A computer is not affected, so the text in Vince was corrected.
 - Vince 6.12.3, light theme: home screen with the widgets, main page, phone check, fraud guard and antivirus have no cut or faint text.
@@ -90,7 +95,7 @@ Also: USB tethering and file transfer, headset microphone in an internet call, a
 
 Not planned on this phone: standby drain (worn battery), calls and recording over the mobile network (no service), fingerprint.
 
-Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Bluetooth off, the first start of the embedded apps after a data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
+Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Bluetooth off, a real data wipe, dialer lookup when contacts cannot be read, and the automatic switch-off of system parts after a data wipe.
 
 ## Known limits, not changed
 

@@ -417,6 +417,8 @@
     <string name="part_browser_info">ROM\'un kendi tarayıcısı</string>
     <string name="part_messaging">Eski SMS uygulaması</string>
     <string name="part_messaging_info">Google Mesajlar varken gerekmez</string>
+    <string name="part_camera">LineageOS kamerası (Aperture)</string>
+    <string name="part_camera_info">GrapheneOS Kamera varken gerekmez</string>
     <string name="part_equalizer">Ekolayzer (AudioFX)</string>
     <string name="part_equalizer_info">Müziğin sesini ayarlar</string>
     <string name="part_profiles">Sistem profilleri</string>

@@ -346,6 +346,8 @@ The script only reads. It compares security settings, overlays, apps, system fil
 
 By hand, the likeliest problems first: Bluetooth on, off and with a device; setting a screen lock, restarting and unlocking; Wi-Fi on 5 GHz and after sleep; sound and microphone; photo and video; fingerprint; signal and SIM; a second restart. Then set up fs-verity as in [FIXES](../docs/FIXES.md).
 
+Set by hand on the present phone, so not there after the wipe: navigation by gestures (a new user starts with three buttons), the default browser and SMS app, and everything of apps that are installed later. Vince turns off the [system parts](../app/README.md) once Shizuku runs; until then there are two cameras, a simple browser and an old SMS app.
+
 In the system update settings leave "update recovery" off. It would replace OrangeFox.
 
 ## 11. Restore Vince

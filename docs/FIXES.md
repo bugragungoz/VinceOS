@@ -137,7 +137,7 @@ The brightness slider had the same fault along its way and at both ends, and the
 
 - Three pages crash when opened directly: assisted dialing in the phone app, notification redaction in Settings, and the Google Lens link of the camera. No menu or button on this phone leads to them.
 
-- **The ROM is signed with keys that anyone can download.** The certificate of its system apps is the same as `platform.x509.pem` in the builder's public [vendor_extra](https://github.com/Project-Nightcord/vendor_extra) repository, where the private key sits next to it. An app signed with that key can get system privileges on this ROM. Install apps only from sources you trust. The real fix is a build with our own keys.
+- **The base ROM is signed with keys that anyone can download.** The test phone has our own keys since 29 December, see [status](../notes/STATUS.md#signing-keys). In the base ROM the certificate of its system apps is the same as `platform.x509.pem` in the builder's public [vendor_extra](https://github.com/Project-Nightcord/vendor_extra) repository, where the private key sits next to it. An app signed with that key can get system privileges on this ROM. Install apps only from sources you trust. The real fix is a build with our own keys.
 - Security patch level is August 2026. The test phone has the December system files, see [security](SECURITY.md).
 - Play Integrity does not pass, see [security](SECURITY.md).
 - `Failed to perform launch boost` in the log: the performance service wants libraries that the ROM does not have. A higher processor speed while an app starts was measured by hand: calculator 609 to 548 ms, calendar 635 to 604, Settings 733 to 757. Not worth fixing.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.12.5
+
+- After a data wipe the phone no longer has two camera apps. Aperture is now one of the system parts that are off unless they are turned on. It stays on if there is no other camera.
+
 ## 6.12.4
 
 - App lock: a locked app asks again after the screen was off. Soon after every start Android stopped telling Vince about the screen, so an app opened once stayed open until the next restart. The three-finger screenshot could stop working for the same reason.

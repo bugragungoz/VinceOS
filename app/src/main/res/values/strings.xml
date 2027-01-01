@@ -431,6 +431,8 @@
     <string name="part_browser_info">The ROM\'s own browser</string>
     <string name="part_messaging">Old SMS app</string>
     <string name="part_messaging_info">Not needed next to Google Messages</string>
+    <string name="part_camera">LineageOS camera (Aperture)</string>
+    <string name="part_camera_info">Not needed next to GrapheneOS Camera</string>
     <string name="part_equalizer">Equalizer (AudioFX)</string>
     <string name="part_equalizer_info">Changes the sound of music</string>
     <string name="part_profiles">System profiles</string>

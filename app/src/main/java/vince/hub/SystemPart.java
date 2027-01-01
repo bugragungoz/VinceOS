@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.provider.MediaStore;
 import android.provider.Telephony;
 
 import java.util.List;
@@ -21,6 +22,8 @@ enum SystemPart {
     HOTWORD(R.string.part_hotword, R.string.part_hotword_info, null, "com.android.hotwordenrollment.okgoogle", "com.android.hotwordenrollment.xgoogle"),
     BROWSER(R.string.part_browser, R.string.part_browser_info, null, "org.lineageos.jelly"),
     MESSAGING(R.string.part_messaging, R.string.part_messaging_info, null, "com.android.messaging"),
+    /** GrapheneOS Camera comes with the ROM, so there would be two after a data wipe. */
+    CAMERA(R.string.part_camera, R.string.part_camera_info, null, "org.lineageos.aperture"),
     EQUALIZER(R.string.part_equalizer, R.string.part_equalizer_info, null, "org.lineageos.audiofx"),
     PROFILES(R.string.part_profiles, R.string.part_profiles_info, null, "org.lineageos.profiles"),
     EXTRAS(R.string.part_extras, R.string.part_extras_info, null, "com.android.egg", "org.lineageos.backgrounds", "com.android.dreams.basic",
@@ -49,11 +52,13 @@ enum SystemPart {
         return false;
     }
 
-    /** True if the phone would be left without a browser or an SMS app. */
+    /** True if the phone would be left without a browser, a camera or an SMS app. */
     boolean needed(Context c) {
         if (this == MESSAGING) return names[0].equals(Telephony.Sms.getDefaultSmsPackage(c));
-        if (this != BROWSER) return false;
         PackageManager m = c.getPackageManager();
+        if (this == CAMERA) return m.queryIntentActivities(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), PackageManager.MATCH_ALL)
+                .stream().allMatch(x -> x.activityInfo.packageName.equals(names[0]));
+        if (this != BROWSER) return false;
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")).addCategory(Intent.CATEGORY_BROWSABLE);
         ResolveInfo r = m.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
         if (r != null && r.activityInfo.packageName.equals(names[0])) return true;

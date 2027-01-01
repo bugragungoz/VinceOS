@@ -1,0 +1,58 @@
+camera: actuator: do not loop forever while the lens moves
+
+The step size and the direction come from the caller. With a step of 0 or
+a direction of 0 the loop that moves the lens never ended, and it held
+the lock of the driver. A position near the end of the 16-bit range
+wrapped around and had the same effect.
+
+Move straight to the target when there is no step or no direction, and
+count the position in 32 bits.
+
+Used by the camera service.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0181
+
+--- a/techpack/camera-legacy/sensor/actuator/msm_actuator.c
++++ b/techpack/camera-legacy/sensor/actuator/msm_actuator.c
+@@ -442,7 +442,7 @@ static void msm_actuator_write_focus(
+ 	int8_t sign_direction,
+ 	int16_t code_boundary)
+ {
+-	int16_t next_lens_pos = 0;
++	int32_t next_lens_pos = 0;
+ 	uint16_t damping_code_step = 0;
+ 	uint16_t wait_time = 0;
+ 
+@@ -452,8 +452,9 @@ static void msm_actuator_write_focus(
+ 	wait_time = damping_params->damping_delay;
+ 
+ 	/* Write code based on damping_code_step in a loop */
+-	for (next_lens_pos =
+-		curr_lens_pos + (sign_direction * damping_code_step);
++	for (next_lens_pos = (int16_t)curr_lens_pos +
++			(sign_direction * damping_code_step);
++		damping_code_step && sign_direction &&
+ 		(sign_direction * next_lens_pos) <=
+ 			(sign_direction * code_boundary);
+ 		next_lens_pos =
+@@ -478,7 +479,7 @@ static int msm_actuator_bivcm_write_focus(
+ 	int8_t sign_direction,
+ 	int16_t code_boundary)
+ {
+-	int16_t next_lens_pos = 0;
++	int32_t next_lens_pos = 0;
+ 	uint16_t damping_code_step = 0;
+ 	uint16_t wait_time = 0;
+ 	int32_t rc = 0;
+@@ -489,8 +490,9 @@ static int msm_actuator_bivcm_write_focus(
+ 	wait_time = damping_params->damping_delay;
+ 
+ 	/* Write code based on damping_code_step in a loop */
+-	for (next_lens_pos =
+-		curr_lens_pos + (sign_direction * damping_code_step);
++	for (next_lens_pos = (int16_t)curr_lens_pos +
++			(sign_direction * damping_code_step);
++		damping_code_step && sign_direction &&
+ 		(sign_direction * next_lens_pos) <=
+ 			(sign_direction * code_boundary);
+ 		next_lens_pos =

@@ -1,0 +1,22 @@
+audio: afe: add check for num_channels
+
+The sound processor says how many channels a speaker event covers. Check
+the number before it is used to read the event.
+
+From Qualcomm audio-kernel 091eeea7e9 ("dsp: afe: Add check for
+num_channels").
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0183
+
+--- a/techpack/audio-legacy/dsp/q6afe.c
++++ b/techpack/audio-legacy/dsp/q6afe.c
+@@ -1209,6 +1209,9 @@ static int32_t afe_callback(struct apr_client_data *data, void *priv)
+ 				    sizeof(struct afe_port_mod_evt_rsp_hdr));
+ 				uint32_t *dc_presence_flag = num_channels + 1;
+ 
++				if (*num_channels < 1 || *num_channels > 4)
++					return -EINVAL;
++
+ 				for (i = 0; i < *num_channels; i++) {
+ 					if (dc_presence_flag[i] == 1)
+ 						dc_detected = true;

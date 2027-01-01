@@ -1,0 +1,21 @@
+camera: sensor: limit the register list that stops the stream
+
+The other register lists of this driver are limited to I2C_REG_DATA_MAX
+entries. The list for the end of the stream was only limited by its
+16-bit length. Use the same limit here.
+
+Used by the camera service.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0180
+
+--- a/techpack/camera-legacy/sensor/msm_sensor.c
++++ b/techpack/camera-legacy/sensor/msm_sensor.c
+@@ -328,7 +328,7 @@ static int msm_sensor_set_stop_setting(struct msm_sensor_ctrl_t *s_ctrl,
+ {
+ 	struct msm_camera_i2c_reg_array *reg_setting;
+ 
+-	if (!new_setting->size) {
++	if (!new_setting->size || new_setting->size > I2C_REG_DATA_MAX) {
+ 		pr_err("%s:%d failed\n", __func__, __LINE__);
+ 		return -EFAULT;
+ 	}

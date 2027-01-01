@@ -1,0 +1,39 @@
+audio: afe: add check for fbsp state
+
+The state that the sound processor reports is used as an index into a
+list of names. Refuse states that are not in the list.
+
+Adapted from Qualcomm audio-kernel 3fbcf75d76 ("dsp: q6afe: Add check for
+fbsp state"). The original lets a state one past the end through and
+reports success for a wrong one; this does neither.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0184
+
+--- a/techpack/audio-legacy/dsp/q6afe.c
++++ b/techpack/audio-legacy/dsp/q6afe.c
+@@ -9916,6 +9916,12 @@ static int afe_spv4_get_calib_data(
+ 		       __func__, port, param_hdr.param_id, ret);
+ 		goto get_params_fail;
+ 	}
++	if ((uint32_t)this_afe.spv4_calib_data.res_cfg.th_vi_ca_state >=
++			MAX_FBSP_STATE) {
++		pr_err("%s: invalid fbsp state\n", __func__);
++		ret = -EINVAL;
++		goto get_params_fail;
++	}
+ 	memcpy(&calib_resp->res_cfg, &this_afe.spv4_calib_data.res_cfg,
+ 		sizeof(this_afe.calib_data.res_cfg));
+ 	pr_info("%s: state %s resistance %d %d\n", __func__,
+@@ -9955,6 +9961,12 @@ int afe_spk_prot_get_calib_data(struct afe_spkr_prot_get_vi_calib *calib_resp)
+ 		       __func__, port, param_hdr.param_id, ret);
+ 		goto get_params_fail;
+ 	}
++	if ((uint32_t)this_afe.calib_data.res_cfg.th_vi_ca_state >=
++			MAX_FBSP_STATE) {
++		pr_err("%s: invalid fbsp state\n", __func__);
++		ret = -EINVAL;
++		goto get_params_fail;
++	}
+ 	memcpy(&calib_resp->res_cfg, &this_afe.calib_data.res_cfg,
+ 		sizeof(this_afe.calib_data.res_cfg));
+ 	pr_info("%s: state %s resistance %d %d\n", __func__,

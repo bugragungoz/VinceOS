@@ -27,6 +27,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0113 | Completes 0042: a socket in its closing state could still get around the check |
 | 0114-0137 | Security and stability fixes, third round: TCP, IPv6, memory, signals, USB storage, serial, network and sound devices, Magic Mouse, ext4 write errors. See [the note](../notes/kernel-vince17.md) |
 | 0138-0180 | Security fixes, fourth round: exFAT, USB gadget, shared storage, DSP, sound, video, crypto, camera, infrared, touch and fingerprint drivers, three mistakes in our own patches, and the unfinished `clone3` call off. See [the note](../notes/kernel-vince19.md) |
+| 0181-0185 | Checks on values from the camera service and from the sound processor. See [the note](../notes/kernel-vince20.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

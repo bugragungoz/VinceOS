@@ -1,0 +1,29 @@
+audio: lsm: check for param size before copying
+
+Check that the sound model of the voice trigger fits into its buffer
+before it is copied from user space.
+
+Adapted from Qualcomm audio-kernel 7bcfd105c1b7 ("asoc: msm-lsm-client:
+check for param size before copying"). The buffer has another name here,
+and a buffer smaller than the offset is refused too.
+
+Used by the sound service.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0182
+
+--- a/techpack/audio-legacy/asoc/msm-lsm-client.c
++++ b/techpack/audio-legacy/asoc/msm-lsm-client.c
+@@ -713,6 +713,13 @@ static int msm_lsm_reg_model(struct snd_pcm_substream *substream,
+ 	 */
+ 
+ 	sm = &prtd->lsm_client->stage_cfg[p_info->stage_idx].sound_model;
++	if (sm->size < offset || sm->size - offset < p_info->param_size) {
++		dev_err(rtd->dev, "%s: user buff size is greater than expected\n",
++			__func__);
++		rc = -EINVAL;
++		goto err_copy;
++	}
++
+ 	if (copy_from_user((u8 *)sm->data + offset,
+ 			   p_info->param_data, p_info->param_size)) {
+ 		dev_err(rtd->dev,

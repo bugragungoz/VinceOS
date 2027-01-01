@@ -95,7 +95,7 @@ public class Watcher extends IWatcher.Stub {
             /** A role brings its permissions with it, so taking it back must not wait for the other checks. */
             roleWorker = Executors.newSingleThreadExecutor();
     private final Runnable smsCheck = new Check(guardWorker, () -> { limitShell(); limitSms(); }), readerCheck = new Check(guardWorker, this::limitReaders),
-            powerCheck = new Check(guardWorker, this::limitPowers), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
+            powerCheck = new Check(guardWorker, this::limitPowers), vpnCheck = new Check(guardWorker, this::checkVpn), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
     /** Role worker only: the last default app of each role that was allowed. */
     private final Map<String, String> lastRole = new HashMap<>();
     private final Runnable appCheck = new Check(guardWorker, this::tellNewApp);
@@ -195,8 +195,13 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
-            : powerError != null ? powerError : roleError != null ? roleError : adminError}; }
+    @Override public String[] status() {
+        enforceCaller(false);
+        // Nothing tells when the user ends the VPN by hand. The page that shows the warning asks again soon.
+        if (vpnLeft != null) vpnCheck.run();
+        return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
+            : powerError != null ? powerError : roleError != null ? roleError : adminError};
+    }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -388,7 +393,7 @@ public class Watcher extends IWatcher.Stub {
         Map<Guard, Set<String>> all = allowed;
         if (all == null) return;
         try {
-            if (vpnLeft != null && (all.getOrDefault(Guard.VPN, Set.of()).contains(vpnLeft) || !runsVpn(vpnLeft))) vpnLeft = null;
+            checkVpn();
             for (Guard g : all.keySet()) {
                 if (g.op == null) continue;
                 for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
@@ -425,6 +430,12 @@ public class Watcher extends IWatcher.Stub {
 
     /** An app whose VPN could not be ended. */
     private volatile String vpnLeft;
+
+    private void checkVpn() {
+        Map<Guard, Set<String>> all = allowed;
+        String left = vpnLeft;
+        if (left != null && (all == null || all.getOrDefault(Guard.VPN, Set.of()).contains(left) || !runsVpn(left))) vpnLeft = null;
+    }
 
     private static boolean runsVpn(String pkg) { return Shell.exec("dumpsys", "vpn_management").contains("Active package name: " + pkg + "\n"); }
 

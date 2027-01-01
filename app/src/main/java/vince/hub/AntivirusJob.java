@@ -66,11 +66,17 @@ public class AntivirusJob extends JobService {
     @Override public boolean onStartJob(JobParameters p) {
         MalwareScan.Stop stop = new MalwareScan.Stop();
         stops.put(p.getJobId(), stop);
-        BatteryJob.awaitShizuku(20, () -> new Thread(() -> {
-            try { if (p.getJobId() == FULL_ID) MalwareScan.allNow(this, stop); else MalwareScan.newAppsNow(this, stop); }
-            catch (Exception e) { android.util.Log.w("Vince", "antivirus", e); }
-            jobFinished(p, false);
-        }, "antivirus").start());
+        Runnable scan = () -> {
+            // Android ended the job while it waited for Shizuku.
+            if (stop.now) return;
+            new Thread(() -> {
+                try { if (p.getJobId() == FULL_ID) MalwareScan.allNow(this, stop); else MalwareScan.newAppsNow(this, stop); }
+                catch (Exception e) { android.util.Log.w("Vince", "antivirus", e); }
+                jobFinished(p, false);
+            }, "antivirus").start();
+        };
+        // Only the files need Shizuku. Android shows every app's APK to Vince.
+        if (p.getJobId() == FULL_ID) BatteryJob.awaitShizuku(20, scan); else scan.run();
         return true;
     }
 

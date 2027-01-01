@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.10.4
+
+- Antivirus: a new app is checked at once, also while Shizuku is not running.
+
 ## 6.10.3
 
 - Other apps cannot draw over the pages of Vince and the app lock.

@@ -109,7 +109,10 @@ final class SecurityRules {
         return section.equals("@end") ? t : null;
     }
 
-    /** Android takes the proxy of http_proxy over into the other settings, and an empty or "null" host or port 0 means none. */
+    /**
+     * Android takes http_proxy over into the other settings. An empty host ends the proxy and its script, also when the value
+     * was ":0" before.
+     */
     static final String REMOVE_PROXY = "settings put global http_proxy :0; sleep 1; ";
 
     private static String proxy(String values) {
@@ -120,7 +123,7 @@ final class SecurityRules {
     private static String dns(String values) {
         String[] v = values.split("\\s+");
         if (v[0].equals("off")) return "off";
-        return v[0].equals("hostname") && v.length > 1 && !v[1].equals(QuickSetting.DNS_SERVER) ? plain(v[1]) : null;
+        return v[0].equals("hostname") && v.length > 1 && !v[1].equals("null") && !v[1].equals(QuickSetting.DNS_SERVER) ? plain(v[1]) : null;
     }
 
     private static void components(String s, Set<String> k) {

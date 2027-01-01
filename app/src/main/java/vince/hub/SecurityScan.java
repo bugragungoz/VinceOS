@@ -55,7 +55,8 @@ final class SecurityScan {
         SecurityScan s = new SecurityScan(t, certificates("user:"));
         if (t.proxy == null) {
             ProxyInfo p = c.getSystemService(ConnectivityManager.class).getDefaultProxy();
-            if (p != null) s.networkProxy = SecurityRules.plain(Uri.EMPTY.equals(p.getPacFileUrl()) ? p.getHost() + ":" + p.getPort() : p.getPacFileUrl().toString());
+            if (p != null && !Uri.EMPTY.equals(p.getPacFileUrl())) s.networkProxy = SecurityRules.plain(p.getPacFileUrl().toString());
+            else if (p != null && p.getHost() != null && !p.getHost().isEmpty()) s.networkProxy = SecurityRules.plain(p.getHost() + ":" + p.getPort());
         }
         PackageManager m = c.getPackageManager();
         Set<String> admins = new HashSet<>();

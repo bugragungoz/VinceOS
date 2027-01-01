@@ -79,6 +79,7 @@ public class SecurityRulesTest {
         assertNull(with("@dns null null").dns);
         assertNull(with("@dns hostname " + QuickSetting.DNS_SERVER).dns);
         assertEquals("dns.example.org", with("@dns hostname dns.example.org").dns);
+        assertNull(with("@dns hostname null").dns);
         assertEquals("off", with("@dns off dns.example.org").dns);
     }
 

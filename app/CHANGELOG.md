@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.10.2
+
+- Phone check: an empty proxy or DNS server is not shown as "null".
+
 ## 6.10.1
 
 - Phone check: a root certificate that cannot be read no longer hides the others.

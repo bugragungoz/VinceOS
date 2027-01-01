@@ -99,6 +99,14 @@ echo "Signing: $count certificates, $n modules"
 # It looks for the old certificates in build/make/target/product/security of the current folder. Without them
 # mac_permissions.xml would keep the public ones.
 (cd "$tools" && sign_target_files_apks -o "${args[@]}" "$files" "$work/signed.zip")
+# The fingerprint of the device tree always says user/release-keys, so it proves nothing.
+unzip -p signed.zip SYSTEM/build.prop > build.prop
+for p in ro.build.type=user ro.build.tags=release-keys; do grep -qx "$p" build.prop || die "the signed build does not have $p"; done
+for apk in ${patched:+"$patched"/*}; do
+    app=$(basename "$apk" .apk)
+    unzip -p signed.zip "PRODUCT/*/$app/$app.apk" > signed.apk && unzip -l signed.apk classes2.dex > /dev/null ||
+        die "the signed build does not have the patched $app"
+done
 echo "Making the flashable zip"
 ota_from_target_files -k "$keys/release" --block signed.zip ota.zip
 

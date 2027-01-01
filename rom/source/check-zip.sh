@@ -22,7 +22,7 @@ get dynamic_partitions_op_list > "$work/list"
 get boot.img > "$work/boot"
 
 for p in system system_ext product vendor; do
-    is "$p is in it and gets flashed" eval "grep -qx '$p.new.dat.br' '$work/names' && grep -q 'block_image_update(map_partition(\"$p\")' '$work/script'"
+    is "$p is in it and gets flashed" eval "[ \$(grep -cxE '${p}[.](new[.]dat[.]br|transfer[.]list|patch[.]dat)' '$work/names') = 3 ] && grep -q 'block_image_update(map_partition(\"$p\")' '$work/script'"
 done
 
 # What the script writes. recovery.img may lie in the zip: the system update settings use it, the script does not.
@@ -40,6 +40,9 @@ is "fits into super: $((sum / 1000000)) of 3753 MB" eval "[ $sum -gt 1000000000 
 size=$(stat -c %s "$work/boot")
 is "boot.img fits: $((size / 1000000)) of 67 MB" eval "[ $size -gt 1000000 ] && [ $size -le 67108864 ]"
 is "boot.img is an Android boot image" [ "$(head -c 8 "$work/boot")" = 'ANDROID!' ]
+
+ramdisk=$(od -An -tu4 -j 16 -N 4 "$work/boot" | tr -d ' ')
+is "boot.img has a ramdisk: $((${ramdisk:-0} / 1000)) kB" [ "${ramdisk:-0}" -gt 100000 ]
 
 # The kernel is the first gzip stream in the image.
 at=$(LC_ALL=C grep -abo -m 1 $'\x1f\x8b\x08' "$work/boot" | head -1 | cut -d : -f 1)

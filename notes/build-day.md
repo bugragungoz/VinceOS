@@ -46,7 +46,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | | |
 |---|---|
 | 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
-| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits. The kernel patches were checked again on 1 January 2027: all 185 fit the pinned commit |
+| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits. The kernel patches were checked again on 1 January 2027: all 189 fit the pinned commit |
 | `breakfast vince user` with the build files of all 1183 projects | passes |
 | `m nothing` on a reduced tree, with missing modules allowed | passes, with all `Android.mk` files of the device, sound, display, media and the vendor files |
 | Dry run of `m target-files-package otatools-package` on that tree | 43976 steps up to the finished file; the 20 files it misses come from the parts left out |
@@ -120,10 +120,14 @@ for r in platform media shared networkstack bluetooth sdk_sandbox nfc release; d
     cp P12_DIR/$n.x509.pem KEYS_DIR/$r.x509.pem
 done
 openssl pkcs8 -topk8 -nocrypt -in P12_DIR/apex_payload.pem -passin file:PASSWORD_FILE -outform DER -out KEYS_DIR/apex.pk8
-openssl req -x509 -new -key P12_DIR/apex_payload.pem -passin file:PASSWORD_FILE -days 10000 -subj /CN=apex -out KEYS_DIR/apex.x509.pem
+cp P12_DIR/apex.x509.pem KEYS_DIR/apex.x509.pem
 ```
 
-`sign-build.sh` checks each pair before it starts.
+`sign-build.sh` checks each pair before it starts. The certificate of the modules must stay the same in every later build, like the others. Make it only once, and keep it and its copy next to the `.p12` files:
+
+```
+[ -e P12_DIR/apex.x509.pem ] || openssl req -x509 -new -key P12_DIR/apex_payload.pem -passin file:PASSWORD_FILE -days 10000 -subj /CN=apex -out P12_DIR/apex.x509.pem
+```
 
 ## 2. Server
 
@@ -178,6 +182,7 @@ Copy the signed `Vince.apk` over, from the computer at home. `SERVER` is the add
 
 ```
 scp Vince.apk root@SERVER:/home/build/
+ssh root@SERVER chown build:build /home/build/Vince.apk
 ```
 
 Then, on the server, still in `~/lineage`:
@@ -244,6 +249,9 @@ for a in priv-app/Dialer/Dialer app/ExactCalculator/ExactCalculator app/Etar/Eta
 dialer/build.sh stock/Dialer.apk SMALI_DIR patched/Dialer.apk
 calculator/build.sh stock/ExactCalculator.apk SMALI_DIR patched/ExactCalculator.apk
 calendar/build.sh stock/Etar.apk SMALI_DIR patched/Etar.apk
+rom/test/added-code.sh dialer patched/Dialer.apk
+rom/test/added-code.sh calculator patched/ExactCalculator.apk
+rom/test/added-code.sh calendar patched/Etar.apk
 PATCHED=patched rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
 ```
 
@@ -261,6 +269,8 @@ rom/source/check-zip.sh vince.zip KEYS_DIR/release.x509.pem
 The zip holds a `recovery.img`. That is normal: the flash script does not use it, and OrangeFox stays.
 
 ## 8. Back up the phone
+
+**Not in PowerShell:** its `>` can damage binary files without a word, and it has no `<`. Use Linux, WSL or Git Bash, here and in [Go back](#go-back). In Git Bash run `export MSYS_NO_PATHCONV=1` first.
 
 In OrangeFox, without a wipe before. Nothing is written to the phone here. On the computer, in a private folder that never goes into the repo:
 

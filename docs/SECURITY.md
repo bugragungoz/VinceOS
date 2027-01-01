@@ -50,22 +50,32 @@ Why not even Basic: on Android 13 and later Google wants key attestation signed 
 
 On 30 December 2026 a harmless app of our own used the methods of current banking trojans on the phone. It had no internet permission and stored nothing. Every permission was given to it, as a tricked user would.
 
-| Method | Vince 4.1 | Vince 4.5 |
-| --- | --- | --- |
-| Read SMS | refused | refused |
-| Read notifications, read the screen through accessibility | cut off after about a second | the same |
-| Draw a fake form over another app | worked | refused |
-| Act as the keyboard | worked | switched back |
-| See which app is open | worked | refused |
-| Install further apps | allowed | refused |
-| Device administrator, so that it cannot be uninstalled | worked, even `adb` could not remove it | taken back, app removed |
-| Become the default phone, SMS, home or call redirection app | worked | the old app is put back |
-| Run a VPN after consent, so that all traffic passes through the app | worked | stopped within a second |
-| Access all files | worked | taken back within a second |
-| Record the screen after consent | a banking app stays black, Android stops the recording when the phone is locked | the same |
-| Read the clipboard in the background | nothing returned | the same |
+| Method | Vince 4.1 | Vince 4.5 | Vince 6.12.3 |
+| --- | --- | --- | --- |
+| Read SMS | refused | refused | taken back within 3 seconds |
+| Read notifications, read the screen through accessibility | cut off after about a second | the same | notifications cut off after 0.9 seconds, screen after about one |
+| Draw a fake form over another app | worked | refused | taken back within half a second |
+| Act as the keyboard | worked | switched back | switched back after 0.9 seconds |
+| See which app is open | worked | refused | taken back within half a second |
+| Install further apps | allowed | refused | taken back within half a second |
+| Device administrator, so that it cannot be uninstalled | worked, even `adb` could not remove it | taken back, app removed | taken back after 0.8 seconds, app removed |
+| Become the default phone, SMS, home or call redirection app | worked | the old app is put back | home app put back after 0.1 seconds, others not repeated |
+| Run a VPN after consent, so that all traffic passes through the app | worked | stopped within a second | permission taken back, running VPN not repeated |
+| Access all files | worked | taken back within a second | taken back within half a second |
+| Record the screen after consent | a banking app stays black, Android stops the recording when the phone is locked | the same | not repeated |
+| Read the clipboard in the background | nothing returned | the same | not repeated |
+
+The last column is from 1 January 2027, with two empty apps that only ask for the accesses. They were given from Android's settings or from a computer, and the times are single measurements. Vince's own pages also carry the flag that hides windows of other apps.
+
+Android blocks installing from the file manager until the user allows that source.
 
 What the guard takes back was open for a moment first, so notifications can still be read once. The default SMS and phone role also brings SMS access with it until the role is taken back, usually one to two seconds, four at worst in our runs. Android asks before it gives a role away: refuse there. It covers installed apps, not parts of the ROM, and it needs Shizuqu to start. If the Shizuqu server dies, the guard keeps running and the server is back within about 15 seconds. After a restart it starts about ten seconds after the home screen and then also takes back what was granted before. It cannot help against a flaw in Android itself.
+
+## What the antivirus can and cannot find
+
+It compares the checksums of files with lists of known malware, and the names and certificates of apps with lists of known spyware. It does not find anything new, or a known file with a single byte changed, and it does not watch what an app does. The EICAR test file shows that the scan works from the list to the deletion. It says nothing about how much real malware is found; that was not measured.
+
+The usual way in is an app that the user is talked into installing and giving an access. There the fraud guard matters more, because it does not need to know the app. It cannot help if the user allows the app in Vince, or types a password into a fake app that asks for no access at all.
 
 ## Private space
 

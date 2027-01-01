@@ -11,6 +11,7 @@ on:
       - calendar/**
       - folders/**
       - kernel/build.sh
+      - kernel/vince.config
       - translations/**
       - '**.md' # the links between them
       - notes/source/vince.xml
@@ -38,13 +39,6 @@ jobs:
         run: folders/build.sh "$RUNNER_TEMP/VinceFolders.apk"
       - name: Build the Turkish texts
         run: PATH="$(ls -d "$ANDROID_HOME"/build-tools/3[6-9]* | sort -V | tail -1):$PATH" translations/build.sh "$ANDROID_HOME/platforms/android-36/android.jar" "$RUNNER_TEMP/texts"
-      # The apps themselves are not in this repository; this only compiles the code that is added to them.
-      - name: Compile the code for the calculator and the calendar
-        run: |
-          for app in calculator calendar; do
-            find "$app" -name '*.java' -print0 |
-              xargs -0 javac -encoding UTF-8 --release 17 -cp "$ANDROID_HOME/platforms/android-36/android.jar" -d "$RUNNER_TEMP/$app"
-          done
       - name: Build the overlays
         run: |
           PATH="$(ls -d "$ANDROID_HOME"/build-tools/3[6-9]* | sort -V | tail -1):$PATH"

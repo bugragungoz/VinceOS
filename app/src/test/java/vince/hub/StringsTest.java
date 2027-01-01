@@ -1,6 +1,7 @@
 package vince.hub;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -20,6 +21,9 @@ import javax.xml.parsers.DocumentBuilderFactory;
 public class StringsTest {
     private static final Pattern PLACE = Pattern.compile("%(\\d+)\\$[\\d.]*([a-z])");
 
+    /** Texts with formatted="false": a % in them is meant to be seen. */
+    private static final TreeSet<String> LITERAL = new TreeSet<>();
+
     /** Name, for plurals with the quantity, to text. */
     private static Map<String, String> read(String folder) throws Exception {
         Map<String, String> m = new TreeMap<>();
@@ -30,6 +34,7 @@ public class StringsTest {
                 Element e = (Element) l.item(i);
                 if (e.getAttribute("translatable").equals("false")) continue;
                 String name = tag.equals("item") ? ((Element) e.getParentNode()).getAttribute("name") + "/" + e.getAttribute("quantity") : e.getAttribute("name");
+                if (e.getAttribute("formatted").equals("false")) LITERAL.add(name);
                 m.put(name, e.getTextContent());
             }
         }
@@ -47,6 +52,16 @@ public class StringsTest {
         assertTrue(english.size() > 400);
         assertEquals(english.keySet(), turkish.keySet());
         english.forEach((name, text) -> assertEquals(name, places(text), places(turkish.get(name))));
+    }
+
+    /** Android drops an apostrophe without a backslash, and two placeholders without numbers cannot change places in a translation. */
+    @Test public void placeholdersAndQuotesAreWhole() throws Exception {
+        for (String folder : new String[]{"values", "values-tr"}) read(folder).forEach((name, text) -> {
+            String rest = PLACE.matcher(text.replace("%%", "")).replaceAll("");
+            if (!rest.equals(text.replace("%%", ""))) assertFalse(name + ": " + text, rest.contains("%"));
+            assertFalse(name + ": " + text, !LITERAL.contains(name) && Pattern.compile("%[0-9]*\\$|%[a-z]").matcher(rest).find());
+            assertFalse(name + ": " + text, !text.startsWith("\"") && Pattern.compile("(^|[^\\\\])'").matcher(text).find());
+        });
     }
 
     /** The call screen of the phone app has room for 40 characters. */

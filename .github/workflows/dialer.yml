@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - dialer/**
+      - rom/test/added-code.sh
       - .github/workflows/dialer.yml
   workflow_dispatch:
 
@@ -43,6 +44,7 @@ jobs:
           37ae4a41a8886e15c20b8362fa4250f96bbdb55e1a608199ad8b5dff068b588f  baksmali.jar
           EOF
       - run: dialer/build.sh "$RUNNER_TEMP/in/Dialer-asil.apk" "$RUNNER_TEMP/in" "$RUNNER_TEMP/vince-dialer.apk"
+      - run: rom/test/added-code.sh dialer "$RUNNER_TEMP/vince-dialer.apk"
       - name: Build the test app
         run: dialer/test/build.sh "$RUNNER_TEMP/dialer-test.apk"
       - uses: actions/upload-artifact@v4

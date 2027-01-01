@@ -51,16 +51,16 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 | Memory | 3 or 4 GB |
 | Display | 5.99", 1080 x 2160 |
 | Battery | 4000 mAh |
-| Android | 16, security patch August 2026 |
+| Android | 16, security patch August 2026, with the [system files of December](rom/README.md#december-patches) |
 | Kernel | Linux 4.19.325 |
 
 ## What it adds
 
 **Security**
 - `/data` is encrypted with AES-256, and app keys are kept in hardware
-- Fraud guard: only the apps you choose can read SMS, notifications or the screen, draw over other apps, act as keyboard or install apps
+- Fraud guard: only the apps you choose can read SMS, notifications or the screen, draw over other apps, act as keyboard or install apps. Any other app loses the access again, usually within a second, see the [attack test](docs/SECURITY.md#attack-test)
 - Permission manager: allow, deny, or allow but give empty data
-- Antivirus that scans apps and files every night, with no data sent from the phone
+- Antivirus that looks for known malware in apps and files every night, with no data sent from the phone. It does not find [anything new](docs/SECURITY.md#what-the-antivirus-can-and-cannot-find)
 - Weekly check of the system files against a signed list
 - Phone check: finds a proxy, a foreign private DNS server or an added root certificate, and warns when one is new
 - Internet switch per app, app lock, camera and microphone block, USB block while locked
@@ -70,13 +70,13 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Warning for reported numbers, call filter, and number lookup on a website you choose, also on the call screen
 
 **System**
-- Kernel fixes for security, memory, display, USB, camera and deep sleep
+- Kernel fixes for security, memory, display, USB, camera and deep sleep. With the screen on, reading from memory takes about a [quarter less time](notes/kernel-vince21.md)
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
 - Clock and status widgets on the home screen: next alarm, power mode, antivirus, free space
 - Material 3 throughout: themed icons, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays). It starts in indigo, with its own wallpaper, logo and boot animation
 - Apps choose files and folders with Material Files
 - Encrypted backup of the settings of Vince that shows what is in a file before it is restored, a guide for the first steps, and a problem report that leaves personal data out and is sent only by you
-- Unused system parts can be turned off
+- Unused system parts can be turned off, and the phone no longer buzzes while the brightness slider moves
 - English and Turkish
 
 The full list with causes and measurements is in [fixes](docs/FIXES.md).

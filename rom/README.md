@@ -160,6 +160,8 @@ On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had n
 | `build.sh` with `APPS`, `LAUNCHER_OVERLAY`, `WIFI_OVERLAY` and `SIGN_KEYS`, without the December files | built; every app is the same as the download, mode and label right |
 | `build.sh` with every option and the 7 apps, kernel `vince20` and Vince 6.12, on 1 January 2027, under 6 minutes | 1.22 GB zip. `system` and `product` unpacked again from it: the same hashes as before packing, `e2fsck` clean, every app the same as the download, mode and label right. `product` has 680 MB free without the Google apps; the test phone with them has 382 |
 
+The scripts in [`test`](test) run on GitHub with every change here: the recipe for a source tree on small made-up projects, the code added to three apps, the placeholders of the Turkish texts, the links between the documents, and single steps of the scripts above. `device-smoke.sh` compares a started phone with this repository and runs only on a computer with the phone.
+
 Not tested: flashing the zip, our own keys, and whether Android accepts the new APEX modules at startup.
 
 ## From source

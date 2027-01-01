@@ -1,12 +1,14 @@
 # vince19: security fixes, fourth round
 
-`vince18` plus patches 0138-0172, and 11 drivers off. Built with clang r563880c. Not tested on the phone. Only the boot image changes.
+`vince18` plus patches 0138-0180, and 11 drivers off. Built with clang r563880c. Not tested on the phone. Only the boot image changes.
 
 The ones to have:
 
 - 0163: a crafted exFAT stick or card could write outside a buffer when a file is opened. Our exFAT driver is not part of Linux 4.19, so earlier rounds, which read fixes for 4.19, did not see it.
 - 0147: a computer or charger on the USB cable could overwrite kernel memory through the Android accessory protocol.
 - 0151: an app that can open the DSP device could write outside a kernel buffer.
+- 0173: a program that can open the infrared device could write outside a kernel buffer.
+- 0179: a program that can open the camera device could make the kernel free any address.
 
 There is no risky change as in `vince18`. The widest one is 0151, which every call to the DSP passes.
 
@@ -17,7 +19,9 @@ There is no risky change as in `vince18`. The widest one is 0151, which every ca
 - exFAT: 5.10 and 6.12 stable until December 2026. WireGuard: 6.12.
 - Qualcomm drivers: LineageOS sm8250, sdm660 and msm-4.9, and the fixes that Qualcomm's bulletins link to. The bulletins of November 2023 to January 2024 did not open.
 - Our own patches 0001-0137, once more.
-- Code without an upstream to compare with, read by hand: the USB gadget functions and sdcardfs.
+- LineageOS sdm632 (msm-4.9), 403 commits that look like fixes, and the Wi-Fi driver and kernel 4.19 of LineageOS msm8937. Only 0176 was missing.
+- Code without an upstream to compare with, read by hand: the USB gadget functions and sdcardfs, the infrared, touch, fingerprint, LED and vibrator drivers of vince, and its camera drivers in `techpack/camera-legacy`. Vince starts that older camera code, not `camera_v2`.
+- Patches 0138-0172, once more. No mistake found.
 
 ## What changed
 
@@ -80,6 +84,21 @@ None of these can be reached from the network. Whether an app may open the DSP d
 
 0151, 0153 and 0157 differ from the original on purpose; the end of each patch says how and why.
 
+### Drivers of this phone
+
+Found by reading, except 0176. The camera errors need access to the camera devices, which normally only the camera service has. That the SELinux policy of this ROM keeps apps away from the devices below was not checked.
+
+| Patch | Source | Bug | Reached by | Risk |
+|---|---|---|---|---|
+| 0173 | own | Infrared: a message longer than the buffer was copied anyway | Programs that may open `/dev/peel_ir` (mode 0666) | Low |
+| 0174 | own | NT36xxx touch: stack overflow through a length byte | Programs that may open `/proc/NVTflash` (mode 0444), on phones with this touch chip | Low |
+| 0175 | own | Fingerprint: read past the end of messages, stack content sent along | Fingerprint service | Low |
+| 0176 | `989c76bba` | Diag: short command read past its end | Diagnostic service | Low |
+| 0177 | own | Camera focus: read up to 128 KB behind a table | Camera service | Low |
+| 0178 | own | Camera image processor: a lock released twice, kernel address given to the caller | Camera service | Low |
+| 0179 | own | Camera sensor: the address given by the caller was later freed. Reading a sensor register stopped the kernel | Camera service | Low. By hand, touches how a stream stops |
+| 0180 | own, after `msm_flash.c` | Front flash: an address from the caller was used without a check | Camera service | Low |
+
 ### Drivers off
 
 Chargers, fuel gauges, LEDs and vibrators of other phones: `LEDS_QPNP_FLASH_V2`, `LEDS_QPNP_VIBRATOR`, `LEDS_QPNP_VIBRATOR_LDO`, `LEDS_QTI_TRI_LED`, `QPNP_LINEAR_CHARGER`, `QPNP_QG`, `QPNP_SMB5`, `QPNP_VM_BMS`, `SMB1351_USB_CHARGER`, `SMB1355_SLAVE_CHARGER`, `SMB1360_CHARGER_FG`.
@@ -104,15 +123,15 @@ The GPU, ashmem, sdcardfs, exFAT, NTFS and IPA drivers were read for such copies
 
 ## What was built
 
-[Workflow run 53069538016](https://github.com/bugragungoz/VinceOS/actions/runs/53069538016), commit `f7420df`. Later commits on the branch change text only. Artifact `boot-vince`, kept until 31 January 2027.
+[Workflow run 53086320729](https://github.com/bugragungoz/VinceOS/actions/runs/53086320729), commit `ba162b4`. Later commits on the branch change text only. Artifact `boot-vince`, kept until 31 January 2027.
 
-SHA-256 of `boot-vince.img`: `7f457d9f4c17e3e9bb3584ce05dbf9b57b0eb567fc8aa70f43cd67e0bef9601b`
+SHA-256 of `boot-vince.img`: `2ab4f214a2746966ea05cef466a908fe2d18afb769190962e66b75271c63d0ff`
 
 All patches apply without fuzz. No errors, and the same 26 compiler warnings as `vince18`.
 
 ### Tested in a virtual machine
 
-This is not the phone. The same source was built for a generic 64-bit ARM machine with a memory checker (KASAN), and started in QEMU. It covers only the three parts below, not the Qualcomm drivers, USB or the drivers that are off.
+This is not the phone. The same source was built for a generic 64-bit ARM machine with a memory checker (KASAN), and started in QEMU. It covers only the three parts below, not the Qualcomm drivers, USB or the drivers that are off. It ran before 0173-0180 were added; those are drivers of this phone, which the virtual machine does not have.
 
 | Test | Without the patches | With them |
 |---|---|---|
@@ -127,17 +146,18 @@ This is not the phone. The same source was built for a generic 64-bit ARM machin
 1. Write `boot-vince.img` as in the [kernel README](../kernel/README.md#flash). `adb shell uname -r` shows `perf-vince19`, `adb shell getenforce` shows `Enforcing`.
 2. Charging, battery level, flash light, notification LED, vibration, screen brightness. This checks the drivers that are off.
 3. Sound: music with the screen on and off, a voice recording, a video with sound, a call with speaker and headset. This checks 0152 to 0158.
-4. Camera photo and video, video playback. This checks 0149 to 0151 and 0161.
+4. Camera: photo, video, autofocus near and far, rear and front camera, front flash, switch between them ten times, close and open the app. Video playback. This checks 0149 to 0151, 0161 and 0177 to 0180.
 5. An exFAT stick or card: copy a file of 1 GB or more to it and back, compare `sha256sum`, rename and delete files, make a folder with many files and long names, unplug it after ejecting. This checks 0162 to 0171. Use a stick without important data.
 6. Shared storage: take, move and delete photos, download a file, connect to a computer and copy files over USB.
 7. USB tethering, a USB hub with a stick, Wi-Fi off and on, hotspot, an IPv6 site.
-8. After a day: `adb shell dmesg | grep -iE "BUG|WARNING|refcount|rcu.*stall|insufficient payload|payload size of|exFAT-fs"` shows nothing that `vince18` does not show. A line with `payload` means that 0156 or 0157 is too strict for this DSP.
+8. Infrared remote app, touch screen after the screen was off, fingerprint: add one and unlock. This checks 0173 to 0175.
+9. After a day: `adb shell dmesg | grep -iE "BUG|WARNING|refcount|rcu.*stall|insufficient payload|payload size of|exFAT-fs"` shows nothing that `vince18` does not show. A line with `payload` means that 0156 or 0157 is too strict for this DSP.
 
 ## Going back
 
 Write the `vince18` boot image the same way. Nothing on disk changes, so no wipe.
 
-If only one thing is broken, leave out its patches and build again: 0152-0158 for sound, 0149-0151 for the DSP (then also camera), 0162-0171 for exFAT. If charging or a light is broken, remove the last 11 lines of `kernel/vince.config`.
+If only one thing is broken, leave out its patches and build again: 0152-0158 for sound, 0149-0151 for the DSP (then also camera), 0162-0171 for exFAT, 0177-0180 for the camera. If charging or a light is broken, remove the last 11 lines of `kernel/vince.config`.
 
 ## Looked at and left out
 
@@ -151,5 +171,9 @@ If only one thing is broken, leave out its patches and build again: 0152-0158 fo
 | GPU ioctl size check | Can never fire, see the [README](../kernel/README.md) |
 | Sound: voice trigger `2972cd2757`, `312431e92d`, `7bcfd105c1`, `b94208325a`, AFE `091eeea7e9`, speaker protection `3fbcf75d76` | Need bad DSP firmware or the voice trigger. Candidates for a later round |
 | Video `cc9f3cc503` | Needs bad firmware and a larger change |
-| Display and camera | Only chosen commits were read, not the whole difference |
+| Display | Only chosen commits were read, not the whole difference |
+| Goodix GT9xx and FocalTech touch | Built, but off in the device tree of vince |
+| `/dev/tas2557`: a write of 0 bytes, a small leak | Only root can open it |
+| Camera: face detection leak `b592637f6c` | Vince has no such device |
+| Camera focus: a step size of 0 can loop very long | Only a hang, caused by the camera service itself |
 | `NTFS_FS` | Stays on, owner's decision |

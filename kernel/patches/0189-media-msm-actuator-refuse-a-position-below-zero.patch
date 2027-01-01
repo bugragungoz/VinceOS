@@ -1,15 +1,26 @@
 media: msm: actuator: refuse a focus position below zero
 
 The position comes from user space as a signed number and was only compared
-with the highest step. A negative one read before the start of the table.
+with the highest step. A negative one read before the start of the table. The
+third function only kept the number, for the next one to read with.
 
-The same gap is closed in SHANDZIN/kernel_motorola_msm8953 6409413894.
+The first two checks are also in SHANDZIN/kernel_motorola_msm8953 6409413894.
 
 Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0188
 
 --- a/techpack/camera-legacy/sensor/actuator/msm_actuator.c
 +++ b/techpack/camera-legacy/sensor/actuator/msm_actuator.c
-@@ -597,6 +597,11 @@ static int32_t msm_actuator_move_focus(
+@@ -549,7 +549,8 @@ static int32_t msm_actuator_piezo_move_focus(
+ 		return -EFAULT;
+ 	}
+ 
+-	if (dest_step_position > a_ctrl->total_steps) {
++	if (dest_step_position < 0 ||
++		dest_step_position > a_ctrl->total_steps) {
+ 		pr_err("Step pos greater than total steps = %d\n",
+ 			dest_step_position);
+ 		return -EFAULT;
+@@ -597,6 +598,11 @@ static int32_t msm_actuator_move_focus(
  	if (dest_step_pos == a_ctrl->curr_step_pos)
  		return rc;
  
@@ -21,7 +32,7 @@ Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0188
  	if (a_ctrl->step_position_table == NULL) {
  		pr_err("Step Position Table is NULL");
  		return -EFAULT;
-@@ -740,6 +745,11 @@ static int32_t msm_actuator_bivcm_move_focus(
+@@ -740,6 +746,11 @@ static int32_t msm_actuator_bivcm_move_focus(
  	if (dest_step_pos == a_ctrl->curr_step_pos)
  		return rc;
  

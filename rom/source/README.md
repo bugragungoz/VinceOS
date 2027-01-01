@@ -1,6 +1,6 @@
 # ROM from source
 
-A recipe for a complete LineageOS 23.2 for `vince` with nearly everything from this repo. **Nobody has built it yet**, and nothing here is tested on the phone. What was checked is [below](#checked). The steps for the first build, from the server to the way back, are in [build day](../../notes/build-day.md).
+A recipe for a complete LineageOS 23.2 for `vince` with everything from this repo. **Nobody has built it yet**, and nothing here is tested on the phone. What was checked is [below](#checked). The steps for the first build, from the server to the way back, are in [build day](../../notes/build-day.md).
 
 There are two reasons to do this. The current ROM is signed with keys that anyone can download, and its security patches are from August 2026; this one has those of December (level 2026-12-01). The build machine never needs our keys: it builds with test keys, and the result is signed at home.
 
@@ -14,7 +14,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 | `check.sh` | Checks that the patches fit the pinned commits |
 | `sign-build.sh` | Signs the result with your keys |
 
-The patched [Dialer](../../dialer) is made from the finished APK, so it comes in at the signing step. The patched [calculator](../../calculator) and [calendar](../../calendar) are not in the recipe yet.
+The patched [dialer](../../dialer), [calculator](../../calculator) and [calendar](../../calendar) are made from the finished APKs, so they come in at the signing step.
 
 ## Machine
 
@@ -64,12 +64,15 @@ Do not flash this state: test keys are public too.
 
 ```
 unzip -q otatools.zip -d otatools
-unzip -p lineage_vince-target_files.zip PRODUCT/priv-app/Dialer/Dialer.apk > stock.apk
-dialer/build.sh stock.apk SMALI_DIR Dialer.apk
-DIALER=Dialer.apk rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
+mkdir stock patched
+for a in priv-app/Dialer/Dialer app/ExactCalculator/ExactCalculator app/Etar/Etar; do unzip -p lineage_vince-target_files.zip PRODUCT/$a.apk > stock/${a##*/}.apk; done
+dialer/build.sh stock/Dialer.apk SMALI_DIR patched/Dialer.apk
+calculator/build.sh stock/ExactCalculator.apk SMALI_DIR patched/ExactCalculator.apk
+calendar/build.sh stock/Etar.apk SMALI_DIR patched/Etar.apk
+PATCHED=patched rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
 ```
 
-The dialer patches were made for the ROM of 19 August 2026 and may need new line positions; `dialer/build.sh` stops if one does not fit. Leave `DIALER` out to keep the stock dialer.
+The three `build.sh` need the [tools of the dialer](../../dialer/README.md#build). They stop if a patch does not fit. `patched` may hold any of the three apps; without `PATCHED` the stock ones stay.
 
 ## On the phone
 
@@ -111,7 +114,7 @@ On 31 December 2026, with the build files of all 1183 projects:
 | HAL versions | allowed by the framework matrix |
 | `sign-build.sh` | with Android's own signing code and a small fake build: right keys for every app, module and `mac_permissions.xml` |
 
-Not checked: a full sync, any compiling, the size of the images, signing a real build. More in [build day](../../notes/build-day.md#is-it-ready).
+Not checked: a full sync, a complete compile, linking, the real size of the images, signing a real build. The code of the device compiles file by file. More in [build day](../../notes/build-day.md#is-it-ready).
 
 ## Open
 

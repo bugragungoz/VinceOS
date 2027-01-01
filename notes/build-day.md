@@ -24,23 +24,22 @@ Ready to try. Two errors that would have stopped every build and three in the si
 
 **High: can stop the build or the first start**
 
-1. No C, C++, Java or Rust code was compiled. The device code is from August, LineageOS from December. An error there appears after minutes or hours. Keep the machine until the zip is checked.
-2. The full Soong and Kati analysis did not finish on the 16 GB test machine. Every package of the product was found by name instead, which does not check what these packages depend on. `m nothing` below does it in the first half hour.
+1. Most code was not compiled. About 230 C and C++ files of the device were, each by itself, without linking (see the table). Linking, Java, Kotlin and Rust, among them the patched SystemUI and Launcher3, and the camera service were not. An error there appears after minutes or hours. Keep the machine until the zip is checked.
+2. The analysis of the build (`m nothing`) passed only on a reduced tree: 16 GB of memory are not enough for the complete one. Left out were mainly tests, apps and large projects that have nothing to do with the device, and one check (dexpreopt) was off because of that. On the complete tree it got as far as: every module finds the modules it needs. The server does the rest in the first half hour.
 3. The first start with encryption, Keymaster 3.0 and new keys from a build was never seen. On the phone the same settings were made by hand.
 4. The old state can come back only from the raw images made before the wipe. Restoring them was never tried.
 
 **Medium: something may not work**
 
 5. Bluetooth. The maintainer of the sister device had a 23.2 build in January 2026 whose [Bluetooth failed because of signing](https://t.me/mi_msm8937/1152). The cause was not published. `sign-build.sh` gives Bluetooth its own key everywhere; test it first.
-6. The patched calculator and calendar are not in the source recipe. The build has the stock ones.
-7. The dialer patches were made for the August dialer. `dialer/build.sh` stops if one does not fit; then sign without `DIALER`.
-8. A restore of a Vince backup after a data wipe was never tried.
-9. The list of system files (`system.sum`) does not match a new build. Vince leaves the check out until there is a new list.
+6. The patched dialer, calculator and calendar are put in at signing. The patches fit the apps of the official 23.2 build of 30 December, which has the same sources as ours, but the apps of our own build may differ. If one does not fit, its `build.sh` stops; leave that file out of `patched`.
+7. A restore of a Vince backup after a data wipe was never tried.
+8. The list of system files (`system.sum`) does not match a new build. Vince leaves the check out until there is a new list.
 
 **Low**
 
-10. The size of `product` is an estimate. The device tree itself keeps 900 MB free there, we keep 600 MB and add about 80 MB of apps, so there should be about 220 MB more room than in the original build. If it does not fit, the build stops with a clear message.
-11. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open).
+9. The size of the images is an estimate, with about 450 MB to spare, see [below](#size). If they do not fit, the build stops with a clear message.
+10. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open).
 
 ### Checked without a build
 
@@ -49,14 +48,31 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
 | `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits, the 137 kernel patches too |
 | `breakfast vince user` with the build files of all 1183 projects | passes |
+| `m nothing` on a reduced tree, with missing modules allowed | passes, with all `Android.mk` files of the device, sound, display, media and the vendor files |
+| Dry run of `m target-files-package otatools-package` on that tree | 43976 steps up to the finished file; the 20 files it misses come from the parts left out |
+| Code of the device compiled with clang r563880c and the flags of Soong: sound, display, media, GPS, fingerprint, power, health, USB, vibrator, lights, memtrack, `dumpstate`, `fastboot`, `libinit`, camera shim | every file compiles |
+| 48 app overlays of this repo with `aapt2` | compile, no text is lost |
 | 1926 packages of the product | all have a module |
 | 776 files that the product copies | all exist |
 | SELinux: platform, `system_ext` and the whole policy with neverallow rules, as a `user` build | compiles, no permissive domain, no unknown type in the label files |
 | HAL versions of the device against the framework matrix of its level (7) | all allowed, Keymaster 3.0 too |
 | The 5 downloaded apps against Android's check for signed APKs | pass |
+| Dialer, calculator and calendar patches on the apps of the official build of 30 December | all fit and compile |
 | `sign.sh`, and `sign-build.sh` with Android's own signing code, small synthetic images and throw-away keys | every app, module and `mac_permissions.xml` gets the right key |
 
 Not covered by the signing test: building the images again, `ota_from_target_files` and the real keys.
+
+### Size
+
+The partitions together may have 3753 MB. The figures come from the official 23.2 build of 30 December for `gta4xl`, a tablet with the same processor type:
+
+| | MB | |
+|---|---|---|
+| `system` | 1104 | 1156 in that build, with our free space of 42 instead of 94 |
+| `system_ext` | 487 | 539, changed the same way |
+| `product` | 1260 | 545 in use, about 85 for our apps, 629 kept free |
+| `vendor`, `odm` | below 450 | all vendor files of the device tree, more than one phone gets |
+| Sum | 3300 | |
 
 ## Time and disk
 
@@ -67,7 +83,7 @@ Order the day so that the phone is wiped only after the zip is checked. With 16 
 | Set up the server | 15 min | 5 GB | guess |
 | `repo sync` | 0.5 to 2 h | 150 to 200 GB | one 23.2 builder: 200 GB. Time depends on the line, guess |
 | `apps.sh`, `apply.sh` | 5 min | 1 GB | measured here: under 2 min |
-| `m nothing` | 10 to 30 min | 5 GB | guess. Here the analysis needed about 25 GB of memory |
+| `m nothing` | 10 to 30 min | 5 GB | guess. Needs 25 to 40 GB of memory |
 | `m` | 16 threads: 3 h. 32 threads: 1.5 to 2 h. 6 cores: 6 h | 120 GB, and up to 50 GB ccache | 3 h and 120 GB: that builder. 6 h: Google. 32 threads: calculated from both |
 | Download to home | 4 to 6 GB; 15 min at 50 Mbit/s | 6 GB | guess from similar builds |
 | `sign-build.sh` | 20 to 60 min | 20 GB | guess. Only signing small images was measured |
@@ -79,7 +95,7 @@ Sources: [Google](https://source.android.com/docs/setup/start/requirements), [bu
 
 ## 1. Before the day
 
-- [ ] Decide about the fingerprint (point 11).
+- [ ] Decide about the fingerprint (point 10).
 - [ ] Build and sign `Vince.apk` with your key. The key stays at home.
 - [ ] Check that the key folder is complete and that there is a second copy of it on another disk. Without these keys the phone can never be updated without a wipe.
 - [ ] Have the ROM zip that runs now, its NikGapps zip and an OrangeFox image on the computer.
@@ -104,7 +120,14 @@ The packages are the list of the [LineageOS wiki](https://wiki.lineageos.org/dev
 
 ## 3. Sources
 
-As `build`, inside `tmux`. **Never tried** as a whole; `repo init` and a sync of 7 projects were.
+The build does not run as root. Change to the new user and start `tmux`; after a lost connection, `su - build` and `tmux attach` bring everything back:
+
+```
+su - build
+tmux
+```
+
+All commands up to step 5 run there. **Never tried** as a whole; `repo init` and a sync of 7 projects were.
 
 ```
 mkdir -p ~/bin && curl -fsS https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod +x ~/bin/repo
@@ -119,7 +142,7 @@ cp ~/VinceOS/notes/source/vince.xml ~/VinceOS/rom/source/pins.xml .repo/local_ma
 repo sync -c -j8 --no-tags
 ```
 
-If `build-readiness` is not merged yet, add `-b build-readiness` to `git clone`. If `repo sync` stops with errors, run it again; for "429" or "rate limit" use `-j4`.
+If `repo sync` stops with errors, run it again; for "429" or "rate limit" use `-j4`.
 
 The browser component comes through git-lfs. This must show a file of many megabytes, not of 130 bytes:
 
@@ -129,7 +152,13 @@ ls -lL external/chromium-webview/prebuilt/arm64/*.apk
 
 ## 4. Build
 
-Copy the signed `Vince.apk` to the home folder of `build`. Then, still in `~/lineage`:
+Copy the signed `Vince.apk` over, from the computer at home. `SERVER` is the address of the server:
+
+```
+scp Vince.apk root@SERVER:/home/build/
+```
+
+Then, on the server, still in `~/lineage`:
 
 ```
 ~/VinceOS/rom/apps.sh ~/apps
@@ -153,26 +182,47 @@ The first two take a few minutes and fail early where the device code is most li
 - Read the first line with `FAILED:` in `~/build.log`, and `out/error.log`.
 - "Killed" or no message at all: memory. Use `m -j8 ...`.
 - A new shell needs `source`, `breakfast` and the ccache line again. `m` goes on where it stopped.
-- Put a fix into `rom/source/patches`, not only on the server.
+- Put a fix into `rom/source/patches`, not only on the server. After a change there or in `kernel/patches`, `apply.sh` stops at each changed project and prints the `reset` command for it. Run that and `apply.sh` again.
 
 ## 5. Take it home
 
 ```
-find out -name 'lineage_vince-target_files*.zip' -o -name otatools.zip | xargs ls -l
-sha256sum FILE...
+mkdir ~/result
+find out \( -name 'lineage_vince-target_files*.zip' -o -name otatools.zip \) -exec ls -l {} +
 ```
 
-Download both and `~/build.log`, and compare the sums. Keep the server until step 7 is done, then delete it: it costs money until then.
+There should be one of each. If there are more, take the newest. Then:
+
+```
+cp TARGET_FILES ~/result/lineage_vince-target_files.zip
+cp OTATOOLS ~/result/otatools.zip
+cp ~/build.log ~/result/
+cd ~/result && sha256sum *
+```
+
+At home:
+
+```
+scp -r root@SERVER:/home/build/result .
+cd result && sha256sum *
+```
+
+The sums must be the same. Keep the server until step 7 is done, then delete it: it costs money until then.
 
 ## 6. Sign
 
-At home, on Linux or WSL, in a folder on the Linux disk with 25 GB free. Needs Java 17 or newer, `openssl`, `unzip`, `zip`. **Never tried** with a real build or the real keys.
+At home, on Linux or WSL, in a folder on the Linux disk with 25 GB free. Needs a JDK 17 or newer, `openssl`, `unzip`, `zip`, `patch`, and for the patched apps the Android SDK in `ANDROID_HOME` and the smali files of [dialer](../dialer/README.md#build) in `SMALI_DIR`. **Never tried** with a real build or the real keys.
+
+Copy the two zips into a clone of this repo and run it there. Do not commit in that clone: `otatools` holds files that do not belong in the repo. `SMALI_DIR` and `KEYS_DIR` are your folders:
 
 ```
 unzip -q otatools.zip -d otatools
-unzip -p lineage_vince-target_files.zip PRODUCT/priv-app/Dialer/Dialer.apk > stock.apk
-dialer/build.sh stock.apk SMALI_DIR Dialer.apk
-DIALER=Dialer.apk rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
+mkdir stock patched
+for a in priv-app/Dialer/Dialer app/ExactCalculator/ExactCalculator app/Etar/Etar; do unzip -p lineage_vince-target_files.zip PRODUCT/$a.apk > stock/${a##*/}.apk; done
+dialer/build.sh stock/Dialer.apk SMALI_DIR patched/Dialer.apk
+calculator/build.sh stock/ExactCalculator.apk SMALI_DIR patched/ExactCalculator.apk
+calendar/build.sh stock/Etar.apk SMALI_DIR patched/Etar.apk
+PATCHED=patched rom/source/sign-build.sh lineage_vince-target_files.zip otatools KEYS_DIR vince.zip
 ```
 
 It also writes `vince-recovery.img`. **Do not flash that one**; OrangeFox stays.

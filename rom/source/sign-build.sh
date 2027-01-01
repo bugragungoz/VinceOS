@@ -2,16 +2,26 @@
 # Signs a finished build with your own keys and makes the flashable zip and its recovery. Runs at home, not on the build machine.
 # Usage: rom/source/sign-build.sh TARGET_FILES.zip OTATOOLS_DIR KEYS_DIR OUT.zip
 # OTATOOLS_DIR is the unpacked otatools.zip of the same build. KEYS_DIR is the one of rom/sign.sh.
-# DIALER=Dialer.apk puts the patched dialer in. Needs Java, openssl, unzip, zip and about 20 GB in the folder of OUT.zip.
+# PATCHED=folder puts patched apps in: Dialer.apk, ExactCalculator.apk, Etar.apk, any of them.
+# Needs Java, openssl, unzip, zip and about 25 GB in the folder of OUT.zip.
 set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 1; }
-[ $# = 4 ] || { sed -n '3,5s/^# //p' "$0"; exit 2; }
+[ $# = 4 ] || { sed -n '3,6s/^# //p' "$0"; exit 2; }
 for t in java openssl unzip zip; do command -v $t > /dev/null || die "$t is missing"; done
 [ -f "$1" ] || die "no such file: $1"
 in=$(realpath "$1") tools=$(realpath "$2") keys=$(realpath "$3")
 mkdir -p "$(dirname "$4")"
-out=$(realpath "$4") dialer=${DIALER:+$(realpath "$DIALER")}
+out=$(realpath "$4") patched=
+if [ -n "${PATCHED:-}" ]; then
+    patched=$(realpath "$PATCHED")
+    [ -n "$(ls "$patched")" ] || die "$PATCHED is empty"
+    for f in "$patched"/*; do
+        case ${f##*/} in Dialer.apk | ExactCalculator.apk | Etar.apk) ;; *) die "unknown file in $PATCHED: ${f##*/}" ;; esac
+        # The patches add a second dex file; the apps of the build have one.
+        unzip -tqq "$f" && unzip -l "$f" classes2.dex > /dev/null || die "$f is not a patched app"
+    done
+fi
 recovery=${out%.zip}-recovery.img
 for f in "$out" "$recovery"; do [ ! -e "$f" ] || die "$f exists already"; done
 for t in sign_target_files_apks ota_from_target_files; do [ -x "$tools/bin/$t" ] || die "$t is missing in $2/bin"; done
@@ -44,19 +54,19 @@ if ! grep -q '^avb_avbtool=' META/misc_info.txt; then
     echo 'avb_avbtool=avbtool' >> META/misc_info.txt
     zip -q files.zip META/misc_info.txt
 fi
-if [ -n "$dialer" ]; then
-    d=PRODUCT/priv-app/Dialer
-    unzip -tqq "$dialer" && unzip -l "$dialer" classes2.dex > /dev/null || die "$DIALER is not the patched dialer"
-    unzip -l "$in" $d/Dialer.apk > /dev/null || die "the build has no $d/Dialer.apk"
-    echo "Replacing the dialer"
-    mkdir -p $d
-    cp "$dialer" $d/Dialer.apk
+for apk in ${patched:+"$patched"/*}; do
+    app=$(basename "$apk" .apk)
+    case $app in Dialer) d=PRODUCT/priv-app/$app ;; *) d=PRODUCT/app/$app ;; esac
+    unzip -l "$in" "$d/$app.apk" > /dev/null || die "the build has no $d/$app.apk"
+    echo "Replacing $app"
+    mkdir -p "$d"
+    cp "$apk" "$d/$app.apk"
     # The compiled code belongs to the old one.
-    for old in "$d/oat/*" $d/Dialer.dm; do
+    for old in "$d/oat/*" "$d/$app.dm"; do
         if unzip -l files.zip "$old" > /dev/null; then zip -q -d files.zip "$old"; fi
     done
-    zip -q files.zip $d/Dialer.apk
-fi
+    zip -q files.zip "$d/$app.apk"
+done
 
 unzip -p "$files" META/apkcerts.txt > apkcerts.txt || die "no META/apkcerts.txt in $1"
 unzip -p "$files" META/apexkeys.txt > apexkeys.txt || die "no META/apexkeys.txt in $1"

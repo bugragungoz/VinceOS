@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.12.3 with its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.12.4 with its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -51,10 +51,12 @@ Newest first. What is running now is at the top of this page.
   - Antivirus: finds the EICAR test file in Downloads, and deletes it on request.
   - Phone check: a proxy is shown at once and is gone from the list after it was removed. The system files are as in the signed list.
   - Internet switch: a browser cannot load a page while it is off, and can again afterwards.
-  - Not tested: app lock and USB block, which need a screen lock.
+  - App lock and USB with a PIN: see the [lock test](../docs/SECURITY.md#lock-test).
 
 ### Vince
 
+- Vince 6.12.4 is in the system. The app lock did not lock again after the screen was off. Android holds display events back from processes it counts as cached and judges by the user id. Its own `com.android.shell` runs for a moment at every start, and when it is idle, our background process, which has the same id, hears nothing any more (`dumpsys display`: `cached=true pendingDisplayEvents=20`). Vince now looks at the screen itself whenever the keyguard, an app or a task changes. Tested in that state: 2, 3 and 6 seconds off, also with a keyguard that comes only after 30 minutes.
+- The switch for USB only sets `deny_new_usb`, which the kernel checks for devices plugged into the phone. A computer is not affected, so the text in Vince was corrected.
 - Vince 6.12.3, light theme: home screen with the widgets, main page, phone check, fraud guard and antivirus have no cut or faint text.
 - Vince 6.12.3 and the phone app with the fix for the names of recordings are in the system. Tested: Shizuqu stopped during a scan, then Vince restarted: the page says that only apps were checked and the widget does not say clean; after a full scan it does. Also `rom/test/device-smoke.sh`. Not tested on the phone: two accesses allowed within seconds, a change that Android refuses, and the notification after leaving the page during the file check; the rules behind them have unit tests.
 - Vince 6.12 is in the system, with VLC and LocalSend. Both open; VLC played a video with the hardware decoder, and LocalSend sent and received a file of 30 MB over Wi-Fi at 9.8 MB/s, unchanged. Not tested: whether LocalSend finds other devices by itself. Vince 6.11.1: Not tested: a change that Android refuses.
@@ -84,7 +86,7 @@ Newest first. What is running now is at the top of this page.
 
 GPS under open sky: indoors the engine starts and asks for help data, but the modem reports no satellite at all, not even an empty list, in 7 minutes. The files are the right set and an empty `gps.conf` changes nothing, so only a test at a window or outside can tell whether it works.
 
-Also: USB tethering and file transfer, headset microphone in an internet call, app lock with a real PIN, three-finger swipe with real fingers, IR on a TV, touch after waking with double tap to wake turned off (if it does not react, press the power button twice and turn the setting on again). Sign-in to a banking app comes last.
+Also: USB tethering and file transfer, headset microphone in an internet call, a keyboard or a stick plugged in while locked, three-finger swipe with real fingers, IR on a TV, touch after waking with double tap to wake turned off (if it does not react, press the power button twice and turn the setting on again). Sign-in to a banking app comes last.
 
 Not planned on this phone: standby drain (worn battery), calls and recording over the mobile network (no service), fingerprint.
 

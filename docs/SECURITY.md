@@ -71,6 +71,19 @@ Android blocks installing from the file manager until the user allows that sourc
 
 What the guard takes back was open for a moment first, so notifications can still be read once. The default SMS and phone role also brings SMS access with it until the role is taken back, usually one to two seconds, four at worst in our runs. Android asks before it gives a role away: refuse there. It covers installed apps, not parts of the ROM, and it needs Shizuqu to start. If the Shizuqu server dies, the guard keeps running and the server is back within about 15 seconds. After a restart it starts about ten seconds after the home screen and then also takes back what was granted before. It cannot help against a flaw in Android itself.
 
+## Lock test
+
+On 1 January 2027 the phone got a PIN, and the calculator was locked with the app lock.
+
+| Tried | Result |
+|---|---|
+| Open the app, also with a command from a computer | the lock is there after 0.5 to 1 second; until then the app can be seen |
+| Wrong PIN | stays locked |
+| Back from the lock, home, recent apps, open again | home screen, then locked again |
+| Right PIN | opens, and stays open until the screen goes off |
+| Screen off and on | **was open until Vince 6.12.3**, asks again since 6.12.4 |
+| Reconnect an approved computer while the phone is locked | it connects. Nothing in the ROM stops this; turn off USB debugging when you do not need it |
+
 ## What the antivirus can and cannot find
 
 It compares the checksums of files with lists of known malware, and the names and certificates of apps with lists of known spyware. It does not find anything new, or a known file with a single byte changed, and it does not watch what an app does. The EICAR test file shows that the scan works from the list to the deletion. It says nothing about how much real malware is found; that was not measured.
@@ -79,7 +92,8 @@ The usual way in is an app that the user is talked into installing and giving an
 
 ## Not tested
 
-- App lock and the USB block with a real screen lock. The test phone has none.
+- The block for USB devices with a keyboard or a stick in hand. It writes one switch of the kernel, `deny_new_usb`, which was only read in the source.
+- Fingerprint as the answer to the app lock.
 - A running VPN, Shizuqu, and the default phone and SMS app with the current version. Each was taken back by an earlier one.
 - An app that really draws over the pages of Vince. Only the flag against it was checked.
 - The warning for an added root certificate, with a real one.

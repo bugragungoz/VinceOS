@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.12.4
+
+- App lock: a locked app asks again after the screen was off. Soon after every start Android stopped telling Vince about the screen, so an app opened once stayed open until the next restart. The three-finger screenshot could stop working for the same reason.
+- The text of the USB block was wrong. It stops devices that are plugged into the phone, not a cable to a computer.
+
 ## 6.12.3
 
 - Widget: a shorter word for a scan without files, so that it fits.

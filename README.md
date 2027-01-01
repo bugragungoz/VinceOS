@@ -63,7 +63,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Antivirus that looks for known malware in apps and files every night, with no data sent from the phone. It does not find [anything new](docs/SECURITY.md#what-the-antivirus-can-and-cannot-find)
 - Weekly check of the system files against a signed list
 - Phone check: finds a proxy, a foreign private DNS server or an added root certificate, and warns when one is new
-- Internet switch per app, app lock, camera and microphone block, USB block while locked
+- Internet switch per app, app lock, camera and microphone block, block for USB devices plugged in while locked
 
 **Phone**
 - Automatic call recording inside the phone app, with a tab to play, cut and share the recordings. Check the law in your country before using it

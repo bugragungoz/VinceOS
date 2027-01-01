@@ -50,6 +50,22 @@ public class LockStateTest {
         assertTrue(s.mustAsk("a"));
     }
 
+    /** The keyguard and the screen both report the same moment, one after the other. */
+    @Test public void screenOffTwiceIsTheSameAsOnce() {
+        s.configure(Set.of("a"), 60_000);
+        s.unlocked("a", 0);
+        s.foreground(Set.of("a"), 1);
+        s.screenOff(100);
+        s.screenOff(50_000);
+        s.expire(60_101);
+        assertTrue("the second report must not start the time again", s.mustAsk("a"));
+        s.configure(Set.of("a"), 0);
+        s.screenOff(70_000);
+        s.screenOff(70_001);
+        s.unlocked("a", 70_002);
+        assertFalse(s.mustAsk("a"));
+    }
+
     @Test public void removedFromListDoesNotStayOpen() {
         s.configure(Set.of("a"), 60_000);
         s.unlocked("a", 0);

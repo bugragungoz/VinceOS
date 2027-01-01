@@ -19,6 +19,7 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Looper;
 import android.os.Parcel;
+import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
 import android.view.Display;
@@ -71,7 +72,9 @@ public class Watcher extends IWatcher.Stub {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Display display;
     private final KeyguardManager keyguard;
+    /** As of the last event, see screenChanged(). */
     private volatile boolean screenOn;
+    private final PowerManager power;
     private volatile String swipeError, lockError, listenError, smsError, shellError, readerError, powerError, roleError, adminError;
 
     // Three-finger swipe, guarded by swipeLock
@@ -85,7 +88,10 @@ public class Watcher extends IWatcher.Stub {
     private Set<String> exempt = new HashSet<>();
     private boolean lockOn;
     private Object taskListener, processListener;
-    private final KeyguardManager.KeyguardLockedStateListener keyguardListener = locked -> requestCheck();
+    private final KeyguardManager.KeyguardLockedStateListener keyguardListener = locked -> {
+        if (locked) state.screenOff(SystemClock.elapsedRealtime());
+        requestCheck();
+    };
     private String lastPackage;
     private long lastShown;
     private final Runnable check = this::check, verify = this::verify;
@@ -117,11 +123,12 @@ public class Watcher extends IWatcher.Stub {
         keyguard = c.getSystemService(KeyguardManager.class);
         DisplayManager d = c.getSystemService(DisplayManager.class);
         display = d.getDisplay(Display.DEFAULT_DISPLAY);
-        screenOn = display.getState() == Display.STATE_ON;
+        power = c.getSystemService(PowerManager.class);
+        screenOn = power.isInteractive();
         DisplayManager.DisplayListener l = new DisplayManager.DisplayListener() {
             @Override public void onDisplayAdded(int id) { }
             @Override public void onDisplayRemoved(int id) { }
-            @Override public void onDisplayChanged(int id) { if (id == Display.DEFAULT_DISPLAY) displayChanged(); }
+            @Override public void onDisplayChanged(int id) { if (id == Display.DEFAULT_DISPLAY) screenChanged(); }
         };
         if (Build.VERSION.SDK_INT >= 36) d.registerDisplayListener(handler::post,
                 DisplayManager.EVENT_TYPE_DISPLAY_CHANGED | DisplayManager.EVENT_TYPE_DISPLAY_STATE, l);
@@ -203,8 +210,12 @@ public class Watcher extends IWatcher.Stub {
             : powerError != null ? powerError : roleError != null ? roleError : adminError};
     }
 
-    private void displayChanged() {
-        boolean a = display.getState() == Display.STATE_ON;
+    /**
+     * Android holds display events back from a process that it counts as cached. This one is, soon after every start: Android
+     * judges by the user id, and its own short-lived com.android.shell has the same. So every other event comes by here too.
+     */
+    private void screenChanged() {
+        boolean a = power.isInteractive();
         if (a == screenOn) return;
         screenOn = a;
         if (allowed != null) { readerCheck.run(); adminCheck.run(); }
@@ -256,7 +267,7 @@ public class Watcher extends IWatcher.Stub {
                         for (int i = 0; i + size <= n; i += size) {
                             long sec = z == 8 ? b.getLong(i) : b.getInt(i), us = z == 8 ? b.getLong(i + 8) : b.getInt(i + 4);
                             if (u.event(sec * 1000 + us / 1000, b.getShort(i + 2 * z) & 0xffff,
-                                    b.getShort(i + 2 * z + 2) & 0xffff, b.getInt(i + 2 * z + 4)) && screenOn) takeScreenshot(u);
+                                    b.getShort(i + 2 * z + 2) & 0xffff, b.getInt(i + 2 * z + 4)) && power.isInteractive()) takeScreenshot(u);
                         }
                     }
                 }
@@ -684,6 +695,7 @@ public class Watcher extends IWatcher.Stub {
         try { keyguard.removeKeyguardLockedStateListener(keyguardListener); } catch (Throwable ignored) { }
         taskListener = processListener = null;
         inCall.clear();
+        handler.removeCallbacks(look);
         handler.removeCallbacks(check);
         handler.removeCallbacks(verify);
     }
@@ -722,11 +734,15 @@ public class Watcher extends IWatcher.Stub {
         return f.getInt(null);
     }
 
-    /** Nothing can be seen while the screen is off, and displayChanged() checks when it comes on. */
+    private final Runnable look = () -> {
+        screenChanged();
+        // Nothing can be seen while the screen is off, and screenChanged() checks when it comes on.
+        if (screenOn) check();
+    };
+
     private void requestCheck() {
-        if (!screenOn) return;
-        handler.removeCallbacks(check);
-        handler.post(check);
+        handler.removeCallbacks(look);
+        handler.post(look);
     }
 
     private void check() {

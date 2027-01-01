@@ -347,8 +347,8 @@
     <string name="sec_bootloader">Bootloader is unlocked</string>
     <string name="sec_bootloader_info">This ROM needs it. Someone holding the phone could change the system, so do not leave it with strangers. Do not relock it: the phone would not start.</string>
     <string name="sec_protection">Protection</string>
-    <string name="sec_usb">Block USB while locked</string>
-    <string name="sec_usb_info">A cable plugged in while locked only charges. Something already connected keeps working.</string>
+    <string name="sec_usb">Block USB devices while locked</string>
+    <string name="sec_usb_info">A keyboard, a stick or another device plugged in while locked does not work. A cable to a computer is not blocked; a computer you approved can still connect.</string>
     <string name="sec_camera">Block the camera</string>
     <string name="sec_camera_info">No app can use it</string>
     <string name="sec_mic">Block the microphone</string>

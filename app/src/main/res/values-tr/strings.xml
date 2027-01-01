@@ -333,8 +333,8 @@
     <string name="sec_bootloader">Önyükleyici kilidi açık</string>
     <string name="sec_bootloader_info">Bu ROM için gerekli. Telefonu eline alan sistemi değiştirebilir, yabancıya bırakma. Önyükleyiciyi sakın yeniden kilitleme; kilitlersen telefon açılmaz.</string>
     <string name="sec_protection">Koruma</string>
-    <string name="sec_usb">Kilitliyken USB\'yi engelle</string>
-    <string name="sec_usb_info">Kilitliyken takılan kablo yalnız şarj eder. Zaten bağlı olan çalışmaya devam eder.</string>
+    <string name="sec_usb">Kilitliyken USB cihazlarını engelle</string>
+    <string name="sec_usb_info">Kilitliyken takılan klavye, bellek gibi cihazlar çalışmaz. Bilgisayar kablosunu engellemez; onayladığın bilgisayar yine bağlanır.</string>
     <string name="sec_camera">Kamerayı engelle</string>
     <string name="sec_camera_info">Hiçbir uygulama kullanamaz</string>
     <string name="sec_mic">Mikrofonu engelle</string>

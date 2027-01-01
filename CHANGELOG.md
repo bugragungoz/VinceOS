@@ -7,6 +7,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 - New look in indigo: logo, wallpaper, boot animation and icon. The palette is Android's own calm one instead of the vivid one; the style can be changed in the settings as before
 - VLC and LocalSend come with the ROM
 - The question for a permission has the colours of the wallpaper in the dark theme too
+- Kernel `vince22`: two small fixes in the camera driver
 - Kernel `vince21`: reading from memory takes about a quarter less time while the screen is on
 - Kernel `vince20`: a small round, checks on values from the camera service and the sound processor
 - Recordings tab: a new name that began with dots and spaces could come out as spaces only, and an emoji at the longest length was cut in half

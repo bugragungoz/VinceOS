@@ -30,6 +30,7 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0181-0185 | Checks on values from the camera service and from the sound processor. See [the note](../notes/kernel-vince20.md) |
 | 0186 | The processor often got a slower memory than it had asked for. See [the note](../notes/kernel-vince21.md) |
 | 0187 | Camera scratch buffers stay inside their range |
+| 0188-0189 | The camera's shared buffers and the focus position. See [the note](../notes/kernel-vince22.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 

@@ -34,7 +34,7 @@ CIP, the stable trees and the Qualcomm bulletins are read for every round of our
 | SHANDZIN `92d4e883c`, Wi-Fi events before sleep | At worst one extra pass through an empty queue |
 | SHANDZIN `7282e6414`, time limit of the voltage meter | Only matters when the meter does not answer at all. The shorter limit could end a slow reading |
 | SHANDZIN `d170837b7`, answers of the secure world | Matters only when an app passes overlapping buffers. Nothing on the phone is known to do that |
-| SHANDZIN `640941389`, camera buffers | Small leaks when the camera service passes wrong values. Real, but the change also touches the focus and JPEG code; left for the next round |
+| SHANDZIN `640941389`, camera buffers | Taken in part as 0188 and 0189, see [vince22](kernel-vince22.md) |
 | SHANDZIN `eca67e452`, `bae5f19e3` | The memory split of that phone's cameras; names of debug files |
 | fruzz3 `62d4ce192`, USB debugging late after a start | It removes code that our charger driver never had |
 | fruzz3 `53c58dcf7`, flash | The switch is the last entry in the device tree here, as the old code expects |

@@ -1,6 +1,6 @@
 # Other ROMs
 
-What other ROMs for `vince` and its sister devices have that VinceOS does not. Looked up on 31 December 2026. Nothing was downloaded, built or tested. Kernels are left out, they get their own look.
+What other ROMs for `vince` and its sister devices have that VinceOS does not. Looked up on 31 December 2026. Nothing was downloaded, built or tested. Kernels are in [other-kernels.md](other-kernels.md).
 
 Read: the public previews of [vinceroms](https://t.me/s/vinceroms), [vinceupdate](https://t.me/s/vinceupdate), [mi_msm8937](https://t.me/s/mi_msm8937) and [Mi_8953](https://t.me/s/Mi_8953) with older pages (reaching back to between September 2025 and June 2026), and the public source of the device trees. The previews of `me_alts` and `renzalt_dump`, where one builder keeps his changelogs, do not open. `telegra.ph` was not reachable.
 

@@ -57,6 +57,10 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | SELinux: platform, `system_ext` and the whole policy with neverallow rules, as a `user` build | compiles, no permissive domain, no unknown type in the label files |
 | HAL versions of the device against the framework matrix of its level (7) | all allowed, Keymaster 3.0 too |
 | The 7 downloaded apps against Android's check for signed APKs | pass |
+| The kernel built with the command line of LineageOS, its old GNU tools and the settings files of the device tree, on 1 January 2027 | compiles. Every setting is the same as in the kernel on the phone, and the image differs by 103 bytes in size. `kernel/rom-build.sh` repeats it |
+| The six patched Java and Kotlin files of SystemUI and Launcher3, each by itself, with and without the patch | the patches add no error. Without the rest of the tree some type errors can stay hidden |
+| Turning the `.p12` keys into the layout of the signing scripts | all nine pairs fit |
+| `check-zip.sh` on two real zips of this kind | finds what is wrong with them for us, and nothing else |
 | Dialer, calculator and calendar patches on the apps of the official build of 30 December | all fit and compile |
 | `sign.sh`, and `sign-build.sh` with Android's own signing code, small synthetic images and throw-away keys | every app, module and `mac_permissions.xml` gets the right key |
 

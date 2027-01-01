@@ -80,6 +80,8 @@ git clone --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg 
 kernel/build.sh --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg
 ```
 
+`rom-build.sh` builds the kernel once more the way a full ROM build does and compares the settings; the workflow runs it with `rom_build`.
+
 Use Android's clang `r563880c`. A build with Ubuntu's clang 18 did not boot.
 
 ## Flash

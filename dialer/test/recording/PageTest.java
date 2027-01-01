@@ -2,6 +2,7 @@ package vince.dialer;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.StatFs;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -31,6 +32,13 @@ public class PageTest {
         check("name of a cut", "1_261231_120000000 cut.m4a", cut("1_261231_120000000.m4a", false));
         // Android knows .3gp as video and would add a second ending.
         check("name of a cut, AMR", "1_261231_120000000 cut.3ga", cut("1_261231_120000000.amr", false));
+
+        StatFs.free = 50 << 20;
+        Context full = new Context();
+        String result = "saved";
+        try { new Recording(new Uri(), "a.m4a", "a", 5, 60_000, 1).cut(full, 0, 1000); }
+        catch (IOException e) { result = full.resolver.inserted == null ? "refused" : "started"; }
+        check("no cut without room for it", "refused", result);
 
         long start = LocalDateTime.of(2026, 12, 30, 23, 58, 1, 250_000_000).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         check("time of a call", start, Recording.time("+905550000000_261230_235801250", 7));

@@ -121,6 +121,8 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
 
     /** Saves the part between two times (ms) as a new file, without encoding it again. Not for the main thread. */
     void cut(Context context, long from, long to) throws IOException {
+        // On a full disk MediaMuxer may end without an error and leave a file that cannot be played.
+        if (AutoRecord.room() < size) throw new IOException("no room");
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();
         values.put("_display_name", cutName(base(file), Hub.text(" cut", " kesit")) + (amr() ? ".3ga" : ".m4a"));

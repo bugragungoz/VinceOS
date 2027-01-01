@@ -183,7 +183,8 @@ public final class AutoRecord {
         }
     }
 
-    private static long room() {
+    /** Bytes that may still be written. */
+    static long room() {
         return new StatFs(Environment.getExternalStorageDirectory().getPath()).getAvailableBytes() - RESERVE;
     }
 

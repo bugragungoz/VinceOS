@@ -28,7 +28,7 @@ Replace `/product/priv-app/Dialer/Dialer.apk` from recovery and delete the `oat`
 - No warning for contacts, emergency numbers or hidden callers, or if Vince takes longer than 1.5 s. Call log entries wait 0.3 s and are remembered for 10 minutes.
 - Recording follows the ROM's country list. Making Google's phone app the default turns all of this off.
 - Two calls in turn give a new file after each change. In a conference the file keeps the number of the call that was recorded first; if that party leaves, a new file starts.
-- When about 100 MB of storage is left, a recording does not start, and a running one is ended properly. The Dialer shows a message in both cases.
+- When about 100 MB of storage is left, a recording does not start, and a running one is ended properly. The Dialer shows a message in both cases. A part is not cut out then either.
 
 ## Status
 

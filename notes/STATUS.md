@@ -18,6 +18,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
+- Vince 6.13.1 is built, but not on the phone yet: an undisturbed measurement of 8 hours runs there. Not tested on the phone.
 - The phone app, the folder picker and the Turkish texts of 1 January are on the phone. Tested with a sample file: day and time from the file name, Back with the dialpad open, rotation, a cut. Not tested: a real recording, a cut of an AMR recording, a folder picker that begins on an SD card, and the text after choosing a folder on a server.
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
   - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](december-patches.md). The result was signed with our keys on the owner's computer.

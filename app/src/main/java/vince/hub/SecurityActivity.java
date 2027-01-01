@@ -161,14 +161,20 @@ public class SecurityActivity extends PageActivity {
     }
 
     private void scanChanged() {
-        if (MalwareScan.running != scanning) refresh();
+        if (MalwareScan.running != scanning) {
+            // At once: the scan reports several times before the page is read anew.
+            scanning = MalwareScan.running;
+            refresh();
+        }
         else if (scan != null) scan.setText(AntivirusActivity.state(this));
     }
 
     /** One after the other: both read a lot. */
     private void checkAll() {
         all.setEnabled(false);
-        checkFiles(() -> MalwareScan.startAll(this));
+        // Not the page: it may be closed before the files are compared.
+        android.content.Context c = getApplicationContext();
+        checkFiles(() -> MalwareScan.startAll(c));
     }
 
     private void problem(int title, String info, int button, Intent target) {

@@ -38,6 +38,8 @@ ro.build.tags release-keys
 LIST
 if [ -n "$(phone 'pidof shizuku_server')" ]; then ok "Shizuku runs"; else bad "Shizuku does not run"; fi
 if [ "$(phone 'sed -n "s/^SwapTotal: *\([0-9]*\).*/\1/p" /proc/meminfo')" -gt 1000000 ]; then ok "zram is on"; else bad "zram is off"; fi
+same "cores for background apps" "$(phone 'cat /dev/cpuset/background/cpus')" 0-3
+same "cores for the compiler" "$(phone 'getprop dalvik.vm.dex2oat-cpu-set')" 0,1,2,3
 webview=$(phone 'dumpsys webviewupdate' | sed -n 's/.*Current WebView package.*(com\.android\.webview, \(.*\)).*/\1/p')
 if [ -n "$webview" ]; then ok "WebView $webview"; else bad "WebView is not the one of the ROM"; fi
 

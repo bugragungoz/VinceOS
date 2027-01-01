@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.13.1
+
+- Phone check: the page is read only once when a scan begins or ends, not with every step of the scan.
+
 ## 6.13.0
 
 - Phone check: warns when the engine that shows web pages inside apps lacks the security fixes of eight weeks or more, and says so if its version cannot be read.

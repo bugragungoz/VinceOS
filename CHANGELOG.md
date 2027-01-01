@@ -8,6 +8,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 - VLC and LocalSend come with the ROM
 - The question for a permission has the colours of the wallpaper in the dark theme too
 - The brightness slider no longer makes the phone buzz
+- Phone app: a call recording that cannot be read or played gives a message instead of stopping the app
 - Vince 6.12.6: small fixes in the antivirus, the problem report, the fraud guard and the phone check
 - Vince 6.12.5: only one camera app after a data wipe
 - Vince 6.12.4: the app lock asks again after the screen was off. Before, it did so only in the first minute after a start

@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application' version '9.0.1'
+    id 'com.android.application' version '9.5.3'
 }
 
 /** Environment variable or ~/.gradle/gradle.properties. */
@@ -10,10 +10,13 @@ base.archivesName = 'vince'
 
 android {
     namespace = 'vince.hub'
+    // The ROM is Android 16. A higher target is tested when the ROM moves on.
+    //noinspection GradleDependency
     compileSdk = 36
     defaultConfig {
         applicationId = 'vince.hub'
         minSdk = 34
+        //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 56
         versionName = '6.12.3'

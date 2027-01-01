@@ -77,6 +77,16 @@ It compares the checksums of files with lists of known malware, and the names an
 
 The usual way in is an app that the user is talked into installing and giving an access. There the fraud guard matters more, because it does not need to know the app. It cannot help if the user allows the app in Vince, or types a password into a fake app that asks for no access at all.
 
+## Not tested
+
+- App lock and the USB block with a real screen lock. The test phone has none.
+- A running VPN, Shizuqu, and the default phone and SMS app with the current version. Each was taken back by an earlier one.
+- An app that really draws over the pages of Vince. Only the flag against it was checked.
+- The warning for an added root certificate, with a real one.
+- A banking app in the private space.
+- How much real malware the antivirus finds. No malware was put on the phone.
+- Nobody from outside has examined the ROM. All tests were made by those who built it.
+
 ## Private space
 
 Android's private space works on this ROM and is the extra encryption layer for a banking app: its own key and lock, and other apps do not see what is installed in it. Tested with an empty space and a test PIN: after locking, the key was gone from memory and the space did not start without the PIN. It uses the same encryption as the rest of the phone. An app outside with permission to list all apps did not find the one inside, whether the space was open or locked; it only sees that a second profile exists. The fraud guard and the antivirus of Vince do not look inside it. The banking app itself was not tried there.

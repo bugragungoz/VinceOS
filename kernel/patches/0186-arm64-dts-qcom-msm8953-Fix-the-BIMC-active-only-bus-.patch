@@ -1,0 +1,31 @@
+From 35153ff6b5e0a290eea68b71c21225a3cdf90de0 Mon Sep 17 00:00:00 2001
+From: L1ghtzin <lightzin021@gmail.com>
+Date: Wed, 30 Dec 2026 21:29:36 -0300
+Subject: [PATCH] arm64: dts: qcom: msm8953: Fix the BIMC active-only bus clock
+
+The BIMC fabric node passed clk_bimc_msmbus_clk as both bus_clk and
+bus_a_clk, so one vote overwrote the other and the DDR stayed at about
+100 MHz. Pass clk_bimc_msmbus_a_clk as bus_a_clk.
+
+Measured on sanders: bimc_clk goes from 100 MHz to 931 MHz.
+
+* Assisted by Claude Sonnet 5.6
+
+Signed-off-by: L1ghtzin <lightzin021@gmail.com>
+---
+ arch/arm64/boot/dts/vendor/qcom/msm8953-bus.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/vendor/qcom/msm8953-bus.dtsi b/arch/arm64/boot/dts/vendor/qcom/msm8953-bus.dtsi
+index 53bc28bbefd9..f9a2e5e28f82 100644
+--- a/arch/arm64/boot/dts/vendor/qcom/msm8953-bus.dtsi
++++ b/arch/arm64/boot/dts/vendor/qcom/msm8953-bus.dtsi
+@@ -34,7 +34,7 @@
+ 			qcom,util-fact = <153>;
+ 			clock-names = "bus_clk", "bus_a_clk";
+ 			clocks = <&clock_gcc  0xd212feea>,
+-				<&clock_gcc  0xd212feea>;
++				<&clock_gcc  0x71d1a499>;
+ 		};
+ 
+ 		fab_pcnoc: fab-pcnoc {

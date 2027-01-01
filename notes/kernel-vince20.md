@@ -27,6 +27,14 @@ None of these is open to a normal app. They need the camera or sound service, or
 | Voice trigger `312431e92d`, `b94208325a` | The code they fix does not exist here |
 | `HARDENED_USERCOPY_FALLBACK=n` | Still not tested. The kernel log cannot be read without root, see [vince19](kernel-vince19.md#for-the-next-build-hardened_usercopy_fallbackn) |
 
+## What was built
+
+[Workflow run 53133966180](https://github.com/bugragungoz/VinceOS/actions/runs/53133966180), commit `ebfb9cf`. Except for the name, the config is the one of `vince19`.
+
+SHA-256 of `boot-vince.img`: `156d2945678f88990d82bef70f1c4961e79a3bd2efe99fdb1fa33f779371f51c`
+
+On the phone since 1 January 2027. What was tested is in [STATUS](STATUS.md).
+
 ## Going back
 
 Flash the boot image of `vince19` in OrangeFox.

@@ -24,8 +24,8 @@ Ready to try. Two errors that would have stopped every build and three in the si
 
 **High: can stop the build or the first start**
 
-1. No C, C++, Java or Rust code was compiled. The device code is from August, LineageOS from December. An error there appears after minutes or hours. Keep the machine until the zip is checked.
-2. The Soong analysis did not finish: it needs 25 to 40 GB of memory and the test machine has 16. On the complete tree it passed the stage where every module finds the modules it needs, and stopped in the next one without an error. The `Android.mk` files, among them camera, sound and display, were not read. `m nothing` below does all of it in the first half hour.
+1. Most code was not compiled. About 230 C and C++ files of the device were, each by itself, without linking (see the table). Linking, Java, Kotlin and Rust, among them the patched SystemUI and Launcher3, and the camera service were not. An error there appears after minutes or hours. Keep the machine until the zip is checked.
+2. The analysis of the build (`m nothing`) passed only on a reduced tree: 16 GB of memory are not enough for the complete one. Left out were mainly tests, apps and large projects that have nothing to do with the device. On the complete tree it got as far as: every module finds the modules it needs. The server does the rest in the first half hour.
 3. The first start with encryption, Keymaster 3.0 and new keys from a build was never seen. On the phone the same settings were made by hand.
 4. The old state can come back only from the raw images made before the wipe. Restoring them was never tried.
 
@@ -48,6 +48,10 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
 | `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits, the 137 kernel patches too |
 | `breakfast vince user` with the build files of all 1183 projects | passes |
+| `m nothing` on a reduced tree, with missing modules allowed | passes, with all `Android.mk` files of the device, sound, display, media and the vendor files |
+| Dry run of `m target-files-package otatools-package` on that tree | 43976 steps up to the finished file; the 20 files it misses come from the parts left out |
+| Code of the device compiled with clang r563880c and the flags of Soong: sound, display, media, GPS, fingerprint, power, health, USB, vibrator, lights, memtrack, `dumpstate`, `fastboot`, `libinit`, camera shim | every file compiles |
+| 48 app overlays of this repo with `aapt2` | compile, no text is lost |
 | 1926 packages of the product | all have a module |
 | 776 files that the product copies | all exist |
 | SELinux: platform, `system_ext` and the whole policy with neverallow rules, as a `user` build | compiles, no permissive domain, no unknown type in the label files |

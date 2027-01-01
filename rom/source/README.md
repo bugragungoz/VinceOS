@@ -114,7 +114,7 @@ On 31 December 2026, with the build files of all 1183 projects:
 | HAL versions | allowed by the framework matrix |
 | `sign-build.sh` | with Android's own signing code and a small fake build: right keys for every app, module and `mac_permissions.xml` |
 
-Not checked: a full sync, any compiling, the size of the images, signing a real build. More in [build day](../../notes/build-day.md#is-it-ready).
+Not checked: a full sync, a complete compile, linking, the real size of the images, signing a real build. The code of the device compiles file by file. More in [build day](../../notes/build-day.md#is-it-ready).
 
 ## Open
 

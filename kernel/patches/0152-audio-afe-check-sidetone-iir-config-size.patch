@@ -1,0 +1,39 @@
+From ad57f112ad8e4e80db1e3261a4cb8f750cd1b414 Mon Sep 17 00:00:00 2001
+From: Soumya Managoli <quic_c_smanag@quicinc.com>
+Date: Mon, 10 Apr 2023 15:28:02 +0530
+Subject: [PATCH] dsp: afe: Add check for sidetone iir config copy size.
+
+Avoid OOB access of sidetone iir config array when
+iir_num_biquad_stages returned from cal block is > 10
+
+Paths are for techpack/audio-legacy; the copyright line change is left
+out. The code change is the same as the original.
+
+Change-Id: I45b95e8bdd1a993a526590c94cf2f9a85c12af37
+Signed-off-by: Soumya Managoli <quic_c_smanag@quicinc.com>
+---
+ techpack/audio-legacy/dsp/q6afe.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/techpack/audio-legacy/dsp/q6afe.c b/techpack/audio-legacy/dsp/q6afe.c
+index 5a2a7d4..11c5c6c 100644
+--- a/techpack/audio-legacy/dsp/q6afe.c
++++ b/techpack/audio-legacy/dsp/q6afe.c
+@@ -7971,6 +7971,14 @@ static int afe_sidetone_iir(u16 tx_port_id)
+ 		pr_debug("%s: adding 2 to size:%d\n", __func__, size);
+ 		size = size + 2;
+ 	}
++
++	if (size > MAX_SIDETONE_IIR_DATA_SIZE) {
++		pr_err("%s: iir_config size is out of bounds:%d\n", __func__, size);
++		mutex_unlock(&this_afe.cal_data[cal_index]->lock);
++		ret = -EINVAL;
++		goto done;
++	}
++
+ 	memcpy(&filter_data.iir_config, &st_iir_cal_info->iir_config, size);
+ 	mutex_unlock(&this_afe.cal_data[cal_index]->lock);
+ 
+-- 
+2.43.0
+

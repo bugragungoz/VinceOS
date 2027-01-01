@@ -1,0 +1,63 @@
+From b40226001a532fcd2fbf18e709f3a522b85e25f3 Mon Sep 17 00:00:00 2001
+From: Vikash Garodia <quic_vgarodia@quicinc.com>
+Date: Tue, 5 Nov 2024 14:24:57 +0530
+Subject: [PATCH] FROMGIT: media: venus: hfi: add a check to handle OOB in sfr
+ region
+
+sfr->buf_size is in shared memory and can be modified by malicious user.
+OOB write is possible when the size is made higher than actual sfr data
+buffer. Cap the size to allocated size for such cases.
+
+Ported by hand from the venus driver to the msm_vidc 3x driver, which
+has the same code in __process_sys_error(). The limit here is the 4 KB
+region minus the size field in front of the text, because the text
+starts after that field; the original limit still allows four bytes too
+many. The size is read once, since the firmware can change it at any
+time.
+
+Cc: stable@vger.kernel.org
+Fixes: d96d3f30c0f2 ("[media] media: venus: hfi: add Venus HFI files")
+Reviewed-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
+CRs-Fixed: 3947576
+Change-Id: I483a5feff3dfa35dae8f444e57601d2d1d85246f
+Git-commit: f4b211714bcc70effa60c34d9fa613d182e3ef1e
+Git-repo: https://gitlab.freedesktop.org/linux-media/media-committers.git
+Signed-off-by: Vikash Garodia <quic_vgarodia@quicinc.com>
+---
+ drivers/media/platform/msm/vidc_3x/venus_hfi.c | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/msm/vidc_3x/venus_hfi.c b/drivers/media/platform/msm/vidc_3x/venus_hfi.c
+index 113fcd2..8525920 100644
+--- a/drivers/media/platform/msm/vidc_3x/venus_hfi.c
++++ b/drivers/media/platform/msm/vidc_3x/venus_hfi.c
+@@ -3215,13 +3215,24 @@ static void __process_sys_error(struct venus_hfi_device *device)
+ 
+ 	vsfr = (struct hfi_sfr_struct *)device->sfr.align_virtual_addr;
+ 	if (vsfr) {
+-		void *p = memchr(vsfr->rg_data, '\0', vsfr->bufSize);
++		const u32 max_size = ALIGNED_SFR_SIZE -
++				offsetof(struct hfi_sfr_struct, rg_data);
++		/* The firmware can write bufSize, so read it only once */
++		u32 size = READ_ONCE(vsfr->bufSize);
++		void *p;
++
++		if (!size)
++			return;
++		if (size > max_size)
++			size = max_size;
++
++		p = memchr(vsfr->rg_data, '\0', size);
+ 		/* SFR isn't guaranteed to be NULL terminated
+ 		 * since SYS_ERROR indicates that Venus is in the
+ 		 * process of crashing.
+ 		 */
+ 		if (p == NULL)
+-			vsfr->rg_data[vsfr->bufSize - 1] = '\0';
++			vsfr->rg_data[size - 1] = '\0';
+ 
+ 		dprintk(VIDC_ERR, "SFR Message from FW: %s\n",
+ 				vsfr->rg_data);
+-- 
+2.43.0
+

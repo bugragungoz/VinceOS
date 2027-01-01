@@ -1,0 +1,57 @@
+From 6336304b4e597b8e92d24bcb9026ea76cbd8c48f Mon Sep 17 00:00:00 2001
+From: Vishakha Malik <quic_vmallik@quicinc.com>
+Date: Thu, 5 Jun 2025 13:17:01 +0530
+Subject: [PATCH] crypto-qti: fix UAF in crypto-qti driver
+
+userspace to QCEDEV_IOCTL_MAP_BUF_REQ and
+QCEDEV_IOCTL_UNMAP_BUF_REQ, which can have a race condition
+resulting in a use-after-free (UAF).
+
+Change-Id: Ic1e7aae8df9210cd6e44d1a1688fd9dd6f367010
+Signed-off-by: Vishakha Malik <quic_vmallik@quicinc.com>
+---
+ drivers/crypto/msm/qcedev_smmu.c | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/drivers/crypto/msm/qcedev_smmu.c b/drivers/crypto/msm/qcedev_smmu.c
+index 5f8639bc1a87..a870b1c3344e 100644
+--- a/drivers/crypto/msm/qcedev_smmu.c
++++ b/drivers/crypto/msm/qcedev_smmu.c
+@@ -324,10 +324,6 @@ int qcedev_check_and_map_buffer(void *handle,
+ 		mapped_size = binfo->ion_buf.mapped_buf_size;
+ 		atomic_inc(&binfo->ref_count);
+ 
+-		/* Add buffer mapping information to regd buffer list */
+-		mutex_lock(&qce_hndl->registeredbufs.lock);
+-		list_add_tail(&binfo->list, &qce_hndl->registeredbufs.list);
+-		mutex_unlock(&qce_hndl->registeredbufs.lock);
+ 	}
+ 
+ 	/* Make sure the offset is within the mapped range */
+@@ -339,6 +335,13 @@ int qcedev_check_and_map_buffer(void *handle,
+ 		goto unmap;
+ 	}
+ 
++	if (!found) {
++		/* Add buffer mapping information to regd buffer list */
++		mutex_lock(&qce_hndl->registeredbufs.lock);
++		list_add_tail(&binfo->list, &qce_hndl->registeredbufs.list);
++		mutex_unlock(&qce_hndl->registeredbufs.lock);
++	}
++
+ 	/* return the mapped virtual address adjusted by offset */
+ 	*vaddr += offset;
+ 
+@@ -347,9 +350,6 @@ int qcedev_check_and_map_buffer(void *handle,
+ unmap:
+ 	if (!found) {
+ 		qcedev_unmap_buffer(handle, mem_client, binfo);
+-		mutex_lock(&qce_hndl->registeredbufs.lock);
+-		list_del(&binfo->list);
+-		mutex_unlock(&qce_hndl->registeredbufs.lock);
+ 	}
+ 
+ error:
+-- 
+GitLab
+

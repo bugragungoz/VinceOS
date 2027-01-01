@@ -1,0 +1,43 @@
+From 2b9dd66074f1b4ad2f4ee9e3c771e8dde47af735 Mon Sep 17 00:00:00 2001
+From: Soumya Managoli <quic_c_smanag@quicinc.com>
+Date: Thu, 6 Apr 2023 13:55:23 +0530
+Subject: [PATCH] ASoC: msm-pcm-host-voice: Handle OOB access in hpcm_start
+
+There is no error check for case when hpcm_start
+is called for the same RX or TX tap points multiple times.
+This can result in OOB access of struct vss_ivpcm_tap_point.
+Handle this scenario with appropriate no_of_tp check.
+
+Paths are for techpack/audio-legacy; the copyright line change is left
+out. The check is moved in front of the writes. The original tests the
+count after a third entry was written, and that entry already overwrites
+the count itself, which sits right behind the two-entry array. One call
+adds at most one entry, so testing for a full array at the start is
+enough.
+
+Change-Id: Ib384d21c9bf372f3e5d78f64b5c056e836728399
+Signed-off-by: Soumya Managoli <quic_c_smanag@quicinc.com>
+---
+ techpack/audio-legacy/asoc/msm-pcm-host-voice-v2.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/techpack/audio-legacy/asoc/msm-pcm-host-voice-v2.c b/techpack/audio-legacy/asoc/msm-pcm-host-voice-v2.c
+index 41c3982..ffb8c11 100644
+--- a/techpack/audio-legacy/asoc/msm-pcm-host-voice-v2.c
++++ b/techpack/audio-legacy/asoc/msm-pcm-host-voice-v2.c
+@@ -598,6 +598,12 @@ static int hpcm_start_vocpcm(char *pcm_id, struct hpcm_drv *prtd,
+ 	if (prtd->mixer_conf.tx.enable)
+ 		no_of_tp_req++;
+ 
++	if (*no_of_tp >= ARRAY_SIZE(prtd->start_cmd.tap_pnt)) {
++		pr_err("%s: Invalid hpcm start request\n", __func__);
++		memset(&prtd->start_cmd, 0, sizeof(struct start_cmd));
++		return -EINVAL;
++	}
++
+ 	if (prtd->mixer_conf.rx.enable && (get_tappnt_value(pcm_id) == RX)) {
+ 		if (hpcm_all_dais_are_ready(prtd->mixer_conf.rx.direction,
+ 					    tp, HPCM_PREPARED)) {
+-- 
+2.43.0
+

@@ -134,6 +134,7 @@ You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the 
 ## Credits
 
 - [imren0x](https://github.com/imren0x) and [Project-Nightcord](https://github.com/Project-Nightcord): the base ROM and its kernel
+- [SHANDZIN and L1ghtzin](https://github.com/SHANDZIN/kernel_motorola_msm8953): the memory clock fix, from their kernel for the same chip
 - [Mi-Thorium](https://github.com/Mi-Thorium): device and kernel work for MSM8953
 - [LineageOS](https://lineageos.org) and the Android Open Source Project
 - [CIP](https://www.cip-project.org) and the stable kernel maintainers: long-term kernel fixes. Every patch names its author

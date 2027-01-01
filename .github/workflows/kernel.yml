@@ -8,6 +8,10 @@ on:
         description: 250 Hz timer
         type: boolean
         default: false
+      rom_build:
+        description: Build it once more like the full ROM build and compare
+        type: boolean
+        default: false
 
 permissions:
   contents: write # draft releases are only visible with write access
@@ -54,6 +58,20 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/k"
           bash "$GITHUB_WORKSPACE/kernel/build.sh" --source msm-4.19 --rom-boot boot.img --mkbootimg mkbootimg $HZ250 | tail -40
+      - name: Build like the full ROM build
+        if: inputs.rom_build
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/k"
+          get() { # project folder of the ROM, output folder
+            line=$(grep "path=\"$1\"" "$GITHUB_WORKSPACE/rom/source/pins.xml")
+            git init -q "$2"
+            git -C "$2" fetch -q --depth 1 "https://github.com/$(sed 's/.* name="\([^"]*\)".*/\1/' <<<"$line")" "$(sed 's/.* revision="\([^"]*\)".*/\1/' <<<"$line")"
+            git -C "$2" checkout -q FETCH_HEAD
+          }
+          get prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 gcc64
+          get prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9 gcc32
+          bash "$GITHUB_WORKSPACE/kernel/rom-build.sh" msm-4.19 out gcc64/bin gcc32/bin rom-build 2>&1 | grep -vE '^  [A-Z0-9]+ ' | tail -150
       - uses: actions/upload-artifact@v4
         with:
           name: boot-vince

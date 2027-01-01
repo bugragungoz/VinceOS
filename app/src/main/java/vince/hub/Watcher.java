@@ -501,6 +501,14 @@ public class Watcher extends IWatcher.Stub {
         handler.post(smsCheck);
     }
 
+    /** 0 if Android does not tell: then the access ends. */
+    private int shellFlags(String pkg) {
+        try {
+            return (Integer) PackageManager.class.getMethod("getPermissionFlags", String.class, String.class, android.os.UserHandle.class)
+                    .invoke(c.getPackageManager(), Guard.SHELL.permission, pkg, Process.myUserHandle());
+        } catch (ReflectiveOperationException e) { android.util.Log.w("Vince", "permission flags", e); return 0; }
+    }
+
     /** Ends the access to Shizuqu of every app the user did not allow. This process stays when the server restarts. */
     private void limitShell() {
         Map<Guard, Set<String>> all = allowed;
@@ -510,12 +518,11 @@ public class Watcher extends IWatcher.Stub {
         try {
             for (String p : GuardActivity.shellApps(c)) {
                 if (keep.contains(p) || system(p)) continue;
-                // Android may keep a permission that a device policy fixed. Ending the server would not help then, and as a new server
-                // brings a new watcher, that one would end it again, without an end.
-                Shell.exec("pm", "revoke", p, Guard.SHELL.permission);
-                if (GuardActivity.shellApps(c).contains(p)) { stuck.add(p); continue; }
+                // Ending the server would not help if Android keeps the permission, and as a new server brings a new watcher, that one
+                // would end it again, without an end. Only the flags tell: an app that gives itself the permission back looks the same.
+                if (Guard.fixed(shellFlags(p))) { stuck.add(p); continue; }
                 Shell.exec("sh", "-c", Guard.revokeShell(p));
-                tell(Guard.SHELL, p);
+                if (GuardActivity.shellApps(c).contains(p)) stuck.add(p); else tell(Guard.SHELL, p);
             }
             shellError = stuck.isEmpty() ? null : stuck.toString();
         } catch (Throwable e) { shellError = cause(e); }

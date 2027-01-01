@@ -1,6 +1,8 @@
 package vince.hub;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -52,6 +54,14 @@ public class GuardTest {
     }
 
     /** Android installs apps with empty parts in the name. */
+    /** Any other app that still has the permission gave it back to itself, so the guard must not leave it alone. */
+    @Test public void onlyFixedPermissionsStay() {
+        assertTrue(Guard.fixed(1 << 2));
+        assertTrue(Guard.fixed(1 << 4 | 1));
+        // Chosen by the user, denied for ever, granted by default.
+        for (int flags : new int[]{0, 1, 1 << 1, 1 << 5}) assertFalse(Guard.fixed(flags));
+    }
+
     @Test public void oddPackageNames() {
         assertEquals(Set.of("com.evil.", "com..evil"), Guard.holders("com.evil.\ncom..evil\n"));
         assertEquals("for p in com.evil.; do ", Guard.FILES.readHolders(List.of("com.evil.")).split("case")[0]);

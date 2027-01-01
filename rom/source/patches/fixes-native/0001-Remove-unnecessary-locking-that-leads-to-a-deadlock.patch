@@ -1,0 +1,26 @@
+From c291c8c3a97d8c19ec6ac49bec60e5da79f644ac Mon Sep 17 00:00:00 2001
+From: Anton Ivanov <aii@google.com>
+Date: Wed, 7 Jan 2026 11:27:57 -0800
+Subject: [PATCH] Remove unnecessary locking that leads to a deadlock.
+
+BufferItemConsumer has its own mutex, and resizeFrameHistory acquires
+it.
+
+Bug: 442991182
+Test: presubmit
+Flag: EXEMPT BUGFIX
+Change-Id: I99dcbcd20d5aabd064796223ff49bb7b04c28e9a
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/libs/gui/BLASTBufferQueue.cpp b/libs/gui/BLASTBufferQueue.cpp
+index 4e6c19f6c0..36eeb48f46 100644
+--- a/libs/gui/BLASTBufferQueue.cpp
++++ b/libs/gui/BLASTBufferQueue.cpp
+@@ -1352,7 +1352,6 @@ void BLASTBufferQueue::resizeFrameEventHistory(size_t newSize) {
+     // point in time, so just ignore. This can go away once the class relationships and lifetimes of
+     // objects are cleaned up with a major refactor of BufferQueue as a whole.
+     if (mBufferItemConsumer != nullptr) {
+-        std::unique_lock _lock{mMutex};
+         mBufferItemConsumer->resizeFrameEventHistory(newSize);
+     }
+ }

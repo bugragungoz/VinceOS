@@ -42,13 +42,24 @@ Read on 1 January 2027: LineageOS 21 `msm8953-common`, LineageOS 23.2 `mithorium
 | `page-cluster 0` | not set | Left out. The kernel reads no pages ahead from zram: `swap_ra` is 0 |
 | `watermark_scale_factor 120` | not set | Left out. 16 waits for memory (`allocstall`) since the start |
 | `ro.lmk.*`: PSI, no minfree levels, 100 ms | Android's defaults | Left out. Most are the defaults. The 13 kills in 26 minutes after a start, with much testing, were all cached apps, 9 of them in the first minutes |
-| Background work only on processors 0-3 | all eight | Left out. In the script this is for the SDM632 with two kinds of cores; ours are eight equal ones |
-| Compiler only on some processors | all eight | Needs a measurement: slower installs against a smoother screen meanwhile |
+| Background work only on processors 0-3 | all eight | **Taken** on 1 January after a [measurement](../docs/FIXES.md) |
+| Compiler only on some processors | all eight | **Taken** with it |
 | `system_server` and boot image from a profile | `speed-profile`, profiles are in the ROM | Already here |
 | Video, sound and webcam properties | other names for the same driver, or there | Nothing found that is missing. The webcam mode is built in |
 | `ro.hwui.render_ahead=2` | not set | Left out. One more frame of delay for every touch |
 
-So nothing here is worth a change now. One measurement is open, and it needs the full build because `/dev/cpuset` and these properties cannot be changed without root.
+The rest is not worth a change now.
+
+## Fixes from Lunaris
+
+[Lunaris](https://github.com/Lunaris-AOSP) is an Android 16 ROM that collects changes from many others. On 2 January 2027 the last 1200 changes of its `frameworks_base` and the last 100 each of `frameworks_av`, `frameworks_native` and Settings were read by title, and 46 of them compared with the commits our source build uses.
+
+- **10 are already in our source**, among them the overflows in the MPEG-4 and OMX code and the touch through a covered window.
+- **20 are taken** into [`rom/source/patches`](../rom/source/patches): 15 for `frameworks/base`, 3 for `av`, 2 for `native`. They are small, most were written at Google, and they fix deadlocks, a wakelock that is never released, use after free, and memory that the system server, the keyboard and the resources never give back. Each was read, and all fit the pinned commits together. **Not compiled and not tested on the phone.**
+- **Left out:** the rollback check (Play Store may depend on the old behaviour), the new screen timeout logic and the SQLite change (large for what they give), and everything about looks, games and hiding.
+- **After the first build:** `73580f85d` loads the icons of the quick settings once instead of every time. Here the shade spends 60 to 70 ms on one layout each time it opens, which may be this. Measure with and without it.
+
+ArrowOS ended with Android 13. No public source of SparkOS 16 was found, only its predecessor's from 2023, so its changes cannot be read.
 
 ## Proposals
 

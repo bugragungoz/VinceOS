@@ -1,0 +1,36 @@
+From 62068fcdc3ccb6ae6d2e9ca04efb044878b44b22 Mon Sep 17 00:00:00 2001
+From: Shuo Weng <shuow@google.com>
+Date: Mon, 27 Apr 2026 20:09:50 -0700
+Subject: [PATCH] Make ContentCaptureManager.mMainSession volatile to fix the
+ lock contention issue.
+
+Bug: 493902747
+Flag: EXEMPT BUGFIX
+Change-Id: I2f6b1e5189bb3752f3cee748a9e569f9190fa9c5
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/core/java/android/view/contentcapture/ContentCaptureManager.java b/core/java/android/view/contentcapture/ContentCaptureManager.java
+index fa334d4656b60..4934350fc757b 100644
+--- a/core/java/android/view/contentcapture/ContentCaptureManager.java
++++ b/core/java/android/view/contentcapture/ContentCaptureManager.java
+@@ -517,8 +517,7 @@ public final class ContentCaptureManager {
+     @GuardedBy("mLock")
+     private Handler mContentCaptureHandler;
+ 
+-    @GuardedBy("mLock")
+-    private ContentCaptureSession mMainSession;
++    private volatile ContentCaptureSession mMainSession;
+ 
+     @Nullable // set on-demand by addDumpable()
+     private Dumper mDumpable;
+@@ -753,9 +752,7 @@ public boolean isContentCaptureEnabled() {
+         if (mOptions.lite) return false;
+ 
+         final ContentCaptureSession mainSession;
+-        synchronized (mLock) {
+-            mainSession = mMainSession;
+-        }
++        mainSession = mMainSession;
+         // The main session is only set when the activity starts, so we need to return true until
+         // then.
+         if (mainSession != null && mainSession.isDisabled()) return false;

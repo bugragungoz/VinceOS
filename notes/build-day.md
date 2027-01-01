@@ -39,7 +39,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 **Low**
 
 9. The size of the images is an estimate, with about 310 MB to spare, see [below](#size). If they do not fit, the build stops with a clear message.
-10. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open). Without it Google will probably call the phone uncertified, and the Play Store may refuse the account until the owner registers the phone with Google.
+10. The device tree sets a Pixel 2 fingerprint. The owner decided on 2 January 2027 to keep it. Without it Google will probably call the phone uncertified, and the Play Store may refuse the account until the owner registers the phone with Google.
 
 ### Checked without a build
 
@@ -99,7 +99,6 @@ Sources: [Google](https://source.android.com/docs/setup/start/requirements), [bu
 
 ## 1. Before the day
 
-- [ ] Decide about the fingerprint (point 10).
 - [ ] Build and sign `Vince.apk` with your key. The key stays at home.
 - [ ] Put the keys into the layout of `rom/sign.sh`, see [below](#keys).
 - [ ] Check that the key folder is complete and that there is a second copy of it on another disk. Without these keys the phone can never be updated without a wipe.

@@ -1,0 +1,51 @@
+From 0d59820c653f0d88d6e94077ec95b84368355334 Mon Sep 17 00:00:00 2001
+From: Tim Murray <timmurray@google.com>
+Date: Wed, 20 May 2026 22:12:23 +0000
+Subject: [PATCH] Clear leaked startup timeouts on persistent process restart
+
+ActivityManagerService failed to clear PROC_START_TIMEOUT and
+BIND_APPLICATION_TIMEOUT messages when cleanUpApplicationRecordLocked
+was called with restarting = true. This could happen during stale
+process attachment, leading to leaked timeouts and premature ANRs
+on subsequent restarts.
+
+This change moves the timeout clearing logic to the top of
+cleanUpApplicationRecordLocked, ensuring they are always cleared
+regardless of the restarting state.
+
+Bug: 514918961
+Test: atest FrameworksMockingServicesTests:com.android.server.am.ActivityManagerServiceTest
+Flag: EXEMPT BUGFIX
+
+TAG=agy
+CONV=e5186bf5-c173-4ba4-92de-296ab6b2f0af
+
+Change-Id: I249da47ee100d5b36b6de95db7e53b3c0211b1c4
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/services/core/java/com/android/server/am/ActivityManagerService.java b/services/core/java/com/android/server/am/ActivityManagerService.java
+index 94ec3f00b9aa..e65751f8232d 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerService.java
++++ b/services/core/java/com/android/server/am/ActivityManagerService.java
+@@ -13723,6 +13723,11 @@ final boolean cleanUpApplicationRecordLocked(ProcessRecord app, int pid,
+             app.mPredecessor = null;
+         }
+ 
++        mHandler.removeMessages(CONTENT_PROVIDER_PUBLISH_TIMEOUT_MSG, app);
++        mHandler.removeMessages(PROC_START_TIMEOUT_MSG, app);
++        mHandler.removeMessages(BIND_APPLICATION_TIMEOUT_SOFT_MSG, app);
++        mHandler.removeMessages(BIND_APPLICATION_TIMEOUT_HARD_MSG, app);
++
+         // If the caller is restarting this app, then leave it in its
+         // current lists and let the caller take care of it.
+         if (restarting) {
+@@ -13772,9 +13777,6 @@ final boolean cleanUpApplicationRecordLocked(ProcessRecord app, int pid,
+         } else if (pid > 0 && pid != MY_PID) {
+             // Goodbye!
+             removePidLocked(pid, app);
+-            mHandler.removeMessages(PROC_START_TIMEOUT_MSG, app);
+-            mHandler.removeMessages(BIND_APPLICATION_TIMEOUT_SOFT_MSG, app);
+-            mHandler.removeMessages(BIND_APPLICATION_TIMEOUT_HARD_MSG, app);
+             mBatteryStatsService.noteProcessFinish(app.processName, app.info.uid);
+             if (app.isolated) {
+                 mBatteryStatsService.removeIsolatedUid(app.uid, app.info.uid);

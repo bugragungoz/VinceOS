@@ -1,0 +1,26 @@
+From d8ed9d0b64a7bb34b4af92ea57786640c199a717 Mon Sep 17 00:00:00 2001
+From: Ibrahim Yilmaz <iyz@google.com>
+Date: Fri, 29 May 2026 16:07:45 +0000
+Subject: [PATCH] TransientViews: Fix group transientview leak on
+ setAnimationsEnabled
+
+setAnimationsEnabled(false) previously only cleared NSSL's top-level transient list via clearTemporaryViewsInGroup(this), completely failing to traverse the children containers of nested group rows. As a result, these nested transient child rows remained permanently.
+
+Test: atest SystemUITests:NotificationStackScrollLayoutTest
+Bug: 510734200
+Flag: EXEMPT BUGFIX
+Change-Id: I486cf29ebc9d7bbf76b57fe3bb2b55c3de3ceb6c
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+index 92213690ebbd..d94112cdaabe 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/NotificationStackScrollLayout.java
+@@ -3950,6 +3950,7 @@ public void setAnimationsEnabled(boolean animationsEnabled) {
+             clearTemporaryViewsInGroup(
+                     /* viewGroup = */ this,
+                     /* reason = */ "setAnimationsEnabled");
++            clearTemporaryViews();
+         }
+     }
+ 

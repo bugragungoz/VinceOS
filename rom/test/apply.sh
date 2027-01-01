@@ -35,7 +35,12 @@ project() {
 project build/make "$tree/vince-manifesto/build/make"
 project device/xiaomi/mithorium-common "$p/mithorium-common"
 project device/xiaomi/vince "$p/vince"
+project frameworks/av "$p/fixes-av"
 project frameworks/base "$p/systemui"
+# A second folder for the same project: its patch needs the ones of the first.
+mkdir "$p/fixes-base"
+printf -- '--- a/file\n+++ b/file\n@@ -1,4 +1,4 @@\n one\n two\n-3\n+three\n 4\n' > "$p/fixes-base/0001-three.patch"
+project frameworks/native "$p/fixes-native"
 project packages/apps/Launcher3 "$p/launcher3"
 project kernel/xiaomi/msm8953 "$r/kernel/patches"
 
@@ -56,13 +61,13 @@ out=$tree/vendor/vince
 
 refused "an unsigned Vince" 'is not signed' "$t/unsigned.apk"
 run || fail "first run: $(cat "$t/log")"
-[ "$(grep -c '^2 patches  ' "$t/log")" = 6 ] || fail "not all projects were patched: $(cat "$t/log")"
-[ "$(head -2 "$tree/frameworks/base/file" | tr '\n' ' ')" = 'one two ' ] || fail "the patches are not in the project"
+[ "$(grep -c '^[23] patches  ' "$t/log")" = 8 ] || fail "not all projects were patched: $(cat "$t/log")"
+[ "$(head -3 "$tree/frameworks/base/file" | tr '\n' ' ')" = 'one two three ' ] || fail "the patches are not in the project"
 cp -r "$out" "$t/first"
 echo old > "$out/old"
 sleep 2 # the times in a zip count in steps of two seconds
 run || fail "second run: $(cat "$t/log")"
-[ "$(grep -c '^2 patches already in ' "$t/log")" = 6 ] || fail "the second run patched again: $(cat "$t/log")"
+[ "$(grep -c '^[23] patches already in ' "$t/log")" = 8 ] || fail "the second run patched again: $(cat "$t/log")"
 diff -r "$t/first" "$out" || fail "the second run made something else"
 [ ! -e "$out.new" ] || fail "vendor/vince.new is left over"
 

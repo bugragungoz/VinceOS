@@ -1,0 +1,36 @@
+From 1c669a10f615a0779b53109f7992806cb3cb36a1 Mon Sep 17 00:00:00 2001
+From: Andy Hung <hunga@google.com>
+Date: Thu, 26 Feb 2026 18:26:00 -0800
+Subject: [PATCH] Fix BpBinder::onFrozenStateChanged deadlock
+
+Release the sp<> for the freezer callback outside lock,
+in case it is the last sp<> reference and the
+freezer callback is implemented on the same
+binder object.
+
+Flag: EXEMPT BUGFIX
+Test: atest BinderLibTest
+Bug: 488177883
+Change-Id: I94a87a780f7ace858415f6558c50ffc17a60387f
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/libs/binder/BpBinder.cpp b/libs/binder/BpBinder.cpp
+index 3977dc804f..d4d109542b 100644
+--- a/libs/binder/BpBinder.cpp
++++ b/libs/binder/BpBinder.cpp
+@@ -713,6 +713,7 @@ void BpBinder::onFrozenStateChanged(bool isFrozen) {
+     ALOGV("Sending frozen state change notification for proxy %p handle %d, isFrozen=%s\n", this,
+           binderHandle(), isFrozen ? "true" : "false");
+ 
++    std::vector<sp<FrozenStateChangeCallback>> callbacksToRelease;
+     RpcMutexUniqueLock _l(mLock);
+     if (!mFrozen) {
+         return;
+@@ -731,6 +732,7 @@ void BpBinder::onFrozenStateChanged(bool isFrozen) {
+                                          isFrozen ? FrozenStateChangeCallback::State::FROZEN
+                                                   : FrozenStateChangeCallback::State::UNFROZEN);
+                 i++;
++                callbacksToRelease.emplace_back(std::move(callback));
+             } else {
+                 mFrozen->callbacks.removeItemsAt(i);
+             }

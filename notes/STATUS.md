@@ -18,7 +18,8 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
-- Vince 6.13.1 is built, but not on the phone yet: an undisturbed measurement of 8 hours runs there. Not tested on the phone.
+- Vince 6.13.1 is installed and tested: the combined check runs through and finds nothing. The system still holds 6.13.0.
+- Android cannot pick a holder for the role of the document manager, because Vince and Material Files answer the same request as its own picker. The picker keeps its permissions, so nothing is known to fail.
 - The phone app, the folder picker and the Turkish texts of 1 January are on the phone. Tested with a sample file: day and time from the file name, Back with the dialpad open, rotation, a cut. Not tested: a real recording, a cut of an AMR recording, a folder picker that begins on an SD card, and the text after choosing a folder on a server.
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
   - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](december-patches.md). The result was signed with our keys on the owner's computer.
@@ -105,7 +106,7 @@ Not tested either: a real voice or video call in a chat app, idle Wi-Fi and Blue
 
 - App lock: a screen with "CallActivity" in its name is never locked, and a locked app's last picture stays visible in the recent apps. It finds calls that run already when its service starts, but this was only tested on the computer.
 - Dialer: starting a recording runs on the main thread, as in the original. If the call screen crashes, a hidden unfinished file stays until Android removes it. The dialer was tested with a fake line only.
-- Source build: nobody has built it. It needs about 400 GB of disk, so a rented server and the owner's decision; Colab Pro is too small. Open: Mi-Thorium code against the newer LineageOS, the size of `/product`, the keystore on the first encrypted start, and whether to keep the Pixel 2 fingerprint of the device tree.
+- Source build: nobody has built it. It needs about 400 GB of disk, so a rented server and the owner's decision; Colab Pro is too small. Open: Mi-Thorium code against the newer LineageOS, the size of `/product`, the keystore on the first encrypted start, and the build itself. The Pixel 2 fingerprint stays (owner, 2 January 2027).
 - `vince` has no official build newer than August. The builds of 30 December for `gta4xl` and `violet` give the same files as those of 23 December, so there is nothing to do until the January patches.
 
 ## Public repository

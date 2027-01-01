@@ -45,13 +45,21 @@ try device/xiaomi/mithorium-common "$here"/patches/mithorium-common/*.patch
 try device/xiaomi/vince "$here"/patches/vince/*.patch
 try packages/apps/Launcher3 "$here"/patches/launcher3/*.patch
 
-# frameworks/base is too big to fetch for one patch: only the files it changes.
-dir=frameworks/base p=("$here"/patches/systemui/*.patch)
-mkdir -p "$work/$dir"
-git init -q "$work/$dir"
-sed -n 's|^--- a/||p' "${p[@]}" | sort -u | while read -r f; do
-    curl -fsSL --retry 3 --create-dirs -o "$work/$dir/$f" \
-        "https://raw.githubusercontent.com/$(attribute "$dir" name)/$(attribute "$dir" revision)/$f"
-done
-git -C "$work/$dir" apply --check "${p[@]}" || die "a patch does not fit $dir"
-echo "${#p[@]} patches fit $dir"
+# These projects are too big to fetch for a few patches: only the files they change.
+# project folder, patches...
+try_files() {
+    local dir=$1 f
+    shift
+    mkdir -p "$work/$dir"
+    git init -q "$work/$dir"
+    sed -n 's|^--- a/||p' "$@" | sort -u | while read -r f; do
+        curl -fsSL --retry 3 --create-dirs -o "$work/$dir/$f" \
+            "https://raw.githubusercontent.com/$(attribute "$dir" name)/$(attribute "$dir" revision)/$f"
+    done
+    cat "$@" | git -C "$work/$dir" apply --check || die "a patch does not fit $dir"
+    echo "$# patches fit $dir"
+}
+
+try_files frameworks/av "$here"/patches/fixes-av/*.patch
+try_files frameworks/base "$here"/patches/systemui/*.patch "$here"/patches/fixes-base/*.patch
+try_files frameworks/native "$here"/patches/fixes-native/*.patch

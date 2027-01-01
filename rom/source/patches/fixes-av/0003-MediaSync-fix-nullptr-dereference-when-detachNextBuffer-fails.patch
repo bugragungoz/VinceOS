@@ -1,0 +1,122 @@
+From 9d771f55c1efe449c2c3f304ecd883d6f39bf94f Mon Sep 17 00:00:00 2001
+From: Rashid Zaman <rashidz@meta.com>
+Date: Tue, 14 Apr 2026 13:18:04 -0700
+Subject: [PATCH] MediaSync: fix nullptr dereference when detachNextBuffer
+ fails
+
+MediaSync::onBufferReleasedByOutput is called via the
+IProducerListener::onBufferReleased callback when the output Surface's
+BufferQueueConsumer::releaseBuffer is called. It calls
+mOutput->detachNextBuffer() to retrieve the released buffer from the
+output Surface's producer, but only handles the NO_INIT error code,
+falling through to dereference the buffer sp<> (which is nullptr on
+any error) for all other error codes. When the output Surface's
+BnGraphicBufferProducer is hosted in a different process than MediaSync,
+detachNextBuffer is a binder call that can return DEAD_OBJECT (-32) or
+FAILED_TRANSACTION (-2147483646) if that process dies or has its binder
+interface frozen, causing a nullptr dereference (SIGSEGV).
+
+These errors arise from two distinct races:
+
+1. DEAD_OBJECT: If the process hosting the output Surface's
+   BnGraphicBufferProducer sends an onBufferReleased binder transaction
+   to MediaSync's IProducerListener and then dies before MediaSync calls
+   detachNextBuffer, detachNextBuffer targets the dead process and
+   returns DEAD_OBJECT. Because onBufferReleased is a oneway binder
+   transaction, it is not guaranteed to be processed before the death
+   notification is delivered and binderDied runs, though in the common
+   case it will be. If the death notification is delivered while
+   onBufferReleasedByOutput holds mMutex, binderDied blocks on mMutex
+   and cannot run cleanup before the nullptr dereference. If it has not
+   yet been delivered, onBufferReleasedByOutput completes (and crashes)
+   before binderDied runs at all.
+
+2. FAILED_TRANSACTION: If the process hosting the output Surface's
+   BnGraphicBufferProducer sends an onBufferReleased binder transaction
+   to MediaSync's IProducerListener and then has its binder interface
+   frozen before MediaSync calls detachNextBuffer, detachNextBuffer
+   targets the frozen process and returns FAILED_TRANSACTION. This race
+   became possible in Android 11 when commit 3e91d35fa70a
+   ("CachedAppOptimizer: freeze/unfreeze binder") introduced binder
+   interface freezing for cached apps freezing and can also manifest
+   through other paths outside of cached apps freezer such as
+   ActivityManager.forceStopPackage() since commit 79825c6f2f8b
+   ("Freeze package cgroup before killing") in Android 14 extended
+   binder interface freezing to ProcessList.killPackageProcessesLSP().
+
+These races can manifest, for example, when a Surface from a
+SurfaceView in one app process is passed over Binder to a different
+app process that creates a MediaSync with it as output. The
+SurfaceView's BLASTBufferQueue creates the BnGraphicBufferProducer in
+the first process, so detachNextBuffer from the process hosting the
+MediaSync to the process hosting the BnGraphicBufferProducer is a
+cross-process binder call subject to both races above.
+
+Fix this by returning early from onBufferReleasedByOutput when
+detachNextBuffer returns any error other than NO_INIT. The buffer sp<>
+is nullptr in this case. For DEAD_OBJECT, the existing binderDied
+cleanup path will handle teardown once it is delivered and acquires
+mMutex. FAILED_TRANSACTION is returned when the binder driver returns
+BR_FROZEN_REPLY or BR_FAILED_REPLY, which are indistinguishable in
+userspace. For FAILED_TRANSACTION from BR_FROZEN_REPLY, when the binder
+interface of the process hosting the output Surface's
+BnGraphicBufferProducer is frozen as part of killing package processes
+the freeze is immediately followed by SIGKILL, so binderDied handles
+cleanup the same way as the DEAD_OBJECT case. When the binder interface
+is frozen for cached apps freezing, since detachNextBuffer is a
+synchronous binder transaction, this results in the process being killed
+when it is unfrozen due to the behavior introduced in commit
+5b5fdb80ec9f ("ActivityManager: kill frozen processes receiving sync
+transactions"), so binderDied again handles cleanup. For
+FAILED_TRANSACTION from BR_FAILED_REPLY, returning early strands the
+buffer in the output Surface BufferQueue and inflates
+mNumOutstandingBuffers, but this is strictly better than the
+pre-existing nullptr dereference (SIGSEGV). Also add tests to verify
+that onBufferReleasedByOutput handles errors from detachNextBuffer
+without crashing.
+
+Flag: EXEMPT bugfix
+Test: PoC app using MediaSync SDK API with output Surface in a
+  separate process crashes without fix and no longer crashes with fix
+  on aosp_cf_x86_64_phone-bp4a-eng
+Test: atest MediaSyncTest on aosp_cf_x86_64_phone-bp4a-eng
+Test: atest CtsMediaMiscTestCases:android.media.misc.cts.MediaSyncTest
+  on aosp_cf_x86_64_phone-bp4a-eng
+Change-Id: Ie73f75fed37438684c969a95de415eab9013b48c
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/media/libstagefright/MediaSync.cpp b/media/libstagefright/MediaSync.cpp
+index f87df899d9..4390c15c12 100644
+--- a/media/libstagefright/MediaSync.cpp
++++ b/media/libstagefright/MediaSync.cpp
+@@ -787,6 +787,30 @@ void MediaSync::onBufferReleasedByOutput(sp<IGraphicBufferProducer> &output) {
+         return;
+     }
+ 
++    if (status != NO_ERROR) {
++        // For any other error such as DEAD_OBJECT or
++        // FAILED_TRANSACTION, the buffer sp<> is nullptr. For
++        // DEAD_OBJECT, the binderDied callback will handle cleanup
++        // once it is delivered and acquires mMutex.
++        // FAILED_TRANSACTION is returned when the binder driver
++        // returns BR_FROZEN_REPLY or BR_FAILED_REPLY, which are
++        // indistinguishable in userspace. For BR_FROZEN_REPLY the
++        // process hosting the output Surface's
++        // BnGraphicBufferProducer always ends up dead. In the
++        // freeze-before-kill case, SIGKILL follows immediately. In
++        // the cached apps freezing case, detachNextBuffer is a
++        // synchronous binder transaction to the frozen process and
++        // when unfreezing ActivityManager kills any frozen process
++        // that received a synchronous binder transaction instead
++        // of unfreezing it. In both cases binderDied handles
++        // cleanup. NOTE: For BR_FAILED_REPLY, returning early strands
++        // the buffer in the output Surface BufferQueue and
++        // inflates mNumOutstandingBuffers, but this is strictly
++        // better than the nullptr dereference that occurs without
++        // this check.
++        return;
++    }
++
+     ALOGV("detached buffer %#llx from output", (long long)buffer->getId());
+ 
+     // If we've been abandoned, we can't return the buffer to the input, so just

@@ -1,0 +1,136 @@
+From bc4f63c705170038ab42061f0269b53b90edc73b Mon Sep 17 00:00:00 2001
+From: Shai Barack <shayba@google.com>
+Date: Tue, 21 Jul 2026 21:33:16 -0700
+Subject: [PATCH] Fix Parcel leaks in Vpn, SyncStorageEngine, and
+ DevicePolicyEngine
+
+We found several places where Parcel instances were obtained but never
+recycled:
+
+1. Vpn: A Parcel was obtained and passed to transact() inline without
+   being recycled.
+2. SyncStorageEngine: A Parcel was obtained in readStatusParcelLocked()
+   but never recycled.
+3. DevicePolicyEngine: A Parcel was obtained in sizeOf() but never
+   recycled.
+
+These are now wrapped in try-finally blocks to ensure they are recycled.
+
+Fixes: 537470428
+Flag: EXEMPT BUGFIX
+Change-Id: If61cc63a1ea4bca3a75931bedc6c8ce3f1ae6c7c
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/services/core/java/com/android/server/connectivity/Vpn.java b/services/core/java/com/android/server/connectivity/Vpn.java
+index 5320490cb473b..81a197be64cc4 100644
+--- a/services/core/java/com/android/server/connectivity/Vpn.java
++++ b/services/core/java/com/android/server/connectivity/Vpn.java
+@@ -1346,11 +1346,14 @@ private void prepareInternal(String newPackage) {
+ 
+             // Revoke the connection or stop the VpnRunner.
+             if (mConnection != null) {
++                final Parcel data = Parcel.obtain();
+                 try {
+                     mConnection.mService.transact(IBinder.LAST_CALL_TRANSACTION,
+-                            Parcel.obtain(), null, IBinder.FLAG_ONEWAY);
+-                } catch (Exception e) {
++                            data, null, IBinder.FLAG_ONEWAY);
++                } catch (final Exception e) {
+                     // ignore
++                } finally {
++                    data.recycle();
+                 }
+                 mAppOpsManager.finishOp(
+                         AppOpsManager.OPSTR_ESTABLISH_VPN_SERVICE, mOwnerUID, mPackage, null);
+diff --git a/services/core/java/com/android/server/content/SyncStorageEngine.java b/services/core/java/com/android/server/content/SyncStorageEngine.java
+index d9dad3c3c3531..74a0e5b63c244 100644
+--- a/services/core/java/com/android/server/content/SyncStorageEngine.java
++++ b/services/core/java/com/android/server/content/SyncStorageEngine.java
+@@ -2063,32 +2063,36 @@ private void writeAccountInfoLocked() {
+     public static final int STATUS_FILE_END = 0;
+     public static final int STATUS_FILE_ITEM = 100;
+ 
+-    private void readStatusParcelLocked(File parcel) {
++    private void readStatusParcelLocked(final File parcel) {
+         try {
+             final AtomicFile parcelFile = new AtomicFile(parcel);
+-            byte[] data = parcelFile.readFully();
+-            Parcel in = Parcel.obtain();
+-            in.unmarshall(data, 0, data.length);
+-            in.setDataPosition(0);
+-            int token;
+-            while ((token=in.readInt()) != STATUS_FILE_END) {
+-                if (token == STATUS_FILE_ITEM) {
+-                    try {
+-                        SyncStatusInfo status = new SyncStatusInfo(in);
+-                        if (mAuthorities.indexOfKey(status.authorityId) >= 0) {
+-                            status.pending = false;
+-                            mSyncStatus.put(status.authorityId, status);
++            final byte[] data = parcelFile.readFully();
++            final Parcel in = Parcel.obtain();
++            try {
++                in.unmarshall(data, 0, data.length);
++                in.setDataPosition(0);
++                int token;
++                while ((token = in.readInt()) != STATUS_FILE_END) {
++                    if (token == STATUS_FILE_ITEM) {
++                        try {
++                            final SyncStatusInfo status = new SyncStatusInfo(in);
++                            if (mAuthorities.indexOfKey(status.authorityId) >= 0) {
++                                status.pending = false;
++                                mSyncStatus.put(status.authorityId, status);
++                            }
++                        } catch (final Exception e) {
++                            Slog.e(TAG, "Unable to parse some sync status.", e);
+                         }
+-                    } catch (Exception e) {
+-                        Slog.e(TAG, "Unable to parse some sync status.", e);
++                    } else {
++                        // Ooops.
++                        Slog.w(TAG, "Unknown status token: " + token);
++                        break;
+                     }
+-                } else {
+-                    // Ooops.
+-                    Slog.w(TAG, "Unknown status token: " + token);
+-                    break;
+                 }
++            } finally {
++                in.recycle();
+             }
+-        } catch (IOException e) {
++        } catch (final IOException e) {
+             Slog.i(TAG, "No initial status");
+         }
+     }
+diff --git a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyEngine.java b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyEngine.java
+index 8a78ca27f643c..2655dc423334d 100644
+--- a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyEngine.java
++++ b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyEngine.java
+@@ -2258,20 +2258,18 @@ private Set<EnforcingAdmin> getEnforcingAdminsOnUser(int userId) {
+     /**
+      * Calculate the size of a policy in bytes
+      */
+-    private static <V> int sizeOf(PolicyValue<V> value) {
++    private static <V> int sizeOf(final PolicyValue<V> value) {
++        final Parcel parcel = Parcel.obtain();
+         try {
+-            Parcel parcel = Parcel.obtain();
+             parcel.writeParcelable(value, /* flags= */ 0);
+-
+             parcel.setDataPosition(0);
+-
+-            byte[] bytes;
+-
+-            bytes = parcel.marshall();
++            final byte[] bytes = parcel.marshall();
+             return bytes.length;
+-        } catch (Exception e) {
++        } catch (final Exception e) {
+             Log.e(TAG, "Error calculating size of policy: " + e);
+             return 0;
++        } finally {
++            parcel.recycle();
+         }
+     }
+ 

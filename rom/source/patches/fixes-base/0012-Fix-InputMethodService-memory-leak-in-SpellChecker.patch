@@ -1,0 +1,70 @@
+From 6415c9e8863f0ba8cb0afcd961c0989214661714 Mon Sep 17 00:00:00 2001
+From: Taran Singh <tarandeep@google.com>
+Date: Mon, 20 Oct 2025 23:52:57 +0000
+Subject: [PATCH] Fix InputMethodService memory leak in SpellChecker
+
+To prevent InputMethodService instances from leaking, mSpellCheckerSession in SpellCheckerSessionListenerImpl now
+uses  WeakReference, breaking a circular dependency and
+allowing proper GC of the SpellCheckerSession and its associated InputMethodService context.
+(InputMethodService context is obtained from TextServicesManager)
+
+Bug: 353864917
+Test: Manually using steps in bug:
+      1. Launch gboard on editor,
+      2. switch to another IME
+      3. repeat bunch of times
+      4. close IME and wait a bit
+      5. Take a heap dump after GC and observe
+Flag: EXEMPT BUGFIX
+
+Change-Id: I4b0a7d332a08c3233b307e586755c55a292d83dd
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/core/java/android/view/textservice/SpellCheckerSession.java b/core/java/android/view/textservice/SpellCheckerSession.java
+index 5d9f4f630fc00..9d9a877755288 100644
+--- a/core/java/android/view/textservice/SpellCheckerSession.java
++++ b/core/java/android/view/textservice/SpellCheckerSession.java
+@@ -39,6 +39,7 @@
+ 
+ import dalvik.system.CloseGuard;
+ 
++import java.lang.ref.WeakReference;
+ import java.util.ArrayDeque;
+ import java.util.Locale;
+ import java.util.Queue;
+@@ -247,7 +248,7 @@ private static String taskToString(int task) {
+ 
+         private final Queue<SpellCheckerParams> mPendingTasks = new ArrayDeque<>();
+         @GuardedBy("SpellCheckerSessionListenerImpl.this")
+-        private SpellCheckerSession mSpellCheckerSession;
++        private final WeakReference<SpellCheckerSession> mSpellCheckerSession;
+ 
+         private static final int STATE_WAIT_CONNECTION = 0;
+         private static final int STATE_CONNECTED = 1;
+@@ -269,7 +270,7 @@ private static String stateToString(int state) {
+         private Handler mAsyncHandler;
+ 
+         SpellCheckerSessionListenerImpl(SpellCheckerSession spellCheckerSession) {
+-            mSpellCheckerSession = spellCheckerSession;
++            mSpellCheckerSession = new WeakReference<>(spellCheckerSession);
+         }
+ 
+         private static class SpellCheckerParams {
+@@ -357,7 +358,7 @@ private void processCloseLocked() {
+             if (mThread != null) {
+                 mThread.quit();
+             }
+-            mSpellCheckerSession = null;
++            mSpellCheckerSession.clear();
+             mPendingTasks.clear();
+             mThread = null;
+             mAsyncHandler = null;
+@@ -524,7 +525,7 @@ public void onGetSentenceSuggestions(SentenceSuggestionsInfo[] results) {
+         @Nullable
+         private SpellCheckerSession getSpellCheckerSession() {
+             synchronized (SpellCheckerSessionListenerImpl.this) {
+-                return mSpellCheckerSession;
++                return mSpellCheckerSession.get();
+             }
+         }
+     }

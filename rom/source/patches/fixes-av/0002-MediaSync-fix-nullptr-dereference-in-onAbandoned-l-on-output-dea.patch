@@ -1,0 +1,66 @@
+From 90250ccc3c83b9f55186eae93020610672624d70 Mon Sep 17 00:00:00 2001
+From: Rashid Zaman <rashidz@meta.com>
+Date: Tue, 5 May 2026 16:13:20 -0700
+Subject: [PATCH] MediaSync: fix nullptr dereference in onAbandoned_l on output
+ death
+
+When MediaSync::OutputListener::binderDied fires because the process
+hosting the output Surface's BnGraphicBufferProducer has died, it calls
+MediaSync::onAbandoned_l on the output-abandoned path, which
+dereferences mInput. However, mInput is only assigned in
+createInputSurface(). When that process dies before createInputSurface()
+has been called, this can lead to a nullptr dereference of mInput
+depending on the outcome of a race between two libbinder code paths that
+the binder driver triggers in the MediaSync process in response to that
+death. Both paths operate on the OutputListener BBinder's strong
+refcount, and they run on binder threads in the MediaSync process,
+possibly in parallel:
+
+1. wp<IBinder::DeathRecipient>::promote() inside
+   BpBinder::reportOneDeath, called when the binder driver delivers
+   BR_DEAD_BINDER. If promote succeeds, it returns a strong reference
+   and binderDied is invoked, which calls onAbandoned_l and dereferences
+   mInput.
+
+2. decStrong on the OutputListener BBinder, called by libbinder in
+   response to BR_RELEASE. The binder driver delivers BR_RELEASE because
+   the strong reference held by the output BufferQueue's
+   mConnectedProducerListener in the (now-dead) process is dropped when
+   the binder driver releases the dying process's binder references. If
+   decStrong drops the OutputListener's strong refcount to zero before
+   (1) runs, the OutputListener is destroyed and (1)'s promote returns
+   nullptr, so binderDied is never invoked.
+
+If (1) wins the race, onAbandoned_l runs with a null mInput, causing the
+SIGSEGV. Since mInput is only assigned in createInputSurface() and never
+cleared, it is null exactly when createInputSurface() has not been
+called. Fix the SIGSEGV by skipping the mInput dereference on the
+output-abandoned path in that case.
+
+Flag: EXEMPT bugfix
+Test: PoC app that uses MediaSync SDK API with output Surface in a
+  separate process, without calling createInputSurface(), and kills the
+  separate process: crashes within a few iterations without fix and no
+  longer crashes with fix on aosp_cf_x86_64_phone-bp4a-eng
+Test: atest MediaSyncTest on aosp_cf_x86_64_phone-bp4a-eng
+Test: atest CtsMediaMiscTestCases:android.media.misc.cts.MediaSyncTest
+  on aosp_cf_x86_64_phone-bp4a-eng
+Change-Id: I86b042a71bf7d8a5e5705d2965f714396e44a17d
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/media/libstagefright/MediaSync.cpp b/media/libstagefright/MediaSync.cpp
+index d7721f651b..18152a3d45 100644
+--- a/media/libstagefright/MediaSync.cpp
++++ b/media/libstagefright/MediaSync.cpp
+@@ -873,7 +873,10 @@ void MediaSync::onAbandoned_l(bool isInput) {
+     if (!mIsAbandoned) {
+         if (isInput) {
+             mOutput->disconnect(NATIVE_WINDOW_API_MEDIA);
+-        } else {
++        } else if (mInput != nullptr) {
++            // mInput is only assigned in createInputSurface(); guard against
++            // the case where the process hosting the output Surface's
++            // BnGraphicBufferProducer dies before that's called.
+ #if COM_ANDROID_GRAPHICS_LIBGUI_FLAGS(WB_MEDIA_MIGRATION)
+             mInput->abandon();
+ #else

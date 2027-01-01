@@ -1,0 +1,44 @@
+From 00d10e11d7b8d5a42471fe2ab5a221bfc63a7625 Mon Sep 17 00:00:00 2001
+From: Elie Maamari <emaamari@google.com>
+Date: Thu, 6 Aug 2026 08:21:09 +0000
+Subject: [PATCH] Fix WakeLock Leak & Permanent Doze Lockup in DozeMachine
+
+Doze state transitions execute within a wakelock. If a transition aborts
+exceptionally, the wakelock release is skipped and the request queue
+retains unprocessed events. This creates a permanent wakelock leak and
+freezes doze functionality completely. We enforce queue clearing and
+lock release using a finally block.
+
+Bug: 538593433
+Test: m
+Flag: EXEMPT BUGFIX
+Change-Id: I8313241128d3b584211f0d8c6bbbfed92ace01cc
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/doze/DozeMachine.java b/packages/SystemUI/src/com/android/systemui/doze/DozeMachine.java
+index 6582e37355cf..201b471dd981 100644
+--- a/packages/SystemUI/src/com/android/systemui/doze/DozeMachine.java
++++ b/packages/SystemUI/src/com/android/systemui/doze/DozeMachine.java
+@@ -271,13 +271,16 @@ private void requestState(State requestedState, int pulseReason) {
+         mQueuedRequests.add(requestedState);
+         if (runNow) {
+             mWakeLock.acquire(REASON_CHANGE_STATE);
+-            for (int i = 0; i < mQueuedRequests.size(); i++) {
+-                // Transitions in Parts can call back into requestState, which will
+-                // cause mQueuedRequests to grow.
+-                transitionTo(mQueuedRequests.get(i), pulseReason);
++            try {
++                for (int i = 0; i < mQueuedRequests.size(); i++) {
++                    // Transitions in Parts can call back into requestState, which will
++                    // cause mQueuedRequests to grow.
++                    transitionTo(mQueuedRequests.get(i), pulseReason);
++                }
++            } finally {
++                mQueuedRequests.clear();
++                mWakeLock.release(REASON_CHANGE_STATE);
+             }
+-            mQueuedRequests.clear();
+-            mWakeLock.release(REASON_CHANGE_STATE);
+         }
+     }
+ 

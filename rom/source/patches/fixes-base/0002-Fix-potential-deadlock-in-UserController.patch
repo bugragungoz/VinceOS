@@ -1,0 +1,32 @@
+From 38eb6172e6c33df9ce795f886e2ce6bed087a30a Mon Sep 17 00:00:00 2001
+From: Yasin Kilicdere <tyk@google.com>
+Date: Tue, 23 Jun 2026 12:24:48 +0100
+Subject: [PATCH] Fix potential deadlock in UserController
+
+Wrap endUserSwitch call in mHandler.post to ensure it runs on the
+handler thread and avoid potential deadlocks/thread violations when user
+start fails.
+
+Bug: 526943969
+Test: atest UserControllerTest#shouldResetPowerModeAndSwitchingUserWhenForegroundStartFails
+Flag: EXEMPT BUGFIX
+
+TAG=agy
+CONV=b27ed1a7-026b-41b7-a123-d0616bb85346
+
+Change-Id: Iff4967e51d2489d6154164ab8f2fdea4fe093819
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/services/core/java/com/android/server/am/UserController.java b/services/core/java/com/android/server/am/UserController.java
+index 732cb35d658ee..c518e227c2c64 100644
+--- a/services/core/java/com/android/server/am/UserController.java
++++ b/services/core/java/com/android/server/am/UserController.java
+@@ -2443,7 +2443,7 @@ void startUserInForeground(@UserIdInt int targetUserId) {
+         boolean success = startUser(targetUserId, USER_START_MODE_FOREGROUND);
+         if (!success) {
+             mInjector.getWindowManager().setSwitchingUser(false);
+-            dismissUserSwitchDialog(this::endUserSwitch);
++            dismissUserSwitchDialog(() -> mHandler.post(this::endUserSwitch));
+         }
+     }
+ 

@@ -1,0 +1,46 @@
+From 1736a90214c0a943464886a1313bb45fe4f25325 Mon Sep 17 00:00:00 2001
+From: Ana-Maria Dragos <anadragos@google.com>
+Date: Tue, 28 Jul 2026 09:15:22 +0000
+Subject: [PATCH] Fix Use-After-Free crash in PowerManagerService wake lock
+ release
+
+Re-order cleanup calls in releaseWakeLockInternal and binderDied so that
+removeFrozenStateChangeCallback is called before unlinkToDeath. This prevents
+Use-After-Free crashes in libbinder.so when the binder object is deleted
+during unlinkToDeath.
+
+Bug: 487827510
+Test: atest PowerManagerServiceTest
+Flag: EXEMPT BUGFIX
+
+[Adapted to Android 16]
+
+Change-Id: I7e8d6d18c941a3f25b1cab16e755ae3fd4a57eec
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 2468612726e8..e94ea39971ee 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -1999,9 +1999,9 @@ private void releaseWakeLockInternal(IBinder lock, int flags) {
+                 mRequestWaitForNegativeProximity = true;
+             }
+ 
++            removeWakeLockLocked(wakeLock, index);
+             wakeLock.unlinkToDeath();
+             wakeLock.setDisabled(true);
+-            removeWakeLockLocked(wakeLock, index);
+         }
+     }
+ 
+@@ -6000,8 +6000,8 @@ public WakeLock(IBinder lock, int displayId, int flags, String tag, String packa
+ 
+         @Override
+         public void binderDied() {
+-            unlinkToDeath();
+             PowerManagerService.this.handleWakeLockDeath(this);
++            unlinkToDeath();
+         }
+ 
+         @Override

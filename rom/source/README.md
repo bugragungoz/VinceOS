@@ -8,7 +8,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 |---|---|
 | [`vince.xml`](../../notes/source/vince.xml) | Device tree, kernel and vendor files, each at a fixed commit |
 | `pins.xml` | Every LineageOS project at the commit of the official builds of 30 December 2026. `pins.sh` makes it |
-| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications and of the brightness slider, SELinux policy of a `user` build |
+| `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications and of the brightness slider, SELinux policy of a `user` build, and 20 [fixes for Android itself](../../notes/other-roms.md#fixes-from-lunaris) |
 | `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, the [folder picker](../../folders), power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
 | `check.sh` | Checks that the patches fit the pinned commits |
@@ -119,5 +119,5 @@ Not checked: a full sync, a complete compile, linking, the real size of the imag
 
 ## Open
 
-- The device tree sets a Pixel 2 build fingerprint, like the current ROM. Keep or remove it: owner's choice.
+- The device tree sets a Pixel 2 build fingerprint, like the current ROM. It stays (owner, 2 January 2027).
 - The device tree is pinned to 25 August 2026. A later commit needs a repository that is not public.

@@ -1,0 +1,29 @@
+From a2ba644268ed0b87f96b36ff778d21c3a5e4c6ca Mon Sep 17 00:00:00 2001
+From: Shai Barack <shayba@google.com>
+Date: Mon, 13 Jul 2026 10:54:03 -0700
+Subject: [PATCH] Fix ContentObserver leak during unregistration
+
+If the same ContentObserver is registered multiple times, only the first
+one was removed during unregistration due to an early break in the loop.
+This change removes the break and correctly adjusts the loop index and
+size to ensure all matching observers are cleaned up.
+
+Bug: 484595691
+Flag: EXEMPT BUGFIX
+Change-Id: Idcc078e2c1975e77232e3d880372ab06274c6163
+Signed-off-by: Ghosuto <clash.raja10@gmail.com>
+---
+diff --git a/services/core/java/com/android/server/content/ContentService.java b/services/core/java/com/android/server/content/ContentService.java
+index 22e08c29e31e7..6f147754db7aa 100644
+--- a/services/core/java/com/android/server/content/ContentService.java
++++ b/services/core/java/com/android/server/content/ContentService.java
+@@ -1873,7 +1873,8 @@ public boolean removeObserverLocked(IContentObserver observer) {
+                     mObservers.remove(i);
+                     // We no longer need to listen for death notifications. Remove it.
+                     sObserverDeathDispatcher.unlinkToDeath(observer, entry);
+-                    break;
++                    i--;
++                    size--;
+                 }
+             }
+ 

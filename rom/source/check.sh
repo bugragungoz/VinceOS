@@ -46,12 +46,12 @@ try device/xiaomi/vince "$here"/patches/vince/*.patch
 try packages/apps/Launcher3 "$here"/patches/launcher3/*.patch
 
 # frameworks/base is too big to fetch for one patch: only the files it changes.
-dir=frameworks/base p=$(echo "$here"/patches/systemui/*.patch)
+dir=frameworks/base p=("$here"/patches/systemui/*.patch)
 mkdir -p "$work/$dir"
 git init -q "$work/$dir"
-sed -n 's|^--- a/||p' "$p" | while read -r f; do
+sed -n 's|^--- a/||p' "${p[@]}" | sort -u | while read -r f; do
     curl -fsSL --retry 3 --create-dirs -o "$work/$dir/$f" \
         "https://raw.githubusercontent.com/$(attribute "$dir" name)/$(attribute "$dir" revision)/$f"
 done
-git -C "$work/$dir" apply --check "$p" || die "a patch does not fit $dir"
-echo "1 patches fit $dir"
+git -C "$work/$dir" apply --check "${p[@]}" || die "a patch does not fit $dir"
+echo "${#p[@]} patches fit $dir"

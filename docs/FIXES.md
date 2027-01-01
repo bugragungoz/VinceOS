@@ -127,9 +127,11 @@ A new `webview.apk` was in `/product`, but Android kept using the old version's 
 
 Mobile data abroad could cost money without asking. The default is now off.
 
-## Swiping a notification away buzzed
+## Notifications and the brightness slider buzzed
 
 Android 16 plays short vibrations while a notification is pulled and one more when it comes loose. The motor of this phone cannot play short ones: a slow swipe gave three of 80 ms and a click, which felt like one long buzz. The calls are now off in the system interface ([patch](../rom/source/patches/systemui)). Swipes of 0.25, 0.7 and 1.2 seconds give no vibration, everything else still does.
+
+The brightness slider had the same fault along its way and at both ends, and the same cure. Three drags over the whole slider leave no entry in the list of vibrations, and a long press on the home screen still does.
 
 ## Still open
 

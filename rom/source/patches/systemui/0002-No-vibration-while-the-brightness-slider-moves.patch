@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: vince <vince@localhost>
+Date: Fri, 1 Jan 2027 18:00:00 +0300
+Subject: [PATCH] No vibration while the brightness slider moves
+
+Android 16 plays short vibrations along the way and at both ends. The motor of
+vince cannot play short ones, so they became one long buzz. Both versions of
+the slider, the old one and the one in Compose, no longer ask for them.
+---
+diff --git a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
+index 9ee47cf..f03eb82 100644
+--- a/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
++++ b/packages/SystemUI/src/com/android/systemui/brightness/ui/compose/BrightnessSlider.kt
+@@ -255,7 +255,6 @@ fun BrightnessSlider(
+             onValueChange = {
+                 if (enabled) {
+                     if (!overriddenByAppState) {
+-                        hapticsViewModel.onValueChange(it)
+                         value = it.toInt()
+                         onDrag(value)
+                     }
+@@ -264,7 +263,6 @@ fun BrightnessSlider(
+             onValueChangeFinished = {
+                 if (enabled) {
+                     if (!overriddenByAppState) {
+-                        hapticsViewModel.onValueChangeEnded()
+                         onStop(value)
+                     }
+                 }
+diff --git a/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessSliderController.java b/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessSliderController.java
+index 02eca74..15af354 100644
+--- a/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessSliderController.java
++++ b/packages/SystemUI/src/com/android/systemui/settings/brightness/BrightnessSliderController.java
+@@ -77,7 +77,6 @@ public class BrightnessSliderController extends ViewController<BrightnessSliderV
+     private final Gefingerpoken mOnInterceptListener = new Gefingerpoken() {
+         @Override
+         public boolean onInterceptTouchEvent(MotionEvent ev) {
+-            mBrightnessSliderHapticPlugin.onTouchEvent(ev);
+             int action = ev.getActionMasked();
+             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                 mFalsingManager.isFalseTouch(Classifier.BRIGHTNESS_SLIDER);
+@@ -252,9 +251,6 @@ public class BrightnessSliderController extends ViewController<BrightnessSliderV
+     protected void handleSliderProgressChange(SeekBar seekBar, int progress, boolean fromUser) {
+         if (mListener != null) {
+             mListener.onChanged(mTracking, progress, false);
+-            if (fromUser) {
+-                mBrightnessSliderHapticPlugin.onProgressChanged(progress, true);
+-            }
+         }
+     }
+ 
+@@ -271,7 +267,6 @@ public class BrightnessSliderController extends ViewController<BrightnessSliderV
+             mUiEventLogger.log(BrightnessSliderEvent.BRIGHTNESS_SLIDER_STARTED_TRACKING_TOUCH);
+             if (mListener != null) {
+                 mListener.onChanged(mTracking, getValue(), false);
+-                mBrightnessSliderHapticPlugin.onStartTrackingTouch();
+             }
+ 
+             if (mMirrorController != null) {
+@@ -286,7 +281,6 @@ public class BrightnessSliderController extends ViewController<BrightnessSliderV
+             mUiEventLogger.log(BrightnessSliderEvent.BRIGHTNESS_SLIDER_STOPPED_TRACKING_TOUCH);
+             if (mListener != null) {
+                 mListener.onChanged(mTracking, getValue(), true);
+-                mBrightnessSliderHapticPlugin.onStopTrackingTouch();
+             }
+ 
+             if (mMirrorController != null) {

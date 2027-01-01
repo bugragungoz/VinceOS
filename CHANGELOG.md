@@ -7,6 +7,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 - New look in indigo: logo, wallpaper, boot animation and icon. The palette is Android's own calm one instead of the vivid one; the style can be changed in the settings as before
 - VLC and LocalSend come with the ROM
 - The question for a permission has the colours of the wallpaper in the dark theme too
+- The brightness slider no longer makes the phone buzz
 - Vince 6.12.3: an antivirus scan that could not read the files no longer counts as clean, and small fixes in the fraud guard and the check of the system files
 - Kernel `vince22`: two small fixes in the camera driver
 - Kernel `vince21`: reading from memory takes about a quarter less time while the screen is on

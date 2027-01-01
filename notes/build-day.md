@@ -97,11 +97,29 @@ Sources: [Google](https://source.android.com/docs/setup/start/requirements), [bu
 
 - [ ] Decide about the fingerprint (point 10).
 - [ ] Build and sign `Vince.apk` with your key. The key stays at home.
+- [ ] Put the keys into the layout of `rom/sign.sh`, see [below](#keys).
 - [ ] Check that the key folder is complete and that there is a second copy of it on another disk. Without these keys the phone can never be updated without a wipe.
 - [ ] Have the ROM zip that runs now, its NikGapps zip and an OrangeFox image on the computer.
 - [ ] Make a Vince backup and one of the ROM's own backup, write down the passwords, copy both to the computer.
 - [ ] Charge the phone to at least 80 %.
 - [ ] Run `rom/source/check.sh` once more in an empty folder. It takes a minute.
+
+### Keys
+
+The signing scripts want `ROLE.pk8` and `ROLE.x509.pem`. Keys kept as `.p12` files with a password file are turned into that with the commands here. The result is not encrypted: put it on an encrypted disk, and delete it after the zip is checked.
+
+```
+umask 077; mkdir KEYS_DIR
+for r in platform media shared networkstack bluetooth sdk_sandbox nfc release; do
+    n=$r; [ $r != release ] || n=releasekey
+    openssl pkcs12 -in P12_DIR/$n.p12 -passin file:PASSWORD_FILE -nocerts -nodes | openssl pkcs8 -topk8 -nocrypt -outform DER -out KEYS_DIR/$r.pk8
+    cp P12_DIR/$n.x509.pem KEYS_DIR/$r.x509.pem
+done
+openssl pkcs8 -topk8 -nocrypt -in P12_DIR/apex_payload.pem -passin file:PASSWORD_FILE -outform DER -out KEYS_DIR/apex.pk8
+openssl req -x509 -new -key P12_DIR/apex_payload.pem -passin file:PASSWORD_FILE -days 10000 -subj /CN=apex -out KEYS_DIR/apex.x509.pem
+```
+
+`sign-build.sh` checks each pair before it starts.
 
 ## 2. Server
 
@@ -230,27 +248,13 @@ It also writes `vince-recovery.img`. **Do not flash that one**; OrangeFox stays.
 ## 7. Check the zip before anything is wiped
 
 ```
-unzip -l vince.zip
+rom/source/check-zip.sh vince.zip KEYS_DIR/release.x509.pem
 ```
 
-- [ ] There are `boot.img`, `dynamic_partitions_op_list` and `system`, `system_ext`, `product`, `vendor` (and `odm`) as `.new.dat.br`. There is **no** `recovery`, `modem`, `persist`, `aboot`, `sbl1`, `tz` or `rpm` file. If there is, stop.
-- [ ] The script writes only to `boot` and the dynamic partitions. The first command lists the others it names; anything but `boot` is a reason to stop and read:
+- [ ] It ends with `all good`. It checks what the zip writes, the phone it is for, the sizes, the kernel, the patch dates of system and boot image, and the certificate. One line with `WRONG` is a reason to stop.
+- [ ] `sign-build.sh` ended with two SHA-256 sums and no `error:`.
 
-```
-unzip -p vince.zip META-INF/com/google/android/updater-script | grep -oE '"/dev/block/[^"]*"' | sort -u
-unzip -p vince.zip META-INF/com/google/android/updater-script | grep assert | head -3
-```
-
-- [ ] `assert` names `vince`.
-- [ ] `boot.img` is smaller than 64 MB.
-- [ ] It fits: the sizes after `resize` in `dynamic_partitions_op_list` add up to at most 3753902080 bytes.
-- [ ] `unzip -p vince.zip META-INF/com/android/metadata` shows `post-security-patch-level=2026-12-01` and `vince` in `pre-device`.
-- [ ] `sign-build.sh` ended with two SHA-256 sums and no `error:`. It compares the certificate and `mac_permissions.xml` itself.
-- [ ] The public keys are gone. Nothing may be printed:
-
-```
-unzip -p vince.zip META-INF/com/android/otacert | openssl x509 -noout -subject | grep -i android@android.com
-```
+The zip holds a `recovery.img`. That is normal: the flash script does not use it, and OrangeFox stays.
 
 ## 8. Back up the phone
 

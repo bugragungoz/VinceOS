@@ -25,7 +25,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 **High: can stop the build or the first start**
 
 1. Most code was not compiled. About 230 C and C++ files of the device were, each by itself, without linking (see the table). Linking, Java, Kotlin and Rust, among them the patched SystemUI and Launcher3, and the camera service were not. An error there appears after minutes or hours. Keep the machine until the zip is checked.
-2. The analysis of the build (`m nothing`) passed only on a reduced tree: 16 GB of memory are not enough for the complete one. Left out were mainly tests, apps and large projects that have nothing to do with the device. On the complete tree it got as far as: every module finds the modules it needs. The server does the rest in the first half hour.
+2. The analysis of the build (`m nothing`) passed only on a reduced tree: 16 GB of memory are not enough for the complete one. Left out were mainly tests, apps and large projects that have nothing to do with the device, and one check (dexpreopt) was off because of that. On the complete tree it got as far as: every module finds the modules it needs. The server does the rest in the first half hour.
 3. The first start with encryption, Keymaster 3.0 and new keys from a build was never seen. On the phone the same settings were made by hand.
 4. The old state can come back only from the raw images made before the wipe. Restoring them was never tried.
 

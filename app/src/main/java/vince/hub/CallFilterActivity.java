@@ -56,6 +56,7 @@ public class CallFilterActivity extends PageActivity {
         card = Ui.card(content, R.string.site);
         Ui.add(card, note(R.string.site_info));
         siteInput = field(R.string.site_hint, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        siteInput.setId(R.id.site_input);
         addInput(card, siteInput, R.string.save, this::saveSite);
         siteStatus = Ui.add(card, note(0));
         automatic = Ui.toggle(Ui.row(card, getString(R.string.site_auto), getString(R.string.site_auto_info)), getString(R.string.site_auto),

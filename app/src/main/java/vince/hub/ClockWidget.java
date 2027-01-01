@@ -19,12 +19,19 @@ import java.util.Locale;
 public class ClockWidget extends AppWidgetProvider {
     @Override public void onReceive(Context c, Intent i) {
         if (AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED.equals(i.getAction()) || Intent.ACTION_LOCALE_CHANGED.equals(i.getAction())) {
-            AppWidgetManager m = AppWidgetManager.getInstance(c);
-            onUpdate(c, m, m.getAppWidgetIds(new ComponentName(c, ClockWidget.class)));
+            refresh(c);
         } else super.onReceive(c, i);
     }
 
-    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+    /** Also when the time zone or the 12 or 24 hour clock changes: the clock follows by itself, the time of the alarm does not. */
+    static void refresh(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        if (m != null) update(c, m, m.getAppWidgetIds(new ComponentName(c, ClockWidget.class)));
+    }
+
+    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { update(c, m, ids); }
+
+    private static void update(Context c, AppWidgetManager m, int[] ids) {
         if (ids.length == 0) return;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_clock);
         AlarmManager.AlarmClockInfo next = c.getSystemService(AlarmManager.class).getNextAlarmClock();

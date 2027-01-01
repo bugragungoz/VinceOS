@@ -54,6 +54,9 @@ enum HiddenFeature {
         return s.append("echo \"SUPPORTED $(getprop ro.support_one_handed_mode)\"").toString();
     }
 
+    /** For a backup: empty if it is so already, as "on" can have more than one value. now: output of readAll(). */
+    String restoreCommand(String now, boolean on) { return Boolean.valueOf(on).equals(parse(now)) ? "" : writeCommand(on); }
+
     String writeCommand(boolean on) { return "settings " + command("put") + " " + (on ? onValue : "0") + "; "; }
 
     private String command(String verb) {

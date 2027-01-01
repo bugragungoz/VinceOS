@@ -62,6 +62,9 @@ enum Guard {
                 + "for f in /proc/[0-9]*/cmdline; do x=; read -r -d '' x <$f; case $x in " + quote(pkg + ":") + "*) f=${f#/proc/}; kill -9 ${f%/cmdline};; esac; done 2>/dev/null; ";
     }
 
+    /** Flags of a permission that nobody but the system (1 << 4) or a device policy (1 << 2) can take back, see PackageManager. */
+    static boolean fixed(int flags) { return (flags & (1 << 4 | 1 << 2)) != 0; }
+
     static Guard ofOp(String op) {
         for (Guard g : values()) if (op.equals(g.op)) return g;
         if (op.equals(PLATFORM_VPN)) return VPN;

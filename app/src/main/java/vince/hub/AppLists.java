@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * Package names, signing certificates and APK hashes of known spyware and banking trojans. A rebuilt app has a new hash but
@@ -35,11 +36,11 @@ final class AppLists {
     AppLists(Path dir) { this.dir = dir; }
 
     /** Fetches every list; one that cannot be fetched or looks cut off keeps its old copy. */
-    void update() throws IOException {
+    void update(BooleanSupplier stop) throws IOException {
         Files.createDirectories(dir);
         IOException first = null;
         for (Source s : SOURCES)
-            try (InputStream in = MalwareLists.open(s.url)) { store(s, in.readNBytes(MAX_BYTES)); }
+            try (InputStream in = MalwareLists.open(s.url, stop)) { store(s, in.readNBytes(MAX_BYTES)); }
             catch (IOException e) { if (first == null) first = e; else first.addSuppressed(e); }
         if (first != null) throw first;
     }

@@ -3,4 +3,5 @@
 <resources>
     <item name="page" type="id" />
     <item name="number_input" type="id" />
+    <item name="site_input" type="id" />
 </resources>

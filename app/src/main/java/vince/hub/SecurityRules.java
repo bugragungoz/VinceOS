@@ -129,6 +129,15 @@ final class SecurityRules {
         return k;
     }
 
+    /** What to keep of a scan for the next one. Certificates that could not be read stay as they were known. */
+    static Set<String> remember(Set<String> known, Set<String> now) {
+        Set<String> k = new HashSet<>(now);
+        if (known == null || certificates(now) >= 0) return k;
+        k.removeIf(x -> x.startsWith("certificates|"));
+        for (String x : known) if (x.startsWith("certificates|")) k.add(x);
+        return k;
+    }
+
     private static int certificates(Set<String> scan) {
         for (String s : scan) if (s.startsWith("certificates|")) return Integer.parseInt(s.substring(13));
         return 0;

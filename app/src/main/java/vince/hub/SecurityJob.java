@@ -79,7 +79,7 @@ public class SecurityJob extends JobService {
     private static void compare(Context c, SecurityScan s) {
         if (s == null || !WatcherClient.guard(c)) return;
         Set<String> known = prefs(c).getStringSet(KNOWN, null), now = s.fingerprint();
-        prefs(c).edit().putStringSet(KNOWN, now).apply();
+        prefs(c).edit().putStringSet(KNOWN, SecurityRules.remember(known, now)).apply();
         if (known == null) return;
         Set<String> added = SecurityRules.added(known, now);
         if (added.isEmpty()) return;
@@ -116,7 +116,7 @@ public class SecurityJob extends JobService {
 
     /** Called with a fresh scan while the user looks at the page, so the same change is not reported again. */
     static void seen(Context c, SecurityScan s) {
-        if (WatcherClient.guard(c)) prefs(c).edit().putStringSet(KNOWN, s.fingerprint()).apply();
+        if (WatcherClient.guard(c)) prefs(c).edit().putStringSet(KNOWN, SecurityRules.remember(prefs(c).getStringSet(KNOWN, null), s.fingerprint())).apply();
     }
 
     /** Turns a radio off when two checks in a row find it idle and the screen is off. */

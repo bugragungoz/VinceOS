@@ -95,7 +95,7 @@ public class Watcher extends IWatcher.Stub {
             /** A role brings its permissions with it, so taking it back must not wait for the other checks. */
             roleWorker = Executors.newSingleThreadExecutor();
     private final Runnable smsCheck = new Check(guardWorker, () -> { limitShell(); limitSms(); }), readerCheck = new Check(guardWorker, this::limitReaders),
-            powerCheck = new Check(guardWorker, this::limitPowers), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
+            powerCheck = new Check(guardWorker, this::limitPowers), vpnCheck = new Check(guardWorker, this::checkVpn), adminCheck = new Check(guardWorker, this::limitAdmins), roleCheck = new Check(roleWorker, this::limitRoles);
     /** Role worker only: the last default app of each role that was allowed. */
     private final Map<String, String> lastRole = new HashMap<>();
     private final Runnable appCheck = new Check(guardWorker, this::tellNewApp);
@@ -195,8 +195,13 @@ public class Watcher extends IWatcher.Stub {
         handler.postAtFrontOfQueue(() -> { state.unlocked(pkg, SystemClock.elapsedRealtime()); state.retry(); lockError = null; });
     }
 
-    @Override public String[] status() { enforceCaller(false); return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : smsError != null ? smsError : readerError != null ? readerError
-            : powerError != null ? powerError : roleError != null ? roleError : adminError}; }
+    @Override public String[] status() {
+        enforceCaller(false);
+        // Nothing tells when the user ends the VPN by hand. The main page asks again the next time it opens.
+        if (vpnLeft != null) vpnCheck.run();
+        return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
+            : powerError != null ? powerError : roleError != null ? roleError : adminError};
+    }
 
     private void displayChanged() {
         boolean a = display.getState() == Display.STATE_ON;
@@ -388,13 +393,14 @@ public class Watcher extends IWatcher.Stub {
         Map<Guard, Set<String>> all = allowed;
         if (all == null) return;
         try {
+            checkVpn();
             for (Guard g : all.keySet()) {
                 if (g.op == null) continue;
                 for (String p : Guard.holders(Shell.exec("sh", "-c", g.readHolders(g == Guard.FILES ? GuardActivity.asking(c, g) : List.of())))) {
                     if (all.get(g).contains(p) || system(p)) continue;
                     Shell.exec("sh", "-c", g.set(p, false));
-                    if (g == Guard.VPN) endVpn(p);
                     tell(g, p);
+                    if (g == Guard.VPN) endVpn(p);
                 }
             }
             powerError = null;
@@ -405,16 +411,33 @@ public class Watcher extends IWatcher.Stub {
      * Android's own VPN runs in the system: it goes on without the permission and without the app. There is only one place for a
      * VPN, so the shell takes it and starts none.
      */
-    private void endVpn(String pkg) throws Exception {
-        if (!Shell.exec("dumpsys", "vpn_management").contains("Active package name: " + pkg + "\n")) return;
+    private void endVpn(String pkg) {
+        if (!runsVpn(pkg)) return;
         String shell = "com.android.shell";
         Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "allow");
         try {
             IBinder b = (IBinder) Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "vpn_management");
             Object vpn = Class.forName("android.net.IVpnManager$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
             Class.forName("android.net.IVpnManager").getMethod("prepareVpn", String.class, String.class, int.class).invoke(vpn, shell, null, 0);
-        } finally { Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "default"); }
+            // Android refuses without an error if the user made it the always-on VPN.
+            if (runsVpn(pkg)) vpnLeft = pkg;
+        } catch (Throwable e) {
+            android.util.Log.w("Vince", "vpn", e);
+            vpnLeft = pkg;
+        }
+        finally { Shell.exec("cmd", "appops", "set", shell, Guard.VPN.op, "default"); }
     }
+
+    /** An app whose VPN could not be ended. */
+    private volatile String vpnLeft;
+
+    private void checkVpn() {
+        Map<Guard, Set<String>> all = allowed;
+        String left = vpnLeft;
+        if (left != null && (all == null || all.getOrDefault(Guard.VPN, Set.of()).contains(left) || !runsVpn(left))) vpnLeft = null;
+    }
+
+    private static boolean runsVpn(String pkg) { return Shell.exec("dumpsys", "vpn_management").contains("Active package name: " + pkg + "\n"); }
 
     /** Gives the role back to the app that had it. */
     private void limitRoles() {
@@ -489,23 +512,30 @@ public class Watcher extends IWatcher.Stub {
         handler.post(smsCheck);
     }
 
-    /** Apps that kept the access to Shizuqu although it was taken back. Only the worker uses it. */
-    private final Set<String> shellStuck = new HashSet<>();
+    /** 0 if Android does not tell: then the access ends. */
+    private int shellFlags(String pkg) {
+        try {
+            return (Integer) PackageManager.class.getMethod("getPermissionFlags", String.class, String.class, android.os.UserHandle.class)
+                    .invoke(c.getPackageManager(), Guard.SHELL.permission, pkg, Process.myUserHandle());
+        } catch (ReflectiveOperationException e) { android.util.Log.w("Vince", "permission flags", e); return 0; }
+    }
 
     /** Ends the access to Shizuqu of every app the user did not allow. This process stays when the server restarts. */
     private void limitShell() {
         Map<Guard, Set<String>> all = allowed;
         Set<String> keep = all == null ? null : all.get(Guard.SHELL);
         if (keep == null) return;
+        Set<String> stuck = new HashSet<>();
         try {
             for (String p : GuardActivity.shellApps(c)) {
-                if (keep.contains(p) || system(p) || shellStuck.contains(p)) continue;
+                if (keep.contains(p) || system(p)) continue;
+                // Ending the server would not help if Android keeps the permission, and as a new server brings a new watcher, that one
+                // would end it again, without an end. Only the flags tell: an app that gives itself the permission back looks the same.
+                if (Guard.fixed(shellFlags(p))) { stuck.add(p); continue; }
                 Shell.exec("sh", "-c", Guard.revokeShell(p));
-                // Trying again and again would end the server every time.
-                if (GuardActivity.shellApps(c).contains(p)) shellStuck.add(p);
-                else tell(Guard.SHELL, p);
+                if (GuardActivity.shellApps(c).contains(p)) stuck.add(p); else tell(Guard.SHELL, p);
             }
-            shellError = shellStuck.isEmpty() ? null : shellStuck.toString();
+            shellError = stuck.isEmpty() ? null : stuck.toString();
         } catch (Throwable e) { shellError = cause(e); }
     }
 

@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 
 /** Reads the settings of Vince for a backup and puts them back. Logs, scan results and the PhoneBlock key stay out. */
 final class BackupStore {
+    private static final int AT_ONCE = 40;
+
     private BackupStore() {}
 
     /**
@@ -94,9 +96,15 @@ final class BackupStore {
         for (Guard g : Guard.values()) for (String pkg : WatcherClient.allowed(c, g)) if (apps.containsKey(pkg)) apps.get(pkg).guards.add(g.name());
 
         if (own.isEmpty()) return apps;
-        String output = Shell.runNow("for p in " + String.join(" ", own.keySet()) + "; do echo \"@$p\"; cmd appops get $p; done; echo @end");
-        if (output == null || !output.trim().endsWith("@end")) return null;
-        for (String part : output.split("(?m)^@")) {
+        // Not all at once: one answer from the shell may hold about 500,000 characters and take a minute.
+        List<String> names = new ArrayList<>(own.keySet()), parts = new ArrayList<>();
+        for (int i = 0; i < names.size(); i += AT_ONCE) {
+            String output = Shell.runNow("for p in " + String.join(" ", names.subList(i, Math.min(i + AT_ONCE, names.size())))
+                    + "; do echo \"@$p\"; cmd appops get $p; done; echo @end");
+            if (output == null || !output.trim().endsWith("@end")) return null;
+            parts.addAll(List.of(output.split("(?m)^@")));
+        }
+        for (String part : parts) {
             int line = part.indexOf('\n');
             PackageInfo p = line < 0 ? null : own.get(part.substring(0, line).trim());
             if (p == null) continue;
@@ -152,7 +160,7 @@ final class BackupStore {
         if (guard) for (Guard g : Guard.values()) lists.put(g, new HashSet<>(keep ? WatcherClient.allowed(c, g) : holders.getOrDefault(g, Set.of())));
         Set<String> locked = new HashSet<>();
         Map<String, Integer> battery = new HashMap<>();
-        StringBuilder command = new StringBuilder();
+        List<String> commands = new ArrayList<>();
         for (Map.Entry<String, Object> e : s.entrySet()) {
             if (!e.getKey().startsWith(Backup.APP)) continue;
             String pkg = e.getKey().substring(Backup.APP.length());
@@ -171,22 +179,27 @@ final class BackupStore {
             if (a.locked) locked.add(pkg);
             if (a.battery != 0) battery.put(pkg, a.battery);
             if (a.offline && p.applicationInfo.uid >= android.os.Process.FIRST_APPLICATION_UID && !Shell.setInternet(p.applicationInfo.uid, false)) r.failed = true;
-            for (String o : a.refused) command.append(AppAccess.specialCommand(pkg, o, false));
+            for (String o : a.refused) commands.add(AppAccess.specialCommand(pkg, o, false));
             for (AppAccessDetailActivity.Permission x : AppAccessDetailActivity.permissions(m, p))
                 // This command also grants the permission, so only for one the app has already.
-                if (x.granted && a.empty.contains(x.name + " " + x.op)) command.append(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
+                if (x.granted && a.empty.contains(x.name + " " + x.op)) commands.add(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
         }
         for (SystemPart p : SystemPart.values()) if (s.containsKey("part/" + p) && p.installed(m)) {
             // The phone may not have another browser or SMS app yet; Vince looks again at the next start.
             if (!on(s, "part/" + p) && p.needed(c)) continue;
-            if (on(s, "part/" + p) != p.isOn(m)) command.append(p.command(m, on(s, "part/" + p)));
+            if (on(s, "part/" + p) != p.isOn(m)) commands.add(p.command(m, on(s, "part/" + p)));
             p.decided(c);
         }
-        for (HiddenFeature f : HiddenFeature.values()) if (s.containsKey("feature/" + f) && f.setting != null) command.append(f.writeCommand(on(s, "feature/" + f)));
-        for (QuickSetting q : QuickSetting.values()) if (s.containsKey("quick/" + q)) command.append(q.writeCommand(on(s, "quick/" + q)));
-        for (SecurityRules.Toggle t : SecurityRules.Toggle.values()) if (on(s, "secure/" + t)) command.append(t.writeCommand(true));
-        String output = Shell.runNow(command + "echo @done");
-        if (output == null || !output.contains("@done")) r.failed = true;
+        String features = Shell.runNow(HiddenFeature.readAll());
+        for (HiddenFeature f : HiddenFeature.values()) if (s.containsKey("feature/" + f) && f.setting != null) commands.add(f.restoreCommand(features, on(s, "feature/" + f)));
+        boolean[] quick = QuickSetting.parse(Shell.runNow(QuickSetting.readAll()));
+        if (quick == null) r.failed = true;
+        else for (QuickSetting q : QuickSetting.values()) if (s.containsKey("quick/" + q)) commands.add(q.restoreCommand(quick[q.ordinal()], on(s, "quick/" + q)));
+        for (SecurityRules.Toggle t : SecurityRules.Toggle.values()) if (on(s, "secure/" + t)) commands.add(t.writeCommand(true));
+        for (String part : Backup.parts(commands)) {
+            String output = Shell.runNow(part + "echo @done");
+            if (output == null || !output.contains("@done")) r.failed = true;
+        }
         if (!BatteryGuard.applyAll(c, battery)) r.failed = true;
 
         for (CallRules.Rule k : CallRules.Rule.values()) {

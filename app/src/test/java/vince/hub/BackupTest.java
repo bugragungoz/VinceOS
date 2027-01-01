@@ -50,6 +50,16 @@ public class BackupTest {
         assertThrows(IOException.class, () -> Backup.decode(new byte[]{0, 0, 0, 9, 1}));
     }
 
+    /** One argument for a program in Linux ends at 128 KB. */
+    @Test public void longRestoreGoesInParts() {
+        java.util.List<String> commands = new java.util.ArrayList<>();
+        for (int i = 0; i < 3000; i++) commands.add("cmd appops set com.example.app" + i + " READ_CLIPBOARD ignore; ");
+        java.util.List<String> parts = Backup.parts(commands);
+        assertEquals(String.join("", commands), String.join("", parts));
+        for (String p : parts) assertTrue(p.length() <= 8000 && p.startsWith("cmd ") && p.endsWith("; "));
+        assertTrue(Backup.parts(java.util.List.of()).isEmpty());
+    }
+
     @Test public void appRulesOnlyLimit() {
         Backup.AppRules a = Backup.AppRules.decode(Set.of("certificate ab", "battery 2", "offline", "locked", "guard SMS", "guard X",
                 "refused READ_CLIPBOARD", "refused SYSTEM_ALERT_WINDOW", "empty android.permission.READ_CONTACTS READ_CONTACTS",

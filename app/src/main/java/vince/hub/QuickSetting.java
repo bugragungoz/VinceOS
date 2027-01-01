@@ -33,6 +33,9 @@ enum QuickSetting {
         return on;
     }
 
+    /** For a backup: empty if it is so already. "Off" would otherwise replace the user's own DNS server or animation speed. */
+    String restoreCommand(boolean now, boolean on) { return now == on ? "" : writeCommand(on); }
+
     String writeCommand(boolean on) {
         String v = on ? onValue : offValue;
         return switch (this) {

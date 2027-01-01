@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /** Saves the settings of Vince to an encrypted file and puts them back. Apps and files are left to the ROM's backup app. */
 public class BackupActivity extends PageActivity {
@@ -34,6 +34,10 @@ public class BackupActivity extends PageActivity {
     /** Encrypted, waiting for the place where the user wants it. */
     private byte[] file;
     private AlertDialog dialog;
+    private Kept kept;
+
+    /** Goes on when the phone is turned: the work that runs, the page that shows its result, and the last message. */
+    private static final class Kept { BackupActivity page; int busy; CharSequence said; }
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", MODE_PRIVATE); }
     /** Time of the last backup or restore; 0 for none. */
@@ -54,7 +58,15 @@ public class BackupActivity extends PageActivity {
         Ui.link(card, getString(R.string.bk_seedvault), getString(R.string.bk_seedvault_info),
                 () -> open(new Intent("com.android.settings.BACKUP_SETTINGS").setPackage("com.android.settings")));
         showLast();
+        Object before = getLastNonConfigurationInstance();
+        kept = before == null ? new Kept() : (Kept) before;
+        kept.page = this;
+        CharSequence said = kept.said;
+        busy(kept.busy);
+        say(said);
     }
+
+    @Override public Object onRetainNonConfigurationInstance() { return kept; }
 
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putByteArray(FILE, file); }
 
@@ -66,12 +78,14 @@ public class BackupActivity extends PageActivity {
     }
 
     private void busy(int text) {
+        kept.busy = text;
         save.setEnabled(text == 0);
         restore.setEnabled(text == 0);
         say(text == 0 ? null : getString(text));
     }
 
     private void say(CharSequence text) {
+        kept.said = text;
         status.setText(text);
         status.setVisibility(text == null ? android.view.View.GONE : android.view.View.VISIBLE);
     }
@@ -98,7 +112,7 @@ public class BackupActivity extends PageActivity {
         box.setPadding(p, 0, p, 0);
         TextView info = Ui.add(box, Ui.muted(this, message));
         EditText first = field(box, R.string.bk_password), second = twice ? field(box, R.string.bk_password_again) : null;
-        dialog = new AlertDialog.Builder(this).setTitle(title).setView(box)
+        dialog = new AlertDialog.Builder(this).setTitle(title).setView(Ui.scrolling(box))
                 .setPositiveButton(R.string.ok, null).setNegativeButton(R.string.cancel, null).create();
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
@@ -136,11 +150,12 @@ public class BackupActivity extends PageActivity {
                 return null;
             } finally { Arrays.fill(password, '\0'); }
         }, b -> {
-            if (isDestroyed()) return;
-            busy(0);
-            if (b == null || b.length == 0) { say(getString(b == null ? R.string.bk_save_failed : R.string.shizuku_no_access)); return; }
-            file = b;
-            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).putExtra(Intent.EXTRA_TITLE, "vince-" + LocalDate.now() + ".vincebackup"), SAVE);
+            BackupActivity page = kept.page;
+            if (page.isDestroyed()) return;
+            page.busy(0);
+            if (b == null || b.length == 0) { page.say(c.getString(b == null ? R.string.bk_save_failed : R.string.shizuku_no_access)); return; }
+            page.file = b;
+            page.pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).putExtra(Intent.EXTRA_TITLE, "vince-" + LocalDate.now() + ".vincebackup"), SAVE);
         });
     }
 
@@ -156,20 +171,22 @@ public class BackupActivity extends PageActivity {
         byte[] b = file;
         if (request == SAVE) file = null;
         if (u == null) return;
-        if (request == SAVE && b != null) in(() -> store(u, b), done -> {
-            if (done) { finished(); say(getString(R.string.bk_saved)); } else say(getString(R.string.bk_save_failed));
+        if (request == SAVE && b != null) in(() -> store(u, b), (page, done) -> {
+            if (done) { page.finished(); page.say(page.getString(R.string.bk_saved)); } else page.say(page.getString(R.string.bk_save_failed));
         });
-        if (request == OPEN) in(() -> load(u), read -> {
-            if (read == null || !Backup.isBackup(read)) say(getString(R.string.bk_not_backup)); else askPassword(read);
+        if (request == OPEN) in(() -> load(u), (page, read) -> {
+            if (read == null || !Backup.isBackup(read)) page.say(page.getString(R.string.bk_not_backup)); else page.askPassword(read);
         });
     }
 
-    private <T> void in(java.util.function.Supplier<T> task, Consumer<T> then) {
+    private <T> void in(java.util.function.Supplier<T> task, BiConsumer<BackupActivity, T> then) {
         busy(R.string.bk_working);
-        Shell.background(task, x -> { if (!isDestroyed()) { busy(0); then.accept(x); } });
+        Shell.background(task, x -> { if (!kept.page.isDestroyed()) { kept.page.busy(0); then.accept(kept.page, x); } });
     }
 
-    private void finished() { prefs(this).edit().putLong(LAST, System.currentTimeMillis()).apply(); showLast(); }
+    private static void saveLast(Context c) { prefs(c).edit().putLong(LAST, System.currentTimeMillis()).apply(); }
+
+    private void finished() { saveLast(this); showLast(); }
 
     /** Reads the file again: a backup that cannot be read is found out now and not after the phone was wiped. */
     private boolean store(Uri u, byte[] b) {
@@ -192,10 +209,10 @@ public class BackupActivity extends PageActivity {
                 catch (Backup.WrongPassword e) { return Map.<String, Object>of(); }
                 catch (IOException | RuntimeException e) { return null; }
                 finally { Arrays.fill(password, '\0'); }
-            }, s -> {
-                if (s == null) say(getString(R.string.bk_not_backup));
-                else if (s.isEmpty()) say(getString(R.string.bk_wrong_password));
-                else confirm(s);
+            }, (page, s) -> {
+                if (s == null) page.say(page.getString(R.string.bk_not_backup));
+                else if (s.isEmpty()) page.say(page.getString(R.string.bk_wrong_password));
+                else page.confirm(s);
             });
             return null;
         });
@@ -223,17 +240,19 @@ public class BackupActivity extends PageActivity {
                 PowerMode.saved(c).apply(c, done -> { });
                 Vibration.apply(c);
                 WatcherClient.restored(c);
+                saveLast(c);
             }
-            if (isDestroyed()) return;
-            busy(0);
-            if (r == null) { say(getString(R.string.shizuku_no_access)); return; }
-            finished();
+            BackupActivity page = kept.page;
+            if (page.isDestroyed()) return;
+            page.busy(0);
+            if (r == null) { page.say(c.getString(R.string.shizuku_no_access)); return; }
+            page.showLast();
             StringBuilder t = new StringBuilder(getString(r.failed ? R.string.bk_restored_partly : R.string.bk_restored, r.apps));
             if (r.lockSkipped) t.append("\n\n").append(getString(R.string.bk_lock_skipped));
             if (!r.missing.isEmpty()) t.append("\n\n").append(getString(R.string.bk_missing, BackupStore.names(r.missing)));
             if (!r.changed.isEmpty()) t.append("\n\n").append(getString(R.string.bk_changed, BackupStore.names(r.changed)));
             if (!r.refused.isEmpty()) t.append("\n\n").append(getString(R.string.bk_refused, BackupStore.names(r.refused)));
-            say(t);
+            page.say(t);
         });
     }
 }

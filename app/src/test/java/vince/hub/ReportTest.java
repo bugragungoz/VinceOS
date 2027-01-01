@@ -34,10 +34,20 @@ public class ReportTest {
         assertNull(Report.parse(null, ""));
     }
 
+    /** Android ends an app that keeps or shares too much text at once. */
+    @Test public void reportStaysShort() {
+        List<Report.Crash> l = java.util.Collections.nCopies(30, new Report.Crash("2026-12-31 22:40:23", "data_app_crash", "a.b", "", "x".repeat(25_000)));
+        String s = Report.text("head\n", l);
+        assertTrue(s.startsWith("head\n\n===== 2026-12-31 22:40:23 data_app_crash =====\n"));
+        assertTrue(s.length() < 120_000 && s.endsWith("…\n"));
+    }
+
     private static void clean(String expected, String s) { assertEquals(expected, Report.clean(s)); }
 
     @Test public void takesPersonalDataOut() {
         clean("dat=tel:… flg=1", "dat=tel:+905551112233 flg=1");
+        clean("open failed: /data/user/0/com.example.app/…", "open failed: /data/user/0/com.example.app/files/CV of Some One.pdf: ENOENT");
+        clean("/storage/…", "/mnt/user/0/emulated/0/Download/letter to some one.pdf");
         clean("mail <e-mail>.", "mail some.one@example.com.tr.");
         clean("open content://com.android.contacts/… failed", "open content://com.android.contacts/data/phones/filter/0555 failed");
         clean("GET https://…", "GET https://bank.example/a?token=1");

@@ -4,6 +4,9 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 1 January 2027
 
+- New look in indigo: logo, wallpaper, boot animation and icon. The palette is Android's own calm one instead of the vivid one; the style can be changed in the settings as before
+- VLC and LocalSend come with the ROM
+- Kernel `vince20`: a small round, checks on values from the camera service and the sound processor
 - Recordings tab: cuts and recordings show the time of the call, Back closes the dialpad first, the tab stays open after a rotation, and a cut that Android refuses no longer closes the phone app
 - Folder picker begins on the SD card if the app asks for it
 - Turkish: six missing texts and two wrong words in the gallery, calendar, updater, button and sound settings

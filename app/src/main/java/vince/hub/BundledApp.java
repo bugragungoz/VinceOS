@@ -13,14 +13,16 @@ enum BundledApp {
     SD_MAID(R.string.app_sdmaid, R.string.app_sdmaid_info, "eu.darken.sdmse", "d4rken-org/sdmaid-se"),
     MATERIAL_FILES(R.string.app_files, R.string.app_files_info, "me.zhanghai.android.files", "zhanghai/MaterialFiles"),
     CAMERA(R.string.app_camera, R.string.app_camera_info, "app.grapheneos.camera", "GrapheneOS/Camera"),
-    IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "iodn/android-ir-blaster");
+    IR_BLASTER(R.string.app_ir, R.string.app_ir_info, "org.nslabs.ir_blaster", "iodn/android-ir-blaster"),
+    VLC(R.string.app_vlc, R.string.app_vlc_info, "org.videolan.vlc", "https://www.videolan.org/vlc/download-android.html"),
+    LOCALSEND(R.string.app_localsend, R.string.app_localsend_info, "org.localsend.localsend_app", "localsend/localsend");
 
     final int label, info;
     final String pkg;
-    private final String project;
+    private final String source;
 
-    BundledApp(int label, int info, String pkg, String project) {
-        this.label = label; this.info = info; this.pkg = pkg; this.project = project;
+    BundledApp(int label, int info, String pkg, String source) {
+        this.label = label; this.info = info; this.pkg = pkg; this.source = source.startsWith("https:") ? source : "https://github.com/" + source + "/releases";
     }
 
     PackageInfo installed(Context c) {
@@ -32,7 +34,7 @@ enum BundledApp {
     boolean open(Context c) {
         Intent i = c.getPackageManager().getLaunchIntentForPackage(pkg);
         if (i == null) i = installed(c) != null ? new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
-                : new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + project + "/releases"));
+                : new Intent(Intent.ACTION_VIEW, Uri.parse(source));
         return HiddenFeature.open(c, i);
     }
 }

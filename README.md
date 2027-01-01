@@ -33,7 +33,7 @@ VinceOS is a personal ROM. It is built around the open source apps and features 
 
 There are two ways in:
 
-- **Bundled.** A good app comes with the ROM as its authors released it and opens from Vince, like SD Maid SE for cleaning or Material Files.
+- **Bundled.** A good app comes with the ROM as its authors released it and opens from Vince, like SD Maid SE for cleaning, VLC for video or LocalSend for sending files to a computer.
 - **Built in.** A good idea becomes a feature of Vince. Giving an app empty data instead of refusing a permission comes from App Ops, and the nightly scan uses the malware lists of Hypatia.
 
 What gets in has to be open source, light enough for this phone, and not a copy of something Android already does. The apps are listed with their licences [here](app/README.md#bundled-apps).
@@ -62,6 +62,7 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Permission manager: allow, deny, or allow but give empty data
 - Antivirus that scans apps and files every night, with no data sent from the phone
 - Weekly check of the system files against a signed list
+- Phone check: finds a proxy, a foreign private DNS server or an added root certificate, and warns when one is new
 - Internet switch per app, app lock, camera and microphone block, USB block while locked
 
 **Phone**
@@ -72,9 +73,9 @@ VinceOS has no root, on purpose: security comes first, and Vince does its work w
 - Kernel fixes for security, memory, display, USB, camera and deep sleep
 - Hardware VP9 video, three power modes, battery limits per app, three-finger screenshot
 - Clock and status widgets on the home screen: next alarm, power mode, antivirus, free space
-- Material 3 throughout: themed icons on the home screen and in the app drawer, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays)
+- Material 3 throughout: themed icons, and Vince, Contacts, Files, Calendar and other system apps take their colours from your [wallpaper](vendor/material-overlays). It starts in indigo, with its own wallpaper, logo and boot animation
 - Apps choose files and folders with Material Files
-- Encrypted backup of the settings of Vince, a guide for the first steps, and a problem report that leaves personal data out and is sent only by you
+- Encrypted backup of the settings of Vince that shows what is in a file before it is restored, a guide for the first steps, and a problem report that leaves personal data out and is sent only by you
 - Unused system parts can be turned off
 - English and Turkish
 
@@ -82,18 +83,22 @@ The full list with causes and measurements is in [fixes](docs/FIXES.md).
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/img/home.png" width="200" alt="Home screen">
-  <img src="docs/img/tour.gif" width="200" alt="Tour of the Vince app">
-  <img src="docs/img/security.png" width="200" alt="Phone check">
-  <img src="docs/img/parts.png" width="200" alt="System parts">
-</p>
+| Vince | Fraud guard | Recordings | Choosing a file |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/img/tour.gif" width="200" alt="From the home screen to the power mode and the phone check"> | <img src="docs/img/guard.gif" width="200" alt="Fraud guard with the apps that may read SMS"> | <img src="docs/img/recordings.gif" width="200" alt="A recording is played and cut"> | <img src="docs/img/files.gif" width="200" alt="Restoring a backup opens Material Files"> |
+| One app for power, security and privacy | Any app not on the list loses the access again | Play, cut, rename and share | Every app opens Material Files |
+
+| Home screen | Phone check | System parts | Start |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/img/home.png" width="200" alt="Home screen with the clock and status widgets"> | <img src="docs/img/security.png" width="200" alt="Phone check"> | <img src="docs/img/parts.png" width="200" alt="System parts"> | <img src="docs/img/boot.gif" width="200" alt="Boot animation"> |
+
+The phone numbers in the pictures are made up.
 
 ## Status
 
 | | |
 |---|---|
-| Works | Wi-Fi, hotspot, random MAC address, Bluetooth on/off, both cameras, 4K video, flashlight, sensors, encryption, keystore |
+| Works | Wi-Fi, hotspot, random MAC address, Bluetooth on/off, both cameras, 4K video, flashlight, sensors, encryption, keystore, and the features in the pictures |
 | Not tested | SIM calls, SMS and mobile data, recording of a real call, fingerprint, GPS fix, headset microphone, battery life |
 | Does not work | Play Integrity, so contactless payment and some apps may refuse the phone |
 

@@ -24,6 +24,8 @@
         <package android:name="com.android.documentsui" />
         <package android:name="app.grapheneos.camera" />
         <package android:name="org.nslabs.ir_blaster" />
+        <package android:name="org.videolan.vlc" />
+        <package android:name="org.localsend.localsend_app" />
     </queries>
     <application android:name=".VinceApp" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Vince" android:allowBackup="false" android:usesCleartextTraffic="false"

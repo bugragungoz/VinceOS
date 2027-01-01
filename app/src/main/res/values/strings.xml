@@ -67,6 +67,10 @@
     <string name="app_files_info">File manager</string>
     <string name="app_camera">Camera</string>
     <string name="app_camera_info">GrapheneOS Camera: opens fast, simple interface</string>
+    <string name="app_vlc" translatable="false">VLC</string>
+    <string name="app_vlc_info">Plays almost every video and audio file</string>
+    <string name="app_localsend" translatable="false">LocalSend</string>
+    <string name="app_localsend_info">Sends files to other devices on the same Wi-Fi, without an account</string>
     <string name="app_ir" translatable="false">IR Blaster</string>
     <string name="app_ir_info">Infrared remote for TVs, air conditioners and other devices</string>
 

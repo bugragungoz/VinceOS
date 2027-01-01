@@ -38,7 +38,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 
 **Low**
 
-9. The size of the images is an estimate, with about 450 MB to spare, see [below](#size). If they do not fit, the build stops with a clear message.
+9. The size of the images is an estimate, with about 310 MB to spare, see [below](#size). If they do not fit, the build stops with a clear message.
 10. The device tree sets a Pixel 2 fingerprint. Keep or remove it before the build: owner's choice, see [`rom/source`](../rom/source#open).
 
 ### Checked without a build
@@ -70,9 +70,9 @@ The partitions together may have 3753 MB. The figures come from the official 23.
 |---|---|---|
 | `system` | 1104 | 1156 in that build, with our free space of 42 instead of 94 |
 | `system_ext` | 487 | 539, changed the same way |
-| `product` | 1260 | 545 in use, about 85 for our apps, 629 kept free |
+| `product` | 1400 | 545 in use, about 225 for our apps, 629 kept free |
 | `vendor`, `odm` | below 450 | all vendor files of the device tree, more than one phone gets |
-| Sum | 3300 | |
+| Sum | 3440 | |
 
 ## Time and disk
 

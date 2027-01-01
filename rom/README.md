@@ -95,14 +95,14 @@ The files of 30 December 2026 on the test phone were made with these steps, but 
 
 ## Apps
 
-`apps.sh` downloads the apps that Vince opens (Shizuqu, SD Maid, a file manager, a camera and an infrared remote) from their authors and checks the SHA-256:
+`apps.sh` downloads the apps that Vince opens (Shizuqu, SD Maid, a file manager, a camera, an infrared remote, VLC and LocalSend) from their authors and checks the SHA-256:
 
 ```
 rom/apps.sh apps
 APPS=apps LAUNCHER_OVERLAY=vince.launcher.hide.apk rom/build.sh ...
 ```
 
-They go to `/product/app` unchanged, about 80 MB. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and the old file manager off the home screen (Material Files replaces it; the system file picker stays) and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
+They go to `/product/app` unchanged, about 215 MB. VLC keeps its libraries compressed, so they are unpacked next to it. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and the old file manager off the home screen (Material Files replaces it; the system file picker stays) and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
 
 These are ordinary system apps without extra rights. Shizuqu gets its shell rights from the [start script](../system/shizuku.sh).
 

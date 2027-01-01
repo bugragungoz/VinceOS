@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.12
+
+- New icon
+- Included apps: VLC and LocalSend
+
 ## 6.11.1
 
 - App permissions: if Android refuses a change, the fraud guard no longer keeps the app on its list.

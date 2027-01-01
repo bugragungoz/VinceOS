@@ -15,10 +15,10 @@ apps=$(cd "$2" && pwd)
 [ -f "$3" ] || die "no such file: $3"
 vince=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
 
-for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster; do
+for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster VLC LocalSend; do
     [ -s "$apps/$a/$a.apk" ] || die "$a is missing in $2, run rom/apps.sh"
 done
-for a in Shizuqu MaterialFiles; do
+for a in Shizuqu MaterialFiles VLC; do
     [ -n "$(ls "$apps/$a/lib/arm64")" ] || die "the libraries of $a are missing in $2, run rom/apps.sh"
 done
 unzip -p "$vince" AndroidManifest.xml | tr -d '\0' | grep -aF vince.hub.MainActivity > /dev/null || die "$3 is not Vince"
@@ -64,7 +64,7 @@ rm -rf "$new"
 cp -r "$here/vendor-vince" "$new"
 cp "$repo/kernel/vince.config" "$repo/vendor/init.vince.power.rc" "$repo"/system/* "$new/"
 mkdir -p "$new/apps/Vince"
-for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster; do cp -r "$apps/$a" "$new/apps/"; done
+for a in Shizuqu SDMaid MaterialFiles GrapheneCamera IRBlaster VLC LocalSend; do cp -r "$apps/$a" "$new/apps/"; done
 cp "$vince" "$new/apps/Vince/Vince.apk"
 cp -r "$repo/folders" "$new/folders"
 rm -r "$new/folders/test" "$new/folders/build.sh"

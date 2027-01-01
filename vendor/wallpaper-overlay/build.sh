@@ -13,7 +13,7 @@ mkdir -p "$work/res/drawable-xxhdpi"
 cp "$here/default_wallpaper.jpg" "$work/res/drawable-xxhdpi/"
 cat > "$work/AndroidManifest.xml" <<EOF
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vince.wallpaper"
-    android:versionCode="1" android:versionName="1">
+    android:versionCode="2" android:versionName="2">
     <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
     <application android:hasCode="false" />
     <overlay android:targetPackage="android"

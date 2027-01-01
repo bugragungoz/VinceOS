@@ -47,6 +47,8 @@ SHA-256; they are shipped unmodified. Shizuqu and SD Maid have no icon on the ho
 | [Material Files](https://github.com/zhanghai/MaterialFiles) | 1.7.5 | GPL-3.0 |
 | [GrapheneOS Camera](https://github.com/GrapheneOS/Camera) | 95 | MIT |
 | [IR Blaster](https://github.com/iodn/android-ir-blaster) | 3.5.0 | GPL-3.0 |
+| [VLC](https://www.videolan.org/vlc/download-android.html) | 3.7.1 | GPL-2.0 |
+| [LocalSend](https://github.com/localsend/localsend) | 1.19.1 | Apache-2.0 |
 
 ## Build
 

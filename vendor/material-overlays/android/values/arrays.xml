@@ -2,6 +2,6 @@
 <resources>
     <!-- Palette of a phone where none was chosen: model, style, source. -->
     <string-array name="theming_defaults">
-        <item>*|VIBRANT|home_wallpaper</item>
+        <item>*|TONAL_SPOT|home_wallpaper</item>
     </string-array>
 </resources>

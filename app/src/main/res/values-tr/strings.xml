@@ -63,6 +63,8 @@
     <string name="app_files_info">Dosya yöneticisi</string>
     <string name="app_camera">Kamera</string>
     <string name="app_camera_info">GrapheneOS Kamera: hızlı açılır, sade arayüz</string>
+    <string name="app_vlc_info">Neredeyse her video ve ses dosyasını açar</string>
+    <string name="app_localsend_info">Aynı Wi-Fi\'daki cihazlara hesapsız dosya gönderir</string>
     <string name="app_ir_info">Kızılötesi kumanda: TV, klima ve başka cihazlar</string>
 
     <!-- Screen and privacy -->

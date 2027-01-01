@@ -46,7 +46,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | | |
 |---|---|
 | 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
-| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits, the 137 kernel patches too |
+| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits. The kernel patches were checked again on 1 January 2027: all 180 fit the pinned commit |
 | `breakfast vince user` with the build files of all 1183 projects | passes |
 | `m nothing` on a reduced tree, with missing modules allowed | passes, with all `Android.mk` files of the device, sound, display, media and the vendor files |
 | Dry run of `m target-files-package otatools-package` on that tree | 43976 steps up to the finished file; the 20 files it misses come from the parts left out |

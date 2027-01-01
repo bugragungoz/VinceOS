@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.9
+
+- Phone check: root certificates are told apart by their SHA-256, so one that takes the place of another is noticed too. The warning and the page show their names.
+
 ## 6.8.3
 
 - Backup: the date of the last backup is also kept when the page is closed while the file is written.

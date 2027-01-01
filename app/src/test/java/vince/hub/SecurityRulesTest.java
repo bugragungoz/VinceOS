@@ -95,23 +95,40 @@ public class SecurityRulesTest {
 
     @Test public void warnsOnlyAboutWhatGotWorse() {
         assertEquals(Set.of("a.b|SMS"), SecurityRules.added(Set.of("c.d|SMS"), Set.of("a.b|SMS", "c.d|SMS")));
-        assertEquals(Set.of("certificates|1"), SecurityRules.added(Set.of(), Set.of("certificates|1")));
-        assertEquals(Set.of("certificates|10"), SecurityRules.added(Set.of("certificates|9"), Set.of("certificates|10")));
-        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|2"), Set.of("certificates|1")));
+        assertEquals(Set.of("certificate|a"), SecurityRules.added(Set.of(), Set.of("certificate|a")));
+        // One was removed and another one came: the number is the same.
+        assertEquals(Set.of("certificate|b"), SecurityRules.added(Set.of("certificate|a"), Set.of("certificate|b")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificate|a", "certificate|b"), Set.of("certificate|a")));
         // They could not be read the last time, or now.
-        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|-1"), Set.of("certificates|1")));
-        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|1"), Set.of("certificates|-1")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|-1"), Set.of("certificate|a")));
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificate|a"), Set.of("certificates|-1")));
+    }
+
+    /** Scans up to Vince 6.8.3 held only the number. */
+    @Test public void oldCountOfCertificates() {
+        assertEquals(Set.of(), SecurityRules.added(Set.of("certificates|1"), Set.of("certificate|a")));
+        assertEquals(Set.of("certificate|a", "certificate|b"), SecurityRules.added(Set.of("certificates|1"), Set.of("certificate|a", "certificate|b")));
+        assertEquals(Set.of("certificate|a"), SecurityRules.remember(Set.of("certificates|1"), Set.of("certificate|a")));
+        assertEquals(Set.of("certificates|1"), SecurityRules.remember(Set.of("certificates|1"), Set.of("certificates|-1")));
     }
 
     /** A new root certificate must not slip in behind a scan that could not read them. */
     @Test public void failedReadIsNotRemembered() {
-        for (Set<String> known : List.of(Set.<String>of(), Set.of("certificates|1"))) {
+        for (Set<String> known : List.of(Set.<String>of(), Set.of("certificate|a"))) {
             Set<String> kept = SecurityRules.remember(known, Set.of("certificates|-1", "a.b|SYSTEM_KEY"));
-            assertEquals(Set.of("certificates|2"), SecurityRules.added(kept, Set.of("certificates|2", "a.b|SYSTEM_KEY")));
+            assertEquals(Set.of("certificate|b"), SecurityRules.added(kept, Set.of("certificate|b", "a.b|SYSTEM_KEY")));
         }
         // The first scan of all is only remembered.
         assertEquals(Set.of("certificates|-1"), SecurityRules.remember(null, Set.of("certificates|-1")));
-        assertEquals(Set.of(), SecurityRules.remember(Set.of("certificates|1"), Set.of()));
+        assertEquals(Set.of(), SecurityRules.remember(Set.of("certificate|a"), Set.of()));
+    }
+
+    @Test public void certificateNames() {
+        assertEquals("My CA", SecurityRules.plain(" My\n\u202e CA\u0000 "));
+        assertEquals("", SecurityRules.plain("\u200b "));
+        assertEquals("a".repeat(60) + "\u2026", SecurityRules.plain("a".repeat(61)));
+        assertEquals("A, B", SecurityRules.names(List.of("B", "A")));
+        assertEquals("1, 2, 3, 4, 5\u2026", SecurityRules.names(List.of("6", "5", "4", "3", "2", "1")));
     }
 
     @Test public void idleRadios() {

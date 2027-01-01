@@ -7,15 +7,22 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.http.SslCertificate;
 import android.provider.Telephony;
 
 import java.security.KeyStore;
+import java.security.MessageDigest;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Reads the phone's security state and the powers of installed apps. Call from a background thread. */
@@ -30,16 +37,16 @@ final class SecurityScan {
     final SecurityRules.Table table;
     /** Installed apps with at least one power, riskiest first. */
     final List<App> apps = new ArrayList<>();
-    /** Root certificates added by a user or app; -1 if unreadable. */
-    final int userCertificates;
+    /** Root certificates added by a user or app, SHA-256 to name; null if unreadable. */
+    final Map<String, String> certificates;
 
-    private SecurityScan(SecurityRules.Table table, int userCertificates) { this.table = table; this.userCertificates = userCertificates; }
+    private SecurityScan(SecurityRules.Table table, Map<String, String> certificates) { this.table = table; this.certificates = certificates; }
 
     /** Null without shell access. */
     static SecurityScan run(Context c) {
         SecurityRules.Table t = SecurityRules.parse(Shell.runNow(SecurityRules.READ));
         if (t == null) return null;
-        SecurityScan s = new SecurityScan(t, userCertificates());
+        SecurityScan s = new SecurityScan(t, certificates("user:"));
         PackageManager m = c.getPackageManager();
         Set<String> admins = new HashSet<>();
         List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
@@ -82,21 +89,37 @@ final class SecurityScan {
         return false;
     }
 
-    private static int userCertificates() {
+    /** prefix: "user:" or "system:". */
+    static Map<String, String> certificates(String prefix) {
         try {
             KeyStore k = KeyStore.getInstance("AndroidCAStore");
             k.load(null);
-            int n = 0;
-            for (String alias : Collections.list(k.aliases())) if (alias.startsWith("user:")) n++;
-            return n;
-        } catch (Exception e) { return -1; }
+            Map<String, String> m = new HashMap<>();
+            for (String alias : Collections.list(k.aliases())) {
+                if (!alias.startsWith(prefix)) continue;
+                Certificate x = k.getCertificate(alias);
+                // One broken file must not hide the others.
+                if (x == null) m.put(alias, SecurityRules.plain(alias));
+                else m.put(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(x.getEncoded())), name(x, alias));
+            }
+            return m;
+        } catch (Exception e) { return null; }
+    }
+
+    private static String name(Certificate x, String alias) {
+        if (!(x instanceof X509Certificate)) return SecurityRules.plain(alias);
+        SslCertificate.DName d = new SslCertificate((X509Certificate) x).getIssuedTo();
+        for (String n : new String[]{d.getCName(), d.getOName(), d.getDName()})
+            if (n != null && !SecurityRules.plain(n).isEmpty()) return SecurityRules.plain(n);
+        return SecurityRules.plain(alias);
     }
 
     /** What the job compares between two scans. The fraud guard watches everything else. */
     Set<String> fingerprint() {
         Set<String> k = new HashSet<>();
         for (App a : apps) if (a.powers.contains(SecurityRules.Power.SYSTEM_KEY)) k.add(a.pkg + "|" + SecurityRules.Power.SYSTEM_KEY.name());
-        if (userCertificates != 0) k.add("certificates|" + userCertificates);
+        if (certificates == null) k.add(SecurityRules.UNREADABLE);
+        else for (String x : certificates.keySet()) k.add(SecurityRules.CERTIFICATE + x);
         return k;
     }
 

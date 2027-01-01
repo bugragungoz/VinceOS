@@ -8,6 +8,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 - Folder picker begins on the SD card if the app asks for it
 - Turkish: six missing texts and two wrong words in the gallery, calendar, updater, button and sound settings
 - Kernel `vince19`: 43 fixes, among them exFAT cards and sticks, the USB cable, the infrared, touch and camera drivers; drivers of other phones are off
+- Vince 6.9: the phone check notices a root certificate that takes the place of another, and names it
 - Vince 6.8.3: a small fix for the date of the last backup
 - Vince 6.8.2: fixes from a second review of the fraud guard, backup and antivirus
 - Kernel `vince18`: SCTP and other unused network and USB drivers are off, only signed modules load, and SELinux cannot be turned off any more

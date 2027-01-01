@@ -315,7 +315,8 @@
     <string name="sec_play_protect">Play Protect kapalı</string>
     <string name="sec_play_protect_info">Yüklenen uygulamalar taranmıyor</string>
     <string name="sec_certificates">Sonradan eklenmiş kök sertifika</string>
-    <string name="sec_certificates_found">Eklenen kök sertifika: %1$d. Sahibi bazı şifreli trafiği okuyabilir. Tanımadığını kaldır.</string>
+    <string name="sec_certificates_found">Eklenen kök sertifika: %1$d (%2$s). Sahibi bazı şifreli trafiği okuyabilir. Tanımadığını kaldır.</string>
+    <string name="sec_certificates_new">Yeni kök sertifika: %1$s. Sahibi bazı şifreli trafiği okuyabilir. Tanımıyorsan kaldır.</string>
     <string name="sec_adb_wifi">Kablosuz hata ayıklama açık</string>
     <string name="sec_adb_wifi_info">İşin yoksa kapat</string>
     <string name="sec_adb">USB hata ayıklama açık</string>

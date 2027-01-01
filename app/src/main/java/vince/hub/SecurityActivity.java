@@ -92,7 +92,8 @@ public class SecurityActivity extends PageActivity {
         if (!s.table.enforcing) problem(R.string.sec_selinux, getString(R.string.sec_selinux_info), 0, null);
         if (!s.table.playProtect) problem(R.string.sec_play_protect, getString(R.string.sec_play_protect_info), R.string.open,
                 new Intent("com.google.android.gms.settings.VERIFY_APPS_SETTINGS").setPackage("com.google.android.gms"));
-        if (s.userCertificates > 0) problem(R.string.sec_certificates, getString(R.string.sec_certificates_found, s.userCertificates),
+        if (s.certificates != null && !s.certificates.isEmpty()) problem(R.string.sec_certificates,
+                getString(R.string.sec_certificates_found, s.certificates.size(), SecurityRules.names(s.certificates.values())),
                 R.string.open, new Intent("com.android.settings.TRUSTED_CREDENTIALS_USER"));
         if (s.table.adbWifi) problem(R.string.sec_adb_wifi, getString(R.string.sec_adb_wifi_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         if (s.table.adb) problem(R.string.sec_adb, getString(R.string.sec_adb_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));

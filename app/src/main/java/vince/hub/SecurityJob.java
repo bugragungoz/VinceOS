@@ -17,6 +17,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Periodic checks: system files, apps with the system key and new root certificates while the fraud guard is on, radios left on without a connection, and the watcher process. */
@@ -86,7 +88,9 @@ public class SecurityJob extends JobService {
         StringBuilder text = new StringBuilder();
         for (SecurityScan.App a : s.apps) for (SecurityRules.Power w : a.powers)
             if (added.contains(a.pkg + "|" + w.name())) line(text, c.getString(R.string.sec_new_power, a.label, c.getString(SecurityScan.label(w))));
-        for (String a : added) if (a.startsWith("certificates|")) line(text, c.getString(R.string.sec_certificates_found, s.userCertificates));
+        List<String> names = new ArrayList<>();
+        if (s.certificates != null) s.certificates.forEach((hash, name) -> { if (added.contains(SecurityRules.CERTIFICATE + hash)) names.add(name); });
+        if (!names.isEmpty()) line(text, c.getString(R.string.sec_certificates_new, SecurityRules.names(names)));
         if (text.length() == 0) return;
         notify(c, null, c.getString(R.string.sec_new_title), text, SecurityActivity.class);
     }

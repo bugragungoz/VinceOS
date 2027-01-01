@@ -3,6 +3,7 @@ package vince.hub;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
@@ -118,29 +119,45 @@ final class SecurityRules {
         return !fromStore && p.contains(Power.SMS) && p.contains(Power.OVERLAY) ? CHECK : CALM;
     }
 
-    /**
-     * Entries of a scan that are worth a warning, compared with the last one. Fewer root certificates than before is good news.
-     * -1 certificates: they could not be read, so there is nothing to compare.
-     */
+    /** Start of the entry of one root certificate; the SHA-256 of the certificate follows. */
+    static final String CERTIFICATE = "certificate|";
+    /** Up to Vince 6.8.3 a scan held only the number of certificates. Now only -1 is written: they could not be read. */
+    private static final String COUNT = "certificates|";
+    static final String UNREADABLE = COUNT + -1;
+
+    /** Entries of a scan that are worth a warning, compared with the last one. A certificate that is gone is good news. */
     static Set<String> added(Set<String> known, Set<String> now) {
         Set<String> k = new HashSet<>(now);
         k.removeAll(known);
-        k.removeIf(x -> x.startsWith("certificates|") && (certificates(known) < 0 || certificates(now) <= certificates(known)));
+        k.remove(UNREADABLE);
+        int old = count(known);
+        // Only the number is known: as many as before, or fewer, are taken for the same ones.
+        if (old < 0 || old > 0 && now.stream().filter(x -> x.startsWith(CERTIFICATE)).count() <= old) k.removeIf(x -> x.startsWith(CERTIFICATE));
         return k;
     }
 
     /** What to keep of a scan for the next one. Certificates that could not be read stay as they were known. */
     static Set<String> remember(Set<String> known, Set<String> now) {
         Set<String> k = new HashSet<>(now);
-        if (known == null || certificates(now) >= 0) return k;
-        k.removeIf(x -> x.startsWith("certificates|"));
-        for (String x : known) if (x.startsWith("certificates|")) k.add(x);
+        if (known == null || !k.remove(UNREADABLE)) return k;
+        for (String x : known) if (x.startsWith(CERTIFICATE) || x.startsWith(COUNT)) k.add(x);
         return k;
     }
 
-    private static int certificates(Set<String> scan) {
-        for (String s : scan) if (s.startsWith("certificates|")) return Integer.parseInt(s.substring(13));
+    private static int count(Set<String> scan) {
+        for (String s : scan) if (s.startsWith(COUNT)) return Integer.parseInt(s.substring(COUNT.length()));
         return 0;
+    }
+
+    /** A name that whoever made the certificate chose, for a warning: one short line that cannot turn the text around it. */
+    static String plain(String name) {
+        String s = name.replaceAll("[\\p{C}\\p{Z}\\s]+", " ").trim();
+        return s.codePointCount(0, s.length()) <= 60 ? s : s.substring(0, s.offsetByCodePoints(0, 60)) + "\u2026";
+    }
+
+    /** The first five names; the page of Android shows them all. */
+    static String names(Collection<String> names) {
+        return String.join(", ", names.stream().sorted().limit(5).toList()) + (names.size() > 5 ? "\u2026" : "");
     }
 
     /** Days since the patch level; -1 if unreadable. */

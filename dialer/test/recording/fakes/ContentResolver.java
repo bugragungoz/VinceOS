@@ -1,9 +1,15 @@
 package android.content;
+import android.database.Cursor;
 import android.net.Uri;
 public class ContentResolver {
     public boolean full;
     public int completed, deleted;
     public ContentValues inserted;
+    public Cursor found;
+    public Cursor query(Uri uri, String[] columns, String where, String[] args, String order) {
+        if (full) throw new SecurityException("not allowed");
+        return found;
+    }
     public Uri insert(Uri uri, ContentValues values) {
         inserted = values;
         if (full) throw new IllegalStateException("Failed to build unique file");

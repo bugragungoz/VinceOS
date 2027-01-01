@@ -22,7 +22,7 @@ The zip loses the original signature, so signature checking in recovery must be 
 
 ## WebView
 
-The ROM has WebView 151. To put a newer one in, set `WEBVIEW`:
+The ROM has WebView 151. To put a newer one in, set `WEBVIEW`. This needs `apksigner` and `aapt2` from the Android build tools:
 
 ```
 WEBVIEW=webview.apk rom/build.sh ...
@@ -63,7 +63,7 @@ rom/sign.sh DIR KEYS_DIR
 `avbtool` is not in Ubuntu. It is one file from Android:
 
 ```
-sudo apt install apksigner zipalign aapt openssl
+sudo apt install apksigner zipalign openssl
 curl "https://android.googlesource.com/platform/external/avb/+/refs/tags/android-16.0.0_r4/avbtool.py?format=TEXT" | base64 -d > avbtool
 sudo install -m 755 avbtool /usr/local/bin/avbtool
 ```
@@ -91,7 +91,7 @@ The script expects the builds of 23 December 2026. For newer ones set `DECEMBER_
 
 `PHONE.zip` is optional: the December build is for a tablet and says so in its texts. Apps whose code is the same in the phone build are taken from there, `out/phone.txt` lists them. Nothing else comes from it, because it is made for a newer processor.
 
-The files of 30 December 2026 on the test phone were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/december-patches.md), what was kept and checked: [status](../notes/STATUS.md).
+The December files went onto the test phone on 30 December 2026. They were made with these steps, but signed and mixed with the phone build by hand. Steps and limits: [notes](../notes/december-patches.md), what was kept and checked: [status](../notes/STATUS.md).
 
 ## Apps
 

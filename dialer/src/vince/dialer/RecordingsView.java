@@ -86,7 +86,7 @@ final class RecordingsView extends FrameLayout {
         list.setClipToPadding(false);
         list.setAdapter(adapter);
         addView(list, MATCH, MATCH);
-        empty = text(Hub.text("No recordings yet.\nRecorded calls appear here.", "Henüz kayıt yok.\nKaydedilen görüşmeler burada görünür."), 16, colors.muted, false);
+        empty = text("", 16, colors.muted, false);
         empty.setGravity(Gravity.CENTER);
         empty.setCompoundDrawablesWithIntrinsicBounds(0, MIC, 0, 0);
         empty.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(colors.muted));
@@ -133,6 +133,12 @@ final class RecordingsView extends FrameLayout {
         if (!isAttachedToWindow()) return;
         // Do not pull the bar from under a finger.
         if (bar != null && bar.dragging) { main.postDelayed(load, 1000); return; }
+        if (all == null) {
+            // What is on the page may still be there.
+            empty.setText(Hub.text("The recordings could not be read", "Kayıtlar okunamadı"));
+            empty.setVisibility(rows.isEmpty() ? VISIBLE : GONE);
+            return;
+        }
         rows.clear();
         String day = "";
         Recording same = null;
@@ -145,6 +151,7 @@ final class RecordingsView extends FrameLayout {
         if (same == null) { stop(); part = null; }
         open = same;
         if (!all.isEmpty()) rows.add(Hub.text("Kept on the phone in ", "Telefondaki yeri: ") + Recording.FOLDER);
+        empty.setText(Hub.text("No recordings yet.\nRecorded calls appear here.", "Henüz kayıt yok.\nKaydedilen görüşmeler burada görünür."));
         empty.setVisibility(all.isEmpty() ? VISIBLE : GONE);
         adapter.notifyDataSetChanged();
     }
@@ -191,7 +198,7 @@ final class RecordingsView extends FrameLayout {
             player.start();
             setKeepScreenOn(true);
             main.post(tick);
-        } catch (IOException | IllegalStateException e) {
+        } catch (IOException | RuntimeException e) {
             stop();
             Hub.toast(getContext(), Hub.text("This recording cannot be played", "Bu kayıt oynatılamıyor"));
         }

@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,19 +38,24 @@ record Recording(Uri uri, String file, String title, long time, long length, lon
     /** The recorder's file names: number, date, time. Copies carry a remark at the end. */
     private static final Pattern NAME = Pattern.compile("(.+?)_(\\d{6}_\\d{9})(.*)");
 
-    /** Newest first. The Dialer may only see files it recorded itself. Not for the main thread. */
+    /** Newest first, or null if they cannot be read. The Dialer may only see files it recorded itself. Not for the main thread. */
     static List<Recording> all(Context context) {
         List<Recording> found = new ArrayList<>();
         Map<String, String> names = new HashMap<>();
         String[] columns = {"_id", "_display_name", "datetaken", "date_added", "duration", "_size"};
         try (Cursor c = context.getContentResolver().query(AUDIO, columns, "relative_path=?", new String[] {FOLDER + "/"},
                 "date_added DESC, _id DESC")) {
-            while (c != null && c.moveToNext()) {
+            if (c == null) return null;
+            while (c.moveToNext()) {
+                String file = Objects.requireNonNullElse(c.getString(1), "");
                 long taken = c.getLong(2);
-                found.add(new Recording(ContentUris.withAppendedId(AUDIO, c.getLong(0)), c.getString(1),
-                        title(context, base(c.getString(1)), names),
-                        time(base(c.getString(1)), taken > 0 ? taken : c.getLong(3) * 1000), c.getLong(4), c.getLong(5)));
+                found.add(new Recording(ContentUris.withAppendedId(AUDIO, c.getLong(0)), file,
+                        title(context, base(file), names),
+                        time(base(file), taken > 0 ? taken : c.getLong(3) * 1000), c.getLong(4), c.getLong(5)));
             }
+        } catch (RuntimeException e) {
+            Log.w("VinceDialer", "recordings cannot be read", e);
+            return null;
         }
         found.sort((a, b) -> Long.compare(b.time, a.time));
         return found;

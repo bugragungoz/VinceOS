@@ -174,6 +174,22 @@ final class Backup {
         /** App ops that are refused, and permissions that give empty data as "permission OP". */
         final Set<String> refused = new TreeSet<>(), empty = new TreeSet<>();
 
+        /**
+         * Adds the app to the lists of the guard it was on. closed: the guard is on and keeps its own lists, so nothing is added.
+         * True if the app lost a place that way.
+         */
+        boolean join(String pkg, Map<Guard, Set<String>> lists, boolean closed) {
+            boolean lost = false;
+            for (String g : guards) {
+                Set<String> list = lists.get(Guard.valueOf(g));
+                if (closed) lost |= !list.contains(pkg); else list.add(pkg);
+            }
+            return lost;
+        }
+
+        /** Whether to give empty data for a permission. That command also grants it, so only for one the app has already. */
+        boolean empties(String permission, String op, boolean granted) { return granted && empty.contains(permission + " " + op); }
+
         boolean isEmpty() { return battery == 0 && !offline && !locked && guards.isEmpty() && refused.isEmpty() && empty.isEmpty(); }
 
         Set<String> encode() {

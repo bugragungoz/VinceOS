@@ -71,4 +71,25 @@ public class BackupTest {
         assertEquals(a.encode(), Backup.AppRules.decode(a.encode()).encode());
         assertTrue(Backup.AppRules.decode(Set.of("certificate ab")).isEmpty());
     }
+
+    @Test public void aGuardThatIsOnKeepsItsLists() {
+        Backup.AppRules a = Backup.AppRules.decode(Set.of("guard SMS", "guard OVERLAY"));
+        Map<Guard, Set<String>> lists = new TreeMap<>();
+        for (Guard g : Guard.values()) lists.put(g, new java.util.HashSet<>());
+        lists.get(Guard.SMS).add("a.b");
+        assertTrue(a.join("a.b", lists, true));
+        assertEquals(Set.of(), lists.get(Guard.OVERLAY));
+        // An app that is on all its lists already loses nothing.
+        assertFalse(Backup.AppRules.decode(Set.of("guard SMS")).join("a.b", lists, true));
+        // The guard was off: the lists of the backup count.
+        assertFalse(a.join("a.b", lists, false));
+        assertEquals(Set.of("a.b"), lists.get(Guard.OVERLAY));
+    }
+
+    @Test public void emptyDataNeverGrants() {
+        Backup.AppRules a = Backup.AppRules.decode(Set.of("empty android.permission.READ_CONTACTS READ_CONTACTS"));
+        assertTrue(a.empties("android.permission.READ_CONTACTS", "READ_CONTACTS", true));
+        assertFalse(a.empties("android.permission.READ_CONTACTS", "READ_CONTACTS", false));
+        assertFalse(a.empties("android.permission.CAMERA", "CAMERA", true));
+    }
 }

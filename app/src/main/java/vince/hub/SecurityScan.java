@@ -107,10 +107,11 @@ final class SecurityScan {
             Map<String, String> m = new HashMap<>();
             for (String alias : Collections.list(k.aliases())) {
                 if (!alias.startsWith(prefix)) continue;
-                Certificate x = k.getCertificate(alias);
                 // One broken file must not hide the others.
-                if (x == null) m.put(alias, SecurityRules.plain(alias));
-                else m.put(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(x.getEncoded())), name(x, alias));
+                try {
+                    Certificate x = k.getCertificate(alias);
+                    m.put(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(x.getEncoded())), name(x, alias));
+                } catch (Exception e) { m.put(alias, SecurityRules.plain(alias)); }
             }
             return m;
         } catch (Exception e) { return null; }

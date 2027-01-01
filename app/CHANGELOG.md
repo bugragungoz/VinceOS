@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.10.1
+
+- Phone check: a root certificate that cannot be read no longer hides the others.
+
 ## 6.10
 
 - Phone check: shows a proxy for the whole phone and removes it on request, shows a proxy of the connected network, and names a private DNS server other than the one Vince offers. The daily check warns when a proxy for the whole phone or such a server is new.

@@ -171,18 +171,13 @@ final class BackupStore {
             if (p.applicationInfo == null) continue;
             if (!sameApp(m, pkg, p.applicationInfo, a.certificate)) { r.changed.add(p.applicationInfo.loadLabel(m).toString()); continue; }
             r.apps++;
-            boolean more = false;
-            if (guard) for (String g : a.guards) if (!lists.get(Guard.valueOf(g)).contains(pkg)) {
-                if (keep) more = true; else lists.get(Guard.valueOf(g)).add(pkg);
-            }
-            if (more) r.refused.add(p.applicationInfo.loadLabel(m).toString());
+            if (guard && a.join(pkg, lists, keep)) r.refused.add(p.applicationInfo.loadLabel(m).toString());
             if (a.locked) locked.add(pkg);
             if (a.battery != 0) battery.put(pkg, a.battery);
             if (a.offline && p.applicationInfo.uid >= android.os.Process.FIRST_APPLICATION_UID && !Shell.setInternet(p.applicationInfo.uid, false)) r.failed = true;
             for (String o : a.refused) commands.add(AppAccess.specialCommand(pkg, o, false));
             for (AppAccessDetailActivity.Permission x : AppAccessDetailActivity.permissions(m, p))
-                // This command also grants the permission, so only for one the app has already.
-                if (x.granted && a.empty.contains(x.name + " " + x.op)) commands.add(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
+                if (a.empties(x.name, x.op, x.granted)) commands.add(AppAccess.permissionCommand(pkg, x.name, x.op, AppAccess.EMPTY, false));
         }
         for (SystemPart p : SystemPart.values()) if (s.containsKey("part/" + p) && p.installed(m)) {
             // The phone may not have another browser or SMS app yet; Vince looks again at the next start.

@@ -126,19 +126,25 @@ final class BackupStore {
         catch (java.security.GeneralSecurityException e) { throw new IllegalStateException(e); }
     }
 
-    private static String hex(byte[] b) {
+    static String hex(byte[] b) {
         StringBuilder s = new StringBuilder();
         for (byte x : b) s.append(String.format("%02x", x));
         return s.toString();
     }
 
+    /** Null for "none" and anything else that is not a SHA-256. */
+    static byte[] digest(String hex) {
+        if (!hex.matches("[0-9a-f]{64}")) return null;
+        byte[] b = new byte[32];
+        for (int k = 0; k < 32; k++) b[k] = (byte) Integer.parseInt(hex.substring(2 * k, 2 * k + 2), 16);
+        return b;
+    }
+
     private static boolean sameApp(PackageManager m, String pkg, ApplicationInfo i, String certificate) {
         // The ROM's own apps can only be replaced by an app with the same key.
         if (isSystem(i)) return true;
-        if (!certificate.matches("[0-9a-f]{64}")) return false;
-        byte[] b = new byte[32];
-        for (int k = 0; k < 32; k++) b[k] = (byte) Integer.parseInt(certificate.substring(2 * k, 2 * k + 2), 16);
-        return m.hasSigningCertificate(pkg, b, PackageManager.CERT_INPUT_SHA256);
+        byte[] b = digest(certificate);
+        return b != null && m.hasSigningCertificate(pkg, b, PackageManager.CERT_INPUT_SHA256);
     }
 
     private static boolean on(Map<String, Object> s, String key) { return Boolean.TRUE.equals(s.get(key)); }

@@ -80,7 +80,7 @@ final class CallerLookup {
     }
 
     /** "some-bank" -> "Some Bank" */
-    private static String brandName(String slug) {
+    static String brandName(String slug) {
         StringJoiner s = new StringJoiner(" ");
         for (String w : slug.split("-")) if (!w.isEmpty()) s.add(Character.toUpperCase(w.charAt(0)) + w.substring(1));
         return s.toString();

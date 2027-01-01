@@ -12,7 +12,6 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.BatteryManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -66,8 +65,7 @@ public class ChargeService extends Service {
     @Override public int onStartCommand(Intent i, int flags, int id) {
         Notification n = info(getString(R.string.charging), getString(R.string.measuring));
         try {
-            if (Build.VERSION.SDK_INT >= 34) startForeground(INFO_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-            else startForeground(INFO_ID, n);
+            startForeground(INFO_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } catch (RuntimeException e) { stopSelf(); return START_NOT_STICKY; }
         if (!running) {
             running = true;

@@ -106,8 +106,8 @@ public class CallFilterActivity extends PageActivity {
     private void refresh() {
         RoleManager r = getSystemService(RoleManager.class);
         boolean available = r.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING), held = available && r.isRoleHeld(RoleManager.ROLE_CALL_SCREENING);
-        status.setText(getString(!available ? R.string.filter_unsupported : held ? R.string.filter_on : R.string.filter_off)
-                + " " + getString(R.string.filter_scope));
+        status.setText(String.join(" ", getString(!available ? R.string.filter_unsupported : held ? R.string.filter_on : R.string.filter_off),
+                getString(R.string.filter_scope)));
         roleButton.setText(held ? R.string.filter_change : R.string.filter_turn_on);
         roleButton.setVisibility(available ? View.VISIBLE : View.GONE);
         list(blocked, CallStore.blocked(this), false);

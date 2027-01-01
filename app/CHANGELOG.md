@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.12.1
+
+- Old version checks and a needless layer in the clock widget removed. Nothing looks or works differently.
+
 ## 6.12
 
 - New icon

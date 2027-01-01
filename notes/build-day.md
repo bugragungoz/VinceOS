@@ -320,14 +320,11 @@ adb pull /tmp/recovery.log
 A `user` build has no `adb` until USB debugging is turned on. After the setup:
 
 ```
-adb shell getenforce                              # Enforcing
-adb shell getprop ro.crypto.state                 # encrypted
-adb shell getprop ro.crypto.type                  # file
-adb shell getprop ro.build.tags                   # release-keys
+rom/test/device-smoke.sh
 adb shell getprop ro.build.version.security_patch # 2026-12-01
-adb shell getprop ro.build.type                   # user
-adb shell pidof shizuku_server                    # a number
 ```
+
+The script only reads. It compares security settings, overlays, apps, system files and SELinux refusals with this repository. Directly after a wipe two of its lines are expected to be wrong: Shizuku until Vince has started it, and the system files until the new list is made in step 11.
 
 By hand, the likeliest problems first: Bluetooth on, off and with a device; setting a screen lock, restarting and unlocking; Wi-Fi on 5 GHz and after sleep; sound and microphone; photo and video; fingerprint; signal and SIM; a second restart. Then set up fs-verity as in [FIXES](../docs/FIXES.md).
 

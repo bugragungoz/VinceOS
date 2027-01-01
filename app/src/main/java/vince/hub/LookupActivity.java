@@ -4,7 +4,6 @@ import android.app.role.RoleManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -41,7 +40,7 @@ public class LookupActivity extends PageActivity {
 
     /** The dialer must start this screen with ActivityOptions.setShareIdentityEnabled(true), or the user taps here. */
     private boolean fromDialer() {
-        return Build.VERSION.SDK_INT >= 34 && DialerCaller.matches(this, getLaunchedFromPackage(), getLaunchedFromUid());
+        return DialerCaller.matches(this, getLaunchedFromPackage(), getLaunchedFromUid());
     }
 
     /** The address may have been entered meanwhile. */

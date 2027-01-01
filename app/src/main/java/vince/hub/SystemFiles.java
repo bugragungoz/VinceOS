@@ -51,12 +51,10 @@ final class SystemFiles {
                     .signingInfo.getApkContentsSigners()[0];
             boolean signed = FileCheck.signed(list, signature, CertificateFactory.getInstance("X.509")
                     .generateCertificate(new ByteArrayInputStream(own.toByteArray())).getPublicKey());
-            int lines = 0;
-            for (byte b : list) if (b == '\n') lines++;
             String id = new java.math.BigInteger(1, MessageDigest.getInstance("SHA-256").digest(list)).toString(16);
             // After a ROM update the old result says nothing about the new files.
             boolean same = id.equals(p.getString(LIST, null));
-            return new State(true, signed, lines, id, same ? p.getLong(TIME, 0) : 0, same ? p.getString(FOUND, "") : "");
+            return new State(true, signed, entries(list), id, same ? p.getLong(TIME, 0) : 0, same ? p.getString(FOUND, "") : "");
         } catch (PackageManager.NameNotFoundException | GeneralSecurityException e) { throw new IllegalStateException(e); }
     }
 
@@ -106,9 +104,18 @@ final class SystemFiles {
     static String summary(Context c, State s) {
         if (!s.listed) return c.getString(R.string.sf_no_list);
         if (!s.signed) return c.getString(R.string.sf_not_signed);
-        int n = (int) s.found.lines().filter(x -> x.startsWith("/")).count();
+        int n = differences(s.found);
         return c.getResources().getQuantityString(R.plurals.sf_found, n, n);
     }
+
+    static int entries(byte[] list) {
+        int n = 0;
+        for (byte b : list) if (b == '\n') n++;
+        return n;
+    }
+
+    /** The text has a title, the paths below it, and an empty line before the next title. */
+    static int differences(String found) { return (int) found.lines().filter(x -> x.startsWith("/")).count(); }
 
     private static String text(Context c, Map<String, FileCheck.Kind> m) {
         StringBuilder s = new StringBuilder();

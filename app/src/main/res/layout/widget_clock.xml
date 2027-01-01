@@ -2,7 +2,7 @@
 <!-- Sizes in dp: a widget does not grow with the font size. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_card" android:gravity="center_vertical" android:paddingStart="24dp" android:paddingEnd="20dp"
+    android:background="@drawable/widget_card" android:baselineAligned="false" android:gravity="center_vertical" android:paddingStart="24dp" android:paddingEnd="20dp"
     tools:ignore="SpUsage">
     <LinearLayout android:id="@+id/clock" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:orientation="vertical">
@@ -20,13 +20,12 @@
                 android:textColor="@color/muted" android:textSize="14dp" />
         </LinearLayout>
     </LinearLayout>
-    <FrameLayout android:id="@+id/date" android:layout_width="116dp" android:layout_height="116dp" android:background="@drawable/widget_cookie">
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
-            android:gravity="center_horizontal" android:orientation="vertical">
-            <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="d" android:format24Hour="d"
-                android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="44dp" />
-            <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="MMM" android:format24Hour="MMM"
-                android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="16dp" />
-        </LinearLayout>
-    </FrameLayout>
+    <LinearLayout android:id="@+id/date" android:layout_width="116dp" android:layout_height="116dp"
+        android:background="@drawable/widget_cookie" android:gravity="center"
+        android:orientation="vertical">
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="d" android:format24Hour="d"
+            android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="44dp" />
+        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="MMM" android:format24Hour="MMM"
+            android:fontFamily="google-sans-flex-medium" android:includeFontPadding="false" android:textColor="@color/on_accent" android:textSize="16dp" />
+    </LinearLayout>
 </LinearLayout>

@@ -20,6 +20,7 @@ final class Card extends Ui.Column {
     private final Path shape = new Path(), clip = new Path();
     private final List<View> entries = new ArrayList<>();
     private final RectF box = new RectF();
+    private final float[] corners = new float[8];
     private final float outer, inner;
     private final int side, space, half;
 
@@ -70,7 +71,9 @@ final class Card extends Ui.Column {
             box.set(0, top(first) - ((LayoutParams) first.getLayoutParams()).topMargin + half, getWidth(),
                     top(last) + last.getHeight() + ((LayoutParams) last.getLayoutParams()).bottomMargin - half);
             float a = from == 0 ? outer : inner, z = i + 1 == entries.size() ? outer : inner;
-            shape.addRoundRect(box, new float[]{a, a, a, a, z, z, z, z}, Path.Direction.CW);
+            java.util.Arrays.fill(corners, 0, 4, a);
+            java.util.Arrays.fill(corners, 4, 8, z);
+            shape.addRoundRect(box, corners, Path.Direction.CW);
         }
         clip.set(shape);
         clip.addRect(0, 0, getWidth(), getChildAt(0).getBottom(), Path.Direction.CW);

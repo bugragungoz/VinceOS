@@ -107,7 +107,7 @@ public class LockActivity extends Activity {
             if (w != null) w.unlocked(pkg);
         } catch (RemoteException | RuntimeException e) { /* The watcher is gone and so is the lock: let the app open. */ }
         finishAndRemoveTask();
-        if (android.os.Build.VERSION.SDK_INT >= 34) overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
     }
 
     private void goHome() {

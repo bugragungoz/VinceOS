@@ -46,7 +46,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | | |
 |---|---|
 | 324 pinned commits and all 859 AOSP projects at `android-16.0.0_r4` | all can be fetched |
-| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits. The kernel patches were checked again on 1 January 2027: all 180 fit the pinned commit |
+| `repo init` as documented, `repo sync` of the 7 changed projects, `apply.sh` twice | every patch fits. The kernel patches were checked again on 1 January 2027: all 185 fit the pinned commit |
 | `breakfast vince user` with the build files of all 1183 projects | passes |
 | `m nothing` on a reduced tree, with missing modules allowed | passes, with all `Android.mk` files of the device, sound, display, media and the vendor files |
 | Dry run of `m target-files-package otatools-package` on that tree | 43976 steps up to the finished file; the 20 files it misses come from the parts left out |
@@ -56,7 +56,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | 776 files that the product copies | all exist |
 | SELinux: platform, `system_ext` and the whole policy with neverallow rules, as a `user` build | compiles, no permissive domain, no unknown type in the label files |
 | HAL versions of the device against the framework matrix of its level (7) | all allowed, Keymaster 3.0 too |
-| The 5 downloaded apps against Android's check for signed APKs | pass |
+| The 7 downloaded apps against Android's check for signed APKs | pass |
 | Dialer, calculator and calendar patches on the apps of the official build of 30 December | all fit and compile |
 | `sign.sh`, and `sign-build.sh` with Android's own signing code, small synthetic images and throw-away keys | every app, module and `mac_permissions.xml` gets the right key |
 

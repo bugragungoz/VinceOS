@@ -13,7 +13,7 @@ while read -r dirs pkg extra; do
     d=$work/$name; mkdir -p "$d"
     cat > "$d/AndroidManifest.xml" <<EOF
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="vince.material.$name"
-    android:versionCode="3" android:versionName="3">
+    android:versionCode="5" android:versionName="5">
     <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
     <application android:hasCode="false" />
     <overlay android:targetPackage="$pkg" $extra

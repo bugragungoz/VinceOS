@@ -31,6 +31,25 @@ No post names a security fix beyond the monthly patches and kernel updates. The 
 
 Left out: KernelSU and modules that hide it, spoofing, sound mods, themes, ports of ColorOS and One UI.
 
+## Speed and memory settings of the sister trees
+
+Read on 1 January 2027: LineageOS 21 `msm8953-common`, LineageOS 23.2 `mithorium-common`, the newest trees for `tissot`, `sanders`/`potter`, Lenovo and Xiaomi `msm8953`, and LineageOS 23.2 `sm6150-common` as a newer phone. Compared with the values on the phone, and measured where that was possible without root.
+
+| Setting of the others | On our phone | Decision |
+|---|---|---|
+| `dalvik.vm.dex2oat64.enabled=true`, in five trees | 32-bit compiler | **Left out, measured.** The same app with `speed`, twice each: 32-bit 9.2 s and 54 s of processor time, 64-bit 11.4 s and 72 s. It also needs more memory; the code is the same size |
+| zram 75 % or 100 %, `lz4`, swappiness 100, background 140 | 100 %, `lz4`, 100, 140 | Already here |
+| `page-cluster 0` | not set | Left out. The kernel reads no pages ahead from zram: `swap_ra` is 0 |
+| `watermark_scale_factor 120` | not set | Left out. 16 waits for memory (`allocstall`) since the start |
+| `ro.lmk.*`: PSI, no minfree levels, 100 ms | Android's defaults | Left out. Most are the defaults. The 13 kills in 26 minutes after a start, with much testing, were all cached apps, 9 of them in the first minutes |
+| Background work only on processors 0-3 | all eight | Left out. In the script this is for the SDM632 with two kinds of cores; ours are eight equal ones |
+| Compiler only on some processors | all eight | Needs a measurement: slower installs against a smoother screen meanwhile |
+| `system_server` and boot image from a profile | `speed-profile`, profiles are in the ROM | Already here |
+| Video, sound and webcam properties | other names for the same driver, or there | Nothing found that is missing. The webcam mode is built in |
+| `ro.hwui.render_ahead=2` | not set | Left out. One more frame of delay for every touch |
+
+So nothing here is worth a change now. One measurement is open, and it needs the full build because `/dev/cpuset` and these properties cannot be changed without root.
+
 ## Proposals
 
 In order of value. None is built.

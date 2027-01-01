@@ -19,7 +19,7 @@ enum BundledApp {
 
     final int label, info;
     final String pkg;
-    private final String source;
+    final String source;
 
     BundledApp(int label, int info, String pkg, String source) {
         this.label = label; this.info = info; this.pkg = pkg; this.source = source.startsWith("https:") ? source : "https://github.com/" + source + "/releases";

@@ -13,8 +13,8 @@ Some apps of LineageOS still have fixed colours or no dark theme. These overlays
 | `fmradio` | FM radio | Colours, dark theme |
 | `updater` | System updates | Colour of the header and of the moving shapes |
 | `recorder` | Recorder | Font of the title |
-| `permissions` | Security and permission pages | Font of the titles |
-| `android` | Android itself | Corners of the sheet that asks which app to use, and the vivid palette for a phone where none was chosen |
+| `permissions` | Security and permission pages | Font of the titles, and the question for a permission in the dark theme |
+| `android` | Android itself | Corners of the sheet that asks which app to use, and the calm palette for a phone where none was chosen |
 | `files` | Files | Turns on the app's own Material 3 design |
 
 `manager` gives the file manager, Material Files, the short English name "Files". `appcompat`, `buttons` and `font` are shared: the light or dark base theme, button texts in normal letters, and the font of the system instead of Roboto. `font` also goes to Gallery, Music, Calculator, Clock, Camera, the file manager, SD Maid SE and the setup wizard. `list` says which app gets what.

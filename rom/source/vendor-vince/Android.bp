@@ -82,13 +82,6 @@ android_app {
 }
 
 android_app_import {
-    name: "VLC",
-    apk: "apps/VLC/VLC.apk",
-    preprocessed: true,
-    product_specific: true,
-}
-
-android_app_import {
     name: "LocalSend",
     apk: "apps/LocalSend/LocalSend.apk",
     preprocessed: true,
@@ -116,7 +109,15 @@ android_app_import {
     product_specific: true,
 }
 
-// The libraries of these two are compressed in the APK; vince.mk installs copies next to it.
+// The libraries of these three are compressed in the APK; vince.mk installs copies next to it.
+android_app_import {
+    name: "VLC",
+    apk: "apps/VLC/VLC.apk",
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    product_specific: true,
+}
+
 android_app_import {
     name: "MaterialFiles",
     apk: "apps/MaterialFiles/MaterialFiles.apk",

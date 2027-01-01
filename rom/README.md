@@ -102,7 +102,7 @@ rom/apps.sh apps
 APPS=apps LAUNCHER_OVERLAY=vince.launcher.hide.apk rom/build.sh ...
 ```
 
-They go to `/product/app` unchanged, about 215 MB. VLC keeps its libraries compressed, so they are unpacked next to it. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and the old file manager off the home screen (Material Files replaces it; the system file picker stays) and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
+They go to `/product/app` unchanged, about 215 MB. Shizuqu, Material Files and VLC keep their libraries compressed, so these are unpacked next to the APK. A newer release from the same author installs over them like any update. The [overlay](../vendor/launcher-overlay) takes the icons of Shizuqu, SD Maid and the old file manager off the home screen (Material Files replaces it; the system file picker stays) and fills the first home screen, which has gaps in the original ROM; sign it first. Without `APPS` the zip has none of them, and the links in Vince lead to the download pages.
 
 These are ordinary system apps without extra rights. Shizuqu gets its shell rights from the [start script](../system/shizuku.sh).
 
@@ -158,6 +158,7 @@ On 30 December 2026 on Ubuntu 24.04, with throw-away keys. The first tests had n
 | WebView 159.0.8154.80 into `/product`; wrong hash, wrong signer, not newer, no room | written, refused |
 | `build.sh` from start to end with `DECEMBER`, `WIFI_OVERLAY` and `SIGN_KEYS`, 3 minutes | 1.14 GB zip. Unpacked and compared with the images of the test phone: no unexpected file, mode, owner or label |
 | `build.sh` with `APPS`, `LAUNCHER_OVERLAY`, `WIFI_OVERLAY` and `SIGN_KEYS`, without the December files | built; every app is the same as the download, mode and label right |
+| `build.sh` with every option and the 7 apps, kernel `vince20` and Vince 6.12, on 1 January 2027, under 6 minutes | 1.22 GB zip. `system` and `product` unpacked again from it: the same hashes as before packing, `e2fsck` clean, every app the same as the download, mode and label right. `product` has 680 MB free without the Google apps; the test phone with them has 382 |
 
 Not tested: flashing the zip, our own keys, and whether Android accepts the new APEX modules at startup.
 

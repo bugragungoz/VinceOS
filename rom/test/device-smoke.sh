@@ -63,10 +63,10 @@ read_files=$(sed -n '/READ = """/,/""";/p' app/src/main/java/vince/hub/FileCheck
 changed=$(diff <(phone 'cat /product/etc/vince/system.sum') <(phone "$read_files") | grep '^[<>]' || true)
 if [ -z "$changed" ]; then ok "system files are as in the list"; else bad "system files differ from the list:"; echo "$changed" | head -n 20; fi
 
-# Refused accesses: apps and the shell are meant to be refused, the rest below is known and harmless.
-known='^([a-z_]+ diag_device|system_suspend sysfs|(kernel kernel|hal_bluetooth_qti hal_bluetooth_qti) qipcrtr_socket|hal_gnss_qti vendor_pd_locater_dbg_prop|mm-qcamerad (property_socket|default_prop)|qti_init_shell sysfs_leds|vendor_init (default_prop|vendor_mwqem_prop|media_rw_data_file)|hal_fingerprint_default (system_prop|vendor_system_prop)|wcnss_service (vendor_default_prop|wifi_data_file|system_prop)|hal_wifi_default persist_vendor_debug_wifi_prop) '
+# Refused accesses: installed apps and the shell are meant to be refused, the rest below is known and harmless.
+known='^([a-z_]+ diag_device|system_suspend sysfs|(kernel kernel|hal_bluetooth_qti hal_bluetooth_qti) qipcrtr_socket|hal_gnss_qti vendor_pd_locater_dbg_prop|mm-qcamerad (property_socket|default_prop)|qti_init_shell sysfs_leds|vendor_init (default_prop|vendor_mwqem_prop|media_rw_data_file)|hal_fingerprint_default (system_prop|vendor_system_prop)|wcnss_service (vendor_default_prop|wifi_data_file|system_prop)|hal_wifi_default persist_vendor_debug_wifi_prop|system_app hal_imsrcsd_hwservice) '
 refused=$(phone 'logcat -d -b all' | sed -nE 's/.*avc: +denied +(\{.*\}) .*scontext=u:r:([^:]+):.*tcontext=u:object_r:([^:]+):.* tclass=([^ ]+).*/\2 \3 \4 \1/p; s/.*avc: +denied +(\{.*\}) .*scontext=u:r:([^:]+):.*tcontext=u:r:([^:]+):.* tclass=([^ ]+).*/\2 \3 \4 \1/p' |
-    sort | uniq -c | sed 's/^ *[0-9]* //' | grep -vE '^(shell|[a-z_]*_app[0-9_]*) ' | grep -vE "$known" || true)
+    sort | uniq -c | sed 's/^ *[0-9]* //' | grep -vE '^(shell|(untrusted|isolated|ephemeral|gmscore|mediaprovider)_app[0-9_]*) ' | grep -vE "$known" || true)
 if [ -z "$refused" ]; then ok "no unknown SELinux refusals"; else bad "SELinux refusals to look at:"; echo "$refused"; fi
 crashes=$(phone 'logcat -d -b crash' | grep -cE 'FATAL EXCEPTION|Fatal signal' || true)
 same "crashes in the log" "$crashes" 0

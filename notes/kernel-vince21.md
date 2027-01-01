@@ -22,6 +22,8 @@ Not faster: filling memory (the same within 2 %), reading with the screen off, a
 
 Not measured: battery use. The memory may now run faster while the phone is in use, and the second clock may rest when the processor sleeps.
 
+Not measured either: whether the phone still sleeps deeply with the screen off. A USB cable with data keeps this phone awake, and the cable is needed to read the result. Android's command to turn USB data off and the setting "Restrict USB" did not cut a cable that was already in: in both tries the time awake was the time that had passed. Android counts both itself, so ten minutes without the cable and with the screen off are enough. Afterwards `adb shell dumpsys batterystats | grep "Time on battery screen off"` shows "realtime" and "uptime"; the phone slept for the difference.
+
 ## What was built
 
 [Workflow run 53143101970](https://github.com/bugragungoz/VinceOS/actions/runs/53143101970), commit `674d85b`. Except for the name, the config is the one of `vince20`.

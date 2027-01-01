@@ -11,6 +11,7 @@ on:
       - calendar/**
       - folders/**
       - translations/**
+      - '**.md' # the links between them
       - notes/source/vince.xml
       - .github/workflows/rom.yml
   workflow_dispatch:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.11.1
+
+- App permissions: if Android refuses a change, the fraud guard no longer keeps the app on its list.
+
 ## 6.11
 
 - Before a restore Vince shows what the backup holds: protection that is on, apps with rules, apps without internet, locked apps and blocked numbers.

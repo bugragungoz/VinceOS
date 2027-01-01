@@ -1,0 +1,39 @@
+usb: gadget: f_accessory: limit HID reports to the endpoint 0 buffer
+
+A USB host can use the Android accessory protocol to register an input
+device with its own report descriptor and then send events for it. The
+HID core accepts reports of up to 8192 bytes and fills a short event up
+to the full report size with zeros, but the event is in the buffer of
+endpoint 0, which has 4096 bytes. So a host could register a large
+report, send one byte and overwrite up to 4 KB of kernel memory behind
+the buffer.
+
+Tell the HID core the real size. It then refuses larger reports when it
+reads the descriptor and never fills beyond the buffer. Also ignore
+empty events, for which the buffer holds old data.
+
+Reached by any computer or charger on the cable. Normal accessories use
+reports of a few bytes.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0146
+
+--- a/drivers/usb/gadget/function/f_accessory.c
++++ b/drivers/usb/gadget/function/f_accessory.c
+@@ -422,6 +422,8 @@
+ 		pr_err("acc_complete_send_hid_event, err %d\n", req->status);
+ 		return;
+ 	}
++	if (!length)
++		return;
+ 
+ 	hid_report_raw_event(hid->hid, HID_INPUT_REPORT, req->buf, length, 1);
+ }
+@@ -465,6 +467,8 @@
+ 	.open = acc_hid_open,
+ 	.close = acc_hid_close,
+ 	.raw_request = acc_hid_raw_request,
++	/* events arrive in the buffer of endpoint 0 */
++	.max_buffer_size = USB_COMP_EP0_BUFSIZ,
+ };
+ 
+ static struct acc_hid_dev *acc_hid_new(struct acc_dev *dev,

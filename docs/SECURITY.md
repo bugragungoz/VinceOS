@@ -79,7 +79,8 @@ On 1 January 2027 the phone got a PIN, and the calculator was locked with the ap
 |---|---|
 | Open the app, also with a command from a computer | the lock is there after 0.5 to 1 second; until then the app can be seen |
 | Wrong PIN | stays locked |
-| Back from the lock, home, recent apps, open again | home screen, then locked again |
+| Back from the lock, then open again | home screen, then locked again |
+| Open it from recent apps after the screen was off | locked. The card still shows the last picture of the app; Vince says so on the lock page |
 | Right PIN | opens, and stays open until the screen goes off |
 | Screen off and on | **was open until Vince 6.12.3**, asks again since 6.12.4 |
 | Reconnect an approved computer while the phone is locked | it connects. Nothing in the ROM stops this; turn off USB debugging when you do not need it |
@@ -94,6 +95,7 @@ The usual way in is an app that the user is talked into installing and giving an
 
 - The block for USB devices with a keyboard or a stick in hand. It writes one switch of the kernel, `deny_new_usb`, which was only read in the source.
 - Fingerprint as the answer to the app lock.
+- The three-finger screenshot after the change in Vince 6.12.4. It needs real fingers.
 - A running VPN, Shizuqu, and the default phone and SMS app with the current version. Each was taken back by an earlier one.
 - An app that really draws over the pages of Vince. Only the flag against it was checked.
 - The warning for an added root certificate, with a real one.

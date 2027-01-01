@@ -43,6 +43,10 @@ final class SecurityRules {
         final Set<String> accessibility = new HashSet<>(), notifications = new HashSet<>(),
                 overlay = new HashSet<>(), install = new HashSet<>();
         boolean adb, adbWifi, playProtect = true, enforcing;
+        /** Proxy for the whole phone, as host:port or the address of its script; null for none. */
+        String proxy;
+        /** Private DNS: "off", the server someone chose, or null for the automatic one and the one Vince can choose. */
+        String dns;
     }
 
     static final String READ = "echo \"@selinux $(getenforce)\"; echo \"@adb $(settings get global adb_enabled)\"; "
@@ -51,6 +55,8 @@ final class SecurityRules {
             + "echo \"@usb $(settings --lineage get global trust_restrict_usb)\"; "
             + "echo \"@private $(settings get secure lock_screen_allow_private_notifications)\"; "
             + "echo \"@expiry $(settings get global adb_allowed_connection_time)\"; "
+            + "echo \"@proxy $(settings get global global_proxy_pac_url) $(settings get global global_http_proxy_host):$(settings get global global_http_proxy_port) $(settings get global http_proxy)\"; "
+            + "echo \"@dns $(settings get global private_dns_mode) $(settings get global private_dns_specifier)\"; "
             + "echo \"@accessibility $(settings get secure enabled_accessibility_services)\"; "
             + "echo \"@listeners $(settings get secure enabled_notification_listeners)\"; "
             + "echo @overlay; cmd appops query-op SYSTEM_ALERT_WINDOW allow; "
@@ -79,6 +85,8 @@ final class SecurityRules {
                     case "@usb": if (v.equals("1") || v.equals("2")) t.on.add(Toggle.USB); break;
                     case "@private": if (v.equals("0")) t.on.add(Toggle.LOCK_SCREEN); break;
                     case "@expiry": if (!v.equals("0")) t.on.add(Toggle.ADB_EXPIRY); break;
+                    case "@proxy": t.proxy = proxy(v); break;
+                    case "@dns": t.dns = dns(v); break;
                     case "@accessibility": components(v, t.accessibility); break;
                     case "@listeners": components(v, t.notifications); break;
                     default:
@@ -99,6 +107,20 @@ final class SecurityRules {
             }
         }
         return section.equals("@end") ? t : null;
+    }
+
+    /** Android takes the proxy of http_proxy over into the other settings, and an empty or "null" host or port 0 means none. */
+    static final String REMOVE_PROXY = "settings put global http_proxy :0; sleep 1; ";
+
+    private static String proxy(String values) {
+        for (String v : values.split("\\s+")) if (!v.isEmpty() && !v.startsWith(":") && !v.equals("null") && !v.startsWith("null:")) return plain(v);
+        return null;
+    }
+
+    private static String dns(String values) {
+        String[] v = values.split("\\s+");
+        if (v[0].equals("off")) return "off";
+        return v[0].equals("hostname") && v.length > 1 && !v[1].equals(QuickSetting.DNS_SERVER) ? plain(v[1]) : null;
     }
 
     private static void components(String s, Set<String> k) {

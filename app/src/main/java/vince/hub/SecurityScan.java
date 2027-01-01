@@ -7,6 +7,9 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.ProxyInfo;
+import android.net.Uri;
 import android.net.http.SslCertificate;
 import android.provider.Telephony;
 
@@ -40,6 +43,9 @@ final class SecurityScan {
     /** Root certificates added by a user or app, SHA-256 to name; null if unreadable. */
     final Map<String, String> certificates;
 
+    /** Proxy of the connected network only, host:port or script; null for none. */
+    String networkProxy;
+
     private SecurityScan(SecurityRules.Table table, Map<String, String> certificates) { this.table = table; this.certificates = certificates; }
 
     /** Null without shell access. */
@@ -47,6 +53,10 @@ final class SecurityScan {
         SecurityRules.Table t = SecurityRules.parse(Shell.runNow(SecurityRules.READ));
         if (t == null) return null;
         SecurityScan s = new SecurityScan(t, certificates("user:"));
+        if (t.proxy == null) {
+            ProxyInfo p = c.getSystemService(ConnectivityManager.class).getDefaultProxy();
+            if (p != null) s.networkProxy = SecurityRules.plain(Uri.EMPTY.equals(p.getPacFileUrl()) ? p.getHost() + ":" + p.getPort() : p.getPacFileUrl().toString());
+        }
         PackageManager m = c.getPackageManager();
         Set<String> admins = new HashSet<>();
         List<ComponentName> active = c.getSystemService(DevicePolicyManager.class).getActiveAdmins();
@@ -120,6 +130,9 @@ final class SecurityScan {
         for (App a : apps) if (a.powers.contains(SecurityRules.Power.SYSTEM_KEY)) k.add(a.pkg + "|" + SecurityRules.Power.SYSTEM_KEY.name());
         if (certificates == null) k.add(SecurityRules.UNREADABLE);
         else for (String x : certificates.keySet()) k.add(SecurityRules.CERTIFICATE + x);
+        // Not the proxy of the network: it changes with every network.
+        if (table.proxy != null) k.add("proxy|" + table.proxy);
+        if (table.dns != null) k.add("dns|" + table.dns);
         return k;
     }
 

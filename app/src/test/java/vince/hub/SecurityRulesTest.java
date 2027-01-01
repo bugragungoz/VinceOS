@@ -25,6 +25,8 @@ public class SecurityRulesTest {
             @usb 1
             @private 1
             @expiry 0
+            @proxy null null:null null
+            @dns opportunistic dns.example.org
             @accessibility com.fake.bank/.Service:com.reader/com.reader.A
             @listeners null
             @overlay
@@ -57,6 +59,27 @@ public class SecurityRulesTest {
         assertEquals(Set.of("com.fake.bank", "com.reader"), t.accessibility);
         assertEquals(Set.of("com.fake.bank"), t.overlay);
         assertTrue(t.notifications.isEmpty());
+    }
+
+    private static SecurityRules.Table with(String line) { return SecurityRules.parse(line + "\n@end"); }
+
+    @Test public void proxy() {
+        assertNull(SecurityRules.parse(OUTPUT).proxy);
+        // After a proxy was removed.
+        assertNull(with("@proxy  :0 :0").proxy);
+        assertNull(with("@proxy null :null :0").proxy);
+        assertEquals("10.0.0.1:8080", with("@proxy null 10.0.0.1:8080 10.0.0.1:8080").proxy);
+        assertEquals("10.0.0.1:8080", with("@proxy null null:null 10.0.0.1:8080").proxy);
+        assertEquals("null.example:80", with("@proxy null null.example:80 null").proxy);
+        assertEquals("http://a.example/p.pac", with("@proxy http://a.example/p.pac :0 null").proxy);
+    }
+
+    @Test public void privateDns() {
+        assertNull(SecurityRules.parse(OUTPUT).dns);
+        assertNull(with("@dns null null").dns);
+        assertNull(with("@dns hostname " + QuickSetting.DNS_SERVER).dns);
+        assertEquals("dns.example.org", with("@dns hostname dns.example.org").dns);
+        assertEquals("off", with("@dns off dns.example.org").dns);
     }
 
     @Test public void everySectionIsRead() {

@@ -95,6 +95,12 @@ public class SecurityActivity extends PageActivity {
         if (s.certificates != null && !s.certificates.isEmpty()) problem(R.string.sec_certificates,
                 getString(R.string.sec_certificates_found, s.certificates.size(), SecurityRules.names(s.certificates.values())),
                 R.string.open, new Intent("com.android.settings.TRUSTED_CREDENTIALS_USER"));
+        if (s.table.proxy != null) {
+            problems++;
+            // Android has no page for this one.
+            Ui.rowButton(Ui.row(checks, getString(R.string.sec_proxy), getString(R.string.sec_proxy_info, s.table.proxy)), getString(R.string.sec_proxy), R.string.remove, this::removeProxy);
+        }
+        if (s.networkProxy != null) problem(R.string.sec_network_proxy, getString(R.string.sec_network_proxy_info, s.networkProxy), R.string.open, new Intent(Settings.ACTION_WIFI_SETTINGS));
         if (s.table.adbWifi) problem(R.string.sec_adb_wifi, getString(R.string.sec_adb_wifi_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         if (s.table.adb) problem(R.string.sec_adb, getString(R.string.sec_adb_info), R.string.open, new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
         for (SecurityScan.App a : s.apps) if (a.risk() == SecurityRules.DANGER) danger(a);
@@ -112,6 +118,8 @@ public class SecurityActivity extends PageActivity {
             // The weekly check may have started it, so ask again instead of waiting for a result.
             else summary.postDelayed(() -> { if (!isDestroyed()) refresh(); }, 3000);
         }
+        if (s.table.dns != null) Ui.rowButton(Ui.row(checks, getString(R.string.sec_dns), SecurityJob.dns(this, s.table.dns)), getString(R.string.sec_dns), R.string.open,
+                () -> open(new Intent(Settings.ACTION_WIRELESS_SETTINGS)));
         Ui.row(checks, getString(R.string.sec_bootloader), getString(R.string.sec_bootloader_info));
     }
 
@@ -119,6 +127,15 @@ public class SecurityActivity extends PageActivity {
         problems++;
         LinearLayout row = Ui.row(checks, getString(title), info);
         if (button != 0) Ui.rowButton(row, getString(title), button, () -> open(target));
+    }
+
+    private void removeProxy() {
+        Shell.run(SecurityRules.REMOVE_PROXY + SecurityRules.READ, output -> {
+            if (isDestroyed()) return;
+            SecurityRules.Table now = SecurityRules.parse(output);
+            if (now == null || now.proxy != null) toast(R.string.change_failed_named, getString(R.string.sec_proxy));
+            refresh();
+        });
     }
 
     private void showFiles() {

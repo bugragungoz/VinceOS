@@ -91,9 +91,13 @@ public class SecurityJob extends JobService {
         List<String> names = new ArrayList<>();
         if (s.certificates != null) s.certificates.forEach((hash, name) -> { if (added.contains(SecurityRules.CERTIFICATE + hash)) names.add(name); });
         if (!names.isEmpty()) line(text, c.getString(R.string.sec_certificates_new, SecurityRules.names(names)));
+        if (added.contains("proxy|" + s.table.proxy)) line(text, c.getString(R.string.sec_proxy_info, s.table.proxy));
+        if (added.contains("dns|" + s.table.dns)) line(text, dns(c, s.table.dns));
         if (text.length() == 0) return;
         notify(c, null, c.getString(R.string.sec_new_title), text, SecurityActivity.class);
     }
+
+    static String dns(Context c, String dns) { return dns.equals("off") ? c.getString(R.string.sec_dns_off_info) : c.getString(R.string.sec_dns_info, dns); }
 
     /** tag: one notification each; null replaces the last one. */
     static void notify(Context c, String tag, String title, CharSequence text, Class<?> page) { notify(c, tag, title, text, new Intent(c, page)); }

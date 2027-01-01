@@ -329,6 +329,13 @@
     <string name="sec_certificates">Added root certificate</string>
     <string name="sec_certificates_found">Root certificates added: %1$d (%2$s). Their owner can read some encrypted traffic. Remove any you do not know.</string>
     <string name="sec_certificates_new">New root certificate: %1$s. Its owner can read some encrypted traffic. Remove it if you do not know it.</string>
+    <string name="sec_proxy">Proxy for the whole phone</string>
+    <string name="sec_proxy_info">Traffic goes through %1$s. Its owner sees which sites you visit. Remove it if you did not set it.</string>
+    <string name="sec_network_proxy">Proxy on this network</string>
+    <string name="sec_network_proxy_info">On this network traffic goes through %1$s. If you did not set it, open the network and set the proxy to none.</string>
+    <string name="sec_dns">Private DNS</string>
+    <string name="sec_dns_info">Address lookups go to %1$s. Its owner sees which sites you visit. Change it if you did not choose it.</string>
+    <string name="sec_dns_off_info">Private DNS is off. Others on the network can see and change your address lookups. Set it to automatic.</string>
     <string name="sec_adb_wifi">Wireless debugging is on</string>
     <string name="sec_adb_wifi_info">Turn it off when you do not need it</string>
     <string name="sec_adb">USB debugging is on</string>
@@ -350,7 +357,7 @@
     <string name="sec_wifi_info">After about half an hour without a connection, screen off. You turn it back on.</string>
     <string name="sec_bluetooth">Turn off idle Bluetooth</string>
     <string name="sec_bluetooth_info">Same rule. Some smart bands do not count as connected; leave it off if you use one.</string>
-    <string name="sec_new_title">New risky permission</string>
+    <string name="sec_new_title">New warning from the phone check</string>
     <string name="sec_new_power">%1$s: %2$s</string>
     <string name="sec_permissions">Who used the camera, microphone, location</string>
     <string name="sec_not_store">not installed from the Play Store</string>

@@ -317,6 +317,13 @@
     <string name="sec_certificates">Sonradan eklenmiş kök sertifika</string>
     <string name="sec_certificates_found">Eklenen kök sertifika: %1$d (%2$s). Sahibi bazı şifreli trafiği okuyabilir. Tanımadığını kaldır.</string>
     <string name="sec_certificates_new">Yeni kök sertifika: %1$s. Sahibi bazı şifreli trafiği okuyabilir. Tanımıyorsan kaldır.</string>
+    <string name="sec_proxy">Bütün telefon için proxy</string>
+    <string name="sec_proxy_info">Trafik %1$s üzerinden geçiyor. Sahibi hangi sitelere girdiğini görür. Sen ayarlamadıysan kaldır.</string>
+    <string name="sec_network_proxy">Bu ağda proxy</string>
+    <string name="sec_network_proxy_info">Bu ağda trafik %1$s üzerinden geçiyor. Sen ayarlamadıysan ağı aç, proxy\'yi kapat.</string>
+    <string name="sec_dns">Özel DNS</string>
+    <string name="sec_dns_info">Adres sorguları %1$s sunucusuna gidiyor. Sahibi hangi sitelere girdiğini görür. Sen seçmediysen değiştir.</string>
+    <string name="sec_dns_off_info">Özel DNS kapalı. Aynı ağdakiler adres sorgularını görebilir ve değiştirebilir. Otomatik yap.</string>
     <string name="sec_adb_wifi">Kablosuz hata ayıklama açık</string>
     <string name="sec_adb_wifi_info">İşin yoksa kapat</string>
     <string name="sec_adb">USB hata ayıklama açık</string>
@@ -338,7 +345,7 @@
     <string name="sec_wifi_info">Ekran kapalıyken yarım saat kadar bağlantı yoksa kapanır. Kendin açarsın.</string>
     <string name="sec_bluetooth">Boştaki Bluetooth\'u kapat</string>
     <string name="sec_bluetooth_info">Aynı kural. Bazı akıllı bileklikler bağlı sayılmaz; kullanıyorsan açma.</string>
-    <string name="sec_new_title">Yeni riskli izin</string>
+    <string name="sec_new_title">Telefon denetiminde yeni uyarı</string>
     <string name="sec_new_power">%1$s: %2$s</string>
     <string name="sec_permissions">Kamerayı, mikrofonu ve konumu kim kullandı</string>
     <string name="sec_not_store">Play Store\'dan yüklenmemiş</string>

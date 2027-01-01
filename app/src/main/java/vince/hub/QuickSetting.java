@@ -7,7 +7,8 @@ enum QuickSetting {
     FAST_ANIMATIONS(R.string.qs_animations, R.string.qs_animations_info, "global", "window_animation_scale", "0.5", "1"),
     AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic");
 
-    private static final String DNS_SERVER = "dns.adguard-dns.com", PREVIOUS_DNS = "vince_previous_dns";
+    static final String DNS_SERVER = "dns.adguard-dns.com";
+    private static final String PREVIOUS_DNS = "vince_previous_dns";
 
     final int label, info;
     private final String table, key, onValue, offValue;

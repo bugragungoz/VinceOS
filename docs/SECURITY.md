@@ -95,7 +95,6 @@ The usual way in is an app that the user is talked into installing and giving an
 
 - The block for USB devices with a keyboard or a stick in hand. It writes one switch of the kernel, `deny_new_usb`, which was only read in the source.
 - Fingerprint as the answer to the app lock.
-- The three-finger screenshot after the change in Vince 6.12.4. It needs real fingers.
 - A running VPN, Shizuqu, and the default phone and SMS app with the current version. Each was taken back by an earlier one.
 - An app that really draws over the pages of Vince. Only the flag against it was checked.
 - The warning for an added root certificate, with a real one.

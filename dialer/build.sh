@@ -22,7 +22,7 @@ android=$(ls "$sdk"/platforms/android-3[6-9]*/android.jar | sort -V | head -1)
 
 work=$(mktemp -d)
 trap 'cd / && rm -rf "$work"' EXIT
-cp -r "$here/src" "$here/stubs" "$here/tools" "$work"
+cp -r "$here/src" "$here/stubs" "$here/tools" "$here/test/unit" "$work"
 cp "$stock" "$work/stock.apk"
 cp "$android" "$work/android.jar"
 cd "$work"
@@ -58,11 +58,13 @@ java -jar "$smali/smali.jar" a smali -a 29 -o classes.dex
 
 echo "compiling"
 case $(uname -s) in MINGW*|MSYS*|CYGWIN*) sep=";" ;; *) sep=":" ;; esac
-mkdir stub-classes classes dex
+mkdir stub-classes classes test-classes dex
 find stubs -name '*.java' > stubs.txt
 find src -name '*.java' > src.txt
 javac -nowarn -encoding UTF-8 --release 17 -cp android.jar -d stub-classes @stubs.txt
 javac -nowarn -encoding UTF-8 --release 17 -cp "android.jar${sep}stub-classes" -d classes @src.txt
+javac -nowarn -encoding UTF-8 --release 17 -cp "android.jar${sep}classes" -d test-classes unit/RecordingTest.java
+java -cp "test-classes${sep}classes${sep}android.jar" vince.dialer.RecordingTest
 find classes -name '*.class' > classes.txt
 java -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 36 --lib android.jar \
     --classpath stub-classes --output dex @classes.txt

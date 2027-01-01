@@ -15,7 +15,7 @@ The original zip (`55856f4a…`) was compared with the official LineageOS build 
 
 - **The core of Android is the same.** `framework.jar` and `services.jar` have the same code. Many of the other files differ only in the signature, pictures or a build number.
 - **13 files of Java code differ.** In the home screen, system interface and wallpaper picker the new names and texts are those of Android itself: the builder removes other unused parts in a `user` build. The others are Qualcomm's parts for telephony in another version. None of them has a new web address, a command or a hidden way to load code.
-- **Programs and libraries:** the official build is a `userdebug` one, which has more tools for developers. The base ROM is a `user` build, which has fewer. No program has a web address or command that the official one lacks.
+- **Programs and libraries:** the official build is a `userdebug` one, which has more tools for developers. The base ROM is a `user` build, which has fewer. A search of the readable text in all of them found no web address or command that the official ones lack. Their machine code was not read.
 - **The four extra files in `system`** are the support for eSIM and two settings files. The five in `system_ext` are a service of Qualcomm.
 - **`vendor`:** of 1712 files, 700 are in the official build and 660 in the public repositories of the makers. 352 are built from source for this phone. Four closed apps differ only in the signature. No start script names a program without a known origin.
 - **SELinux:** no process is exempt.

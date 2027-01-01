@@ -4,6 +4,9 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 2 January 2027
 
+- The goal is now one zip for everybody, see [the plan](notes/distribution.md). In the source build Android turns on encryption and fs-verity itself, so the flash needs no computer
+- The [install guide](docs/INSTALL.md#google-apps) says which Google apps to flash, and that it must be right after the ROM
+- A zip from source can be flashed only on `vince`. The device tree also let other phones of the family take it
 - Vince 6.14: sleep mode, devices on the hotspot, and several sounds at once
 - The base ROM was compared with an official LineageOS build, file by file: [nothing that does not belong there](notes/base-rom.md)
 - `rom/build.sh` refuses to build with public signing keys, and `rom/make-keys.sh` makes your own

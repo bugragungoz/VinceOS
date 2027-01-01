@@ -1,6 +1,6 @@
 # How VinceOS gets to other people
 
-Nothing is published yet, and whether it will be is the owner's decision. This is the plan for it. It is not legal advice.
+**The goal (owner, 2 January 2027): one finished zip that anybody with this phone flashes from OrangeFox.** Nothing is published yet, and the owner decides again before each release. This is not legal advice.
 
 ## Two ways
 
@@ -20,7 +20,18 @@ The script stays for people who want to do everything themselves. For everybody 
 - **The kernel** allows it if its source is published too (GPL-2.0). Ours is in [`kernel`](../kernel). The zip must name the commit.
 - **Closed files of Xiaomi and Qualcomm** have no licence for this. Nearly every custom ROM contains them, and the builds of LineageOS too. Makers usually tolerate it, but that is not a permission. The realistic risk is that a company asks to have the file removed.
 - **Google apps** stay out. The user flashes them.
+- **Free of charge:** no sale, no advertising, no download in return for a donation.
+- **Apps in the ROM** keep their licences and their makers are named.
+- **A request to take a file down** is followed at once.
 - **Names:** the ROM is called VinceOS and does not present itself as an official LineageOS or Xiaomi product.
+
+## What the user does
+
+1. Flash the ROM in OrangeFox.
+2. Flash NikGapps Core, only if Google apps are wanted. [Not possible later](../docs/INSTALL.md#google-apps).
+3. Format Data, restart.
+
+No computer and no typed command. Android turns on encryption and fs-verity itself at the first start, because both are in the `fstab` of our source build. This follows from Android's code and has not been tried on the phone.
 
 ## Before the first zip
 
@@ -29,6 +40,9 @@ The script stays for people who want to do everything themselves. For everybody 
 3. Used every day for two weeks without a fault that loses data or stops the phone.
 4. Every step of the [release checklist](release-checklist.md).
 5. There is a plan for security updates. A ROM without them should not be offered to others.
+6. The three steps above were enough on the test phone, once with and once without Google apps.
+7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Today the list is made on one phone after the flash.
+8. An update over an older zip was tried with data and Google apps in place.
 
 ## If the makers of the base ROM do not like it, or it disappears
 

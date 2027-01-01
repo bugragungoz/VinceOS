@@ -32,7 +32,9 @@ others=$(grep -oE 'map_partition\("[^"]*"' "$work/script" | cut -d '"' -f 2 | so
 is "no other partition${others:+: $others}" [ -z "$others" ]
 programs=$(grep -oE 'run_program\("[^"]*"' "$work/script" | cut -d '"' -f 2 | sort -u | grep -vx /tmp/install/bin/backuptool.sh)
 is "starts no unknown program${programs:+: $programs}" [ -z "$programs" ]
-is "only for vince" eval "grep -q 'assert(getprop' '$work/script' && grep -q 'ro.product.device\") == \"vince\"' '$work/script' && grep -qE '^pre-device=(.*,)?vince(,|\$)' '$work/metadata'"
+is "only for vince" eval "grep -q 'assert(getprop' '$work/script' && grep -q 'ro.product.device\") == \"vince\"' '$work/script' && grep -qx 'pre-device=vince' '$work/metadata'"
+others=$(grep -oE 'getprop\("ro\.(product\.device|build\.product)"\) == "[^"]*"' "$work/script" | cut -d '"' -f 4 | sort -u | grep -vx vince | tr '\n' ' ')
+is "refuses other phones${others:+, but takes $others}" [ -z "$others" ]
 
 # device/xiaomi/vince: 512 MB of cust and 3 GB of system, less 4 MB
 sum=$(awk '$1 == "resize" { s += $3 } END { printf "%d", s }' "$work/list")

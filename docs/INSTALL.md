@@ -18,7 +18,7 @@ adb exec-out "cat /dev/block/by-name/persist" > persist.img
 ## Flash
 
 1. Build the zip with [rom/build.sh](../rom) and copy it to the phone.
-2. In OrangeFox, flash the zip. If you want Google apps, flash NikGapps Core (Android 16, arm64) right after it. They cannot be added after the first boot.
+2. In OrangeFox, flash the zip. If you want [Google apps](#google-apps), flash them now, **before the first start**.
 3. Use Format Data. Then, still in recovery:
 
    ```
@@ -33,11 +33,25 @@ adb exec-out "cat /dev/block/by-name/persist" > persist.img
 
 5. Reboot. In our test the first boot took about 85 seconds.
 
+## Google apps
+
+The ROM has none and works without them. If you want the Play Store, decide before the first start:
+
+1. Download **NikGapps Core** for **Android 16, arm64** from [nikgapps.com](https://nikgapps.com).
+2. Flash it in OrangeFox right after the ROM, without a restart in between.
+3. Go on with step 3 of [Flash](#flash).
+
+**They cannot be added later.** At the first start Android sets up its apps and permissions. Google services that come afterwards do not get what they need, and crash or cannot sign in. If you forgot them, flash the ROM and NikGapps again and use Format Data, which wipes the phone once more.
+
+- Take Core, not a larger package: it has the Play Store, Play services and the sync of contacts and calendar, about 280 MB. The ROM already has the other apps.
+- After each update of the ROM, flash NikGapps again before you restart. Your data stays. This was not tested yet.
+- Apps that insist on Play Integrity do not work, see [security](SECURITY.md#apps-that-check-the-device).
+
 ## Check
 
 ```
 adb shell getenforce                              # Enforcing
-adb shell "mount | grep ' /data '"                # has fileencryption=
+adb shell getprop ro.crypto.type                  # file
 adb shell pidof shizuku_server                    # a number, if Shizuqu is installed
 ```
 

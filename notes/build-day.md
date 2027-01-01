@@ -18,6 +18,7 @@ Ready to try. Two errors that would have stopped every build and three in the si
 | The device tree uses the SELinux type `vendor_sensors_dbg_prop`, which only `userdebug` and `eng` builds have; ours is `user` | during `m`, at the vendor policy |
 | `sign-build.sh` and `pins.sh` were not executable | at home |
 | `sign-build.sh` stopped because the build does not name `avbtool` | at home |
+| The zip could be flashed on `mido`, `ysl` and other phones of the family, which our kernel options and overlays do not fit. Now only `vince` | never by itself; `check-zip.sh` looks for it |
 | `sign-build.sh` left the public platform key in `mac_permissions.xml` | at home; its own check stops there |
 
 ### Open, by severity
@@ -306,7 +307,7 @@ sha256sum *.img
 3. Flash `vince.zip`. If it ends with an error, do not restart; read `/tmp/recovery.log`, then see [Go back](#go-back).
 4. Flash NikGapps right after it. It cannot be added after the first start. An "out of space" error leaves the ROM intact; use a smaller package. Core takes about 280 MB, nearly all of it in `product`, where 629 MB are kept free. Make the list of system files (`system.sum`) only after this, or Vince reports the Google files as added.
 5. Wipe, Format Data, type `yes`.
-6. Old key records and the encryption features, still in OrangeFox:
+6. Restart to system. Android turns on encryption and fs-verity itself: `fs_mgr` runs `tune2fs` for `fileencryption=` and `fsverity` in our `fstab`. **Never tried.** This is also what other people will do, so try it first. If it returns to OrangeFox, do by hand what Android should have done:
 
 ```
 adb shell "umount /sdcard; umount /data; umount /metadata"
@@ -321,9 +322,11 @@ adb shell "tune2fs -l /dev/block/by-name/userdata | grep features"   # has encry
 adb shell "mke2fs -t ext4 -b 4096 -O metadata_csum,64bit -F /dev/block/by-name/oem"
 ```
 
-7. Restart to system.
+   Then restart again.
 
 `tune2fs` must work on ext4. If it says "Bad magic number", OrangeFox made f2fs: change the file system of Data to ext4 there and repeat 5 and 6.
+
+7. After the first start, `adb shell getprop ro.crypto.type` says `file`, and the log has no `fs-verity` error.
 
 ## 10. First start
 
@@ -367,7 +370,7 @@ OrangeFox is untouched, so it starts with volume up and power. **Never tried**, 
 |---|---|
 | The zip did not flash, data not formatted yet | Write back `boot`, `cust` and `system` as below. The data was not touched |
 | Only the kernel is bad | Write a known kernel for this ROM to `boot`, see [kernel](../kernel#flash) |
-| The new ROM does not start, start over with the old one | Flash the old ROM zip and its Google apps, then steps 5 to 7 of the flash. Files come from the normal copies |
+| The new ROM does not start, start over with the old one | Flash the old ROM zip and its Google apps, then step 5 and the commands of step 6 of the flash. Files come from the normal copies |
 | Everything as it was | Write back `boot`, `cust`, `system`, `oem` and `userdata`, all five from the same backup |
 
 Always write `cust` and `system` together; they are two halves of `super`. In OrangeFox, unmount everything first and wait 20 seconds:

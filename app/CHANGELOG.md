@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.14.1
+
+- Sleep mode: a radio that the phone could not turn on again, for example right after a start, is tried again every five minutes. Before, it stayed off.
+
 ## 6.14.0
 
 - Sleep mode: turns Wi-Fi, Bluetooth, location or mobile data off at a time you choose, and in the morning on again. Only what was on comes back, and it waits for the end of a call.

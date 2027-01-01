@@ -62,7 +62,14 @@ public class NightTest {
 
     @Test public void commands() {
         assertEquals("", Night.command(Set.of(), false));
-        assertEquals("cmd wifi set-wifi-enabled disabled; svc data disable; ", Night.command(Set.of("WIFI", "DATA"), false));
-        assertEquals("cmd wifi set-wifi-enabled enabled; ", Night.command(Set.of("WIFI"), true));
+        assertEquals("cmd wifi set-wifi-enabled disabled && echo \"@done WIFI\"; ", Night.command(Set.of("WIFI"), false));
+    }
+
+    /** Right after a start a service can be missing. Its radio is not done, and the others still are. */
+    @Test public void failedCommand() throws Exception {
+        String phone = "cmd() { echo \"$1: answer\"; [ $1 != bluetooth_manager ]; }; svc() { return 0; }; ";
+        Set<String> all = Set.of("WIFI", "BLUETOOTH", "LOCATION", "DATA");
+        for (boolean on : new boolean[]{true, false}) assertEquals(Set.of("WIFI", "LOCATION", "DATA"), Night.done(RealShell.run(phone + Night.command(all, on))));
+        assertEquals(Set.of(), Night.done(null));
     }
 }

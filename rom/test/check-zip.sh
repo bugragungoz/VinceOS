@@ -30,12 +30,12 @@ fresh() {
         echo "block_image_update(map_partition(\"$p\"), package_extract_file(\"$p.transfer.list\"), \"$p.new.dat.br\", \"$p.patch.dat\");"
         echo "resize $p 600000000" >> good/dynamic_partitions_op_list
     done > good/script
-    { echo 'assert(getprop("ro.product.device") == "mido" || getprop("ro.product.device") == "vince" || abort("no"));'
+    { echo 'assert(getprop("ro.product.device") == "vince" || abort("no"));'
       echo 'run_program("/tmp/install/bin/backuptool.sh", "backup", map_partition("system"), "ext4");'
       cat good/script
       echo 'package_extract_file("boot.img", "/dev/block/by-name/boot");'; } > good/META-INF/com/google/android/updater-script
     rm good/script
-    printf 'post-security-patch-level=2026-12-01\npre-device=mido,vince\n' > good/META-INF/com/android/metadata
+    printf 'post-security-patch-level=2026-12-01\npre-device=vince\n' > good/META-INF/com/android/metadata
     cp mine.pem good/META-INF/com/android/otacert
     boot 2026 12 "4.19.325$local"
     echo old > good/recovery.img
@@ -57,7 +57,8 @@ fresh
 echo 'package_extract_file("recovery.img", "/dev/block/by-name/recovery");' >> $script; finds "writes only boot"
 echo 'block_image_update(map_partition("modem"), 1);' >> $script; finds "no other partition"
 echo 'run_program("/tmp/install/bin/other.sh");' >> $script; finds "starts no unknown program"
-sed -i 's/"vince"/"violet"/' $script; finds "only for vince"
+sed -i '/assert(getprop/d' $script; finds "only for vince"
+sed -i 's/assert(/assert(getprop("ro.product.device") == "mido" || /' $script; finds "refuses other phones, but takes mido"
 sed -i '/map_partition("vendor")/d' $script; finds "vendor is in it"
 rm good/product.new.dat.br; finds "product is in it"
 rm good/system.transfer.list; finds "system is in it"
@@ -72,4 +73,4 @@ cp public.pem good/META-INF/com/android/otacert; finds "and not a public one" pu
 run > /dev/null
 head -c $(($(stat -c %s good.zip) / 2)) good.zip > cut.zip
 if bash "$check" cut.zip mine.pem > /dev/null 2>&1; then die "a cut zip passed"; fi
-echo "the check of the finished zip finds 16 faults"
+echo "the check of the finished zip finds 17 faults"

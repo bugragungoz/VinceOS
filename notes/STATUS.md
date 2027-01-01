@@ -18,7 +18,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
-- Vince 6.14.0 is installed. Sleep mode and several sounds at once were tested. The page for hotspot devices opens, but no device was connected or blocked yet. The system still holds 6.13.0.
+- Vince 6.14.1 is installed. Sleep mode and several sounds at once were tested. The page for hotspot devices opens, but no device was connected or blocked yet. The system still holds 6.13.0.
 - Android cannot pick a holder for the role of the document manager, because Vince and Material Files answer the same request as its own picker. The picker keeps its permissions, so nothing is known to fail.
 - The phone app, the folder picker and the Turkish texts of 1 January are on the phone. Tested with a sample file: day and time from the file name, Back with the dialpad open, rotation, a cut. Not tested: a real recording, a cut of an AMR recording, a folder picker that begins on an SD card, and the text after choosing a folder on a server.
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.

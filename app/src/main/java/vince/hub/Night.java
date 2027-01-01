@@ -63,8 +63,11 @@ final class Night {
         Set<String> off = new TreeSet<>(p.getStringSet(OFF, Set.of()));
         if (!now(c)) {
             if (off.isEmpty()) return true;
-            if (!run(command(off, true))) return false;
-            return p.edit().remove(OFF).remove(BEGAN).commit();
+            // Right after a start a service may not answer yet. Such a radio stays on the list for the next try.
+            off.removeAll(done(Shell.runNow(command(off, true))));
+            if (off.isEmpty()) return p.edit().remove(OFF).remove(BEGAN).commit();
+            p.edit().putStringSet(OFF, off).apply();
+            return false;
         }
         long began = NightPlan.began(System.currentTimeMillis(), from(c), ZoneId.systemDefault());
         // Once per night: what the user turns on again stays on.
@@ -77,13 +80,15 @@ final class Night {
         for (Radio r : Radio.values()) if (!chosen(c, r)) on.remove(r.name());
         off.addAll(on);
         // Written down first. Otherwise a radio could stay off for good if Vince ended in between.
-        if (!p.edit().putStringSet(OFF, off).commit() || !run(command(on, false))) return false;
+        if (!p.edit().putStringSet(OFF, off).commit() || !done(Shell.runNow(command(on, false))).containsAll(on)) return false;
         return p.edit().putLong(BEGAN, began).commit();
     }
 
-    private static boolean run(String command) {
-        String output = Shell.runNow(command + "echo @end");
-        return output != null && output.trim().endsWith("@end");
+    /** Names of the radios whose command of command() went well. */
+    static Set<String> done(String output) {
+        Set<String> done = new TreeSet<>();
+        if (output != null) for (String line : output.split("\n")) if (line.startsWith("@done ")) done.add(line.substring(6).trim());
+        return done;
     }
 
     static String readAll() {
@@ -106,7 +111,7 @@ final class Night {
 
     static String command(Set<String> radios, boolean on) {
         StringBuilder s = new StringBuilder();
-        for (Radio r : Radio.values()) if (radios.contains(r.name())) s.append(on ? r.on : r.off).append("; ");
+        for (Radio r : Radio.values()) if (radios.contains(r.name())) s.append(on ? r.on : r.off).append(" && echo \"@done ").append(r).append("\"; ");
         return s.toString();
     }
 

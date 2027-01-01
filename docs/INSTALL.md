@@ -25,7 +25,9 @@ adb exec-out "cat /dev/block/by-name/persist" > persist.img
    adb shell "umount /sdcard; umount /data; tune2fs -O encrypt,verity /dev/block/by-name/userdata; e2fsck -fy /dev/block/by-name/userdata"
    ```
 
-4. If the unpatched ROM has booted on this phone before, old key records must go too. On vince, `/metadata` is the `oem` partition:
+   Data must be `ext4`. If `tune2fs` says "Bad magic number", it is `f2fs`: change the file system of Data to `ext4` in OrangeFox, then repeat this step.
+
+4. If another ROM has started on this phone before, clear its leftovers in `/metadata` too: unfinished updates there can stop the first start. Use Wipe, Metadata in OrangeFox if the list has it. Otherwise, on vince it is the `oem` partition:
 
    ```
    adb shell "mke2fs -t ext4 -b 4096 -O metadata_csum,64bit -F /dev/block/by-name/oem"

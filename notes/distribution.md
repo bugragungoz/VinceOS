@@ -33,6 +33,11 @@ The script stays for people who want to do everything themselves. For everybody 
 
 No computer and no typed command. Android turns on encryption and fs-verity itself at the first start, because both are in the `fstab` of our source build. This follows from Android's code and has not been tried on the phone.
 
+Two cases may need more, and the first build has to show it:
+
+- **Another ROM was on the phone.** Its unfinished updates in `/metadata` can stop the first start. Wipe Metadata in OrangeFox, if it offers that.
+- **Data is `f2fs`.** Android turns on both features by itself only on `ext4`. The `f2fs` line stays in the `fstab`; change Data to `ext4` in OrangeFox.
+
 ## Before the first zip
 
 1. Built from source, with our own keys and the newest patches.
@@ -41,7 +46,7 @@ No computer and no typed command. Android turns on encryption and fs-verity itse
 4. Every step of the [release checklist](release-checklist.md).
 5. There is a plan for security updates. A ROM without them should not be offered to others.
 6. The three steps above were enough on the test phone, once with and once without Google apps.
-7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Today the list is made on one phone after the flash.
+7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Today the list is made on one phone after the flash. Plan: tie the list to the build number. Show added files as "Google apps", with their number, only if Play services or the Play Store with Google's certificate is there and the files lie in the few folders NikGapps uses. A changed file, a program or a start script is always a warning.
 8. An update over an older zip was tried with data and Google apps in place.
 
 ## If the makers of the base ROM do not like it, or it disappears

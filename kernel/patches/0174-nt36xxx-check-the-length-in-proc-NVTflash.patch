@@ -1,0 +1,26 @@
+nt36xxx: check the length in /proc/NVTflash
+
+The second byte of a request is the length of the transfer, up to 255.
+The buffer is 68 bytes on the stack, two of them for the header. A read
+with a larger length writes past it, a write sends what lies behind it
+to the touch chip, and a read with length 0 copies almost endlessly.
+
+Every process may open the file (mode 0444) as far as SELinux lets it.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0172
+
+--- a/techpack/xiaomi-msm8953/touchscreen/nt36xxx/nt36xxx.c
++++ b/techpack/xiaomi-msm8953/touchscreen/nt36xxx/nt36xxx.c
+@@ -512,6 +512,12 @@
+ 		return -EFAULT;
+ 	}
+ 
++	/* str[1] is the length of the transfer, which starts at str[2] */
++	if (str[1] == 0 || str[1] > sizeof(str) - 2) {
++		NVT_ERR("error length=%u\n", str[1]);
++		return -EINVAL;
++	}
++
+ #if NVT_TOUCH_ESD_PROTECT
+ 	/*
+ 	 * stop esd check work to avoid case that 0x77 report righ after here to enable esd check again

@@ -65,6 +65,7 @@ rom/sign.sh DIR KEYS_DIR
 ```
 sudo apt install apksigner zipalign aapt openssl
 curl "https://android.googlesource.com/platform/external/avb/+/refs/tags/android-16.0.0_r4/avbtool.py?format=TEXT" | base64 -d > avbtool
+sudo install -m 755 avbtool /usr/local/bin/avbtool
 ```
 
 ## December patches
@@ -75,6 +76,8 @@ curl "https://android.googlesource.com/platform/external/avb/+/refs/tags/android
 sudo rom/december.sh ROM.zip AUGUST.zip DECEMBER.zip PHONE.zip out
 sudo rom/sign.sh out/files KEYS_DIR
 ```
+
+`december.sh` also needs `erofs-utils` and `binutils`, and about 20 GB of free space.
 
 Give the folder to `build.sh` and it puts the files into the zip:
 

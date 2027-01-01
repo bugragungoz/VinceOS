@@ -5,6 +5,6 @@
     <string name="ask_info">%1$s\n\nUygulama, sonradan eklenenler dahil, içindeki her şeyi görebilir, değiştirebilir ve silebilir.</string>
     <string name="allow">İzin ver</string>
     <string name="refused">Bu klasör paylaşılamaz</string>
-    <string name="refused_info">Android, dosyalarını korumak için depolamanın tamamını, Download ve Android klasörlerini paylaşmaz. İçinden bir klasör seç ya da yeni bir tane oluştur.</string>
+    <string name="refused_info">Yalnızca telefondaki, SD karttaki ya da USB bellekteki klasörler paylaşılabilir. Android, dosyalarını korumak için depolamanın tamamını, Download ve Android klasörlerini paylaşmaz. İçinden bir klasör seç ya da yeni bir tane oluştur.</string>
     <string name="another">Başka klasör seç</string>
 </resources>

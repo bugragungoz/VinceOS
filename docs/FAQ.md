@@ -1,7 +1,7 @@
 # Questions
 
 **Where is the download?**
-There is none: the project is in the test phase and the ROM has not been built as a whole yet. The original ROM also contains files of Xiaomi and Qualcomm that this project may not pass on. [`rom/build.sh`](../rom) makes the zip from the original one on your own computer.
+There is none: the project is in the test phase and a finished zip has never been flashed. The original ROM also contains files of Xiaomi and Qualcomm that this project may not pass on. [`rom/build.sh`](../rom) makes the zip from the original one on your own computer.
 
 **Does it work on my phone?**
 Only on `vince`: Redmi 5 Plus, in some countries sold as Redmi Note 5. Not on the Redmi Note 5 Pro (`whyred`) or the Redmi 5 (`rosy`).

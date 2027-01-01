@@ -382,6 +382,9 @@ f=/etc/selinux/precompiled_sepolicy
 edit odm.img "rm $f" "write se/new $f" "$(meta sepolicy_file $f 0100644)"
 check odm.img $f se/new sepolicy_file
 
+# Android rereads a system app's manifest only if its folder is newer than the cached copy.
+now=$(date +%s)
+
 if [ -n "$december" ]; then
     echo "Adding the December files"
     # The policy was compiled above with the tools of the original system.
@@ -403,7 +406,7 @@ if [ -n "$december" ]; then
     while read -r f; do
         place "$f"
         edit $img "rm $path"
-        echo "removed  /${f#system/}" >> changed.txt
+        echo "removed  /${img%.img}$path" >> changed.txt
     done < "$december/remove.txt"
     # Files that get smaller go first and make room.
     while read -r _ f; do
@@ -427,6 +430,7 @@ if [ -n "$december" ]; then
         cmp -s dec/before dec/after || die "$path has other metadata"
         get $img $path t/back
         cmp -s t/back "$new" || die "$path is wrong after writing"
+        [[ $f != *.apk ]] || edit $img "set_inode_field ${path%/*} mtime @$now"
         echo "$(sha "$new")  /${img%.img}$path" >> changed.txt
     done < dec/list
 fi
@@ -434,8 +438,6 @@ fi
 
 echo "Patching product"
 d=/priv-app/Dialer
-# Android rereads a system app's manifest only if its folder is newer than the cached copy.
-now=$(date +%s)
 edit product.img \
     "rm $d/oat/arm64/Dialer.odex" "rm $d/oat/arm64/Dialer.vdex" "rmdir $d/oat/arm64" "rmdir $d/oat" \
     "rm $d/Dialer.apk" "write in/Dialer.apk $d/Dialer.apk" "$(meta system_file $d/Dialer.apk 0100644)" \
@@ -519,7 +521,7 @@ if [ -n "$apps" ]; then
     while read -r src; do
         f=/app/$src
         if [ -d "$apps/$src" ]; then
-            edit product.img "mkdir $f" "$(meta system_file $f 040755)"
+            edit product.img "mkdir $f" "$(meta system_file $f 040755)" "set_inode_field $f mtime @$now"
         else
             mode=0100644
             # Shizuqu starts one of its libraries as a program.

@@ -17,6 +17,10 @@ MaterialFiles 2fe900bf43d725b655008d438f5ca46d0da0f301e3784403b5b96c3fc2df6e8a z
 GrapheneCamera 7fe4c474a1ce162f0d508191d359e77ec7d18fa435fd6976f65363343e3611ef GrapheneOS/Camera/releases/download/95/Camera-95.apk
 IRBlaster 4485db6f8f9aa7b38463336afd0291880efdcfb1be592807d4f3e27d0a7e38dd iodn/android-ir-blaster/releases/download/v3.5.0/irblaster-arm64-v8a-release.apk
 '
+# build.sh takes every folder it finds. An app that has left the list or has a new name would stay in the ROM.
+for d in */; do
+    [ ! -d "$d" ] || grep -q "^${d%/} " <<< "$list" || die "$1/${d%/} is not in the list of apps, remove it"
+done
 while read -r name sum path; do
     [ -n "$name" ] || continue
     apk=$name/$name.apk

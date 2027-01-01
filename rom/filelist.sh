@@ -23,8 +23,10 @@ sed -i '$d' "$out/new"
 if [ -f "$out/system.sum" ]; then
     { diff "$out/system.sum" "$out/new" || true; } | grep '^[<>]' || echo "no changes"
 fi
-mv "$out/new" "$out/system.sum"
 
-openssl dgst -sha256 -sign "$key" -passin "file:$pass" -out "$out/system.sig" "$out/system.sum"
+# Sign first: if this fails, the old list stays, and the next run shows the same changes again.
+openssl dgst -sha256 -sign "$key" -passin "file:$pass" -out "$out/new.sig" "$out/new"
+mv "$out/new.sig" "$out/system.sig"
+mv "$out/new" "$out/system.sum"
 openssl dgst -sha256 -prverify "$key" -passin "file:$pass" -signature "$out/system.sig" "$out/system.sum"
 wc -l < "$out/system.sum"

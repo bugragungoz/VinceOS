@@ -27,8 +27,25 @@ cp "$stock" "$work/stock.apk"
 cp "$android" "$work/android.jar"
 cd "$work"
 
-unzip -l stock.apk | grep -q ' classes2\.dex$' && die "already patched, or more than one dex"
+unzip -l stock.apk classes2.dex > /dev/null && die "already patched, or more than one dex"
 unzip -q stock.apk classes.dex AndroidManifest.xml
+
+# The added code names resources of the app by number. Another build of the app can have other numbers.
+"$tools/aapt2" dump resources stock.apk > resources.txt
+while read -r id name; do
+    grep -qE "resource $id $name( |\$)" resources.txt || die "$id is not $name in this app, correct the numbers in src"
+done <<'EOF'
+0x7f090089 id/bottom_nav_bar
+0x7f09019f id/fragment_container
+0x7f090404 id/voicemail_tab
+0x7f09008b id/bottom_nav_item_text
+0x7f0c0028 layout/bottom_nav_item
+0x7f110386 string/tab_title_call_history
+0x7f08015d drawable/quantum_ic_mic_vd_theme_24
+0x7f08016a drawable/quantum_ic_play_arrow_vd_theme_24
+0x7f080160 drawable/quantum_ic_pause_vd_theme_24
+0x7f08004f drawable/abc_ic_menu_share_mtrl_alpha
+EOF
 
 echo "patching"
 java -Dline.separator=$'\n' -jar "$smali/baksmali.jar" d classes.dex -a 36 -o smali

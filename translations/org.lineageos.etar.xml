@@ -8,4 +8,6 @@
     <string name="mtrl_button_overflow_icon_content_description">Taşma menüsü</string>
     <string name="nav_rail_collapsed_a11y_label">Daraltıldı</string>
     <string name="nav_rail_expanded_a11y_label">Genişletildi</string>
+    <string name="preferences_menu_about_lineage">Takvim hakkında</string>
+    <string name="user_rejected_calendar_write_permission_lineage">Takvim\'in çalışması için takvimi okuma ve yazma izni gerekiyor. Yeniden dene.</string>
 </resources>

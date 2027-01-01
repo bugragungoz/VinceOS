@@ -27,6 +27,7 @@
     <string name="list_security_update">Güvenlik güncellemesi: %1$s</string>
     <string name="list_update_size">Güncelleme boyutu: %1$s</string>
     <string name="local_update_import">Yerel güncelleme yükle</string>
+    <string name="local_update_import_success_message">İnşa tarihi: %1$s\n\nSeçenekleri görmek için içe aktarılan güncellemeye dokun.</string>
     <string name="local_update_import_success_title">Güncelleme içe aktarıldı</string>
     <string name="local_update_import_summary">Yüklenecek güncelleme dosyasını seç</string>
     <string name="menu_ab_perf_mode_summary">Cihaz performansı pahasına güncellemeyi hızlandır</string>

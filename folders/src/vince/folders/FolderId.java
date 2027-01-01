@@ -1,6 +1,7 @@
 package vince.folders;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Map;
 
 /** Turns the answer of Material Files into the name Android's storage provider has for the folder. */
@@ -31,5 +32,22 @@ final class FolderId {
             if (path.startsWith(v.getKey() + "/")) return v.getValue() + ":" + path.substring(v.getKey().length() + 1);
         }
         return null;
+    }
+
+    /**
+     * @param path parts of the address an app wants to begin at: a document, a folder it already has or a whole volume
+     * @return name of that place for the provider, or null
+     */
+    static String wanted(List<String> path) {
+        if (path.size() < 2) return null;
+        if (path.get(0).equals("root")) return path.get(1) + ":";
+        if (path.size() >= 4 && path.get(0).equals("tree") && path.get(2).equals("document")) return path.get(3);
+        return path.get(0).equals("tree") || path.get(0).equals("document") ? path.get(1) : null;
+    }
+
+    /** The folder above, or null at the top of a volume. */
+    static String parent(String id) {
+        int top = id.indexOf(':') + 1;
+        return id.length() == top ? null : id.substring(0, Math.max(top, id.lastIndexOf('/')));
     }
 }

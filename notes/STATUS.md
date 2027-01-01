@@ -1,4 +1,4 @@
-# Status, 31 December 2026
+# Status, 1 January 2027
 
 ## On the phone
 
@@ -18,6 +18,10 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
+- **Fixes that are not on the phone yet** (1 January 2027). Build and install the phone app, the folder picker and the Turkish texts again, then try:
+  - Recordings tab: day and time of a cut of an old recording; Back with the dialpad open over an open recording; rotation and light/dark on the tab; a cut of an AMR recording has one file ending.
+  - Folder picker: an app that asks for the SD card begins on the card; the text after choosing a folder on a server.
+  - `rom/filelist.sh` once with a real key. The other script changes only matter for the next zip.
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.
   - How it was made: [`rom/december.sh`](../rom/december.sh) compares an official August build (`Mi8937`) with the official December build (`gta4xl`, also made for the Cortex-A53), takes only what changed and compiles the boot image and apps again for this phone, see [the report](december-patches.md). The result was signed with our keys on the owner's computer.
   - 392 files replaced, 6 root certificates added, 36 removed. SELinux policy, `init`, `libui`, vendor and kernel are ours. Also ours: `vold`, `libfs_mgr`, `libsnapshot`, `gsid` and `abb`, because their source did not change.
@@ -29,7 +33,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
   - The same steps work for later months as long as `gta4xl` gets 23.2 builds. Images, backups and keys are on the owner's computer.
 - The zip from `rom/build.sh` was never flashed. On 30 December it was built from start to end with the December files, the random MAC address and throw-away signing keys, and every file was compared with the images of the phone. What differs is explained: Google apps, signatures, WebView version, and apps taken from the tablet build because `PHONE.zip` was not given. Built again on 31 December with `vince17`, Vince 5.0, the new dialer, the bundled apps and WebView 159, in 12 minutes, without an error. The same evening once more with the December files, Vince 6.4, all overlays and the [patched apps](../rom/README.md#patched-apps), without WebView 159; the four patched apps in the images are byte for byte the ones given. A flash test needs a second phone or a full wipe, because this phone has its own signing keys.
 - WebView does not update by itself. Look at the [LineageOS repository](https://github.com/LineageOS/android_external_chromium-webview_prebuilt_arm64) once a month, sign the APK and install it with `adb install -r`. `rom/build.sh` ships 151 unless it gets a newer file, see [WebView](../rom/README.md#webview).
-- Not translated: one text in IR Blaster.
+- Not translated: one text in IR Blaster, and texts of the gallery for photos of dual cameras.
 - **Decided by the owner on 31 December:** the full build is made on a rented server. The change to the signing layout of `rom/sign.sh`, the data wipe and the first flash of the zip happen on the same day, after a backup.
 - The Shizuqu part of the fraud guard was tested on the phone with a harmless app of our own: refused, allowed on the page, taken back again, and a process with shell rights it had left behind. If the server is ended several times in a row, the start script waits longer each time, up to 16 minutes; the guard itself keeps running.
 - Vince 6.8.1 ends a VPN of Android's own kind (IKEv2, no service in the app); tested with an app of our own and a server that does not exist. Android itself drops one default route rule as soon as such a VPN starts, also when the app ends it: TCP keeps working, a plain `ping` from the shell fails until Wi-Fi connects again. The odd package and class names are covered by unit tests only.

@@ -20,7 +20,7 @@
 # VinceOS
 
 > [!IMPORTANT]
-> **Work in progress, in the test phase.** The project is not finished and not fully tested. The ROM has not been built as a whole yet, so there is no flashable zip to download.
+> **Work in progress, in the test phase.** The project is not finished and not fully tested. A zip made with the ROM scripts has never been flashed, and nobody has built the ROM from source yet, so there is no zip to download.
 
 An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 
@@ -112,13 +112,14 @@ The [install guide](docs/INSTALL.md) has every step, and also how to [go back](d
 
 ## Build
 
-You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the kernel, the app and the texts into it. Build those first; the README in each folder has its commands.
+You need the original ROM zip of 19 August 2026. The [ROM scripts](rom) put the kernel, the phone app, the Vince app and the texts into it. Build those first; the README in each folder has its commands.
 
 | Folder | |
 |---|---|
 | [`rom`](rom) | Turns the original zip into the patched one |
 | [`kernel`](kernel) | Patches, config and build script |
 | [`app`](app) | The Vince app |
+| [`dialer`](dialer) | Patches for the phone app: call recording, caller warning, number lookup |
 | [`calculator`](calculator), [`calendar`](calendar) | Patches for two apps of the ROM |
 | [`folders`](folders) | Lets apps choose folders with Material Files |
 | [`translations`](translations) | Turkish texts the ROM's apps lack |

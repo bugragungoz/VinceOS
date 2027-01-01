@@ -18,8 +18,8 @@ android {
         minSdk = 34
         //noinspection OldTargetApi
         targetSdk = 36
-        versionCode = 58
-        versionName = '6.12.5'
+        versionCode = 59
+        versionName = '6.12.6'
     }
     signingConfigs {
         if (keystore) release {

@@ -206,7 +206,8 @@ public class Watcher extends IWatcher.Stub {
         enforceCaller(false);
         // Nothing tells when the user ends the VPN by hand. The main page asks again the next time it opens.
         if (vpnLeft != null) vpnCheck.run();
-        return new String[]{swipeError, lockError, listenError != null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
+        // What the guard could not do before it was turned off is no problem any more.
+        return new String[]{swipeError, lockError, listenError != null || allowed == null ? listenError : shellError != null ? shellError : vpnLeft != null ? "VPN: " + vpnLeft : smsError != null ? smsError : readerError != null ? readerError
             : powerError != null ? powerError : roleError != null ? roleError : adminError};
     }
 
@@ -463,7 +464,9 @@ public class Watcher extends IWatcher.Stub {
                 if (now == null) continue;
                 if (!Guard.refuses(allowed, Guard.ROLES, now) || system(now)) { lastRole.put(r, now); continue; }
                 Set<String> next = new LinkedHashSet<>();
-                if (lastRole.get(r) != null) next.add(lastRole.get(r));
+                // Not if the user took it off the list since: it would get the role back, lose it again, and nobody would have it.
+                String last = lastRole.get(r);
+                if (last != null && (!Guard.refuses(allowed, Guard.ROLES, last) || system(last))) next.add(last);
                 next.addAll(keep);
                 // The new holder replaces the old one in a single step. Android refuses apps that cannot do the job.
                 for (String p : next) {
@@ -555,7 +558,7 @@ public class Watcher extends IWatcher.Stub {
     /** Takes SMS access from every installed app the user did not allow. Parts of the ROM are left to the user. */
     private void limitSms() {
         Map<Guard, Set<String>> all = allowed;
-        if (all == null) return;
+        if (all == null || all.get(Guard.SMS) == null) return;
         Set<String> sms = all.get(Guard.SMS), seen = new HashSet<>();
         boolean first = smsHandled == null;
         try {

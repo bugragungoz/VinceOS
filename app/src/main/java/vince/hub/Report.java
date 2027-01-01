@@ -31,7 +31,7 @@ final class Report {
     static List<Crash> parse(String output, String since) {
         if (output == null || !output.trim().endsWith("@end")) return null;
         List<Crash> l = new ArrayList<>();
-        for (String part : output.split("(?m)^=====+$")) {
+        for (String part : output.substring(0, output.lastIndexOf("@end")).split("(?m)^=====+$")) {
             String s = part.strip();
             int line = s.indexOf('\n');
             Matcher h = HEAD.matcher(line < 0 ? s : s.substring(0, line));
@@ -81,7 +81,11 @@ final class Report {
             {"(?<![\\w.:-])(?:\\d{4}[ -]){3}\\d{4}(?![\\w.-])", "<number>"},
             {"(?<![\\w.:-])(?:0 ?)?(?:\\(\\d{3}\\)|\\d{3})[ -]?\\d{3}[ -]\\d{2}[ -]?\\d{2}(?![\\w.-])", "<number>"},
             {"(?i)\\b(bearer|basic)\\s+[\\w.+/=~-]{8,}", "$1 …"},
-            {"(?i)\\b(ssid|bssid|serial|imei|imsi|iccid|token|password|passwd|secret|cookie|authorization)(\\s*[=:]\\s*)\\S+", "$1$2…"},
+            {"(?i)\\b(cookie|authorization)([\"']?\\s*[=:]\\s*).+", "$1$2…"},
+            // Values with spaces: to the closing quote, and the name of a network without quotes to the next comma.
+            {"(?i)\\b(ssid|bssid|serial|imei|imsi|iccid|token|password|passwd|secret)([\"']?\\s*[=:]\\s*)(?:\"[^\"\\n]*\"?|'[^'\\n]*'?)", "$1$2…"},
+            {"(?i)\\b(ssid)(\\s*[=:]\\s*)(?!…)[^,;\\n]+", "$1$2…"},
+            {"(?i)\\b(bssid|serial|imei|imsi|iccid|token|password|passwd|secret)([\"']?\\s*[=:]\\s*)(?!…)\\S+", "$1$2…"},
             // Quoted text that is not the name of something in the code.
             {"\"(?![\\w.$/<>:…-]{1,80}\")[^\"\\n]+\"", "\"…\""},
     };

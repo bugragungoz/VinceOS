@@ -58,7 +58,7 @@ public class ReportTest {
         clean("call <number>, <number>, <number>", "call 0532 123 45 67, 0 (532) 123-45-67, 532 123 4567");
         clean("card <number>", "card 4543 1234 5678 9012");
         clean("from <ip>, <ip>", "from fe80::a1b2, 2001:db8::1");
-        clean("Authorization: … …", "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc_-");
+        clean("Authorization: …", "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc_-");
         clean("sent Bearer …", "sent Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc_-");
         clean("SSID: …", "SSID: MyHome");
         clean("For input string: \"…\"", "For input string: \"şifrem 123\"");
@@ -69,5 +69,23 @@ public class ReportTest {
                 "#00 pc 0000000000069050  /apex/libc.so", "Theme.AppCompat theme (or descendant)", "4.19.325-cip135-st19",
                 "android::base::LogMessage", "Attempt to invoke virtual method 'void a.B.c(int)' on a null object",
                 "Timestamp: 2026-12-31 22:40:23.553630630+0300", "code -6 (SI_TKILL), pid: 6034, tid: 6034"}) clean(s, s);
+    }
+
+    @Test public void secretsWithSpaces() {
+        assertEquals("ssid=…, rssi=-50", Report.clean("ssid=\"My Home WiFi\", rssi=-50"));
+        assertEquals("SSID: …, rssi: -50", Report.clean("SSID: My Home WiFi, rssi: -50"));
+        assertEquals("password=… next", Report.clean("password=\"iki kelime\" next"));
+        assertEquals("password=… next", Report.clean("password='iki kelime' next"));
+        assertEquals("{\"token\":…}", Report.clean("{\"token\":\"a b\"}"));
+        assertEquals("secret=…", Report.clean("secret=\"cut off here"));
+        assertEquals("cookie: …", Report.clean("cookie: a=1; session=xyz"));
+        assertEquals("Authorization: …", Report.clean("Authorization: Digest username=\"me\", x=1"));
+        assertEquals("token=… next", Report.clean("token=abc next"));
+    }
+
+    @Test public void endMarkIsNotPartOfTheReport() {
+        for (Report.Crash c : Report.parse(DUMP, "")) assertFalse(c.text(), c.text().contains("@end"));
+        List<Report.Crash> l = Report.parse("=====\n2026-12-31 10:00:00 system_app_crash (text, 9 bytes)\nProcess: a.b\nlast line\n\n@end\n", "");
+        assertEquals("Process: a.b\nlast line", l.get(0).text());
     }
 }

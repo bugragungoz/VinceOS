@@ -123,7 +123,7 @@ public class GuardActivity extends PageActivity {
                 }
                 if (l.getChildCount() == 0) Ui.add(l, Ui.muted(this, R.string.guard_none));
             }
-            if (s != null && ask != null) showQuestion(ask);
+            if (s != null && ask != null && !isFinishing()) showQuestion(ask);
         });
     }
 

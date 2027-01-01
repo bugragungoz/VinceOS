@@ -92,7 +92,8 @@ final class AppLists {
                 String s = (comment < 0 ? line : line.substring(0, comment)).trim();
                 boolean item = s.startsWith("- ");
                 if (item) s = s.substring(2).trim();
-                int colon = s.indexOf(':');
+                // A certificate may be written with colons of its own.
+                int colon = item && plain(s).matches("[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2})+") ? -1 : s.indexOf(':');
                 String name = colon < 0 ? "" : s.substring(0, colon), value = plain(s.substring(colon + 1));
                 if (colon < 0) {
                     if (item && section != null) add(section, value, family);

@@ -46,10 +46,11 @@ public class SecurityActivity extends PageActivity {
     }
 
     private boolean visible;
+    private final Runnable again = this::refresh;
 
     @Override protected void onResume() { super.onResume(); visible = true; refresh(); }
 
-    @Override protected void onPause() { visible = false; super.onPause(); }
+    @Override protected void onPause() { visible = false; summary.removeCallbacks(again); super.onPause(); }
 
     private void option(LinearLayout card, String key, int label, int info) {
         Switch s = Ui.toggle(Ui.row(card, getString(label), getString(info)), getString(label), on -> {
@@ -63,7 +64,8 @@ public class SecurityActivity extends PageActivity {
             SecurityScan s = (SecurityScan) read[0];
             files = (SystemFiles.State) read[1];
             if (writing || isDestroyed()) return;
-            if (s != null) SecurityJob.seen(this, s);
+            // A page that was left before the answer came has shown nothing.
+            if (s != null && visible) SecurityJob.seen(this, s);
             toggles.forEach((t, v) -> { v.setEnabled(s != null); v.setChecked(s != null && s.table.on.contains(t)); });
             showChecks(s);
         });
@@ -121,7 +123,7 @@ public class SecurityActivity extends PageActivity {
             LinearLayout row = Ui.row(checks, getString(R.string.sf_title), info);
             if (!busy) Ui.rowButton(row, getString(R.string.sf_title), R.string.sf_check, this::checkFiles);
             // The weekly check may have started it, so ask again instead of waiting for a result.
-            else summary.postDelayed(() -> { if (!isDestroyed()) refresh(); }, 3000);
+            else if (visible) { summary.removeCallbacks(again); summary.postDelayed(again, 3000); }
         }
         if (s.table.dns != null) Ui.rowButton(Ui.row(checks, getString(R.string.sec_dns), SecurityJob.dns(this, s.table.dns)), getString(R.string.sec_dns), R.string.open,
                 () -> open(new Intent(Settings.ACTION_WIRELESS_SETTINGS)));

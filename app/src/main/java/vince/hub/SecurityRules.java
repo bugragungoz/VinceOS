@@ -70,6 +70,7 @@ final class SecurityRules {
         if (output == null) return null;
         Table t = new Table();
         String section = "", sensor = "";
+        boolean owner = true;
         for (String line : output.split("\n")) {
             String s = line.trim();
             if (s.startsWith("@")) {
@@ -97,8 +98,10 @@ final class SecurityRules {
                 case "@overlay": if (BatteryRules.valid(s)) t.overlay.add(s); break;
                 case "@install": if (BatteryRules.valid(s)) t.install.add(s); break;
                 case "@sensors":
-                    if (s.startsWith("sensor=")) sensor = s.substring(7);
-                    else if (s.equals("state_type=1")) {
+                    // A private space has switches of its own.
+                    if (s.startsWith("user_id=")) owner = s.equals("user_id=0");
+                    else if (s.startsWith("sensor=")) sensor = s.substring(7);
+                    else if (owner && s.equals("state_type=1")) {
                         if (sensor.equals("1")) t.on.add(Toggle.MICROPHONE);
                         if (sensor.equals("2")) t.on.add(Toggle.CAMERA);
                     }

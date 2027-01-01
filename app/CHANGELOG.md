@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.12.6
+
+Found by reading all of the code once more:
+
+- Antivirus: a list whose signature was cut off, for example by an empty battery, is fetched again. Before, every later download was refused and no scan could run.
+- Antivirus: a file that was deleted after a scan was cut off is no longer reported again when the scan goes on.
+- Problem report: passwords and network names with spaces, and whole cookies, are taken out.
+- Fraud guard: when an app that may no longer be a default app loses that place, an allowed app gets it instead of nobody. Old errors are gone once the guard is off.
+- Phone check: a warning counts as seen only if the page was really open.
+- Battery protection: no app is stopped any more when the phone is used again in that moment.
+- The camera and microphone switches are those of the phone, not of a private space.
+
 ## 6.12.5
 
 - After a data wipe the phone no longer has two camera apps. Aperture is now one of the system parts that are off unless they are turned on. It stays on if there is no other camera.

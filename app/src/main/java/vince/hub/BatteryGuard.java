@@ -22,11 +22,11 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.FutureTask;
-import java.util.function.Consumer;
 
 /** Per-app battery protection: stores, applies and repairs it after use or a reboot. */
 final class BatteryGuard {
@@ -171,19 +171,19 @@ final class BatteryGuard {
     }
 
     /** Using an app raises its bucket; only apps that drifted are set again. stopStrict: also stop strict apps left in the background. */
-    static void repair(Context c, boolean stopStrict, Consumer<Boolean> done) {
+    static void repair(Context c, BooleanSupplier stopStrict, Consumer<Boolean> done) {
         Context u = c.getApplicationContext();
-        Map<String, BatteryRules.Saved> k = savedApps(u);
-        if (k.isEmpty()) { schedule(u); done.accept(true); return; }
+        if (savedApps(u).isEmpty()) { schedule(u); done.accept(true); return; }
         Shell.run(BatteryRules.readCommand(), output -> {
             BatteryRules.Table t = BatteryRules.parse(output);
             StringBuilder s = new StringBuilder();
-            if (t != null) for (Map.Entry<String, BatteryRules.Saved> e : k.entrySet()) {
+            // Read now: the user may have changed an app since.
+            if (t != null) for (Map.Entry<String, BatteryRules.Saved> e : savedApps(u).entrySet()) {
                 BatteryRules.Saved x = e.getValue();
                 int match = BatteryRules.match(x, t.state(e.getKey()));
                 if (x.level == BatteryRules.NORMAL && match != BatteryRules.NONE) prefs(u).edit().remove(e.getKey()).apply();
                 else if (match != BatteryRules.FULL) s.append(BatteryRules.applyCommand(e.getKey(), x));
-                else if (stopStrict && x.level == BatteryRules.STRICT) s.append(BatteryRules.stopCommand(e.getKey(), x.uid));
+                else if (stopStrict.getAsBoolean() && x.level == BatteryRules.STRICT) s.append(BatteryRules.stopCommand(e.getKey(), x.uid));
             }
             if (s.length() == 0) done.accept(t != null); else Shell.run(s.toString(), b -> done.accept(b != null));
         });
@@ -194,7 +194,7 @@ final class BatteryGuard {
         int bootCount = Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         SharedPreferences a = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
         if (a.getInt("battery_boot", -1) == bootCount) return;
-        repair(c, false, read -> { if (read) a.edit().putInt("battery_boot", bootCount).apply(); });
+        repair(c, () -> false, read -> { if (read) a.edit().putInt("battery_boot", bootCount).apply(); });
     }
 
     /** Schedules idle-time repair while any app is protected, else cancels it. */

@@ -32,7 +32,7 @@ public class CallCheckProvider extends ContentProvider {
         if (!ask && !"/check".equals(uri.getPath())) throw new IllegalArgumentException("unknown path");
         String raw = uri.getQueryParameter("number");
         // An unencoded + arrives as a space.
-        if (raw != null && raw.startsWith(" ")) raw = "+" + raw.substring(1);
+        if (raw != null && raw.matches(" [1-9].*")) raw = "+" + raw.substring(1);
         NumberCheck.Result r = NumberCheck.Result.UNKNOWN;
         // The calls below must run as this app, not as the dialer.
         long identity = Binder.clearCallingIdentity();

@@ -1,6 +1,8 @@
 package vince.hub;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -87,5 +89,10 @@ public class StorageHashesTest {
         Path none = folder.getRoot().toPath().resolve("none");
         file("a.apk");
         org.junit.Assert.assertThrows(IOException.class, () -> send(List.of(none, folder.getRoot().toPath()), null));
+    }
+
+    @Test public void nameWithoutDotIsNoMedia() {
+        assertFalse(StorageHashes.skipped("ts", 10));
+        assertTrue(StorageHashes.skipped("a.TS", 10));
     }
 }

@@ -45,4 +45,12 @@ public class AppListsTest {
         t.read("<html><head><title>404: Not Found</title></head>\n<body>- a.b</body></html>", AppLists.Kind.PACKAGE);
         assertEquals(0, t.size());
     }
+
+    @Test public void certificateWithColons() {
+        String colons = CERTIFICATE.toUpperCase().replaceAll("..(?!$)", "$0:");
+        AppLists.Table t = new AppLists.Table();
+        t.read("- name: A\n  certificates:\n  - " + colons + "\n  - \"" + "11:".repeat(19) + "11\"\n  - " + "2".repeat(40) + "\n  websites:\n  - " + "33:".repeat(19) + "33\n", AppLists.Kind.PACKAGE);
+        for (String c : List.of(CERTIFICATE, "1".repeat(40), "2".repeat(40))) assertEquals("A", t.app("com.x", false, List.of(c)));
+        assertEquals(3, t.size());
+    }
 }

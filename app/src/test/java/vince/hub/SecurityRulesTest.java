@@ -162,4 +162,9 @@ public class SecurityRulesTest {
         assertArrayEquals(new boolean[]{false, false}, SecurityRules.idleRadios("@wifi\nWifi is disabled\n@bt\n  enabled: false\n  ConnectionState: STATE_DISCONNECTED\n@end"));
         assertNull(SecurityRules.idleRadios("@wifi\nWifi is enabled"));
     }
+
+    @Test public void sensorsOfAPrivateSpaceAreItsOwn() {
+        String one = "sensor=%d\nstate_type=%d\n";
+        assertEquals(EnumSet.of(Toggle.MICROPHONE), with("@sensors\nuser_id=10\n" + String.format(one, 2, 1) + "user_id=0\n" + String.format(one, 1, 1) + String.format(one, 2, 2)).on);
+    }
 }

@@ -25,7 +25,8 @@ final class StorageHashes {
     private StorageHashes() {}
 
     static boolean skipped(String name, long size) {
-        return size == 0 || size > MAX_BYTES || MEDIA.contains(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT));
+        int dot = name.lastIndexOf('.');
+        return size == 0 || size > MAX_BYTES || dot >= 0 && MEDIA.contains(name.substring(dot + 1).toLowerCase(Locale.ROOT));
     }
 
     /** Always in the same order. After is the last file of a scan that was cut off: only what follows it is sent. Null for everything. */

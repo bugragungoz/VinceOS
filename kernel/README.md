@@ -26,12 +26,13 @@ Linux 4.19 for vince: [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19) at
 | 0112 | With the screen off, Wi-Fi sometimes needed 31 seconds instead of 7 to connect: the first scan missed the network and the next one came 20 seconds later |
 | 0113 | Completes 0042: a socket in its closing state could still get around the check |
 | 0114-0137 | Security and stability fixes, third round: TCP, IPv6, memory, signals, USB storage, serial, network and sound devices, Magic Mouse, ext4 write errors. See [the note](../notes/kernel-vince17.md) |
+| 0138-0180 | Security fixes, fourth round: exFAT, USB gadget, shared storage, DSP, sound, video, crypto, camera, infrared, touch and fingerprint drivers, three mistakes in our own patches, and the unfinished `clone3` call off. See [the note](../notes/kernel-vince19.md) |
 
 `vince8` also turns on the shadow call stack (return addresses are kept apart from the normal stack) and stops merging slab caches. Against `vince5` on the phone, system calls and starting programs took 1 to 5 % longer.
 
 0003-0008 and 0027 come from a later branch of the same kernel, 0009-0026, 0028-0039 and 0043-0067 from [CIP 4.19](https://git.kernel.org/pub/scm/linux/kernel/git/cip/linux-cip.git) `cip135..cip137`. Authors are kept. That range has 1605 commits; only bugs that an app or the network can reach were taken.
 
-0069-0105 come from `cip137..cip138` (1279 commits) and from the newer stable trees up to 7.4, 0106 and 0107 from Qualcomm, 0113-0137 from CIP 4.19 `cip135..cip138` and the stable trees up to 7.4. Fixes that needed changes for 4.19 say so at the end of their message.
+0069-0105 come from `cip137..cip138` (1279 commits) and from the newer stable trees up to 7.4, 0106 and 0107 from Qualcomm, 0113-0137 from CIP 4.19 `cip135..cip138` and the stable trees up to 7.4. 0138-0180 come from CIP 4.19, the stable trees and Qualcomm, or are our own; the note names the source of each. Fixes that needed changes for 4.19 say so at the end of their message.
 
 Looked at and left out, because this kernel cannot hit the bug (the second round is in [the note](../notes/kernel-vince13.md#looked-at-and-left-out)):
 
@@ -52,7 +53,7 @@ Looked at and left out, because this kernel cannot hit the bug (the second round
 | `SECURITY_SELINUX_DEVELOP=n` | SELinux cannot be set to permissive, not even to look for errors |
 | SCTP, L2TP version 3, PPPoE, old USB card readers and cables, unused test and touch drivers off | Such old USB devices do not work |
 
-The last three are new in `vince18`, see [the note](../notes/kernel-vince18.md).
+The last three are new in `vince18`, see [the note](../notes/kernel-vince18.md). `vince19` also leaves out chargers, LEDs and vibrators of other phones.
 
 The ROM already has `INIT_ON_ALLOC`, zeroed stack variables, `HARDENED_USERCOPY`, `STATIC_USERMODEHELPER`, `REFCOUNT_FULL`, `VMAP_STACK`, `DEBUG_LIST` and strong stack protection. Available but left off:
 

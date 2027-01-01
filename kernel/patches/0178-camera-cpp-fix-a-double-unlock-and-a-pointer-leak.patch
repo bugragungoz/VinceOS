@@ -1,0 +1,46 @@
+camera: cpp: fix a double unlock and a pointer leak
+
+When a 32-bit caller passes a frame that cannot be read, the driver
+releases its mutex in the error branch and once more at the end. The
+second unlock can release the lock another thread has just taken.
+
+A 64-bit caller that fetches a finished frame got the whole kernel
+structure, with the address of the kernel copy of the command. Free the
+copy first and clear the pointer. 32-bit callers never got it.
+
+Used by the camera service. The paths are for techpack/camera-legacy,
+the camera driver that vince starts.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0177
+
+--- a/techpack/camera-legacy/pproc/cpp/msm_cpp.c
++++ b/techpack/camera-legacy/pproc/cpp/msm_cpp.c
+@@ -3228,17 +3228,18 @@
+ 		}
+ 		process_frame = event_qcmd->command;
+ 		CPP_DBG("fid %d\n", process_frame->frame_id);
++		/* the caller must not see the address of the kernel copy */
++		kfree(process_frame->cpp_cmd_msg);
++		process_frame->cpp_cmd_msg = NULL;
+ 		if (copy_to_user((void __user *)ioctl_ptr->ioctl_ptr,
+ 				process_frame,
+ 				sizeof(struct msm_cpp_frame_info_t))) {
+ 					mutex_unlock(&cpp_dev->mutex);
+-					kfree(process_frame->cpp_cmd_msg);
+ 					kfree(process_frame);
+ 					kfree(event_qcmd);
+ 					return -EFAULT;
+ 		}
+ 
+-		kfree(process_frame->cpp_cmd_msg);
+ 		kfree(process_frame);
+ 		kfree(event_qcmd);
+ 		break;
+@@ -3821,7 +3822,6 @@
+ 			}
+ 		} else {
+ 			pr_err("%s: Error getting frame\n", __func__);
+-			mutex_unlock(&cpp_dev->mutex);
+ 			rc = -EINVAL;
+ 		}
+ 

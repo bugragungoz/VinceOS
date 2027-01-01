@@ -1,0 +1,84 @@
+camera: actuator: keep focus steps inside the table
+
+Moving the lens reads the step table at the boundaries of the regions,
+which come from user space. Only the boundary for the near direction is
+checked when the table is made, so a move the other way could read up
+to 128 KB behind the table, and the last value read is returned to the
+caller. Check the boundary where it is used.
+
+Two smaller errors next to it: a move after the lens was powered down
+used the table that had just been freed and set to NULL, and steps that
+no region covers were returned as old kernel memory.
+
+Used by the camera service. The paths are for techpack/camera-legacy,
+the camera driver that vince starts.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0176
+
+--- a/techpack/camera-legacy/sensor/actuator/msm_actuator.c
++++ b/techpack/camera-legacy/sensor/actuator/msm_actuator.c
+@@ -594,10 +594,17 @@
+ 
+ 	CDBG("called, dir %d, num_steps %d\n", dir, num_steps);
+ 
+-	if ((dest_step_pos == a_ctrl->curr_step_pos) ||
+-		((dest_step_pos <= a_ctrl->total_steps) &&
++	if (dest_step_pos == a_ctrl->curr_step_pos)
++		return rc;
++
++	if (a_ctrl->step_position_table == NULL) {
++		pr_err("Step Position Table is NULL");
++		return -EFAULT;
++	}
++
++	if ((dest_step_pos <= a_ctrl->total_steps) &&
+ 		(a_ctrl->step_position_table[dest_step_pos] ==
+-		a_ctrl->step_position_table[a_ctrl->curr_step_pos])))
++		a_ctrl->step_position_table[a_ctrl->curr_step_pos]))
+ 		return rc;
+ 
+ 	if ((sign_dir > MSM_ACTUATOR_MOVE_SIGNED_NEAR) ||
+@@ -668,6 +675,12 @@
+ 			curr_lens_pos = target_lens_pos;
+ 
+ 		} else {
++			if (step_boundary > a_ctrl->total_steps) {
++				pr_err("invalid step_boundary = %d\n",
++					step_boundary);
++				kfree(ringing_params_kernel);
++				return -EFAULT;
++			}
+ 			target_step_pos = step_boundary;
+ 			target_lens_pos =
+ 				a_ctrl->step_position_table[target_step_pos];
+@@ -798,6 +811,12 @@
+ 			}
+ 			curr_lens_pos = target_lens_pos;
+ 		} else {
++			if (step_boundary > a_ctrl->total_steps) {
++				pr_err("invalid step_boundary = %d\n",
++					step_boundary);
++				kfree(ringing_params_kernel);
++				return -EFAULT;
++			}
+ 			target_step_pos = step_boundary;
+ 			target_lens_pos =
+ 				a_ctrl->step_position_table[target_step_pos];
+@@ -927,7 +946,7 @@
+ 	}
+ 	/* Fill step position table */
+ 	a_ctrl->step_position_table =
+-		kmalloc(sizeof(uint16_t) *
++		kzalloc(sizeof(uint16_t) *
+ 		(set_info->af_tuning_params.total_steps + 1), GFP_KERNEL);
+ 
+ 	if (a_ctrl->step_position_table == NULL)
+@@ -1017,7 +1036,7 @@
+ 	}
+ 	/* Fill step position table */
+ 	a_ctrl->step_position_table =
+-		kmalloc(sizeof(uint16_t) *
++		kzalloc(sizeof(uint16_t) *
+ 		(set_info->af_tuning_params.total_steps + 1), GFP_KERNEL);
+ 
+ 	if (a_ctrl->step_position_table == NULL)

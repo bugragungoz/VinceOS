@@ -1,0 +1,63 @@
+sdcardfs: check the lower parent after locking it
+
+sdcardfs takes the parent of the lower file first and locks it after
+that. In between, the same file can be moved or deleted through another
+view of the shared storage. vfs_unlink2(), vfs_rmdir2() and vfs_rename2()
+then get the wrong directory, and may_delete() stops the kernel with
+BUG_ON(victim->d_parent->d_inode != dir). An app with access to the
+shared storage can try this as often as it likes.
+
+Check again once the lock is held and return ENOENT. ecryptfs had the
+same mistake and got the same check upstream in bcf0d9d4b769 ("ecryptfs:
+fix unlink and rmdir in face of underlying fs modifications") and
+74dd7c97ea2a ("ecryptfs_rename(): verify that lower dentries are still
+OK after lock_rename()").
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0147
+
+--- a/fs/sdcardfs/inode.c
++++ b/fs/sdcardfs/inode.c
+@@ -154,6 +154,14 @@
+ 	dget(lower_dentry);
+ 	lower_dir_dentry = lock_parent(lower_dentry);
+ 
++	/* the lower file may have been moved or removed without us */
++	if (lower_dentry->d_parent != lower_dir_dentry ||
++	    d_inode(lower_dir_dentry) != lower_dir_inode ||
++	    d_unhashed(lower_dentry)) {
++		err = -ENOENT;
++		goto out;
++	}
++
+ 	err = vfs_unlink2(lower_mnt, lower_dir_inode, lower_dentry, NULL);
+ 
+ 	/*
+@@ -369,6 +377,13 @@
+ 	lower_mnt = lower_path.mnt;
+ 	lower_dir_dentry = lock_parent(lower_dentry);
+ 
++	/* the lower directory may have been moved or removed without us */
++	if (lower_dentry->d_parent != lower_dir_dentry ||
++	    d_unhashed(lower_dentry)) {
++		err = -ENOENT;
++		goto out;
++	}
++
+ 	err = vfs_rmdir2(lower_mnt, d_inode(lower_dir_dentry), lower_dentry);
+ 	if (err)
+ 		goto out;
+@@ -430,6 +445,14 @@
+ 	lower_new_dir_dentry = dget_parent(lower_new_dentry);
+ 
+ 	trap = lock_rename(lower_old_dir_dentry, lower_new_dir_dentry);
++	/* the lower files may have been moved or removed without us */
++	if (lower_old_dentry->d_parent != lower_old_dir_dentry ||
++	    lower_new_dentry->d_parent != lower_new_dir_dentry ||
++	    d_unhashed(lower_old_dentry) ||
++	    (d_inode(lower_new_dentry) && d_unhashed(lower_new_dentry))) {
++		err = -ENOENT;
++		goto out;
++	}
+ 	/* source should not be ancestor of target */
+ 	if (trap == lower_old_dentry) {
+ 		err = -EINVAL;

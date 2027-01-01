@@ -1,0 +1,43 @@
+From a1ed879961daf25f9964c20352333aa4fdeb14ac Mon Sep 17 00:00:00 2001
+From: Shalini Manjunatha <quic_c_shalma@quicinc.com>
+Date: Wed, 5 Apr 2023 16:35:10 +0530
+Subject: [PATCH] dsp: asm: validate payload size before access
+
+Payload size is not checked before payload access. Check size
+to avoid out-of-boundary memory access.
+
+Paths are for techpack/audio-legacy; the copyright line change is left
+out. Only a payload that is too short is refused. The original refuses
+every other size, which could stop recording if the older MSM8953 DSP
+firmware sends a longer message.
+
+Change-Id: I1bd8281ad263b8c0102335504a740312755b8d15
+Signed-off-by: Shalini Manjunatha <quic_c_shalma@quicinc.com>
+---
+ techpack/audio-legacy/dsp/q6asm.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/techpack/audio-legacy/dsp/q6asm.c b/techpack/audio-legacy/dsp/q6asm.c
+index 7c1b851..bbc060d 100644
+--- a/techpack/audio-legacy/dsp/q6asm.c
++++ b/techpack/audio-legacy/dsp/q6asm.c
+@@ -2291,6 +2291,16 @@ static int32_t q6asm_callback(struct apr_client_data *data, void *priv)
+ 
+ 		config_debug_fs_read_cb();
+ 
++		if (data->payload_size < (READDONE_IDX_SEQ_ID + 1) * sizeof(uint32_t)) {
++			pr_err("%s: payload size of %d is less than expected %zu\n",
++					__func__, data->payload_size,
++					(READDONE_IDX_SEQ_ID + 1) * sizeof(uint32_t));
++			spin_unlock_irqrestore(
++				&(session[session_id].session_lock),
++				flags);
++			return -EINVAL;
++		}
++
+ 		dev_vdbg(ac->dev, "%s: ReadDone: status=%d buff_add=0x%x act_size=%d offset=%d\n",
+ 				__func__, payload[READDONE_IDX_STATUS],
+ 				payload[READDONE_IDX_BUFADD_LSW],
+-- 
+2.43.0
+

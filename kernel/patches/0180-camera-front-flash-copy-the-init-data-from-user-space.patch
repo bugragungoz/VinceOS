@@ -1,0 +1,70 @@
+camera: front flash: copy the init data from user space
+
+The front flash driver is an older copy of the rear flash driver and
+misses two checks that the rear one has. CFG_FLASH_INIT read its data
+through the address the caller gave, without checking that it is a user
+space address. A 32-bit caller reached the same code with the 64-bit
+command number.
+
+Copy the data first and refuse the 64-bit command from 32-bit callers,
+as msm_flash.c does.
+
+vince has this front flash. The device is used by the camera service.
+The paths are for techpack/camera-legacy, the camera driver that vince
+starts.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0179
+
+--- a/techpack/camera-legacy/sensor/flash/msm_frontflash.c
++++ b/techpack/camera-legacy/sensor/flash/msm_frontflash.c
+@@ -508,6 +508,31 @@
+ 	return 0;
+ }
+ 
++static int32_t msm_frontflash_init_prepare(
++	struct msm_flash_ctrl_t *flash_ctrl,
++	struct msm_flash_cfg_data_t *flash_data)
++{
++	struct msm_flash_init_info_t flash_init_info;
++	struct msm_flash_init_info_t *user_info;
++	int32_t rc;
++
++	/* msm_frontflash_subdev_do_ioctl() has copied it for 32-bit callers */
++	if (is_compat_task())
++		return msm_frontflash_init(flash_ctrl, flash_data);
++
++	user_info = flash_data->cfg.flash_init_info;
++	if (copy_from_user(&flash_init_info, (void __user *)user_info,
++		sizeof(flash_init_info))) {
++		pr_err("%s copy_from_user failed %d\n", __func__, __LINE__);
++		return -EFAULT;
++	}
++
++	flash_data->cfg.flash_init_info = &flash_init_info;
++	rc = msm_frontflash_init(flash_ctrl, flash_data);
++	flash_data->cfg.flash_init_info = user_info;
++	return rc;
++}
++
+ static int32_t msm_frontflash_gpio_low(
+ 	struct msm_flash_ctrl_t *flash_ctrl,
+ 	struct msm_flash_cfg_data_t *flash_data)
+@@ -696,7 +721,7 @@
+ 
+ 	switch (flash_data->cfg_type) {
+ 	case CFG_FLASH_INIT:
+-		rc = msm_frontflash_init(flash_ctrl, flash_data);
++		rc = msm_frontflash_init_prepare(flash_ctrl, flash_data);
+ 		break;
+ 	case CFG_FLASH_RELEASE:
+ 		if (flash_ctrl->flash_state == MSM_CAMERA_FLASH_INIT)
+@@ -1110,6 +1135,9 @@
+ 			break;
+ 		}
+ 		break;
++	case VIDIOC_MSM_FLASH_CFG:
++		pr_err("invalid cmd 0x%x received\n", cmd);
++		return -EINVAL;
+ 	default:
+ 		return msm_frontflash_subdev_ioctl(sd, cmd, arg);
+ 	}

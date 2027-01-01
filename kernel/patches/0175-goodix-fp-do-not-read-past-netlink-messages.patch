@@ -1,0 +1,65 @@
+goodix fp: do not read past netlink messages
+
+To the fingerprint service: the driver passes a pointer to one character
+and the send function uses it as a string. It reads the stack up to the
+next zero byte and copies all of it into a message with room for 32
+bytes. Send the one character; the rest of the message is zero.
+
+From the fingerprint service: the driver copies 100 bytes of any message,
+however short, and prints them to the kernel log as a string. Only the
+sender is needed. A message that was too short was also never freed.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0172
+
+--- a/techpack/xiaomi-msm8953/fingerprint/goodix_vince/netlink.c
++++ b/techpack/xiaomi-msm8953/fingerprint/goodix_vince/netlink.c
+@@ -29,7 +29,6 @@
+     struct sk_buff *skb_1;
+     struct nlmsghdr *nlh;
+     int len = NLMSG_SPACE(MAX_MSGSIZE);
+-    int slen = 0;
+     int ret = 0;
+     
+     if (!message || !nl_sk || !pid) {
+@@ -42,14 +41,14 @@
+         return;
+     }
+     
+-    slen = strlen(message);
+     nlh = nlmsg_put(skb_1, 0, 0, 0, MAX_MSGSIZE, 0);
+ 
+     NETLINK_CB(skb_1).portid = 0;
+     NETLINK_CB(skb_1).dst_group = 0;
+ 
+-    message[slen] = '\0';
+-    memcpy(NLMSG_DATA(nlh), message, slen+1);
++    /* The callers pass one character, not a string */
++    memset(NLMSG_DATA(nlh), 0, MAX_MSGSIZE);
++    memcpy(NLMSG_DATA(nlh), message, 1);
+ 
+     ret = netlink_unicast(nl_sk, skb_1, pid, MSG_DONTWAIT);
+     if (!ret) {
+@@ -59,20 +58,14 @@
+ 
+ static void nl_data_ready(struct sk_buff *__skb)
+ {
+-    struct sk_buff *skb;
+     struct nlmsghdr *nlh;
+-    char str[100];
+-    
+-    skb = skb_get(__skb);
+-    if (skb->len >= NLMSG_SPACE(0)) {
+-        nlh = nlmsg_hdr(skb);
+ 
+-        memcpy(str, NLMSG_DATA(nlh), sizeof(str));
++    if (__skb->len >= NLMSG_SPACE(0)) {
++        nlh = nlmsg_hdr(__skb);
+         pid = nlh->nlmsg_pid;
+ 
+         if (pid)
+-            printk("Message pid %d received:%s\n", pid, str);
+-        kfree_skb(skb);
++            printk("Message pid %d received\n", pid);
+     }
+ }
+ 

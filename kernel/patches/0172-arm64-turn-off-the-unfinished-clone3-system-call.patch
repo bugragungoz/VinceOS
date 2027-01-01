@@ -1,0 +1,26 @@
+arm64: turn off the unfinished clone3 system call
+
+clone3() came into this tree by a partial backport. It checks the
+argument structure but never copies it from user space, so it works on
+an empty one (the compiler clears the stack; without that it would be
+old stack content) and always makes a plain copy of the process. A
+program that asks for a thread gets a separate process that does not
+share its memory, and no error. The stack size and the thread pointer
+argument are not handled on arm64 either.
+
+Without __ARCH_WANT_SYS_CLONE3 the call returns ENOSYS, as in 4.19, and
+C libraries fall back to clone(). Found with a test program in a virtual
+machine: threads made by glibc 2.39 did not share memory.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0171
+
+--- a/arch/arm64/include/asm/unistd.h
++++ b/arch/arm64/include/asm/unistd.h
+@@ -53,7 +53,6 @@
+ #endif
+ 
+ #define __ARCH_WANT_SYS_CLONE
+-#define __ARCH_WANT_SYS_CLONE3
+ 
+ #ifndef __COMPAT_SYSCALL_NR
+ #include <uapi/asm/unistd.h>

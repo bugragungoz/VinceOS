@@ -1,0 +1,68 @@
+diag: check the length of an STM command
+
+The handler of this diag command reads 7 bytes, but the caller checks
+only the first 4. A shorter command makes it read old bytes behind the
+packet, and an invalid one is sent back with them.
+
+Commit 989c76bba of Qualcomm's msm-4.9 kernel ("diag: Prevent
+out-of-bound access while processing stm cmd"). Only the call in
+diagfwd.c differs, because the commands moved to their own function.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0175
+
+--- a/drivers/char/diag/diagfwd.c
++++ b/drivers/char/diag/diagfwd.c
+@@ -659,7 +659,7 @@
+ 		diag_process_stm_mask(cmd, DIAG_STM_APPS, APPS_DATA);
+ }
+ 
+-int diag_process_stm_cmd(unsigned char *buf, unsigned char *dest_buf)
++int diag_process_stm_cmd(unsigned char *buf, int len, unsigned char *dest_buf)
+ {
+ 	uint8_t version, mask, cmd;
+ 	uint8_t rsp_supported = 0;
+@@ -671,7 +671,11 @@
+ 		       buf, dest_buf, __func__);
+ 		return -EIO;
+ 	}
+-
++	if (len < STM_CMD_NUM_BYTES) {
++		pr_err("diag: Invalid buffer length: %d in %s\n", len,
++			__func__);
++		return -EINVAL;
++	}
+ 	version = *(buf + STM_CMD_VERSION_OFFSET);
+ 	mask = *(buf + STM_CMD_MASK_OFFSET);
+ 	cmd = *(buf + STM_CMD_DATA_OFFSET);
+@@ -1082,7 +1086,7 @@
+ 		break;
+ 	case DIAG_DIAG_STM:
+ 		/* Check for STM command */
+-		len = diag_process_stm_cmd(buf, driver->apps_rsp_buf);
++		len = diag_process_stm_cmd(buf, len, driver->apps_rsp_buf);
+ 		if (len > 0) {
+ 			diag_send_rsp(driver->apps_rsp_buf, len, pid);
+ 			ret = 0;
+--- a/drivers/char/diag/diagfwd.h
++++ b/drivers/char/diag/diagfwd.h
+@@ -41,7 +41,7 @@
+ int diag_process_apps_pkt(unsigned char *buf, int len, int pid);
+ void diag_send_error_rsp(unsigned char *buf, int len, int pid);
+ void diag_update_pkt_buffer(unsigned char *buf, uint32_t len, int type);
+-int diag_process_stm_cmd(unsigned char *buf, unsigned char *dest_buf);
++int diag_process_stm_cmd(unsigned char *buf, int len, unsigned char *dest_buf);
+ void diag_md_hdlc_reset_timer_func(struct timer_list *tlist);
+ void diag_update_md_clients(unsigned int type);
+ void diag_process_stm_mask(uint8_t cmd, uint8_t data_mask,
+--- a/drivers/char/diag/diag_dci.c
++++ b/drivers/char/diag/diag_dci.c
+@@ -1908,7 +1908,8 @@
+ 							DIAG_MAX_REQ_SIZE;
+ 			write_len += sizeof(uint32_t);
+ 		} else if (ss_cmd_code == DIAG_DIAG_STM) {
+-			write_len = diag_process_stm_cmd(req_buf, payload_ptr);
++			write_len = diag_process_stm_cmd(req_buf, req_len,
++				payload_ptr);
+ 		}
+ 	} else if (subsys_id == DIAG_SS_PARAMS) {
+ 		if (ss_cmd_code == DIAG_DIAG_POLL) {

@@ -1,0 +1,92 @@
+peelir: stop a message that is longer than the buffer
+
+The driver compares the length of an infrared message with its buffer,
+sets an error and then copies the message anyway. A longer message is
+written past the buffer, with data that the caller chooses. The driver
+creates /dev/peel_ir with mode 0666, so only SELinux decides who can do
+this.
+
+Return the error. Do the same when the message cannot be read: until now
+the driver sent what was in the buffer. The line that set bits_per_word
+ran only in that case and goes away.
+
+Also use the copy functions that check the address, and free the two
+small buffers that each read call lost.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0172
+
+--- a/techpack/xiaomi-msm8953/ir/peelir.c
++++ b/techpack/xiaomi-msm8953/ir/peelir.c
+@@ -133,7 +133,7 @@
+ 	/* copy any rx data to user space */
+ 	if (u_xfers->rx_buf) {
+ 		pr_info("\n%s:Copying data to user space\n", __func__);
+-		if (__copy_to_user((u8 __user *)
++		if (copy_to_user((u8 __user *)
+ 			(uintptr_t) u_xfers->rx_buf, buf, u_xfers->len)) {
+ 			pr_info("\n%s:Copy to user space failed !!!\n", __func__);
+ 			return -EFAULT;
+@@ -160,19 +160,18 @@
+ 		struct spi_ioc_transfer *u_xfers)
+ {
+ 	u8 *buf;
+-	int status = -EFAULT;
++	int status;
+ 
+ 	buf = peelir->buffer; TRACE
+ 
+ 	if (u_xfers->len > bufsiz)
+-		status = -EMSGSIZE;
++		return -EMSGSIZE;
+ 
+ 	if (u_xfers->tx_buf)
+ 		if (copy_from_user(buf, (const u8 __user *)
+ 					(uintptr_t) u_xfers->tx_buf,
+ 					u_xfers->len))
+-
+-	peelir->spi->bits_per_word = u_xfers->bits_per_word;
++			return -EFAULT;
+ 
+ 	status = peelir_write(peelir, u_xfers->len); TRACE
+ 	return status;
+@@ -202,7 +201,7 @@
+ 			retval = -ENOMEM;
+ 			break;
+ 		}
+-		if (__copy_from_user(ioc, (void __user *)arg, sizeof(struct spi_ioc_transfer))) {
++		if (copy_from_user(ioc, (void __user *)arg, sizeof(struct spi_ioc_transfer))) {
+ 			kfree(ioc);
+ 			retval = -EFAULT;
+ 			break;
+@@ -233,7 +232,7 @@
+ 			retval = -ENOMEM;
+ 			break;
+ 		}
+-		if (__copy_from_user(ioc, (void __user *)arg,
++		if (copy_from_user(ioc, (void __user *)arg,
+ 				sizeof(struct spi_ioc_transfer))) {
+ 			pr_err("%s: Error performing copy from user of ioc\n",
+ 					__func__);
+@@ -250,6 +249,7 @@
+ 		ir_regulator_set(0);
+ 		if (is_gpio_used)
+ 			gpio_set_value(lr_en, 0);	/* LR Enable default state*/
++		kfree(ioc);
+ 		break;
+ 	case SPI_IOC_RD_IDS:
+ 		id = kmalloc(sizeof(struct strIds), GFP_KERNEL);
+@@ -261,12 +261,13 @@
+ 		id->u32ID2 = 0x3c03d40;
+ 		id->u32ID3 = 0xb5300000;
+ 
+-		if (__copy_to_user((void __user *)arg , id,
++		if (copy_to_user((void __user *)arg , id,
+ 				sizeof(struct strIds))) {
+ 			kfree(id);
+ 			retval = -EFAULT;
+ 			break;
+ 		}
++		kfree(id);
+ 		break;
+ 	}
+ 

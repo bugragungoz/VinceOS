@@ -1,0 +1,115 @@
+From 8306eff95a3f6730e6db5739004eb5323750d47d Mon Sep 17 00:00:00 2001
+From: ssakore <ssakore@qti.qualcomm.com>
+Date: Mon, 23 Mar 2026 16:12:43 +0530
+Subject: [PATCH] msm:adsprpc: Separate overlap handling for ION and non-ION
+ buffers
+
+Currently, overlap calculation did not distinguish between ION and
+non-ION buffers. This could result in incorrect offsets when an ION
+buffer overlapped with a non-ION buffer, leading to out-of-bounds
+writes and potential security issues. Calculate overlap ranges
+separately for ION and non-ION buffers.
+
+Changed for this tree: a buffer counts as ION when its fd is not -1,
+where the original asks for fd > 0. get_args() maps every buffer whose
+fd is not -1, so with the original test a mapped buffer with fd 0 would
+still be grouped with the copied ones and the same bug would stay open.
+
+Acked-by: Om Deore <odeore@qti.qualcomm.com>
+Change-Id: If5eb57d447b68d58d8821ecfbf2d9375b2cd1f8e
+Signed-off-by: ssakore <ssakore@qti.qualcomm.com>
+(cherry picked from commit b3d0d07df045d76dd9795ea315b38d878dc37018)
+---
+ drivers/char/adsprpc.c | 49 ++++++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 38 insertions(+), 11 deletions(-)
+
+diff --git a/drivers/char/adsprpc.c b/drivers/char/adsprpc.c
+index c29fcbd..b7efa32 100644
+--- a/drivers/char/adsprpc.c
++++ b/drivers/char/adsprpc.c
+@@ -1338,6 +1338,20 @@ static int overlap_ptr_cmp(const void *a, const void *b)
+ 	return st == 0 ? ed : st;
+ }
+ 
++/**
++ * context_build_overlap - Detect and handle buffer overlaps in RPC args
++ * @ctx: The invoke context containing buffer information
++ *
++ * This function detects overlapping memory regions in the RPC arguments and
++ * adjusts the memory mapping accordingly. It handles ION and non-ION buffers
++ * separately to prevent incorrect overlap detection between different buf
++ * types. For each buffer type:
++ * - If a buffer overlaps with a previous buffer of the same type, it adjusts
++ *   the mapping to avoid the overlap
++ * - If no overlap is detected, it uses the full buffer range
++ *
++ * Return: 0 on success, error code on failure
++ */
+ static int context_build_overlap(struct smq_invoke_ctx *ctx)
+ {
+ 	int i, err = 0;
+@@ -1345,7 +1359,9 @@ static int context_build_overlap(struct smq_invoke_ctx *ctx)
+ 	int inbufs = REMOTE_SCALARS_INBUFS(ctx->sc);
+ 	int outbufs = REMOTE_SCALARS_OUTBUFS(ctx->sc);
+ 	int nbufs = inbufs + outbufs;
+-	struct overlap max;
++	struct overlap max_nonion;
++	struct overlap max_ion;
++	struct overlap *max;
+ 
+ 	for (i = 0; i < nbufs; ++i) {
+ 		ctx->overs[i].start = (uintptr_t)lpra[i].buf.pv;
+@@ -1359,21 +1375,32 @@ static int context_build_overlap(struct smq_invoke_ctx *ctx)
+ 		ctx->overps[i] = &ctx->overs[i];
+ 	}
+ 	sort(ctx->overps, nbufs, sizeof(*ctx->overps), overlap_ptr_cmp, NULL);
+-	max.start = 0;
+-	max.end = 0;
++	max_nonion.start = 0;
++	max_nonion.end = 0;
++	max_ion.start = 0;
++	max_ion.end = 0;
++	max_nonion.raix = -1;
++	max_ion.raix = -1;
+ 	for (i = 0; i < nbufs; ++i) {
+-		if (ctx->overps[i]->start < max.end) {
+-			ctx->overps[i]->mstart = max.end;
++		int raix = ctx->overps[i]->raix;
++		/*
++		 * Separate ION and non-ION buffers
++		 * get_args() maps every buffer whose fd is not -1
++		 */
++		max = (ctx->fds && ctx->fds[raix] != -1) ? &max_ion : &max_nonion;
++		if (ctx->overps[i]->start < max->end) {
++			ctx->overps[i]->mstart = max->end;
+ 			ctx->overps[i]->mend = ctx->overps[i]->end;
+-			ctx->overps[i]->offset = max.end -
++			ctx->overps[i]->offset = max->end -
+ 				ctx->overps[i]->start;
+-			if (ctx->overps[i]->end > max.end) {
+-				max.end = ctx->overps[i]->end;
++			if (ctx->overps[i]->end > max->end) {
++				max->end = ctx->overps[i]->end;
++				max->raix = raix;
+ 			} else {
+-				if ((max.raix < inbufs &&
++				if ((max->raix < inbufs &&
+ 					ctx->overps[i]->raix + 1 > inbufs) ||
+ 					(ctx->overps[i]->raix < inbufs &&
+-					max.raix + 1 > inbufs))
++					max->raix + 1 > inbufs))
+ 					ctx->overps[i]->do_cmo = 1;
+ 				ctx->overps[i]->mend = 0;
+ 				ctx->overps[i]->mstart = 0;
+@@ -1382,7 +1409,7 @@ static int context_build_overlap(struct smq_invoke_ctx *ctx)
+ 			ctx->overps[i]->mend = ctx->overps[i]->end;
+ 			ctx->overps[i]->mstart = ctx->overps[i]->start;
+ 			ctx->overps[i]->offset = 0;
+-			max = *ctx->overps[i];
++			*max = *ctx->overps[i];
+ 		}
+ 	}
+ bail:
+-- 
+2.43.0
+

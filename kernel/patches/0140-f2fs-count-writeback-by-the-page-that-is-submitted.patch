@@ -1,0 +1,30 @@
+f2fs: count writeback by the page that is submitted
+
+Patch 0094 counts the page by the type of the original page, but
+f2fs_write_end_io() counts it down by the type of the page in the bio.
+With an encrypted bounce page the two can differ, and a checkpoint would
+wait forever. Read the type from the page in the bio, before it is
+submitted, which keeps the fix of 0094.
+
+Base: imren0x/msm-4.19 dd9b202f76c4 with patches 0001 to 0137
+
+--- a/fs/f2fs/data.c
++++ b/fs/f2fs/data.c
+@@ -921,6 +921,8 @@
+ 	struct bio *bio = *fio->bio;
+ 	struct page *page = fio->encrypted_page ?
+ 			fio->encrypted_page : fio->page;
++	/* f2fs_write_end_io() looks at this page; read it before submit */
++	enum count_type type = WB_DATA_TYPE(page);
+ 
+ 	if (!f2fs_is_valid_blkaddr(fio->sbi, fio->new_blkaddr,
+ 			__is_meta_io(fio) ? META_GENERIC : DATA_GENERIC)) {
+@@ -947,7 +949,7 @@
+ 	if (fio->io_wbc)
+ 		wbc_account_io(fio->io_wbc, fio->page, PAGE_SIZE);
+ 
+-	inc_page_count(fio->sbi, WB_DATA_TYPE(fio->page));
++	inc_page_count(fio->sbi, type);
+ 
+ 	*fio->last_block = fio->new_blkaddr;
+ 	*fio->bio = bio;

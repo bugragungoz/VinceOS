@@ -8,9 +8,10 @@ fired on a binder thread after AWakeLock was destroyed, the raw
 pointer dereference caused a use-after-free.
 
 Replace the raw pointer with a weak pointer (wp<AWakeLock>) so that
-promote() returns NULL when the parent is already gone. Additionally,
-clear the weak reference in ~AWakeLock() to make the window explicit
-and avoid any stale callback.
+promote() returns NULL when the parent is already gone.
+
+VinceOS: without the clear() in ~AWakeLock(), which could run at the
+same time as promote() on another thread. A wp is not safe for that.
 
 Test: manual stress test triggering binder death during NuPlayer
 Change-Id: I39b46b308999f7491c6c88027b6a3e00cc58e352
@@ -20,19 +21,7 @@ diff --git a/media/libmediaplayerservice/nuplayer/AWakeLock.cpp b/media/libmedia
 index e8556ddec5..ef6e71a374 100644
 --- a/media/libmediaplayerservice/nuplayer/AWakeLock.cpp
 +++ b/media/libmediaplayerservice/nuplayer/AWakeLock.cpp
-@@ -37,6 +37,11 @@ AWakeLock::AWakeLock() :
-     mDeathRecipient(new PMDeathRecipient(this)){}
- 
- AWakeLock::~AWakeLock() {
-+    // Clear the back-pointer in PMDeathRecipient first to prevent a
-+    // use-after-free race: if binderDied() fires on a binder thread after
-+    // this object is destroyed, promote() will return NULL and the callback
-+    // will be safely ignored.
-+    mDeathRecipient->clearWakeLock();
-     if (mPowerManager != NULL) {
-         sp<IBinder> binder = IInterface::asBinder(mPowerManager);
-         binder->unlinkToDeath(mDeathRecipient);
-@@ -107,12 +112,15 @@ void AWakeLock::release(bool force) {
+@@ -107,12 +107,15 @@ void AWakeLock::release(bool force) {
  
  void AWakeLock::clearPowerManager() {
      release(true);
@@ -55,14 +44,7 @@ diff --git a/media/libmediaplayerservice/nuplayer/include/nuplayer/AWakeLock.h b
 index 8aa3b41a70..8cf9d05a55 100644
 --- a/media/libmediaplayerservice/nuplayer/include/nuplayer/AWakeLock.h
 +++ b/media/libmediaplayerservice/nuplayer/include/nuplayer/AWakeLock.h
-@@ -49,11 +49,14 @@ class AWakeLock : public RefBase {
-         // IBinder::DeathRecipient
-         virtual void binderDied(const wp<IBinder> &who);
- 
-+        // Called by AWakeLock destructor to prevent use-after-free in binderDied
-+        void clearWakeLock() { mWakeLock.clear(); }
-+
-     private:
+@@ -53,7 +53,7 @@ class AWakeLock : public RefBase {
          PMDeathRecipient(const PMDeathRecipient&);
          PMDeathRecipient& operator= (const PMDeathRecipient&);
  

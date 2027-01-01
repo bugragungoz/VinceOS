@@ -78,6 +78,8 @@ public class MainActivity extends PageActivity {
         swipe = Ui.toggle(row, getString(R.string.swipe), this::setSwipe);
         link(card, R.drawable.ic_freeze, 2, R.string.fz_title, R.string.fz_link, FreezeActivity.class);
         Ui.icon(Ui.link(card, getString(R.string.vibration), getString(R.string.vibration_info), () -> Vibration.show(this)), R.drawable.ic_vibration, 2);
+        link(card, R.drawable.ic_night, 2, R.string.nt_title, R.string.nt_link, NightActivity.class);
+        link(card, R.drawable.ic_hotspot, 2, R.string.hs_title, R.string.hs_link, HotspotActivity.class);
         link(card, R.drawable.ic_tune, 2, R.string.hidden_features, R.string.hf_link, HiddenFeaturesActivity.class);
         link(card, R.drawable.ic_parts, 2, R.string.parts, R.string.parts_link, SystemPartsActivity.class);
         link(card, R.drawable.ic_apps, 2, R.string.tools, R.string.tools_info, ToolsActivity.class);

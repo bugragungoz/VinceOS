@@ -22,5 +22,6 @@ public class VinceApp extends Application {
         BatteryGuard.restore(c);
         WatcherClient.update(c);
         SystemPart.applyDefaults(c);
+        if (Night.pending(c)) Night.update(c, () -> { });
     }
 }

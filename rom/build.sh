@@ -12,7 +12,8 @@
 #   MATERIAL_OVERLAYS=folder  Material 3 colours for older system apps, signed, see vendor/material-overlays
 #   PATCHED=folder          patched apps of the ROM, signed with SIGN_KEYS, see rom/README.md#patched-apps
 #   FOLDERS=VinceFolders.apk  lets Material Files choose folders too, signed with the platform key of SIGN_KEYS, see folders
-#   SIGN_KEYS=folder        replace the public-key signatures with rom/sign.sh, about 12 GB free
+#   SIGN_KEYS=folder        your own keys from rom/make-keys.sh, for rom/sign.sh; about 12 GB free
+#   PUBLIC_KEYS=1           leave the signatures of the ROM, whose keys anybody can download. Only for tests
 # Needs: e2fsprogs brotli unzip zip qemu-user-static, about 5 GB free. No root.
 set -euo pipefail
 export LC_ALL=C E2FSPROGS_FAKE_TIME=1230768000    # keeps the images reproducible
@@ -42,6 +43,8 @@ webview='' sign_keys='' december='' wifi_overlay='' wallpaper='' apps='' launche
 [ -z "${MATERIAL_OVERLAYS:-}" ] || material=$(realpath "$MATERIAL_OVERLAYS")
 [ -z "${PATCHED:-}" ] || patched=$(realpath "$PATCHED")
 [ -z "${FOLDERS:-}" ] || folders=$(realpath "$FOLDERS")
+[ -n "$sign_keys" ] || [ "${PUBLIC_KEYS:-}" = 1 ] ||
+    die "set SIGN_KEYS. The ROM is signed with keys that anybody can download; rom/make-keys.sh makes your own"
 mkdir -p "$6"; out=$(realpath "$6")
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/ext4.sh"

@@ -10,7 +10,8 @@ Nothing has been published so far. Whether and what is published is the owner's 
 | `Vince.apk`, signed with the Vince key | Yes, with its version and SHA-256 |
 | Kernel image of our own build | Only with the commit it was built from, and not as the ROM's whole `boot.img`: GPL-2.0 asks for the source |
 | The phone app, the calculator, the calendar and the home screen with our patches | Only after a look at the licences; they contain the code of the ROM's apps |
-| A ROM zip, `vendor.img`, or any file of Xiaomi, Qualcomm or Google | **Never** |
+| Our own ROM zip, built from source | Not yet. Only if the owner decides so and everything in [distribution](distribution.md#before-the-first-zip) is done |
+| The original ROM zip, a zip from `rom/build.sh`, `vendor.img` alone, or any file of Google | **Never** |
 | The draft release `rom-boot` | **Never**, it holds files of the original ROM. Leave it a draft |
 | Keys, `*.p12`, `parola.txt`, `gradle.properties` with passwords | **Never** |
 | Backups of partitions, logs, screenshots with names, numbers or addresses | **Never** |

@@ -17,8 +17,10 @@ Companion app of the ROM (`vince.hub`, Android 14+). Java only, no root needed. 
 | Security | Phone check, system files compared with the signed list of the ROM, block for the camera, the microphone and USB devices plugged in while locked, apps that look like malware, warning for new root certificates, a proxy for the whole phone and a foreign private DNS server, idle Wi-Fi and Bluetooth off | Shizuku |
 | Permission manager | Per app: allow, deny, or allow with empty data; shows the last use | Shizuku |
 | Vibration strength | Three levels | Shizuku, `init.vince.power.rc` in the ROM |
-| More settings | One-handed mode, extra dim, network speed, ad-blocking DNS, faster animations and other settings that are hard to find | Shizuku |
+| More settings | One-handed mode, extra dim, network speed, ad-blocking DNS, several sounds at once, faster animations and other settings that are hard to find | Shizuku |
 | Apps with calls | Shows what voice and video calls in a chat app miss (microphone, camera, notifications, headset, the page of an incoming call) and gives it in one step | Shizuku |
+| Sleep mode | Turns Wi-Fi, Bluetooth, location or mobile data off at a time you choose, and what was on comes back in the morning | Shizuku |
+| Hotspot devices | Who is on the hotspot; blocks a device. A device can come back with another address | Shizuku |
 | Freeze apps | Turns off apps you rarely use until you need them | Shizuku |
 | Backup | Saves the settings of Vince to a file and puts them back, encrypted with AES-256-GCM and a key made from your password (PBKDF2). Shows what a backup holds before it puts it back. Opens the ROM's own backup for apps and files | Shizuku |
 | Problem report | Recent crashes and versions in a file you can read, save or share. Personal data is taken out by patterns, so read it first | Shizuku |

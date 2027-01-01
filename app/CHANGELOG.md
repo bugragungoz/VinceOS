@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.14.0
+
+- Sleep mode: turns Wi-Fi, Bluetooth, location or mobile data off at a time you choose, and in the morning on again. Only what was on comes back, and it waits for the end of a call.
+- Hotspot devices: shows who is connected, and blocks a device. Blocking was not tried with a real device yet.
+- Several sounds at once: a video does not stop the music of another app.
+
 ## 6.13.1
 
 - Phone check: the page is read only once when a scan begins or ends, not with every step of the scan.

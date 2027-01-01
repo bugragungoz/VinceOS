@@ -19,8 +19,9 @@ import java.util.List;
 /** Runs in the process Shizuku starts with shell (or root) access. */
 public class ShellService extends IShell.Stub {
     private final int owner;
+    private final Context context;
 
-    public ShellService(Context c) { owner = c.getApplicationInfo().uid; }
+    public ShellService(Context c) { owner = c.getApplicationInfo().uid; context = c; }
 
     /** Stops another app that got hold of the binder. Shizuku itself may end a service. */
     static void enforceCaller(int owner, boolean allowShell) {
@@ -53,6 +54,35 @@ public class ShellService extends IShell.Stub {
     @Override public int[] blockedUids() { enforceCaller(owner, false); return (int[]) policy("getUidsWithPolicy", rejectAll()); }
 
     @Override public void setInternet(int uid, boolean on) { enforceCaller(owner, false); policy(on ? "removeUidPolicy" : "addUidPolicy", uid, rejectAll()); }
+
+    private Hotspot hotspot;
+
+    private synchronized Hotspot hotspotOf() throws Exception {
+        if (hotspot == null) hotspot = new Hotspot(context);
+        return hotspot;
+    }
+
+    @Override public String[] hotspot() {
+        enforceCaller(owner, false);
+        try { return hotspotOf().state(); } catch (Exception e) { throw new IllegalStateException(cause(e)); }
+    }
+
+    @Override public boolean blockClient(String mac, boolean on) {
+        enforceCaller(owner, false);
+        try { return hotspotOf().block(mac, on); } catch (Exception e) { throw new IllegalStateException(cause(e)); }
+    }
+
+    /** Android's own switch for it. It also writes the setting that it reads at the next start. */
+    @Override public void setSharedSound(boolean on) {
+        enforceCaller(owner, false);
+        try {
+            Object b = Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "audio");
+            Object audio = Class.forName("android.media.IAudioService$Stub").getMethod("asInterface", IBinder.class).invoke(null, b);
+            Class.forName("android.media.IAudioService").getMethod("setMultiAudioFocusEnabled", boolean.class).invoke(audio, on);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(cause(e)); }
+    }
+
+    private static String cause(Exception e) { return String.valueOf(e.getCause() == null ? e : e.getCause()); }
 
     /** LineageOS' own policy behind "Allow network access"; Android has none. */
     private static int rejectAll() {

@@ -127,6 +127,9 @@
         <activity android:name=".BackupActivity" android:exported="false" android:label="@string/bk_title" />
         <activity android:name=".ReportActivity" android:exported="false" android:label="@string/rp_title" />
         <activity android:name=".SetupActivity" android:exported="false" android:label="@string/st_title" />
+        <activity android:name=".NightActivity" android:exported="false" android:label="@string/nt_title" />
+        <receiver android:name=".NightAlarm" android:exported="false" />
+        <activity android:name=".HotspotActivity" android:exported="false" android:label="@string/hs_title" />
         <activity android:name=".ToolsActivity" android:exported="false" android:label="@string/tools" />
         <activity android:name=".InternetActivity" android:exported="false" android:label="@string/net_title" />
         <activity android:name=".GuardActivity" android:exported="false" android:label="@string/guard_title" />

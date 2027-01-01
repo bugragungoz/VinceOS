@@ -1,0 +1,68 @@
+package vince.hub;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Set;
+
+public class NightTest {
+    private static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
+    private static final int FROM = NightPlan.DEFAULT_FROM, TO = NightPlan.DEFAULT_TO;
+
+    private static long at(String t) { return LocalDateTime.parse(t).atZone(ZONE).toInstant().toEpochMilli(); }
+    private static boolean inside(String t, int from, int to) { return NightPlan.inside(at(t), from, to, ZONE); }
+
+    @Test public void overMidnight() {
+        assertFalse(inside("2027-01-02T23:29:59", FROM, TO));
+        assertTrue(inside("2027-01-02T23:30", FROM, TO));
+        assertTrue(inside("2027-01-03T06:59:59", FROM, TO));
+        assertFalse(inside("2027-01-03T07:00", FROM, TO));
+    }
+
+    @Test public void withinOneDay() {
+        assertTrue(inside("2027-01-02T13:00", 13 * 60, 15 * 60));
+        assertFalse(inside("2027-01-02T15:00", 13 * 60, 15 * 60));
+        assertFalse(inside("2027-01-02T01:00", 13 * 60, 15 * 60));
+    }
+
+    @Test public void sameTimesAreNoNight() { for (String t : new String[]{"T06:59", "T07:00", "T07:01"}) assertFalse(inside("2027-01-02" + t, TO, TO)); }
+
+    /** One night has one beginning, before and after midnight. */
+    @Test public void beginning() {
+        assertEquals(at("2027-01-02T23:30"), NightPlan.began(at("2027-01-02T23:30"), FROM, ZONE));
+        assertEquals(at("2027-01-02T23:30"), NightPlan.began(at("2027-01-03T06:00"), FROM, ZONE));
+    }
+
+    @Test public void nextChange() {
+        assertEquals(at("2027-01-02T23:30"), NightPlan.next(at("2027-01-02T12:00"), FROM, TO, ZONE));
+        assertEquals(at("2027-01-03T07:00"), NightPlan.next(at("2027-01-02T23:30"), FROM, TO, ZONE));
+        assertEquals(at("2027-01-03T23:30"), NightPlan.next(at("2027-01-03T07:00"), FROM, TO, ZONE));
+    }
+
+    /** The hour that is skipped in spring and the one that comes twice in autumn: always a change that lies ahead. */
+    @Test public void clockChange() {
+        for (String day : new String[]{"2027-03-28", "2027-10-31"}) for (int h = 0; h < 24; h++) {
+            long now = at(day + String.format(java.util.Locale.ROOT, "T%02d:15", h));
+            assertTrue(NightPlan.next(now, 2 * 60 + 30, 3 * 60, ZONE) > now);
+        }
+    }
+
+    @Test public void onlyWhatIsOn() {
+        assertEquals(Set.of("WIFI", "LOCATION"), Night.on("WIFI 2\nBLUETOOTH 0\nLOCATION true\nDATA null\n@end\n"));
+        assertEquals(Set.of(), Night.on("WIFI 0\nBLUETOOTH 0\nLOCATION false\nDATA 0\n@end"));
+        assertNull(Night.on(null));
+        assertNull(Night.on("WIFI 1\n"));
+    }
+
+    @Test public void commands() {
+        assertEquals("", Night.command(Set.of(), false));
+        assertEquals("cmd wifi set-wifi-enabled disabled; svc data disable; ", Night.command(Set.of("WIFI", "DATA"), false));
+        assertEquals("cmd wifi set-wifi-enabled enabled; ", Night.command(Set.of("WIFI"), true));
+    }
+}

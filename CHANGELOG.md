@@ -2,6 +2,13 @@
 
 Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and measurements are in [fixes](docs/FIXES.md).
 
+## 2 January 2027
+
+- Vince 6.14: sleep mode, devices on the hotspot, and several sounds at once
+- The base ROM was compared with an official LineageOS build, file by file: [nothing that does not belong there](notes/base-rom.md)
+- `rom/build.sh` refuses to build with public signing keys, and `rom/make-keys.sh` makes your own
+- `rom/source/save.sh` keeps a copy of the sources that could disappear
+
 ## 1 January 2027
 
 - The phone stays smooth while something heavy runs in the background: background apps and Android's app compiler get four of the eight cores. The ROM's own compile script waits until the screen is off

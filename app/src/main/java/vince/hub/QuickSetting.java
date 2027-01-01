@@ -5,7 +5,9 @@ enum QuickSetting {
     USB_DEBUGGING(R.string.qs_usb, R.string.qs_usb_info, "global", "adb_enabled", "1", "0"),
     STAY_AWAKE(R.string.qs_awake, R.string.qs_awake_info, "global", "stay_on_while_plugged_in", "7", "0"),
     FAST_ANIMATIONS(R.string.qs_animations, R.string.qs_animations_info, "global", "window_animation_scale", "0.5", "1"),
-    AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic");
+    AD_BLOCKING_DNS(R.string.qs_dns, R.string.qs_dns_info, "global", "private_dns_mode", "hostname", "opportunistic"),
+    /** Android reads this one only when it starts; HiddenFeaturesActivity also tells the running system. */
+    SHARED_SOUND(R.string.qs_sound, R.string.qs_sound_info, "system", "multi_audio_focus_enabled", "1", "0");
 
     static final String DNS_SERVER = "dns.adguard-dns.com";
     private static final String PREVIOUS_DNS = "vince_previous_dns";

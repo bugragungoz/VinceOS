@@ -8,11 +8,13 @@
     <!-- The lock must cover the whole screen. -->
     <issue id="NonResizeableActivity"><ignore path="**/AndroidManifest.xml" /></issue>
     <!-- Vince is exempt from battery optimization, which allows exact alarms; without that the code takes an inexact one. -->
-    <issue id="MissingPermission"><ignore path="**/AntivirusJob.java" /></issue>
+    <issue id="MissingPermission"><ignore path="**/AntivirusJob.java" /><ignore path="**/Night.java" /></issue>
     <!-- Written to storage before the change that depends on it starts. -->
     <issue id="ApplySharedPref"><ignore path="**/ChargeDialog.java" /><ignore path="**/MalwareScan.java" /></issue>
     <!-- The application context, which lives as long as the process. -->
     <issue id="StaticFieldLeak"><ignore path="**/WatcherClient.java" /></issue>
+    <!-- Not in the public list of services; the shell may use it. -->
+    <issue id="WrongConstant"><ignore path="**/Hotspot.java" /></issue>
     <!-- Shows the free space, allocates nothing. -->
     <issue id="UsableSpace"><ignore path="**/StatusWidget.java" /></issue>
     <!-- A tap goes through the click of the switch itself; only the end of a drag is handled here. -->

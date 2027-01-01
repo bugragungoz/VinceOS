@@ -4,10 +4,11 @@
 
 ```
 sudo apt install e2fsprogs brotli unzip zip qemu-user-static
-rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.apk Vince.apk translations-out out
+rom/make-keys.sh ~/vince-keys
+SIGN_KEYS=~/vince-keys rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.apk Vince.apk translations-out out
 ```
 
-`boot-vince.img` comes from [kernel](../kernel), `Dialer.apk` from [dialer](../dialer), `Vince.apk` from [app](../app), `translations-out` from [translations](../translations). Needs about 5 GB of free space, about 12 GB with `SIGN_KEYS`, no root. It accepts only the 19 August 2026 build, SHA-256 `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72`.
+`boot-vince.img` comes from [kernel](../kernel), `Dialer.apk` from [dialer](../dialer), `Vince.apk` from [app](../app), `translations-out` from [translations](../translations). Needs about 12 GB of free space, no root. It accepts only the 19 August 2026 build, SHA-256 `55856f4a47d82e3f59fba5f1d15cac65ee1c3b2a48a45cfe1c5e8f8776f58e72`.
 
 | Partition | Change |
 |---|---|
@@ -16,9 +17,9 @@ rom/build.sh lineage-23.2-20260819-UNOFFICIAL-vince.zip boot-vince.img Dialer.ap
 | odm | The compiled SELinux policy with the same three rules |
 | boot | Kernel |
 
-System, system_ext and recovery are not touched, unless the build is signed (below). `out/changed.txt` lists the hash of every changed file.
+System and system_ext only get new [signatures](#signing). Recovery is not touched. `out/changed.txt` lists the hash of every changed file.
 
-The zip loses the original signature, so signature checking in recovery must be off. The ROM and its vendor files have no license that allows redistribution. Share the script, not the zip, unless the authors agree.
+The zip loses the original signature, so signature checking in recovery must be off. The ROM and its vendor files have no license that allows redistribution. Share the script, not the zip. More about this in [distribution](../notes/distribution.md).
 
 ## Newer versions
 
@@ -41,7 +42,9 @@ The script stops if `/product` has no room. The old compiled code of the WebView
 
 ## Signing
 
-The ROM is signed with public keys, so anybody can make an app that the phone takes for a part of the system. `sign.sh` replaces these signatures with your own:
+The ROM is signed with public keys, so anybody can make an app that the phone takes for a part of the system. `sign.sh` replaces these signatures with your own. `build.sh` stops without `SIGN_KEYS`; `PUBLIC_KEYS=1` leaves the public ones, for tests only.
+
+`make-keys.sh` makes the keys. They have no password, because the Android tools cannot ask for one, so keep them on an encrypted disk.
 
 ```
 rom/sign.sh DIR KEYS_DIR

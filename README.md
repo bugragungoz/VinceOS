@@ -103,11 +103,11 @@ The phone numbers in the pictures are made up.
 | Does not work | Play Integrity, so contactless payment and some apps may refuse the phone |
 
 > [!IMPORTANT]
-> The base ROM is signed with public keys. Install apps only from sources you trust, or build with your own keys, see [security](docs/SECURITY.md).
+> The base ROM is signed with public keys, so the build script asks for your own, see [security](docs/SECURITY.md). The base ROM itself was [compared with an official build](notes/base-rom.md).
 
 ## Install
 
-There is no ready-made download: the ROM contains vendor files that this project may not pass on. In short:
+There is no ready-made download yet, see [the plan for it](notes/distribution.md). Until then:
 
 1. Back up your files and the partitions that belong to your phone.
 2. [Build](#build) the zip from the original ROM.

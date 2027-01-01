@@ -74,6 +74,11 @@ public class HiddenFeaturesActivity extends PageActivity {
 
     private void change(QuickSetting q, boolean on) {
         lock();
+        if (q == QuickSetting.SHARED_SOUND) Shell.background(() -> Shell.setSharedSound(on), done -> write(q, on));
+        else write(q, on);
+    }
+
+    private void write(QuickSetting q, boolean on) {
         Shell.run(q.writeCommand(on) + QuickSetting.readAll(), output -> {
             writing = false;
             if (isDestroyed()) return;

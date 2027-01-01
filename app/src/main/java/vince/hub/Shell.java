@@ -175,6 +175,23 @@ final class Shell {
         } catch (Exception e) { return null; }
     }
 
+    private interface Call<T> { T on(IShell s) throws Exception; }
+
+    /** other: the result without shell access or after an error. Call from a background thread. */
+    private static <T> T call(T other, Call<T> call) {
+        begin();
+        try {
+            IShell s = shizukuGranted() ? connect() : null;
+            return s == null ? other : call.on(s);
+        } catch (Exception e) { android.util.Log.w("Vince", "shell", e); return other; }
+        finally { end(); }
+    }
+
+    /** See Hotspot.state(); null without shell access. */
+    static String[] hotspot() { return call(null, IShell::hotspot); }
+    static boolean blockClient(String mac, boolean on) { return call(false, s -> s.blockClient(mac, on)); }
+    static boolean setSharedSound(boolean on) { return call(false, s -> { s.setSharedSound(on); return true; }); }
+
     private static Shizuku.UserServiceArgs serviceArgs() {
         return new Shizuku.UserServiceArgs(new ComponentName("vince.hub", ShellService.class.getName()))
                 .daemon(false).processNameSuffix("shell").version(BuildConfig.VERSION_CODE);

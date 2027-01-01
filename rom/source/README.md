@@ -7,6 +7,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 | File | |
 |---|---|
 | [`vince.xml`](../../notes/source/vince.xml) | Device tree, kernel and vendor files, each at a fixed commit |
+| `save.sh` | Copies the sources that only the makers of the base ROM publish, in case they disappear |
 | `pins.xml` | Every LineageOS project at the commit of the official builds of 30 December 2026. `pins.sh` makes it |
 | `patches` | Changes in existing projects: encryption, Keymaster 3.0, Wi-Fi overlay folder, headset microphone, hardware VP9, GPS assistance, device permissions, data roaming, app drawer, vibration of notifications and of the brightness slider, SELinux policy of a `user` build, and 20 [fixes for Android itself](../../notes/other-roms.md#fixes-from-lunaris) |
 | `vendor-vince` | Goes to `vendor/vince`: Vince and the [apps](../README.md#apps) it opens as system apps, the [folder picker](../../folders), power modes, Shizuku at boot, overlays, Turkish texts, SELinux rules, kernel options |

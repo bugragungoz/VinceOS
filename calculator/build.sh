@@ -23,6 +23,20 @@ cd "$work"
 
 unzip -l raw.apk classes2.dex > /dev/null && die "already patched, or more than one dex"
 unzip -q raw.apk classes.dex
+
+# The added code names resources of the app by number. Another build of the app can have other numbers.
+"$tools/aapt2" dump resources raw.apk > resources.txt
+while read -r id name; do
+    grep -qE "resource $id $name( |\$)" resources.txt || die "$id is not $name in this app, correct the numbers in src"
+done <<'EOF'
+0x7f080130 id/main_calculator
+0x7f08020e id/start_state
+0x7f0800d2 id/end_state
+0x7f0800bb id/display
+0x7f080049 id/advanced_pad
+0x7f08011b id/input_pad
+EOF
+
 java -Dline.separator=$'\n' -jar "$smali/baksmali.jar" d classes.dex -a 36 -o smali
 for p in "$here"/patches/*.patch; do
     patch -d smali -p1 --forward --fuzz=0 --no-backup-if-mismatch -s < "$p" || die "$(basename "$p") does not apply"

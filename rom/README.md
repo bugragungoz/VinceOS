@@ -20,6 +20,10 @@ System, system_ext and recovery are not touched, unless the build is signed (bel
 
 The zip loses the original signature, so signature checking in recovery must be off. The ROM and its vendor files have no license that allows redistribution. Share the script, not the zip, unless the authors agree.
 
+## Newer versions
+
+`rom/check-updates.sh` compares the embedded apps, the WebView and the CIP kernel fixes with their sources and prints what is newer. It changes nothing. Run it once a month.
+
 ## WebView
 
 The ROM has WebView 151. To put a newer one in, set `WEBVIEW`. This needs `apksigner` and `aapt2` from the Android build tools:

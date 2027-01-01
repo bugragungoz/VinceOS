@@ -23,6 +23,15 @@ on property:sys.boot_completed=1 && property:sys.user.0.ce_available=true
 on property:service.bootanim.exit=1
     start vince_shizuku_receiver
 
+# Four of the eight equal cores stay free of background apps, so a busy one cannot make the screen stutter.
+on boot
+    write /dev/cpuset/background/cpus 0-3
+
+# Android compiles apps after an installation too. On all eight cores that makes the screen stutter, so it gets four.
+on property:sys.boot_completed=1
+    setprop dalvik.vm.dex2oat-cpu-set 0,1,2,3
+    setprop dalvik.vm.dex2oat-threads 4
+
 # Protect links, FIFOs and files in shared folders; Android leaves these off.
 on boot
     write /proc/sys/fs/protected_symlinks 1

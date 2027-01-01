@@ -4,11 +4,14 @@ import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateFormat;
+import android.webkit.WebView;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -17,12 +20,16 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Security check and switches. */
 public class SecurityActivity extends PageActivity {
     private final Map<SecurityRules.Toggle, Switch> toggles = new EnumMap<>(SecurityRules.Toggle.class);
     private LinearLayout checks;
     private TextView summary;
+    private Button all;
+    /** What the antivirus does right now; null if the page does not show it. */
+    private TextView scan;
     private int problems;
     private boolean writing;
     /** Null without a signed list in the ROM. */
@@ -34,6 +41,8 @@ public class SecurityActivity extends PageActivity {
         summary = Ui.add(card, Ui.muted(this, R.string.sec_checking));
         checks = Ui.column(this);
         card.addView(checks);
+        all = Ui.add(card, Ui.button(this, R.string.sec_all, this::checkAll));
+        all.setEnabled(false);
 
         card = Ui.card(content, R.string.sec_protection);
         for (SecurityRules.Toggle t : SecurityRules.Toggle.values()) {
@@ -45,12 +54,12 @@ public class SecurityActivity extends PageActivity {
         option(card, SecurityJob.BLUETOOTH, R.string.sec_bluetooth, R.string.sec_bluetooth_info);
     }
 
-    private boolean visible;
+    private boolean visible, scanning;
     private final Runnable again = this::refresh;
 
-    @Override protected void onResume() { super.onResume(); visible = true; refresh(); }
+    @Override protected void onResume() { super.onResume(); visible = true; MalwareScan.listener = this::scanChanged; refresh(); }
 
-    @Override protected void onPause() { visible = false; summary.removeCallbacks(again); super.onPause(); }
+    @Override protected void onPause() { visible = false; MalwareScan.listener = null; summary.removeCallbacks(again); super.onPause(); }
 
     private void option(LinearLayout card, String key, int label, int info) {
         Switch s = Ui.toggle(Ui.row(card, getString(label), getString(info)), getString(label), on -> {
@@ -87,11 +96,23 @@ public class SecurityActivity extends PageActivity {
     private void showChecks(SecurityScan s) {
         checks.removeAllViews();
         problems = 0;
+        scan = null;
+        scanning = MalwareScan.running;
+        all.setEnabled(!scanning && !SystemFiles.running());
         if (!getSystemService(KeyguardManager.class).isDeviceSecure())
             problem(R.string.sec_no_lock, getString(R.string.sec_no_lock_info), R.string.sec_set_lock, new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD));
         long age = SecurityRules.patchAge(Build.VERSION.SECURITY_PATCH, LocalDate.now());
         if (age < 0 || age > 180) problem(R.string.sec_old_patch, getString(R.string.sec_old_patch_info, Build.VERSION.SECURITY_PATCH), 0, null);
+        PackageInfo w = WebView.getCurrentWebViewPackage();
+        String version = w == null ? null : w.versionName;
+        long behind = SecurityRules.webViewAge(version, LocalDate.now());
+        // LineageOS brings a new one about once a month.
+        if (behind < 0) problem(R.string.sec_webview, getString(R.string.sec_webview_unknown), 0, null);
+        else if (behind >= 8) problem(R.string.sec_webview_old, getString(R.string.sec_webview_old_info, version, behind), 0, null);
+        if (!scanning && !MalwareScan.hits(this).isEmpty())
+            problem(R.string.av_warning, MalwareScan.hits(this).stream().limit(3).map(h -> h.name).collect(Collectors.joining("\n")), R.string.open, new Intent(this, AntivirusActivity.class));
         if (s == null) {
+            antivirus();
             summary.setText(R.string.sec_no_shizuku);
             return;
         }
@@ -125,9 +146,29 @@ public class SecurityActivity extends PageActivity {
             // The weekly check may have started it, so ask again instead of waiting for a result.
             else if (visible) { summary.removeCallbacks(again); summary.postDelayed(again, 3000); }
         }
+        antivirus();
         if (s.table.dns != null) Ui.rowButton(Ui.row(checks, getString(R.string.sec_dns), SecurityJob.dns(this, s.table.dns)), getString(R.string.sec_dns), R.string.open,
                 () -> open(new Intent(Settings.ACTION_WIRELESS_SETTINGS)));
         Ui.row(checks, getString(R.string.sec_bootloader), getString(R.string.sec_bootloader_info));
+    }
+
+    /** Found malware is listed with the problems. */
+    private void antivirus() {
+        if (!scanning && !MalwareScan.hits(this).isEmpty()) return;
+        LinearLayout row = Ui.row(checks, getString(R.string.av_title), AntivirusActivity.state(this));
+        scan = (TextView) ((LinearLayout) row.getChildAt(0)).getChildAt(1);
+        Ui.rowButton(row, getString(R.string.av_title), R.string.open, () -> open(new Intent(this, AntivirusActivity.class)));
+    }
+
+    private void scanChanged() {
+        if (MalwareScan.running != scanning) refresh();
+        else if (scan != null) scan.setText(AntivirusActivity.state(this));
+    }
+
+    /** One after the other: both read a lot. */
+    private void checkAll() {
+        all.setEnabled(false);
+        checkFiles(() -> MalwareScan.startAll(this));
     }
 
     private void problem(int title, String info, int button, Intent target) {
@@ -150,12 +191,17 @@ public class SecurityActivity extends PageActivity {
                 .setNegativeButton(R.string.sf_check, (d, w) -> checkFiles()).setPositiveButton(R.string.ok, null).show();
     }
 
-    private void checkFiles() {
+    private void checkFiles() { checkFiles(() -> {}); }
+
+    private void checkFiles(Runnable then) {
         android.content.Context c = getApplicationContext();
-        SystemFiles.check(c, s -> {
+        // A ROM without a list, or a check that already runs: go on at once.
+        if (files == null || !SystemFiles.check(c, s -> {
             if (s == null) { if (!isDestroyed()) toast(R.string.sf_failed); }
             else if (!visible) SystemFiles.tell(c, s);
-        });
+            then.run();
+            if (visible) refresh();
+        })) then.run();
         refresh();
     }
 

@@ -1,7 +1,9 @@
 # Android compiles an app only after it has a usage profile. Most of the ROM's
 # apps never get one and run uncompiled, so compile what the user opens.
+# Only on the charger and with the screen off: the phone is slower while it compiles.
+idle() { dumpsys battery | grep -q "powered: true" && dumpsys power | grep -qE "mWakefulness=(Asleep|Dozing)"; }
 sleep "${1:-300}"
-until dumpsys battery | grep -q "powered: true"; do sleep 600; done
+until idle; do sleep 300; done
 raw=$(dumpsys package dexopt | while read -r a b _; do
     case "$a $b" in
     \[*\]" ") p=${a#\[}; p=${p%\]} ;;
@@ -22,6 +24,7 @@ for p in $raw; do
     case $p in com.google.android.gms | com.android.vending) continue ;; esac
     for u in $used; do
         [ "$p" = "$u" ] || continue
+        until idle; do sleep 300; done
         echo "$(date) compile $p: $(cmd package compile -m speed -f "$p" 2>&1 | tail -n 1)"
         break
     done

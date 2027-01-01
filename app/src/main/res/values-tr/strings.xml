@@ -312,6 +312,11 @@
     <string name="sec_set_lock">Kur</string>
     <string name="sec_old_patch">Eski güvenlik yaması</string>
     <string name="sec_old_patch_info">Yama düzeyi: %1$s. Daha yeni bir ROM sürümü kur.</string>
+    <string name="sec_all">Hepsini denetle</string>
+    <string name="sec_webview">Web sayfası motoru</string>
+    <string name="sec_webview_unknown">Sürümü okunamadı, bu yüzden ne kadar eski olduğu bilinmiyor.</string>
+    <string name="sec_webview_old">Web sayfası motoru eski</string>
+    <string name="sec_webview_old_info">Uygulamalar web sayfalarını %1$s sürümüyle gösteriyor. Yaklaşık %2$d haftalık güvenlik düzeltmesi eksik. Daha yeni bir ROM sürümü kur.</string>
     <string name="sec_selinux">SELinux kapalı</string>
     <string name="sec_selinux_info">Uygulamalar birbirinden düzgün yalıtılmıyor. ROM\'un kernelini yeniden kur.</string>
     <string name="sec_play_protect">Play Protect kapalı</string>

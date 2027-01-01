@@ -194,6 +194,18 @@ final class SecurityRules {
         catch (DateTimeParseException | NullPointerException e) { return -1; }
     }
 
+    /** Chromium 160 came out on this day; since 153 there is a new one every two weeks. */
+    private static final LocalDate CHROMIUM_160 = LocalDate.of(2027, 1, 5);
+
+    /** Weeks of security fixes the WebView lacks, 0 for none, -1 if its version cannot be read. A break in the releases makes it a little too high. */
+    static long webViewAge(String version, LocalDate today) {
+        int dot = version == null ? -1 : version.indexOf('.');
+        try {
+            long newest = 160 + Math.floorDiv(ChronoUnit.DAYS.between(CHROMIUM_160, today), 14);
+            return dot < 1 ? -1 : Math.max(0, 2 * (newest - Integer.parseInt(version.substring(0, dot))));
+        } catch (NumberFormatException e) { return -1; }
+    }
+
     static final String READ_RADIOS = "echo @wifi; cmd wifi status; echo @bt; dumpsys bluetooth_manager | grep -E '^ *(enabled|ConnectionState):'; echo @end";
 
     /** {Wi-Fi idle, Bluetooth idle}: switched on but not connected. Null if unreadable. */

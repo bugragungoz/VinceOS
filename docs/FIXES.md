@@ -60,9 +60,29 @@ Android could not protect its permission files and logged an error on every writ
 adb shell "umount /sdcard; umount /data; e2fsck -fp /dev/block/by-name/userdata; tune2fs -O verity /dev/block/by-name/userdata"
 ```
 
+## Background work made the screen stutter *
+
+Background apps and Android's app compiler could use all eight cores, like the app on the screen. The ROM has no other brake: its `uclamp` values are for files this kernel does not have, and every `schedtune` value is 0. Background apps and the compiler now get cores 0 to 3, which share one cache; 4 to 7 stay free of them.
+
+Measured with real swipes on the notification shade and cold starts of the settings:
+
+| While this runs in the background | Cores | Late frames | Slowest 5 % of frames | Settings open in |
+|---|---|---|---|---|
+| nothing | | 16 to 18 % | 61 to 69 ms | 1.0 to 1.3 s |
+| compiler, a big app | 8 | 34 to 39 % | 89 to 133 ms | 1.4 to 3.2 s |
+| compiler, a big app | 4 | 20 % | 81 ms | 1.5 s |
+| an app with eight busy threads | 8 | 20 to 23 % | 73 to 101 ms | 1.3 to 1.8 s |
+| an app with eight busy threads | 4 | 12 to 17 % | 48 to 65 ms | 1.1 to 1.3 s |
+| the same, reading much memory | 8 | 30 % | 300 ms | 5.9 s |
+| the same, reading much memory | 4 | 39 to 84 % | 113 to 150 ms | 2.3 to 2.5 s |
+
+Two to four runs each. A compile of the biggest app takes 208 seconds instead of about 110. The ROM's own script compiled apps whenever the phone was on the charger, also while somebody used it; it now waits until the screen is off.
+
+Tried without a gain and left out: a higher `schedtune` boost (fewer frames), a CPU group with a smaller share for background apps, and a larger read-ahead (cold starts 1 to 8 % slower). The shade itself stays the heaviest screen of the phone.
+
 ## Most of the ROM's own apps ran uncompiled *
 
-Android compiles an app only after it has a usage profile, and 28 apps the user meets never got one: gallery, calendar, calculator, app installer, share sheet, phone services. `system/compile.sh` compiles them once, five minutes after a start on the charger. It takes about a minute and 140 MB.
+Android compiles an app only after it has a usage profile, and 28 apps the user meets never got one: gallery, calendar, calculator, app installer, share sheet, phone services. `system/compile.sh` compiles them once, from five minutes after a start, on the charger with the screen off. It takes about a minute and 140 MB.
 
 Median cold start of 12 runs each: calculator 761 to 602 ms, gallery 596 to 550 ms. Calendar and Vince did not change.
 

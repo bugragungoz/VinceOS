@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.13.0
+
+- Phone check: warns when the engine that shows web pages inside apps lacks the security fixes of eight weeks or more, and says so if its version cannot be read.
+- Phone check: one button checks the system files and then looks for malware. The state of the antivirus is on the page too.
+- Check of the system files: also compares the vendor part of the ROM, as far as Android lets it read. Before, a change there was not noticed.
+
 ## 6.12.6
 
 Found by reading all of the code once more:

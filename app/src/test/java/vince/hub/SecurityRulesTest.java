@@ -117,6 +117,19 @@ public class SecurityRulesTest {
         assertEquals(-1, SecurityRules.patchAge("?", LocalDate.of(2026, 12, 29)));
     }
 
+    @Test public void webViewAge() {
+        LocalDate day = LocalDate.of(2027, 1, 5);
+        assertEquals(0, SecurityRules.webViewAge("160.0.1.2", day));
+        // Every two weeks a new one, also across the day the count starts from.
+        assertEquals(0, SecurityRules.webViewAge("159.0.8154.80", day.minusDays(4)));
+        assertEquals(2, SecurityRules.webViewAge("160.0.1.2", LocalDate.of(2027, 1, 19)));
+        assertEquals(8, SecurityRules.webViewAge("159.0.8154.80", LocalDate.of(2027, 2, 16)));
+        // Newer than this rule expects, or the clock is wrong.
+        assertEquals(0, SecurityRules.webViewAge("170.0.1.2", day));
+        assertEquals(0, SecurityRules.webViewAge("160.0.1.2", LocalDate.of(1970, 1, 1)));
+        for (String s : new String[]{null, "", "159", ".1", "x.1", "99999999999.0"}) assertEquals(-1, SecurityRules.webViewAge(s, day));
+    }
+
     @Test public void warnsOnlyAboutWhatGotWorse() {
         assertEquals(Set.of("a.b|SMS"), SecurityRules.added(Set.of("c.d|SMS"), Set.of("a.b|SMS", "c.d|SMS")));
         assertEquals(Set.of("certificate|a"), SecurityRules.added(Set.of(), Set.of("certificate|a")));

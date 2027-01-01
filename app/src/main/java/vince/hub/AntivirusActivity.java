@@ -3,6 +3,7 @@ package vince.hub;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -59,22 +60,25 @@ public class AntivirusActivity extends PageActivity {
 
     @Override protected void onPause() { MalwareScan.listener = null; super.onPause(); }
 
+    /** The running scan, or what the last one found. */
+    static String state(Context c) {
+        if (MalwareScan.running) {
+            String now = MalwareScan.current;
+            return now == null ? c.getString(R.string.av_fetching) : c.getString(R.string.av_checking, now);
+        }
+        MalwareScan.Outcome o = MalwareScan.outcome;
+        if (o == MalwareScan.Outcome.NO_LISTS) return c.getString(R.string.av_no_lists);
+        if (o == MalwareScan.Outcome.STOPPED) return c.getString(R.string.av_stopped);
+        long last = MalwareScan.lastScan(c);
+        String s = last == 0 ? c.getString(R.string.av_never)
+                : c.getString(MalwareScan.hits(c).isEmpty() ? R.string.av_clean : R.string.av_found, date(last), MalwareScan.lastFiles(c));
+        return MalwareScan.lastAppsOnly(c) ? s + "\n" + c.getString(R.string.av_no_storage) : s;
+    }
+
     private void refresh() {
         boolean running = MalwareScan.running;
         button.setText(running ? R.string.av_stop : R.string.av_start);
-        if (running) {
-            String now = MalwareScan.current;
-            status.setText(now == null ? getString(R.string.av_fetching) : getString(R.string.av_checking, now));
-        } else {
-            long last = MalwareScan.lastScan(this);
-            String s = last == 0 ? getString(R.string.av_never)
-                    : getString(MalwareScan.hits(this).isEmpty() ? R.string.av_clean : R.string.av_found, date(last), MalwareScan.lastFiles(this));
-            MalwareScan.Outcome o = MalwareScan.outcome;
-            if (o == MalwareScan.Outcome.NO_LISTS) s = getString(R.string.av_no_lists);
-            else if (o == MalwareScan.Outcome.STOPPED) s = getString(R.string.av_stopped);
-            else if (MalwareScan.lastAppsOnly(this)) s += "\n" + getString(R.string.av_no_storage);
-            status.setText(s);
-        }
+        status.setText(state(this));
         boolean auto = MalwareScan.automatic(this);
         automatic.setChecked(auto);
         often.setText(days(AntivirusJob.days(this)));

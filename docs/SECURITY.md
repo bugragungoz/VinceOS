@@ -29,7 +29,7 @@ These checks lower the risk. They cannot prove that a community ROM is as safe a
 
 ## System files
 
-Vince compares `/system`, `/system_ext` and `/product` with a list in the ROM once a week. The list is signed with the key of Vince, so it cannot be changed without that key. It finds changed, added and removed files, changed links and programs that got other rights.
+Vince compares `/system`, `/system_ext`, `/product`, `/vendor` and `/odm` with a list in the ROM once a week. In the last two Android hides most programs from it, so of those it knows only the names. The list is signed with the key of Vince, so it cannot be changed without that key. It finds changed, added and removed files, changed links and programs that got other rights.
 
 What it cannot do:
 

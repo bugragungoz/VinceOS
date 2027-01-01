@@ -4,6 +4,8 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 1 January 2027
 
+- The phone stays smooth while something heavy runs in the background: background apps and Android's app compiler get four of the eight cores. The ROM's own compile script waits until the screen is off
+- Vince 6.13: one button for the whole phone check, and a warning for an old web page engine. The check of the system files covers the vendor part too
 - New look in indigo: logo, wallpaper, boot animation and icon. The palette is Android's own calm one instead of the vivid one; the style can be changed in the settings as before
 - VLC and LocalSend come with the ROM
 - The question for a permission has the colours of the wallpaper in the dark theme too

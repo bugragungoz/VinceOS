@@ -326,6 +326,11 @@
     <string name="sec_set_lock">Set</string>
     <string name="sec_old_patch">Old security patch</string>
     <string name="sec_old_patch_info">Patch level: %1$s. Install a newer ROM.</string>
+    <string name="sec_all">Check everything</string>
+    <string name="sec_webview">Web page engine</string>
+    <string name="sec_webview_unknown">Its version could not be read, so its age is unknown.</string>
+    <string name="sec_webview_old">Old web page engine</string>
+    <string name="sec_webview_old_info">Apps show web pages with version %1$s. It lacks the security fixes of about %2$d weeks. Install a newer ROM.</string>
     <string name="sec_selinux">SELinux is off</string>
     <string name="sec_selinux_info">Apps are not isolated properly. Reinstall the ROM\'s kernel.</string>
     <string name="sec_play_protect">Play Protect is off</string>

@@ -17,15 +17,16 @@ final class FileCheck {
     /**
      * One sorted line for every file the shell user can read, every link and every program that runs with other rights. Files
      * that are closed to it are listed by name, so a new one cannot hide.
+     * In /vendor and /odm most programs are closed to the shell user, but not the settings, overlays and most libraries.
      * rom/filelist.sh reads this text too. One process only: several would mix their lines.
      */
     static final String READ = """
 {
-find /system /system_ext /product -xdev -type f ! -path "/product/etc/vince/system.sum" ! -path "/product/etc/vince/system.sig" -print0 2>/dev/null | xargs -0 sha256sum 2>/dev/null
-find /system /system_ext /product -xdev -type l -printf "link  %p -> %l\\n" 2>/dev/null
-find /system /system_ext /product -xdev -type f -perm /6000 -printf "setuid  %p\\n" 2>/dev/null
-find /system /system_ext /product -xdev -type f ! -readable 2>/dev/null | sed "s/^/closed  /"
-find /system /system_ext /product -xdev 2>&1 >/dev/null | grep "Permission denied$" | sed "s/^find: '*//; s/'*: Permission denied$//; s/^/closed  /"
+find /system /system_ext /product /vendor /odm -xdev -type f ! -path "/product/etc/vince/system.sum" ! -path "/product/etc/vince/system.sig" -print0 2>/dev/null | xargs -0 sha256sum 2>/dev/null
+find /system /system_ext /product /vendor /odm -xdev -type l -printf "link  %p -> %l\\n" 2>/dev/null
+find /system /system_ext /product /vendor /odm -xdev -type f -perm /6000 -printf "setuid  %p\\n" 2>/dev/null
+find /system /system_ext /product /vendor /odm -xdev -type f ! -readable 2>/dev/null | sed "s/^/closed  /"
+find /system /system_ext /product /vendor /odm -xdev 2>&1 >/dev/null | grep "Permission denied$" | sed "s/^find: '*//; s/'*: Permission denied$//; s/^/closed  /"
 } | LC_ALL=C sort
 """;
 

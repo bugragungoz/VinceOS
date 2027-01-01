@@ -73,12 +73,12 @@ Measured with real swipes on the notification shade and cold starts of the setti
 | compiler, a big app | 4 | 20 % | 81 ms | 1.5 s |
 | an app with eight busy threads | 8 | 20 to 23 % | 73 to 101 ms | 1.3 to 1.8 s |
 | an app with eight busy threads | 4 | 12 to 17 % | 48 to 65 ms | 1.1 to 1.3 s |
-| the same, reading much memory | 8 | 30 % | 300 ms | 5.9 s |
+| the same, reading much memory | 8 | 20 to 46 % | 200 to 250 ms | 5.4 to 6.4 s |
 | the same, reading much memory | 4 | 39 to 84 % | 113 to 150 ms | 2.3 to 2.5 s |
 
-Two to four runs each. A compile of the biggest app takes 208 seconds instead of about 110. The ROM's own script compiled apps whenever the phone was on the charger, also while somebody used it; it now waits until the screen is off.
+Two to four runs each, one for the compiler on four cores. With much memory traffic as many frames are late as before, but the long pauses are shorter. A compile of the biggest app takes 208 seconds instead of about 110. The ROM's own script compiled apps whenever the phone was on the charger, also while somebody used it; it now waits until the screen is off.
 
-Tried without a gain and left out: a higher `schedtune` boost (fewer frames), a CPU group with a smaller share for background apps, and a larger read-ahead (cold starts 1 to 8 % slower). The shade itself stays the heaviest screen of the phone.
+Tried without a gain and left out: a higher `schedtune` boost (fewer frames), a CPU group with a smaller share for background apps, and a larger read-ahead (settings 3 to 6 % slower, other apps no clear difference). The shade itself stays the heaviest screen of the phone.
 
 ## Most of the ROM's own apps ran uncompiled *
 

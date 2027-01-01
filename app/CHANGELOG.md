@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.12.3
+
+- Widget: a shorter word for a scan without files, so that it fits.
+
 ## 6.12.2
 
 - Antivirus: a scan that could not read the files says so for as long as it is the last one, on the page and in the widget. Before, it counted as clean after a while.

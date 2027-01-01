@@ -575,7 +575,7 @@
     <string name="widget_status_info">Güç modu, antivirüs ve boş alan</string>
     <string name="widget_storage">Boş alan</string>
     <string name="widget_clean">Temiz</string>
-    <string name="widget_apps_only">Yalnız uygulama</string>
+    <string name="widget_incomplete">Eksik</string>
     <string name="widget_not_scanned">Taranmadı</string>
     <plurals name="widget_found">
         <item quantity="one">%1$d uyarı</item>

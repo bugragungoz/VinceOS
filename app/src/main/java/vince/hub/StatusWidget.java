@@ -31,7 +31,7 @@ public class StatusWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.scan_value, switch (MalwareScan.result(c)) {
             case FOUND -> c.getResources().getQuantityString(R.plurals.widget_found, found, found);
             case NEVER -> c.getString(R.string.widget_not_scanned);
-            case APPS_ONLY -> c.getString(R.string.widget_apps_only);
+            case APPS_ONLY -> c.getString(R.string.widget_incomplete);
             case CLEAN -> c.getString(R.string.widget_clean);
         });
         v.setTextViewText(R.id.storage_value, Formatter.formatShortFileSize(c, Environment.getDataDirectory().getUsableSpace()));

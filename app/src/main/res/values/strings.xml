@@ -613,7 +613,10 @@
     <string name="bk_save_failed">The file could not be saved.</string>
     <string name="bk_not_backup">This is not a backup of Vince, or it is damaged.</string>
     <string name="bk_wrong_password">Wrong password, or the file was changed.</string>
-    <string name="bk_confirm">The settings of this backup replace the ones on the phone. The guard, the app lock and the nightly scan stay on if they are on. No app gets a new permission. Apps with own rules: %1$d.</string>
+    <string name="bk_confirm">The settings of this backup replace the ones on the phone. The guard, the app lock and the nightly scan stay on if they are on. No app gets a new permission.</string>
+    <string name="bk_summary">In this backup\nProtection that is on: %1$s\nApps with own rules: %2$d\nApps without internet: %3$d\nLocked apps: %4$d\nBlocked numbers: %5$d</string>
+    <string name="bk_scan">nightly scan</string>
+    <string name="bk_nothing_on">none</string>
     <string name="bk_site">Phone numbers will be looked up at %1$s.</string>
     <string name="bk_restored">Settings restored, with rules for apps: %1$d.</string>
     <string name="bk_restored_partly">Not everything could be restored. Rules for apps: %1$d. Try again.</string>

@@ -41,7 +41,8 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 - `vince19` is new since 1 January, see [the report](kernel-vince19.md). Tested: starts, SELinux enforcing, encryption, 8 cores, 50 sensors, all input devices, Wi-Fi back in 4 seconds, infrared messages from 20 ms to 1.9 s (only the time they took, no device received them), photos with both cameras, focus by touch, 4K video with the rear and 1080p with the front camera, flash of both cameras as a torch, no crash. Not tested: exFAT cards and sticks, USB accessories, fingerprint, sound by ear, a full day of use. To go back, write the `vince18` image; no wipe is needed.
 - Vince 6.8.2 was tested on the phone: access to Shizuqu given three times in a row was taken back with a single restart of the server, a VPN of Android's own kind ended within a second, and a backup went on while the phone was turned. Not tested: the warning for a VPN that cannot be ended.
-- Vince 6.10.4 is installed as an update, the system has 6.10. A new app is checked within a second of the job starting. Not tested: an install while Shizuku is still down, it was back before the job started.
+- Vince 6.11 shows what a backup holds before a restore. Tested with a backup of this phone, which has no locked app and no blocked number.
+- Vince 6.10.4. A new app is checked within a second of the job starting. Not tested: an install while Shizuku is still down, it was back before the job started.
 - Vince 6.10.3. Its pages carry the flag that hides windows of other apps. Not tested: the app lock with it, and an app that really draws over Vince.
 - Vince 6.10.2. Removing a proxy was measured with an address and with a script, twice in a row: both are gone.
 - Vince 6.10.1. Tested: a backup and a restore while the phone was turned, with no difference in permissions and settings. Not tested: a broken certificate file.

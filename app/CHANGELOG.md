@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.11
+
+- Before a restore Vince shows what the backup holds: protection that is on, apps with rules, apps without internet, locked apps and blocked numbers.
+
 ## 6.10.4
 
 - Antivirus: a new app is checked at once, also while Shizuku is not running.

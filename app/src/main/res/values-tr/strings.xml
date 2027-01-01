@@ -601,7 +601,10 @@
     <string name="bk_save_failed">Dosya kaydedilemedi.</string>
     <string name="bk_not_backup">Bu bir Vince yedeği değil ya da dosya bozuk.</string>
     <string name="bk_wrong_password">Parola yanlış ya da dosya değiştirilmiş.</string>
-    <string name="bk_confirm">Yedekteki ayarlar telefondakilerin yerine geçer. Dolandırıcılık koruması, uygulama kilidi ve gece taraması açıksa açık kalır. Hiçbir uygulama yeni izin almaz. Kendi kuralı olan uygulama: %1$d.</string>
+    <string name="bk_confirm">Yedekteki ayarlar telefondakilerin yerine geçer. Dolandırıcılık koruması, uygulama kilidi ve gece taraması açıksa açık kalır. Hiçbir uygulama yeni izin almaz.</string>
+    <string name="bk_summary">Bu yedekte\nAçık koruma: %1$s\nKendi kuralı olan uygulama: %2$d\nİnterneti kapalı uygulama: %3$d\nKilitli uygulama: %4$d\nEngelli numara: %5$d</string>
+    <string name="bk_scan">gece taraması</string>
+    <string name="bk_nothing_on">yok</string>
     <string name="bk_site">Numaralar şu sitede sorgulanacak: %1$s.</string>
     <string name="bk_restored">Ayarlar geri yüklendi. Kuralları uygulanan uygulama: %1$d.</string>
     <string name="bk_restored_partly">Bazıları geri yüklenemedi. Kuralları uygulanan uygulama: %1$d. Yeniden dene.</string>

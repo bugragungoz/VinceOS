@@ -20,7 +20,7 @@ Companion app of the ROM (`vince.hub`, Android 14+). Java only, no root needed. 
 | More settings | One-handed mode, extra dim, network speed, ad-blocking DNS, faster animations and other settings that are hard to find | Shizuku |
 | Apps with calls | Shows what voice and video calls in a chat app miss (microphone, camera, notifications, headset, the page of an incoming call) and gives it in one step | Shizuku |
 | Freeze apps | Turns off apps you rarely use until you need them | Shizuku |
-| Backup | Saves the settings of Vince to a file and puts them back, encrypted with AES-256-GCM and a key made from your password (PBKDF2). Opens the ROM's own backup for apps and files | Shizuku |
+| Backup | Saves the settings of Vince to a file and puts them back, encrypted with AES-256-GCM and a key made from your password (PBKDF2). Shows what a backup holds before it puts it back. Opens the ROM's own backup for apps and files | Shizuku |
 | Problem report | Recent crashes and versions in a file you can read, save or share. Personal data is taken out by patterns, so read it first | Shizuku |
 | First steps | Shizuqu, screen lock, fraud guard, antivirus and backup on a new phone | |
 | System parts | Switches for parts of the ROM few people need. Vince turns them off once after a fresh setup | Shizuku |

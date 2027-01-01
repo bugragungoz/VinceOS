@@ -92,4 +92,16 @@ public class BackupTest {
         assertFalse(a.empties("android.permission.READ_CONTACTS", "READ_CONTACTS", false));
         assertFalse(a.empties("android.permission.CAMERA", "CAMERA", true));
     }
+
+    @Test public void summaryCountsWhatComesBack() throws IOException {
+        Map<String, Object> m = sample();
+        m.put("lock/on", false);
+        m.put("app/a.b", Set.of("certificate none", "locked"));
+        Backup.Summary s = new Backup.Summary(Backup.decode(Backup.encode(m)));
+        assertTrue(s.guard && !s.lock && !s.scan);
+        assertEquals(java.util.List.of(2, 1, 1, 2), java.util.List.of(s.apps, s.offline, s.locked, s.blocked));
+        Backup.Summary none = new Backup.Summary(Map.of());
+        assertFalse(none.guard || none.lock || none.scan);
+        assertEquals(0, none.apps + none.offline + none.locked + none.blocked);
+    }
 }

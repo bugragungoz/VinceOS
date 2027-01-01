@@ -225,6 +225,29 @@ final class Backup {
         }
     }
 
+    /** What the user sees before a restore. */
+    static final class Summary {
+        final boolean guard, lock, scan;
+        final int apps, blocked;
+        int offline, locked;
+
+        Summary(Map<String, Object> s) {
+            guard = Boolean.TRUE.equals(s.get("guard/on"));
+            lock = Boolean.TRUE.equals(s.get("lock/on"));
+            scan = Boolean.TRUE.equals(s.get("scan/automatic"));
+            Object numbers = s.get("calls/blocked");
+            blocked = numbers == null ? 0 : ((Set<?>) numbers).size();
+            int n = 0;
+            for (Map.Entry<String, Object> e : s.entrySet()) if (e.getKey().startsWith(APP)) {
+                AppRules a = AppRules.decode((Set<?>) e.getValue());
+                n++;
+                if (a.offline) offline++;
+                if (a.locked) locked++;
+            }
+            apps = n;
+        }
+    }
+
     /** Joins commands for the shell. All in one could be longer than Linux allows (128 KB) or take more than the minute it gets. */
     static List<String> parts(List<String> commands) {
         List<String> l = new ArrayList<>();

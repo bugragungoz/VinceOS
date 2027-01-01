@@ -19,8 +19,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
@@ -226,9 +228,17 @@ public class BackupActivity extends PageActivity {
     }
 
     private void confirm(Map<String, Object> s) {
-        long apps = s.keySet().stream().filter(k -> k.startsWith(Backup.APP)).count();
-        dialog = new AlertDialog.Builder(this).setTitle(R.string.bk_restore).setMessage(getString(R.string.bk_confirm, apps) + site(s))
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.bk_restore).setMessage(getString(R.string.bk_confirm) + "\n\n" + summary(new Backup.Summary(s)) + site(s))
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.bk_restore, (d, w) -> apply(s)).show();
+    }
+
+    private String summary(Backup.Summary s) {
+        List<String> on = new ArrayList<>();
+        if (s.guard) on.add(getString(R.string.guard_title));
+        if (s.lock) on.add(getString(R.string.app_lock));
+        if (s.scan) on.add(getString(R.string.bk_scan));
+        return getString(R.string.bk_summary, on.isEmpty() ? getString(R.string.bk_nothing_on) : String.join(", ", on),
+                s.apps, s.offline, s.locked, s.blocked);
     }
 
     /** The site gets the numbers that are looked up, so another one than on the phone is named before. */

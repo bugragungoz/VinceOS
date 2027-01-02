@@ -1,5 +1,16 @@
 # Status, 2 January 2027
 
+## Paused since 2 January 2027
+
+Nothing that is left can be done at a desk, so work rests until there is a server for the full build. The project is not finished. Go on in this order:
+
+1. Run [`rom/check-updates.sh`](../rom/check-updates.sh), also once a month while the phone is in use. An old WebView is the biggest risk.
+2. Full build on a rented server and signing at home, see [build day](build-day.md).
+3. Flash the zip with wiped data, with and without Google apps, then put in the list of system files, see [the plan](distribution.md#before-the-first-zip).
+4. Only the owner can test: calls, SMS and mobile data with a SIM, fingerprint, GPS outside, and two weeks of daily use.
+
+No known fault waits for a fix. What was never tested is listed under [Open](#open).
+
 ## On the phone
 
 LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.15.2, its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.

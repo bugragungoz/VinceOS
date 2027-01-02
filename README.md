@@ -20,7 +20,7 @@
 # VinceOS
 
 > [!IMPORTANT]
-> **Work in progress, in the test phase.** The goal is one zip that you flash from OrangeFox. It has not been built yet, so there is nothing to download. Work rests until the first full build. What is missing is listed in [the plan](notes/distribution.md#before-the-first-zip).
+> **Work in progress, currently this project is in the test phase. I'm planning to compile a zip file of ROM soon, until that time this repo will only be considered as a documentation of how to patch your own ROM file (must use same base ROM).** The goal is one zip that you flash from OrangeFox. It has not been built yet, so there is nothing to download. Work rests until the first full build. What is missing is listed in [the plan](notes/distribution.md#before-the-first-zip).
 
 An Android 16 ROM for `vince`, based on the community build of LineageOS 23.2. It fixes the encryption and the hardware keystore, updates the kernel, and adds an app for privacy and power settings. No root, no Play Integrity bypass, and the phone's model is not changed.
 

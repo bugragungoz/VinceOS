@@ -50,6 +50,15 @@ public class GoogleFilesTest {
             assertEquals(p, Set.of(STORE), google(added(List.of(STORE, p)), true, true));
     }
 
+    /** The command stops printing after that many lines; what comes later could be anything. */
+    @Test public void nothingCountsInACutOutput() {
+        Set<String> many = new TreeSet<>(Set.of(STORE));
+        while (many.size() < FileCheck.MOST - 1) many.add("/product/etc/permissions/google" + many.size() + ".xml");
+        assertEquals(many, google(added(many), true, true));
+        many.add("/product/etc/permissions/google.xml");
+        assertEquals(Set.of(), google(added(many), true, true));
+    }
+
     @Test public void onlyNewFilesWithoutRights() {
         String xml = "/product/etc/permissions/com.google.android.gms.xml", script = "/system/addon.d/05-04-GmsCore.sh";
         assertEquals(Set.of(STORE), google(added(List.of(STORE, script)) + "\tsetuid  " + script + "\n", true, true));

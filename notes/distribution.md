@@ -46,7 +46,10 @@ Two cases may need more, and the first build has to show it:
 4. Every step of the [release checklist](release-checklist.md).
 5. There is a plan for security updates. A ROM without them should not be offered to others.
 6. The three steps above were enough on the test phone, once with and once without Google apps.
-7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Vince can already tell the Google apps apart (6.15, tested on the phone with the 53 files of NikGapps Core). Open: the list is made on a phone after the flash, so it is not yet in the zip itself.
+7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Vince can already tell the Google apps apart (6.15, tested on the phone with the 53 files of NikGapps Core). Open: the list is made on a phone after the flash, so it is not yet in the zip itself. Plan, not tried:
+   - Build with two empty files, `system.sum` and `system.sig`, in `/product/etc/vince`, so that their owner and label are already known to the image tools.
+   - Sign, flash that zip on the test phone without Google apps, and make the list there.
+   - Put the two files into the **same** signed target files and make only the `product` image and the zip again. The list leaves these two files out, so it still fits. Another build or other keys need a new list.
 8. An update over an older zip was tried with data and Google apps in place.
 
 ## If the makers of the base ROM do not like it, or it disappears

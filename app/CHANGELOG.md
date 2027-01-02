@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.15.1
+
+- System files: with 400 differences or more, no file is counted as a Google app. The list of differences ends there, so a foreign file after it could have been missed.
+
 ## 6.15.0
 
 - System files: Google apps that were flashed after the ROM are counted on their own and no longer reported as foreign. This needs an app with Google's signature and the exact places NikGapps Core writes to. Changed files, programs, start scripts and files with special rights are always reported.

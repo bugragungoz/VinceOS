@@ -32,7 +32,8 @@ find /system /system_ext /product /vendor /odm -xdev 2>&1 >/dev/null | grep "Per
 } | LC_ALL=C sort
 """;
 
-    private static final int MOST = 400;
+    /** More differences than this are not printed. */
+    static final int MOST = 400;
     private static final Pattern END = Pattern.compile("(?s).*@end (\\d+) (\\d+)\\s*");
     private static final Pattern LINE = Pattern.compile("(\t?)([0-9a-f]{64}|link|setuid|closed)  (/.+)");
 
@@ -76,15 +77,18 @@ find /system /system_ext /product /vendor /odm -xdev 2>&1 >/dev/null | grep "Per
         return m;
     }
 
-    /** Files that are new and nothing else: no special rights, readable, not a link. */
+    /** Files that are new and nothing else: no special rights, readable, not a link. None if lines may be missing from the output. */
     static Set<String> plain(String output) {
         Set<String> plain = new TreeSet<>(), not = new TreeSet<>();
+        int shown = 0;
         for (String s : output.split("\n")) {
             Matcher l = LINE.matcher(s);
-            if (l.matches()) (l.group(1).isEmpty() || l.group(2).length() != 64 ? not : plain).add(l.group(3).split(" -> ")[0]);
+            if (!s.isEmpty() && !s.startsWith("@end")) shown++;
+            if (!l.matches()) continue;
+            (l.group(1).isEmpty() || l.group(2).length() != 64 ? not : plain).add(l.group(3).split(" -> ")[0]);
         }
         plain.removeAll(not);
-        return plain;
+        return shown < MOST ? plain : Set.of();
     }
 
     static List<String> paths(Map<String, Kind> m, Kind k) {

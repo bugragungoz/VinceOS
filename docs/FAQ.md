@@ -24,10 +24,13 @@ No. Flash NikGapps Core right after the ROM and before the first start. Later it
 The Play Store and push messages work with it. Apps that insist on Play Integrity do not, see [security](SECURITY.md).
 
 **Can I update without a wipe?**
-From a zip made by `build.sh` to a newer one it should work, but this has not been tested. The original ROM's own updates undo every change, and your encrypted data will not open.
+From a zip made by `build.sh` to a newer one with the same keys it should work, but this has not been tested. Flash NikGapps again before the restart if you use it, see [update](INSTALL.md#update). The original ROM's own updates undo every change, and your encrypted data will not open.
 
 **Why does it say August 2026 as the patch level?**
 Because that is the date of the original build. The December system files can be added when building, see [the ROM scripts](../rom/README.md#december-patches); the date shown stays the same for now.
+
+**How do I get back to my old ROM or MIUI?**
+Keep the backup from [before you start](INSTALL.md#back-up-first). Then see [go back](INSTALL.md#go-back). It wipes the phone again.
 
 **Is call recording heard by the other side?**
 The phone app plays no tone and no message. This was not checked on a real SIM call yet. In many countries you have to tell the other person, so check the law first.

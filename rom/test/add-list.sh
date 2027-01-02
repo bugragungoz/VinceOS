@@ -62,6 +62,11 @@ grep -q '^product/etc/vince/system.sig 0 0 644 selabel=u:object_r:system_file:s0
 grep -q '^product/etc/vince 0 0 755 ' config || die "wrong mode of the folder"
 [ -z "$(find . -maxdepth 1 -name 'work.*')" ] || die "files left over"
 
+# Not every build has the map.
+cp signed.zip full.zip; zip -q -d signed.zip IMAGES/product.map
+run || { cat log; die "a build without product.map"; }
+mv full.zip signed.zip
+
 refused "not signed with the key of Vince" other
 echo "$(printf 'a%.0s' {1..64})  /product/priv-app/Phonesky/Phonesky.apk" >> list/system.sum
 refused "only on the phone: /product/priv-app/Phonesky/Phonesky.apk"

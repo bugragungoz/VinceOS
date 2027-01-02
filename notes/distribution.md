@@ -46,7 +46,7 @@ Two cases may need more, and the first build has to show it:
 4. Every step of the [release checklist](release-checklist.md).
 5. There is a plan for security updates. A ROM without them should not be offered to others.
 6. The three steps above were enough on the test phone, once with and once without Google apps.
-7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Today the list is made on one phone after the flash. Plan: tie the list to the build number. Show added files as "Google apps", with their number, only if Play services or the Play Store with Google's certificate is there and the files lie in the few folders NikGapps uses. A changed file, a program or a start script is always a warning.
+7. The signed list of system files is in the zip, and Vince does not report the Google apps as foreign. Vince can already tell the Google apps apart (6.15, tested on the phone with the 53 files of NikGapps Core). Open: the list is made on a phone after the flash, so it is not yet in the zip itself.
 8. An update over an older zip was tried with data and Google apps in place.
 
 ## If the makers of the base ROM do not like it, or it disappears

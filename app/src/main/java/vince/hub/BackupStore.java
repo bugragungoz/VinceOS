@@ -122,7 +122,11 @@ final class BackupStore {
     private static String certificate(PackageInfo p) {
         Signature[] s = p.signingInfo == null ? null : p.signingInfo.getApkContentsSigners();
         if (s == null || s.length == 0) return "none";
-        try { return hex(MessageDigest.getInstance("SHA-256").digest(s[0].toByteArray())); }
+        return sha256(s[0].toByteArray());
+    }
+
+    static String sha256(byte[] b) {
+        try { return hex(MessageDigest.getInstance("SHA-256").digest(b)); }
         catch (java.security.GeneralSecurityException e) { throw new IllegalStateException(e); }
     }
 

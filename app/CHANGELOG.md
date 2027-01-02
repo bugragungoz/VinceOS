@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.15.0
+
+- System files: Google apps that were flashed after the ROM are counted on their own and no longer reported as foreign. This needs an app with Google's signature and the exact places NikGapps Core writes to. Changed files, programs, start scripts and files with special rights are always reported.
+
 ## 6.14.1
 
 - Sleep mode: a radio that the phone could not turn on again, for example right after a start, is tried again every five minutes. Before, it stayed off.

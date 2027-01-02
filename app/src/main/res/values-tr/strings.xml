@@ -661,6 +661,7 @@
     <string name="sf_info">ROM\'da dosyalarının imzalı bir listesi var. ROM güncellemesi yokken çıkan fark, bir dosyanın bozulduğunu ya da birinin onu değiştirdiğini gösterir. Bildiğin bir nedeni yoksa verini yedekle ve ROM\'u yeniden kur.</string>
     <string name="sf_never">Henüz denetlenmedi. Her dosyayı ROM\'un imzalı listesiyle karşılaştırır.</string>
     <string name="sf_fine">%1$d kayıt ROM\'un imzalı listesiyle aynı. Denetim: %2$s, her hafta yinelenir.</string>
+    <string name="sf_google">Google uygulamaları: ROM\'dan sonra eklenen %1$d dosya.</string>
     <string name="sf_running">Dosyalar karşılaştırılıyor, yarım dakika sürebilir…</string>
     <string name="sf_failed">Dosyalar karşılaştırılamadı. Shizuqu çalışıyor ve Vince\'e izinli olmalı.</string>
     <string name="sf_check">Denetle</string>

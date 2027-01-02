@@ -140,7 +140,8 @@ public class SecurityActivity extends PageActivity {
         boolean busy = SystemFiles.running();
         if (files != null && (busy || !files.bad())) {
             String info = busy ? getString(R.string.sf_running) : files.time() == 0 ? getString(R.string.sf_never)
-                    : getString(R.string.sf_fine, files.count(), DateFormat.getMediumDateFormat(this).format(new Date(files.time())));
+                    : getString(R.string.sf_fine, files.count(), DateFormat.getMediumDateFormat(this).format(new Date(files.time())))
+                    + (files.google() == 0 ? "" : " " + getString(R.string.sf_google, files.google()));
             LinearLayout row = Ui.row(checks, getString(R.string.sf_title), info);
             if (!busy) Ui.rowButton(row, getString(R.string.sf_title), R.string.sf_check, this::checkFiles);
             // The weekly check may have started it, so ask again instead of waiting for a result.

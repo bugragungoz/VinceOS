@@ -2,7 +2,7 @@
 
 ## On the phone
 
-LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.13.0, its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
+LineageOS 23.2 (19 August 2026) with the system files of 23 December 2026, everything in this repo, Vince 6.15.0, its [apps](../rom/README.md#apps) in the system, its own indigo wallpaper, boot animation and first home screen with two widgets, [Material 3 colours](../vendor/material-overlays) for the system and its older apps, Material Files as the file manager and as the picker of other apps, a [calculator](../calculator) that starts with the basic keys, a [calendar](../calendar) with Material 3 shapes, a tab for call recordings in the phone app, a home screen with themed icons in the app drawer, a system interface that does not vibrate while a notification is swiped or the brightness is changed, kernel `perf-vince22`, a random MAC address for Wi-Fi, and WebView 159.
 
 Checked: boot, SELinux enforcing, encryption, Wi-Fi with the screen on and off, Bluetooth on/off, photo, video, flashlight, screen recording, timer from standby, forced deep sleep, hotspot next to Wi-Fi, sign-in form of a banking app, start screen of a messaging app.
 
@@ -18,7 +18,7 @@ While the phone is on 5 GHz Wi-Fi its hotspot is on 5 GHz too, whatever the sett
 
 ## Open
 
-- Vince 6.14.1 is installed. Sleep mode and several sounds at once were tested. The page for hotspot devices opens, but no device was connected or blocked yet. The system has the same version.
+- Vince 6.15.0 is installed. Sleep mode and several sounds at once were tested. The page for hotspot devices opens, but no device was connected or blocked yet. The system has the same version.
 - Android cannot pick a holder for the role of the document manager, because Vince and Material Files answer the same request as its own picker. The picker keeps its permissions, so nothing is known to fail.
 - The phone app, the folder picker and the Turkish texts of 1 January are on the phone. Tested with a sample file: day and time from the file name, Back with the dialpad open, rotation, a cut. Not tested: a real recording, a cut of an AMR recording, a folder picker that begins on an SD card, and the text after choosing a folder on a server.
 - **Security patches, second stage.** Since 30 December the phone has the December 2026 system files, but still shows August. Raise `ro.build.version.security_patch` in the system and the patch date in the `boot` header to 2026-12-01 together, after some days without problems. This upgrades the encryption keys: afterwards the August system cannot open `/data`, and going back also needs the `userdata` backup.

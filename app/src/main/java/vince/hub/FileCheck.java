@@ -6,7 +6,9 @@ import java.security.Signature;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -72,6 +74,17 @@ find /system /system_ext /product /vendor /odm -xdev 2>&1 >/dev/null | grep "Per
             m.merge(path, k, (a, b) -> a == b ? a : Kind.CHANGED);
         }
         return m;
+    }
+
+    /** Files that are new and nothing else: no special rights, readable, not a link. */
+    static Set<String> plain(String output) {
+        Set<String> plain = new TreeSet<>(), not = new TreeSet<>();
+        for (String s : output.split("\n")) {
+            Matcher l = LINE.matcher(s);
+            if (l.matches()) (l.group(1).isEmpty() || l.group(2).length() != 64 ? not : plain).add(l.group(3).split(" -> ")[0]);
+        }
+        plain.removeAll(not);
+        return plain;
     }
 
     static List<String> paths(Map<String, Kind> m, Kind k) {

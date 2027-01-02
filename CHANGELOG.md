@@ -4,6 +4,7 @@ Changes of the ROM. The [app](app/CHANGELOG.md) has its own list; causes and mea
 
 ## 2 January 2027
 
+- Vince 6.15: files of Google apps flashed after the ROM are no longer reported as foreign. Any other new file still is
 - The goal is now one zip for everybody, see [the plan](notes/distribution.md). In the source build Android turns on encryption and fs-verity itself, so the flash needs no computer
 - The [install guide](docs/INSTALL.md#google-apps) says which Google apps to flash, and that it must be right after the ROM
 - A zip from source can be flashed only on `vince`. The device tree also let other phones of the family take it

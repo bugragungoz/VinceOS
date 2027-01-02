@@ -676,6 +676,7 @@
     <string name="sf_info">The ROM has a signed list of its files. A difference without a ROM update means that a file is damaged or that someone changed it. Without a reason you know, back up your data and install the ROM again.</string>
     <string name="sf_never">Not checked yet. Compares every file with the signed list of the ROM.</string>
     <string name="sf_fine">%1$d entries match the signed list of the ROM. Checked: %2$s, again every week.</string>
+    <string name="sf_google">Google apps: %1$d files, added after the ROM.</string>
     <string name="sf_running">Comparing the files, up to half a minute…</string>
     <string name="sf_failed">The files could not be compared. Shizuqu must run and allow Vince.</string>
     <string name="sf_check">Check</string>

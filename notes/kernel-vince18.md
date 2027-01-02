@@ -133,7 +133,7 @@ The public previews of [vinceroms](https://t.me/s/vinceroms), [vinceupdate](http
 | Kernel | Newest post | Source | Result |
 |---|---|---|---|
 | Mi MSM8953 4.19 (imren0x, AmiaAlt) | [14 December 2026](https://t.me/vinceupdate/5847), `cip137` | [imren0x/msm-4.19](https://github.com/imren0x/msm-4.19), our own base | Read, see below |
-| Naughty 4.19 | [18 August 2026](https://t.me/vinceupdate/5798) | [Ghnkz/msm-4.19](https://github.com/Ghnkz/msm-4.19), branch `Naughty` | Read by title, see below |
+| Naughty 4.19 | [18 August 2026](https://t.me/vinceupdate/5798) | Ghnkz/msm-4.19, branch `Naughty` (the repository is no longer on GitHub) | Read by title, see below |
 | Pearl 4.19 and 4.9 | [12 December 2026](https://t.me/vinceupdate/5845) | No source link; names imren0x as its base | Root kernel, `cip136` |
 | ReLIFE, PhroLova, Evergreen, Mystrile, Zenith, Snow-Irony, Tarium, Kaite | 2025 and 2026 | Kaite: [Mika-Room](https://github.com/Mika-Room/android_kernel_xiaomi-Mi8953), not read, 4.9. Others: none in the post | 4.9 (ReLIFE and Kaite also 4.19). No measurements in the posts |
 | MSM8937 ROMs | [August 2026](https://t.me/mi_msm8937/1182) | Mi-Thorium | Random reboots after an update from LineageOS sm8250. That update is not named, so it could not be compared with 0109 |

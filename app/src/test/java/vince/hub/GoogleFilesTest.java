@@ -59,6 +59,11 @@ public class GoogleFilesTest {
         assertEquals(Set.of(), google(added(many), true, true));
     }
 
+    @Test public void noLineIsDropped() {
+        Map<String, FileCheck.Kind> m = FileCheck.parse("\t\\" + HASH + "  /system/bin/a\n\tsomething\n" + "new  /system/b\n\n@end 9 0\n", 9);
+        assertEquals(Map.of("/system/bin/a", FileCheck.Kind.ADDED, "/? something", FileCheck.Kind.ADDED, "/system/b", FileCheck.Kind.MISSING), m);
+    }
+
     @Test public void onlyNewFilesWithoutRights() {
         String xml = "/product/etc/permissions/com.google.android.gms.xml", script = "/system/addon.d/05-04-GmsCore.sh";
         assertEquals(Set.of(STORE), google(added(List.of(STORE, script)) + "\tsetuid  " + script + "\n", true, true));

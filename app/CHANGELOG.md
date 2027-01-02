@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.15.2
+
+- System files: a line of the comparison that Vince does not understand is reported and no longer skipped.
+- Sleep mode: where the clock is set back in autumn, a night that ended in the repeated hour could begin again.
+
 ## 6.15.1
 
 - System files: with 400 differences or more, no file is counted as a Google app. The list of differences ends there, so a foreign file after it could have been missed.

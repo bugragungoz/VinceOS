@@ -14,14 +14,15 @@ final class NightPlan {
 
     static boolean inside(long now, int from, int to, ZoneId zone) {
         int m = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), zone).toLocalTime().toSecondOfDay() / 60;
-        return from <= to ? m >= from && m < to : m >= from || m < to;
+        // The second part only matters in the hour that comes twice in autumn: a night that has ended does not begin again.
+        return (from <= to ? m >= from && m < to : m >= from || m < to) && began(now, from, zone) > began(now, to, zone);
     }
 
-    /** When the night that runs now has begun. */
-    static long began(long now, int from, ZoneId zone) {
+    /** The last time the clock showed this minute of the day, such as the beginning of the night that runs now. */
+    static long began(long now, int minute, ZoneId zone) {
         LocalDate day = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
-        long today = at(day, from, zone);
-        return today <= now ? today : at(day.minusDays(1), from, zone);
+        long today = at(day, minute, zone);
+        return today <= now ? today : at(day.minusDays(1), minute, zone);
     }
 
     /** The next beginning or end. */

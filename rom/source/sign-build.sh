@@ -2,12 +2,13 @@
 # Signs a finished build with your own keys and makes the flashable zip and its recovery. Runs at home, not on the build machine.
 # Usage: rom/source/sign-build.sh TARGET_FILES.zip OTATOOLS_DIR KEYS_DIR OUT.zip
 # OTATOOLS_DIR is the unpacked otatools.zip of the same build. KEYS_DIR is the one of rom/sign.sh.
+# Next to OUT.zip it leaves OUT-recovery.img and OUT-signed.zip, which add-list.sh needs.
 # PATCHED=folder puts patched apps in: Dialer.apk, ExactCalculator.apk, Etar.apk, any of them.
 # Needs Java, openssl, unzip, zip and about 25 GB in the folder of OUT.zip.
 set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 1; }
-[ $# = 4 ] || { sed -n '3,6s/^# //p' "$0"; exit 2; }
+[ $# = 4 ] || { sed -n '3,7s/^# //p' "$0"; exit 2; }
 for t in java openssl unzip zip; do command -v $t > /dev/null || die "$t is missing"; done
 [ -f "$1" ] || die "no such file: $1"
 in=$(realpath "$1") tools=$(realpath "$2") keys=$(realpath "$3")
@@ -22,8 +23,8 @@ if [ -n "${PATCHED:-}" ]; then
         unzip -tqq "$f" && unzip -l "$f" classes2.dex > /dev/null || die "$f is not a patched app"
     done
 fi
-recovery=${out%.zip}-recovery.img
-for f in "$out" "$recovery"; do [ ! -e "$f" ] || die "$f exists already"; done
+recovery=${out%.zip}-recovery.img signed=${out%.zip}-signed.zip
+for f in "$out" "$recovery" "$signed"; do [ ! -e "$f" ] || die "$f exists already"; done
 for t in sign_target_files_apks ota_from_target_files; do [ -x "$tools/bin/$t" ] || die "$t is missing in $2/bin"; done
 [ -f "$tools/build/make/target/product/security/platform.x509.pem" ] || die "the old certificates are missing in $2/build"
 roles='release platform media shared networkstack bluetooth sdk_sandbox nfc apex'
@@ -119,5 +120,6 @@ grep -qiF "$(openssl x509 -in "$keys/platform.x509.pem" -outform DER | od -An -v
 # The recovery of the build itself accepts only zips with the public key.
 unzip -p signed.zip IMAGES/recovery.img > recovery.img && [ -s recovery.img ] || die "no IMAGES/recovery.img in the signed files"
 mv recovery.img "$recovery"
+mv signed.zip "$signed"
 mv ota.zip "$out"
 sha256sum "$out" "$recovery"

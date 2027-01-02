@@ -14,6 +14,7 @@ There are two reasons to do this. The current ROM is signed with keys that anyon
 | `apply.sh` | Puts all of this and the [kernel patches](../../kernel/patches) into the tree |
 | `check.sh` | Checks that the patches fit the pinned commits |
 | `sign-build.sh` | Signs the result with your keys |
+| `add-list.sh` | Puts the signed [list of system files](../README.md#list-of-system-files) into the zip, see [the steps](../../notes/distribution.md#before-the-first-zip) |
 | `check-zip.sh` | Checks the finished zip before the phone is wiped |
 
 The patched [dialer](../../dialer), [calculator](../../calculator) and [calendar](../../calendar) are made from the finished APKs, so they come in at the signing step.

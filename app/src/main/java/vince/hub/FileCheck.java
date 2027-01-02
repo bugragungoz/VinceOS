@@ -65,8 +65,13 @@ find /system /system_ext /product /vendor /odm -xdev 2>&1 >/dev/null | grep "Per
         if (lines == 0 || !end.matches() || Long.parseLong(end.group(1)) + Long.parseLong(end.group(2)) != lines) return null;
         Map<String, Kind> m = new TreeMap<>();
         for (String s : output.split("\n")) {
+            if (s.isEmpty() || s.startsWith("@end")) continue;
             Matcher l = LINE.matcher(s);
-            if (!l.matches()) continue;
+            if (!l.matches()) {
+                // Never dropped: a line nobody understands is a difference too. SystemFiles counts what begins with a slash.
+                m.put(s.contains("/") ? s.substring(s.indexOf('/')) : "/? " + s.strip(), s.startsWith("\t") ? Kind.ADDED : Kind.MISSING);
+                continue;
+            }
             String path = l.group(3);
             if (l.group(2).equals("link")) path = path.split(" -> ")[0];
             // Comes last: a known file with a new right has changed, a new one is already in the map.

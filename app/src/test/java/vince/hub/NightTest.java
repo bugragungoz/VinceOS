@@ -33,6 +33,24 @@ public class NightTest {
 
     @Test public void sameTimesAreNoNight() { for (String t : new String[]{"T06:59", "T07:00", "T07:01"}) assertFalse(inside("2027-01-02" + t, TO, TO)); }
 
+    /** On 31 October 2027 the hour from two to three comes twice. */
+    @Test public void endedNightStaysEnded() {
+        long end = at("2027-10-31T02:30"), hour = 3_600_000;
+        assertTrue(NightPlan.inside(end - 60_000, FROM, 2 * 60 + 30, ZONE));
+        for (long now = end; now < end + 3 * hour; now += 60_000) assertFalse(NightPlan.inside(now, FROM, 2 * 60 + 30, ZONE));
+    }
+
+    /** All year round, with hours inside both clock changes: the alarm at the next end finds the night over. */
+    @Test public void everyEndEndsTheNight() {
+        long now = at("2027-01-01T12:00");
+        for (int i = 0; i < 740; i++) {
+            long next = NightPlan.next(now, FROM, 2 * 60 + 30, ZONE);
+            assertTrue(next > now);
+            assertEquals(NightPlan.inside(next, FROM, 2 * 60 + 30, ZONE), !NightPlan.inside(now, FROM, 2 * 60 + 30, ZONE));
+            now = next;
+        }
+    }
+
     /** One night has one beginning, before and after midnight. */
     @Test public void beginning() {
         assertEquals(at("2027-01-02T23:30"), NightPlan.began(at("2027-01-02T23:30"), FROM, ZONE));

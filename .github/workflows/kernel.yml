@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           mkdir "$RUNNER_TEMP/clang"
-          curl -fsSL --retry 3 https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android16-qpr2-release/clang-r563880c.tar.gz | tar -xz -C "$RUNNER_TEMP/clang"
+          curl -fsSL --retry 3 https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/9916fb51ccb914d62d35ad9a7b9b21d2ef046928/clang-r563880c.tar.gz | tar -xz -C "$RUNNER_TEMP/clang"
       - name: Check clang
         shell: bash
         run: |
@@ -50,7 +50,9 @@ jobs:
           echo "457e9e4b6a7e19c080160191b013a088e3390721ede97429d376b5f308485d38  boot.img" | sha256sum -c
           git init -q msm-4.19
           git -C msm-4.19 fetch -q --depth 1 https://github.com/imren0x/msm-4.19 dd9b202f76c4ab65193125bcb330267e4a70ef11
-          git clone -q --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg mkbootimg
+          git init -q mkbootimg
+          git -C mkbootimg fetch -q --depth 1 https://github.com/LineageOS/android_system_tools_mkbootimg 808ecd09666ffe0ff5800f02af693abce56eb395
+          git -C mkbootimg checkout -q FETCH_HEAD
       - name: Build
         shell: bash
         env:

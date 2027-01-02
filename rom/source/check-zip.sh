@@ -57,7 +57,8 @@ n=$(od -An -tu4 -j 44 -N 4 "$work/boot" | tr -d ' ')
 boot=$(printf '%d-%02d' $((((${n:-0} >> 4) & 127) + 2000)) $((${n:-0} & 15)))
 patch=$(sed -n 's/^post-security-patch-level=//p' "$work/metadata")
 is "one patch date: system ${patch:-none}, boot $boot" [ -n "$patch" -a "${patch%-*}" = "$boot" ]
-is "not older than the files on the phone (2026-12)" eval "[[ '$patch' > '2026-12' ]]"
+later() { [[ $1 > $2 ]]; }
+is "not older than the files on the phone (2026-12)" later "$patch" 2026-12
 
 signer=$(get META-INF/com/android/otacert | openssl x509 -noout -fingerprint -sha256 2> /dev/null)
 is "has your certificate" [ -n "$signer" -a "$signer" = "$(openssl x509 -in "$cert" -noout -fingerprint -sha256 2> /dev/null)" ]
